@@ -6132,4 +6132,5 @@ export default {
   "Mental stop": "Остановился мысленно",
   "Physical limit": "Физический предел",
   "Pain": "Боль",
+  "Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.": "Упражнение с собственным весом без отягощения. Прогрессируйте в повторах или добавьте вес для RIR.",
 };

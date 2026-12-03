@@ -27,6 +27,8 @@ import { rirNextLoad, rirOf, rirTargetOf } from './rir.js'
 import { isPyramid, PYRAMID_MAX, MAX_PYRAMID_SETS } from './pyramid.js'
 import { backoffAt } from './backoff.js'
 import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround } from './dumbbells.js'
+import { bodyweightFor } from './bw-load.js'
+import { todayISO } from './format.js'
 
 export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'time', 'timeDouble', 'rir']
 
@@ -702,10 +704,19 @@ export function nextPrescription(S, cfg, routine) {
     if (!(last.weight > 0) || !(last.low > 0)) return { policy, kind: 'hold', weight: last.weight || cfg.weight || 0, reps: cfg.reps || undefined, why: ['The last set had no completed reps to read. Keep the target.'] }
     const targetReps = Math.max(1, Math.round(Number(cfg.reps) || last.goal || last.low))
     const targetRir = rirTargetOf(cfg)
-    const next = rirNextLoad({ weight: last.weight, reps: last.low, rir: last.rir, targetReps, targetRir, step: inc })
+    // Weighted bodyweight (a dip with a belt, a weighted pull-up): Epley works on the body mass
+    // plus the external load, then the suggestion is returned as the external load at today's
+    // body mass. A pure bodyweight set has no external load to progress and holds.
+    const bodyweight = cfg.bodyweight === true || isBw(cfg)
+    const lastBw = bodyweight ? bodyweightFor(last, S) : 0
+    const nowBw = bodyweight ? bodyweightFor({ d: todayISO() }, S) : 0
+    if (bodyweight && !(last.weight > 0)) return { policy, kind: 'hold', weight: 0, reps: cfg.reps || undefined, why: ['Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.'] }
+    const effective = bodyweight ? lastBw + last.weight : last.weight
+    const next = rirNextLoad({ weight: effective, reps: last.low, rir: last.rir, targetReps, targetRir, step: inc })
     if (!next) return { policy, kind: 'hold', weight: last.weight, reps: targetReps, why: ['No loadable next weight was found. Keep the target.'] }
+    const suggested = bodyweight ? Math.max(0, next.weight - nowBw) : next.weight
     // A mental stop is not a physical regression: never hand back less weight for it.
-    const weight = last.outcome === 'mental' && next.weight < last.weight ? last.weight : next.weight
+    const weight = last.outcome === 'mental' && suggested < last.weight ? last.weight : suggested
     const kind = weight > last.weight ? 'up' : weight < last.weight ? 'deload' : 'hold'
     return {
       policy, kind, weight, reps: targetReps,

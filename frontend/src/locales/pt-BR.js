@@ -4481,4 +4481,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Mental stop": "Mental stop",
   "Physical limit": "Physical limit",
   "Pain": "Pain",
+  "Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.": "Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.",
 };

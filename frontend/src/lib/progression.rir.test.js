@@ -31,6 +31,14 @@ describe('RIR progression (#1661)', () => {
     expect(p.weight).toBe(100)
   })
 
+  it('uses body mass plus added load, then returns the external load at today’s body weight', () => {
+    const S = session([set(0, { w: 10 })])
+    S.bodyweight = [{ d: '2026-12-01', w: 80, t: Date.parse('2026-12-01T12:00:00') }]
+    const p = nextPrescription(S, cfg({ bodyweight: true, weight: 10 }), { id: 'r' })
+    // 90 x 8 @ 0 is e1RM 114; at 8 reps and 2 RIR the effective load is 85.5, less 80 kg body = 5.5 kg.
+    expect(p.weight).toBe(5)
+  })
+
   it('does not regress after a mental stop', () => {
     const p = nextPrescription(session([set(0)], { outcome: 'mental' }), cfg(), { id: 'r' })
     expect(p.weight).toBe(100)
