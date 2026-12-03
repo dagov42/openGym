@@ -1,7 +1,7 @@
 // #908: two routines on one weekday stay one combined session unless the day is trained
 // separately, then each is a session of its own with its own done state.
 import { describe, expect, it } from 'vitest'
-import { daySessions, daySessionsStatus, nextSessionIds, dayApart, withDayApart } from './day-sessions.js'
+import { daySessions, daySessionsStatus, nextSessionIds, dayApart, dayOne, withDayApart } from './day-sessions.js'
 
 const iso = '2026-11-02'  // a Monday
 const base = () => ({
@@ -26,6 +26,16 @@ describe('day sessions (#908)', () => {
     S.workouts.push({ id: 'w2', d: iso, start: 3, end: 4, routineIds: ['ankle'], entries: [] })
     expect(nextSessionIds(S, iso)).toBeNull()
   })
+  it('one-of-them completes the day after any one routine is trained', () => {
+    const S = { ...base(), weekApart: withDayApart({}, 1, 'one') }
+    expect(dayOne(S, iso)).toBe(true)
+    expect(dayApart(S, iso)).toBe(false)
+    expect(nextSessionIds(S, iso)).toEqual(['run', 'ankle'])
+    S.workouts = [{ id: 'w1', d: iso, start: 1, end: 2, routineIds: ['run'], entries: [] }]
+    expect(daySessionsStatus(S, iso)[0].done).toBeTruthy()
+    expect(nextSessionIds(S, iso)).toBeNull()
+  })
+
   it('back together drops the key, and a rest day has no sessions', () => {
     expect(withDayApart({ 1: true, 3: true }, 1, false)).toEqual({ 3: true })
     expect(daySessions({ ...base(), week: {} }, iso, iso)).toEqual([])

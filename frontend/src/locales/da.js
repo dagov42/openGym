@@ -6079,4 +6079,10 @@ export default {
   "Include archived workouts": "Include archived workouts",
   "Include everything": "Include everything",
   "Include “{0}” workouts": "Include “{0}” workouts",
+  "Move logged sets?": "Move logged sets?",
+  "You logged sets on {0}. Move them to {1}, or keep them and add {1} after them.": "You logged sets on {0}. Move them to {1}, or keep them and add {1} after them.",
+  "Move sets to {0}": "Move sets to {0}",
+  "Keep {0} and add {1}": "Keep {0} and add {1}",
+  "One of them": "One of them",
+  "Any one of them completes the day; the rest stay optional.": "Any one of them completes the day; the rest stay optional.",
 };

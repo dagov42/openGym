@@ -12,11 +12,13 @@ const weekdayOf = iso => new Date(iso + 'T12:00:00').getDay()
 
 /** Whether the weekday of `iso` trains its routines one at a time. */
 export const dayApart = (S, iso) => !!(S?.weekApart && S.weekApart[weekdayOf(iso)] === true)
+/** Whether the weekday counts as done after any one of its routines is trained. */
+export const dayOne = (S, iso) => !!(S?.weekApart && S.weekApart[weekdayOf(iso)] === 'one')
 
 /** S.weekApart with `day` (0 to 6) set apart or back together; a false key is dropped. */
 export function withDayApart(map, day, apart) {
   const out = { ...(map && typeof map === 'object' && !Array.isArray(map) ? map : {}) }
-  if (apart) out[day] = true
+  if (apart === true || apart === 'one') out[day] = apart
   else delete out[day]
   return out
 }
@@ -41,10 +43,12 @@ export function daySessionsStatus(S, iso = todayISO()) {
   const logged = (S.workouts || []).filter(w => w.d === iso)
   const queueIds = queueOf(S)?.ids || []
   const covered = id => !queueIds.includes(id) && logged.some(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
+  const one = dayOne(S, iso)
   return daySessions(S, iso).map(ids => {
     const routines = ids.map(id => (S.routines || []).find(r => r.id === id)).filter(Boolean)
-    const doneW = routines.length && routines.every(r => covered(r.id)) ? logged.filter(w => ids.some(id => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))).at(-1) || null : null
-    return { ids, routines, done: doneW }
+    const doneW = routines.length && (one ? routines.some(r => covered(r.id)) : routines.every(r => covered(r.id)))
+      ? logged.filter(w => ids.some(id => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))).at(-1) || null : null
+    return { ids, routines, done: doneW, ...(one ? { one: true } : {}) }
   })
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { swapActiveExercise } from './active-exercise-swap.js'
+import { swapActiveExercise, relabelActiveExercise, setsCarryTo } from './active-exercise-swap.js'
 
 const entry = (id, { sg, done = false, target, sets } = {}) => ({
   id,
@@ -35,6 +35,28 @@ describe('safe active exercise swap', () => {
       swapFrom: ['bench']
     })
     expect(active.cur).toBe(1)
+  })
+
+  it('relabels a logged occurrence in place and keeps every set, group and slot', () => {
+    const current = entry('bench', { sg: 'pair', done: true, sets: [{ w: 40, r: 5, done: true, note: 'hard' }] })
+    current.rid = 'push'
+    current.slotAt = 2
+    const active = { cur: 0, entries: [current] }
+    const next = replacement()
+    expect(setsCarryTo(current, next)).toBe(true)
+    expect(relabelActiveExercise(active, 0, next)).toEqual({ relabelled: true, inserted: false, index: 0 })
+    expect(active.entries).toHaveLength(1)
+    expect(active.entries[0]).toMatchObject({ id: 'incline', rid: 'push', slotAt: 2, sg: 'pair' })
+    expect(active.entries[0].sets).toEqual([{ w: 40, r: 5, done: true, note: 'hard' }])
+    expect(active.entries[0].target).toEqual(next.target)
+  })
+
+  it('refuses to relabel across logging modes', () => {
+    const current = entry('bench', { done: true, target: { mode: 'time', sec: 30 } })
+    const active = { cur: 0, entries: [current] }
+    expect(setsCarryTo(current, replacement())).toBe(false)
+    expect(relabelActiveExercise(active, 0, replacement())).toBeNull()
+    expect(active.entries[0].id).toBe('bench')
   })
 
   it('fails closed before a logged standalone occurrence is explicitly confirmed', () => {

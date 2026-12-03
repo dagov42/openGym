@@ -114,7 +114,7 @@ import { shareRoutineSheet } from './components/RoutineShare.jsx'
 import { youtubeSearchUrl } from './lib/youtube.js'
 import { openExternal } from './components/CustomMedia.jsx'
 import { repeatSessionEntries } from './lib/session-repeat.js'
-import { swapActiveExercise } from './lib/active-exercise-swap.js'
+import { swapActiveExercise, relabelActiveExercise, setsCarryTo } from './lib/active-exercise-swap.js'
 import WarmupConfig from './components/WarmupConfig.jsx'
 import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
@@ -2194,7 +2194,9 @@ function commitActiveSwap(index, ex, cfg, opts = {}) {
       // A sync or another tab may have replaced the occurrence, or the session may have ended,
       // while a confirmation was open. Neither the swap nor the routine write may land then.
       if (!before || before.id !== oldId || live?.id !== activeId) return
-      swapped = swapActiveExercise(live, index, replacement, options)
+      swapped = options?.relabel
+        ? relabelActiveExercise(live, index, replacement)
+        : swapActiveExercise(live, index, replacement, options)
       if (!opts.replaceInRoutine || !swapped || swapped.needsConfirmation) return
       // The slot is the one the sheet opened on; a rename/reorder/delete meanwhile fails closed.
       const target = (state.routines || []).find(r => r.id === routineId)
@@ -2206,7 +2208,7 @@ function commitActiveSwap(index, ex, cfg, opts = {}) {
     // away until the next set). Only its pointer follows the entries: an insert shifts the
     // ones after it, and a rest whose own set was just replaced in place no longer has that row.
     const rest = ui().timer
-    if (swapped && rest && rest.forIdx != null) {
+    if (swapped && !swapped.relabelled && rest && rest.forIdx != null) {
       if (swapped.inserted && rest.forIdx >= swapped.index) useUI.setState({ timer: { ...rest, forIdx: rest.forIdx + 1 } })
       else if (!swapped.inserted && rest.forIdx === swapped.index && rest.forSet != null) {
         const { forSet, ...kept } = rest
@@ -2217,6 +2219,22 @@ function commitActiveSwap(index, ex, cfg, opts = {}) {
   }
   const logged = (current.sets || []).some(set => set.done === true)
   if (!logged) { apply(); return }
+
+  // The same kind of row on both exercises: the logged sets can be relabelled as the one that
+  // was actually done, without inserting a second entry. Otherwise the safe default stands.
+  if (!current.sg && setsCarryTo(current, replacement)) {
+    const from = EXIDX[current.id] ? exerciseNameText(EXIDX[current.id]) : current.id
+    const to = exerciseNameText(ex)
+    menuSheet({
+      title: t('Move logged sets?'),
+      subtitle: t('You logged sets on {0}. Move them to {1}, or keep them and add {1} after them.', from, to),
+      items: [
+        { icon: 'swap', label: t('Move sets to {0}', to), onClick: () => apply({ relabel: true }) },
+        { icon: 'plus', label: t('Keep {0} and add {1}', from, to), onClick: () => (current.sg ? swapGroupSheet(groupDisposition => apply({ loggedConfirmed: true, groupDisposition })) : apply({ loggedConfirmed: true })) },
+      ],
+    })
+    return
+  }
 
   if (current.sg) {
     swapGroupSheet(groupDisposition => apply({ loggedConfirmed: true, groupDisposition }))
@@ -3572,11 +3590,13 @@ function DayAssign({ day, close }) {
         Start on Home (a run in the morning, the ankle work at night). */}
     {cur.length > 1 && <div style={{ marginTop: 14 }}>
       <div className="small muted" style={{ marginBottom: 6 }}>{t('Train them')}</div>
-      <Segmented value={st.weekApart?.[day] === true ? 'apart' : 'together'}
-        onChange={v => update(s => { s.weekApart = withDayApart(s.weekApart, day, v === 'apart') })}
-        options={[{ value: 'together', label: t('Together') }, { value: 'apart', label: t('Separately') }]} />
+      <Segmented value={st.weekApart?.[day] === true ? 'apart' : st.weekApart?.[day] === 'one' ? 'one' : 'together'}
+        onChange={v => update(s => { s.weekApart = withDayApart(s.weekApart, day, v === 'apart' ? true : v === 'one' ? 'one' : false) })}
+        options={[{ value: 'together', label: t('Together') }, { value: 'apart', label: t('Separately') }, { value: 'one', label: t('One of them') }]} />
       <div className="small dim" style={{ marginTop: 6 }}>
-        {st.weekApart?.[day] === true ? t('Each one is its own workout, with its own Start on Home.') : t('One workout, one after the other.')}
+        {st.weekApart?.[day] === true ? t('Each one is its own workout, with its own Start on Home.')
+          : st.weekApart?.[day] === 'one' ? t('Any one of them completes the day; the rest stay optional.')
+            : t('One workout, one after the other.')}
       </div>
     </div>}
     <div style={{ height: 12 }} />

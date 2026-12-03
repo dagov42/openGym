@@ -40,6 +40,17 @@ function installActive() {
   useStore.setState({ S, user: null })
 }
 
+
+// The logged-swap menu offers moving the rows or keeping the original and inserting the
+// replacement. These tests take the safe "keep" branch.
+function keepLogged() {
+  const sheet = useUI.getState().sheets.at(-1)
+  const view = sheet.render(sheet.close)
+  const items = view.props.items || view.props.sections?.flatMap(s => s.items || []) || []
+  const keep = items.find(it => it && String(it.label).startsWith('Keep '))
+  act(() => keep.onClick())
+}
+
 function submitSwap(index, exercise, config) {
   swapActiveWorkoutExercise(index)
   const picker = useUI.getState().sheets.at(-1)
@@ -85,6 +96,23 @@ describe('active exercise swap sheet flow', () => {
 
 // Discord, tharun_01: swapping an exercise while resting took the countdown and its Skip away
 // until the next set. The rest is not the swap's business: it keeps running, pointing at its set.
+describe('moving logged sets to the exercise that was done', () => {
+  it('relabels the occurrence in place and keeps every set', () => {
+    const S = useStore.getState().S
+    S.active.entries[1] = entry(ids[0], true)
+    useStore.setState({ S })
+    submitSwap(1, EXDB[2], { mode: 'reps', sets: 2, reps: 8, weight: 30 })
+    const sheet = useUI.getState().sheets.at(-1)
+    const view = sheet.render(sheet.close)
+    const items = view.props.items || []
+    act(() => items.find(it => String(it.label).startsWith('Move sets to')).onClick())
+    const entries = useStore.getState().S.active.entries
+    expect(entries.map(e => e.id)).toEqual([ids[0], ids[2], ids[1]])
+    expect(entries[1].sets).toEqual([{ w: 40, r: 5, done: true }])
+    expect(entries[1].target).toMatchObject({ reps: 8, weight: 30 })
+  })
+})
+
 describe('a rest running through a swap', () => {
   it('keeps running when the next exercise is replaced in place', () => {
     useUI.getState().startRest(90, 0, { forSet: 0 })
@@ -101,8 +129,7 @@ describe('a rest running through a swap', () => {
     useStore.setState({ S: { ...S, active: { ...S.active, entries: [entry(ids[0], true), entry(ids[1], true), entry(ids[2])] } } })
     useUI.getState().startRest(90, 1, { forSet: 0 })
     submitSwap(0, EXDB[2], { mode: 'reps', sets: 1, reps: 8, weight: 30 })
-    const confirm = useUI.getState().sheets.at(-1)
-    act(() => confirm.render(confirm.close).props.onConfirm())
+    keepLogged()
     expect(useStore.getState().S.active.entries.map(e => e.id)).toEqual([ids[0], ids[2], ids[1], ids[2]])
     const rest = useUI.getState().timer
     expect(rest).not.toBeNull()
@@ -135,8 +162,7 @@ describe('swapping an exercise kept out of progression', () => {
   it('keeps it out when the replacement goes in after logged sets', () => {
     install(true)
     submitSwap(0, EXDB[2], { mode: 'reps', sets: 1, reps: 12, weight: 10 })
-    const confirm = useUI.getState().sheets.at(-1)
-    act(() => confirm.render(confirm.close).props.onConfirm())
+    keepLogged()
     const entries = useStore.getState().S.active.entries
     expect(entries.map(e => e.id)).toEqual([ids[0], ids[2]])
     expect(entries[1]).toMatchObject({ rid: 'rehab', noProg: true })

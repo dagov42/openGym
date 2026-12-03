@@ -1,7 +1,36 @@
-import { supersetUnits, unitOf } from './history.js'
+import { supersetUnits, unitOf, modeOf } from './history.js'
 
 function hasLoggedSet(entry) {
   return Array.isArray(entry?.sets) && entry.sets.some(set => set?.done === true)
+}
+
+/** Whether the two entries log the same kind of row, so logged sets can be relabelled safely. */
+export function setsCarryTo(from, to) {
+  return !!from?.target && !!to?.target && modeOf(from.target) === modeOf(to.target)
+}
+
+/**
+ * Relabel one logged occurrence in place: the replacement takes the slot's exercise and plan,
+ * while every logged set stays exactly where it was. No entry is inserted, so a superset member
+ * needs no group question. The caller checks setsCarryTo first; this helper fails closed.
+ */
+export function relabelActiveExercise(active, index, replacement) {
+  if (!active || !Array.isArray(active.entries) || !replacement || index < 0 || index >= active.entries.length) return null
+  const current = active.entries[index]
+  if (!hasLoggedSet(current) || !setsCarryTo(current, replacement)) return null
+  active.entries[index] = {
+    ...replacement,
+    ...(current.rid ? { rid: current.rid } : {}),
+    ...(current.sg ? { sg: current.sg } : {}),
+    ...(Number.isInteger(current.slotAt) ? { slotAt: current.slotAt } : {}),
+    ...(current.occurrenceId ? { occurrenceId: current.occurrenceId } : {}),
+    ...(current.provenance ? { provenance: current.provenance } : {}),
+    ...(current.noProg === true ? { noProg: true } : {}),
+    ...(Array.isArray(current.swapFrom) ? { swapFrom: current.swapFrom } : {}),
+    sets: current.sets,
+  }
+  active.cur = index
+  return { relabelled: true, inserted: false, index }
 }
 
 /**

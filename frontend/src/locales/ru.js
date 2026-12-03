@@ -6136,4 +6136,10 @@ export default {
   "Include archived workouts": "Включить архивные тренировки",
   "Include everything": "Включить всё",
   "Include “{0}” workouts": "Включить тренировки «{0}»",
+  "Move logged sets?": "Перенести записанные подходы?",
+  "You logged sets on {0}. Move them to {1}, or keep them and add {1} after them.": "Вы записали подходы для «{0}». Перенести их в «{1}» или оставить и добавить «{1}» после?",
+  "Move sets to {0}": "Перенести подходы в «{0}»",
+  "Keep {0} and add {1}": "Оставить «{0}» и добавить «{1}»",
+  "One of them": "Любая одна",
+  "Any one of them completes the day; the rest stay optional.": "Любая одна закрывает день; остальные остаются необязательными.",
 };
