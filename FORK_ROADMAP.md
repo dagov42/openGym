@@ -110,7 +110,7 @@ package; none of it is part of 1.4.11.
 | 20g | Session targets: экран следующей сессии | `2026-12-03-session-targets-screen-design.md` | #1682 | Спека готова |
 | 20h | Finish summary: обновить рутину из тренировки | `2026-12-03-finish-update-routine-design.md` | #1408 | Спека готова |
 | 20i | Timed holds: add time, then weight | `2026-12-03-timed-holds-double-progression-design.md` | #1622 / #1621 | **Сделано** `6c38a3b4b` |
-| 20j | Superset: отдых между упражнениями | `2026-12-03-superset-transition-rest-design.md` | #1656 | Спека готова |
+| 20j | Superset: отдых между упражнениями | `2026-12-03-superset-transition-rest-design.md` | #1656 | **Сделано** `d3b3db4bb` |
 
 ### Второй эшелон: перенос upstream
 

@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-03 — superset: optional rest between exercises
+
+### Причина
+
+В суперсете был только отдых после круга. Для перехода между тренажёрами нужен короткий
+промежуток, не превращая суперсет в отдельные упражнения.
+
+### Исправление
+
+- Новый `sgGap` у группы: `A → пауза → B → отдых круга`.
+- По умолчанию выключен, поэтому старые планы работают как раньше.
+- Явный rest подхода (включая «No timer») сильнее перехода; пауза не сокращает уже идущий
+  отдых и не сбрасывает поставленный на паузу таймер.
+- Поле сохраняется в routine editor, active workout, plan share, session copy и импорте.
+
+### Ссылки
+
+- Коммит: `d3b3db4bb`.
+- Upstream: #1656.
+- Спека: `2026-12-03-superset-transition-rest-design.md`.
+
+### Проверка
+
+- `Workout.superset-scroll.test.jsx`, `Workout.hold.test.jsx`, `Workout.test.jsx`,
+  `supersetFlow`, `superset-meta`, `session-routines`; полный frontend suite, build, 25 locales.
+
+---
+
 ## 2026-12-03 — timed holds: add time, then weight
 
 ### Причина
