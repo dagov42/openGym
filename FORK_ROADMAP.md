@@ -119,7 +119,7 @@ package; none of it is part of 1.4.11.
 
 | № | Фича | Спека | Upstream | Статус |
 |---|---|---|---|---|
-| 21a | RIR-based next-load policy | `2026-12-03-rir-next-load-policy-design.md` | #1661 | Спека готова |
+| 21a | RIR-based next-load policy | `2026-12-03-rir-next-load-policy-design.md` | #1661 | **Частично** `98c5ce60c`: policy, RIR target, RPE read-back; UI outcome и расширенный bodyweight-кейс ещё нет |
 | 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | Спека готова |
 | 21c | Данные и локализация: источник веса, Coach names | `2026-12-03-weigh-in-coach-names-design.md` | #1647 / #1578 | **Частично** `9144d5438`: источник веса; Coach names ещё нет |
 | 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Частично** `899bb6688`: activity/recovery в пикере и иконки календаря; статические растяжки ещё нет |
