@@ -19,6 +19,8 @@ import { sessionLength, uiMinutes } from '../lib/session-length.js'
 import { Button, Row } from './ui.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
 import { sessionTargetSheet } from './SessionTargetSheet.jsx'
+import { activitySheet } from './ActivitySheet.jsx'
+import { recoverySheet } from './RecoverySheet.jsx'
 
 const ui = () => useUI.getState()
 const S = () => useStore.getState().S
@@ -106,6 +108,15 @@ function StartPicker({ close }) {
       <div className="list menu-list" style={{ marginBottom: 14 }}>
         {others.map(r => <Row key={r.id} icon={glyphOf(r.emoji)} title={isFavRoutine(r) ? <><Icon name="starFill" className="fav-star" />{r.name}</> : r.name} subtitle={exCount((r.ex || []).length)}
           accessory="chevron" onClick={() => go([r.id])} />)}
+      </div>
+    </>}
+    {sessions.length === 0 && <>
+      <h4 className="sec">{t('Or log something else')}</h4>
+      <div className="list menu-list" style={{ marginBottom: 14 }}>
+        <Row icon="figureRun" iconTint="var(--blue)" title={t('Log an activity')} subtitle={t('Run, ride, match or a walk')}
+          accessory="chevron" onClick={() => { close(); activitySheet({ day: today }) }} />
+        <Row icon="sparkles" iconTint="var(--green)" title={t('Log recovery')} subtitle={t('Sauna, ice bath, massage, mobility')}
+          accessory="chevron" onClick={() => { close(); recoverySheet({ day: today }) }} />
       </div>
     </>}
     <div className="list menu-list" style={{ marginBottom: 14 }}>

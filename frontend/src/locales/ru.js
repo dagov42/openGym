@@ -6114,4 +6114,6 @@ export default {
   "Remove target": "Удалить цель",
   "Target saved": "Цель сохранена",
   "Target removed": "Цель удалена",
+  "Or log something else": "Или запишите другое",
+  "Run, ride, match or a walk": "Бег, велосипед, матч или прогулка",
 };

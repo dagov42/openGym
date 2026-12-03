@@ -6057,4 +6057,6 @@ export default {
   "Remove target": "Remove target",
   "Target saved": "Target saved",
   "Target removed": "Target removed",
+  "Or log something else": "Or log something else",
+  "Run, ride, match or a walk": "Run, ride, match or a walk",
 };

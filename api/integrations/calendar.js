@@ -27,6 +27,18 @@ const NAME_MAX = 80;
 // A routine's icon is a key or an old emoji, a few characters; whatever else is there is cut to this.
 const ICON_MAX = 32;
 
+// A routine icon is an app key now (frontend/src/lib/glyphs.js), not a literal emoji. Calendar
+// clients show the SUMMARY text, so map the keys to their old pictographs instead of leaking
+// "figureStrength" into an event title. Unknown values (legacy emoji) pass through.
+const GLYPH_EMOJI = {
+  figureStrength: '🦾', arm: '💪', abs: '🍫', legs: '🦵', pullup: '🤸',
+  dumbbell: '🏋️', barbell: '🏋️‍♂️', kettlebell: '🔔', plate: '⚫', machine: '🤖',
+  figureRun: '🏃', bike: '🚴', swim: '🏊', boxing: '🥊', timer: '⏱️',
+  stretch: '🤸', moon: '🌙', heart: '❤️', flame: '🔥', bolt: '⚡',
+  trophy: '🏆', medal: '🥇', crown: '👑', flag: '🚩', star: '⭐', target: '🎯', shield: '🛡️',
+}
+const iconOf = r => GLYPH_EMOJI[r?.emoji] || r?.emoji || ''
+
 const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : []);
 
 /** The calendar date of an instant in `tz` (UTC when unset or unknown). */
@@ -151,7 +163,7 @@ export function buildIcs(S, { uid = 'u', now = Date.now(), tz = S?.reminder?.tz,
         'UID:' + icsText(`plan-${iso}-${String(id).slice(0, 60)}-${uid}@opengym`),
         'DTSTAMP:' + stamp(now),
         'DTSTART;VALUE=DATE:' + dateValue(iso), 'DTEND;VALUE=DATE:' + dateValue(addDays(iso, 1)),
-        'SUMMARY:' + icsText([r.emoji && String(r.emoji).slice(0, ICON_MAX), String(r.name || 'Workout').slice(0, NAME_MAX)].filter(Boolean).join(' ')),
+        'SUMMARY:' + icsText([iconOf(r) && String(iconOf(r)).slice(0, ICON_MAX), String(r.name || 'Workout').slice(0, NAME_MAX)].filter(Boolean).join(' ')),
         ...(exNames.length ? ['DESCRIPTION:' + icsText(exNames.join('\n'))] : []),
         'CATEGORIES:openGym,Plan', 'TRANSP:TRANSPARENT',
       ]);

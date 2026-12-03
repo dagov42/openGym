@@ -51,6 +51,14 @@ test('the feed: all-day plan events with stable ids, escaped, folded', () => {
   assert.ok(!ev.some(e => e['DTSTART;VALUE=DATE'] === '20270107'));
 });
 
+test('an icon key becomes a pictograph in the event title, not a raw key', () => {
+  const Q = { ...S, routines: [{ id: 'd', name: 'Pull', emoji: 'barbell', ex: [] }], week: { 3: ['d'] }, dayPlan: {} };
+  const ev = events(buildIcs(Q, { uid: 'u1', now: NOW, tz: 'UTC' }));
+  const wed = ev.find(e => e['DTSTART;VALUE=DATE'] === '20261104');
+  assert.equal(wed.SUMMARY, '🏋️‍♂️ Pull');
+  assert.ok(!wed.SUMMARY.includes('barbell'));
+});
+
 test('with done: the finished workouts as timed events, and their day without its plan', () => {
   const ev = events(buildIcs({ ...S, week: { ...S.week, 1: ['c'] } }, { uid: 'u1', now: NOW, tz: 'UTC', done: true }));
   const w = ev.find(e => e.UID === 'done-w1-u1@opengym');
