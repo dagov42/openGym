@@ -6158,4 +6158,6 @@ export default {
   "Last {0}": "Последний раз {0}",
   "Not logged yet": "Ещё не записано",
   "Cardio goal": "Цель по кардио",
+  "Extra headers (optional)": "Доп. заголовки (необязательно)",
+  "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.": "По одному «Имя: значение» на строку, с каждым запросом к этому адресу. Authorization и Content-Type запрещены.",
 };

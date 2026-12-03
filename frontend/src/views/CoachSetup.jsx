@@ -17,13 +17,14 @@ import { t, tn } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
 import { CATEGORY_TEXT } from '../lib/coach.js'
 import { getApiKey, setApiKey, clearApiKey } from '../lib/coach-secrets.js'
-import { coachLimits, clampCoachLimit, COACH_LIMITS } from '../lib/coach-device.js'
-import { HTTP_PROVIDERS, HTTP_PROVIDER_IDS, baseUrlFor, validateBaseUrl, phoneMayCall, providerOfKey, priceTier } from '../../../api/coach/core/providers.js'
+import { coachLimits, clampCoachLimit, COACH_LIMITS, headersToText, parseHeadersText } from '../lib/coach-device.js'
+import { HTTP_PROVIDERS, HTTP_PROVIDER_IDS, baseUrlFor, validateBaseUrl, validateHeaders, phoneMayCall, providerOfKey, priceTier } from '../../../api/coach/core/providers.js'
 import { DATA_CATEGORIES } from '../../../api/coach/core/categories.js'
 import { ConnectSheet } from './MobileOnboarding.jsx'
 import { AiConsentSection } from '../components/CoachConsentSheet.jsx'
 import Icon from '../components/Icon.jsx'
-import { Section, Row, Button, TextField } from '../components/ui.jsx'
+import { Section, Row, Button, TextField, TextArea } from '../components/ui.jsx'
+
 
 // Literal t() calls, so check-source-strings sees the three lines; t(s) over a list of keys hid them.
 const STEPS = () => [t('Loading the exercise catalogue…'), t('Checking the endpoint…'), t('Ready')]
@@ -65,6 +66,7 @@ export default function CoachSetup() {
   const [choice, setChoice] = useState(null)              // 'server' | 'byok' | null
   const [provider, setProvider] = useState(coachLocal?.provider || 'anthropic')
   const [baseUrl, setBaseUrl] = useState(coachLocal?.baseUrl || '')
+  const [headersText, setHeadersText] = useState(headersToText(coachLocal?.headers))
   const [model, setModel] = useState(coachLocal?.model || '')
   const [key, setKey] = useState('')
   const [hasKey, setHasKey] = useState(false)
@@ -99,6 +101,11 @@ export default function CoachSetup() {
   const meta = HTTP_PROVIDERS[provider] || {}
   const host = hostOf(baseUrlFor(provider, { providerOptions: { [provider]: { baseUrl } } }))
   const serverHasCoach = !!(user && config?.coach?.enabled)
+  const headerCheck = () => {
+    const parsed = parseHeadersText(headersText)
+    if (parsed.error) return { ok: false, error: parsed.error }
+    return validateHeaders(parsed.headers)
+  }
 
   const useServer = async () => {
     if (!user) return openSheet(close => <ConnectSheet close={close} />)
@@ -117,13 +124,15 @@ export default function CoachSetup() {
     // empty means the default. This one has no default, so empty is nowhere to call.
     if (meta.baseUrl && !meta.defaultBase && !v.value) return toast(t('Enter the endpoint URL'))
     if (v.value && !phoneMayCall(v.value)) return toast(cleartextRefused())
+    const hv = headerCheck()
+    if (!hv.ok) return toast(hv.error)
     if (!meta.keyOptional && !fresh.trim() && !hasKey) return toast(t('Enter your API key'))
     setBusy(true); setStep(0)
     try {
       const local = await import('../lib/coach-local.js')
       setStep(1)
       const k = fresh.trim() || await getApiKey()
-      const r = await local.localModels({ provider, baseUrl: v.value }, k)
+      const r = await local.localModels({ provider, baseUrl: v.value, ...(hv.value ? { headers: hv.value } : {}) }, k)
       if (!r.ok) { setStep(-1); toast(t('Could not reach the provider: {0}', r.error)); return }
       setModels(r.models)
       setPrices(r.prices || null)
@@ -146,12 +155,14 @@ export default function CoachSetup() {
     if (!chosen) return toast(t('Pick a model'))
     // The endpoint can still be edited after the models were listed.
     if (v.value && !phoneMayCall(v.value)) return toast(cleartextRefused())
+    const hv = headerCheck()
+    if (!hv.ok) return toast(hv.error)
     setBusy(true)
     try {
       // The mode first, the key second: the settings file is the cheap, reliable write, the
       // key goes through the platform's secure store, which is the step that can misbehave.
       // Either way the user hears what happened instead of watching a greyed-out button (#42).
-      await setCoachLocal({ mode: 'byok', provider, model: chosen, baseUrl: meta.baseUrl ? v.value : null })
+      await setCoachLocal({ mode: 'byok', provider, model: chosen, baseUrl: meta.baseUrl ? v.value : null, ...((meta.baseUrl && hv.value) || coachLocal?.headers ? { headers: meta.baseUrl ? hv.value : null } : {}) })
       if (key.trim()) { await setApiKey(key.trim()); setHasKey(true); setKey('') }
       toast(t('The Coach is on'))
       nav('/coach')
@@ -289,6 +300,14 @@ export default function CoachSetup() {
         <div style={{ padding: '8px 12px' }}>
           <TextField value={baseUrl} placeholder="https://ollama.example.com" inputMode="url" autoCapitalize="none" autoCorrect="off"
             onChange={e => setBaseUrl(e.target.value)} />
+        </div>
+      </Section>}
+
+      {meta.baseUrl && <Section title={t('Extra headers (optional)')}
+        footer={t('One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.')}>
+        <div style={{ padding: '8px 12px' }}>
+          <TextArea value={headersText} placeholder={'x-opencode-session: 550e8400-…'} autoCapitalize="none" autoCorrect="off" rows={2}
+            onChange={e => setHeadersText(e.target.value)} />
         </div>
       </Section>}
 

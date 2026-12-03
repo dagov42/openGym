@@ -14,9 +14,28 @@ import { readJsonFile, writeJsonFile } from './mobile.js'
 
 const FILE = 'opengym-coach.json'
 
+
+/** Extra static headers as the setup screen edits them: one `Name: value` per line. */
+export const headersToText = h => h && typeof h === 'object'
+  ? Object.entries(h).map(([k, v]) => `${k}: ${v}`).join('\n')
+  : ''
+export function parseHeadersText(text) {
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean)
+  if (!lines.length) return { headers: null }
+  const out = {}
+  for (const line of lines) {
+    const i = line.indexOf(':')
+    if (i < 1) return { error: `not a Name: value line: ${line.slice(0, 40)}` }
+    const name = line.slice(0, i).trim(), value = line.slice(i + 1).trim()
+    if (!name || !value) return { error: `not a Name: value line: ${line.slice(0, 40)}` }
+    out[name] = value
+  }
+  return { headers: out }
+}
+
 export const COACH_MODES = ['off', 'server', 'byok']
 
-const DEFAULTS = { mode: 'off', provider: null, model: null, baseUrl: null, handle: null, daily: null, pending: null, reviewedAt: null, limits: null, compat: null }
+const DEFAULTS = { mode: 'off', provider: null, model: null, baseUrl: null, headers: null, handle: null, daily: null, pending: null, reviewedAt: null, limits: null, compat: null }
 
 /* The three dials the BYOK setup screen's "Advanced" exposes, with the same ranges the server's
    admin card clamps to (api/coach/config.js). That file is node-only — it reads ./data and
@@ -60,7 +79,7 @@ export async function saveCoachDevice(patch) {
   return next
 }
 /** The part of it a UI may show: never the pending proposal, never the handle. */
-export const coachDeviceSettings = d => d ? { mode: d.mode, provider: d.provider, model: d.model, baseUrl: d.baseUrl, limits: coachLimits(d) } : null
+export const coachDeviceSettings = d => d ? { mode: d.mode, provider: d.provider, model: d.model, baseUrl: d.baseUrl, headers: d.headers || null, limits: coachLimits(d) } : null
 
 // Test seam.
 export function _resetCoachDevice() { cache = null }

@@ -65,7 +65,7 @@ export const guardedFetch = (url, init) => (phoneMayCall(url)
   ? nativeFetch(url, init)
   : Promise.reject(new Error(t('Plain http:// only works for an address on your home network, like 192.168.x.x, a .local name or a Tailscale 100.x address. Anything on the internet needs https://.'))))
 
-const cfgOf = d => ({ provider: d.provider, providerOptions: d.baseUrl ? { [d.provider]: { baseUrl: d.baseUrl } } : {} })
+const cfgOf = d => ({ provider: d.provider, providerOptions: (d.baseUrl || d.headers) ? { [d.provider]: { ...(d.baseUrl ? { baseUrl: d.baseUrl } : {}), ...(d.headers ? { headers: d.headers } : {}) } } : {} })
 const envOf = (d, key) => (key ? { [HTTP_PROVIDERS[d.provider].apiKeyEnv]: key } : {})
 
 function mintHandle() {

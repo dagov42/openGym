@@ -4507,4 +4507,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Last {0}": "Last {0}",
   "Not logged yet": "Not logged yet",
   "Cardio goal": "Cardio goal",
+  "Extra headers (optional)": "Extra headers (optional)",
+  "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.": "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.",
 };
