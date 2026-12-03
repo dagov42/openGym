@@ -101,7 +101,7 @@ package; none of it is part of 1.4.11.
 
 | № | Фича | Спека | Upstream | Статус |
 |---|---|---|---|---|
-| 20a | Rest-pause: activation set как рабочий, bursts и progression | `2026-12-03-rest-pause-activation-design.md` | #1253 / #1252 | Спека готова |
+| 20a | Rest-pause: activation set как рабочий, bursts и progression | `2026-12-03-rest-pause-activation-design.md` | #1253 / #1252 | **Сделано** `38f894500` |
 | 20b | Сохранять prescribed-веса отдельных подходов | `2026-12-03-prescribed-set-weights-design.md` | #1679 / #1629 | **Сделано** `0fa5e2108` |
 | 20c | Завершать упражнение при удалении последнего открытого подхода | `2026-12-03-last-set-removal-design.md` | #1676 | **Сделано** `0fa5e2108` |
 | 20d | Leftovers: swapped-out упражнения и рутина сессии | `2026-12-03-leftovers-correctness-design.md` | #1675 / #1684 / #1648 | **Сделано** `0fa5e2108` |

@@ -20,6 +20,37 @@
 
 ---
 
+## 2026-12-03 — rest-pause: activation set as the work set
+
+### Причина
+
+Плановый rest-pause строился как разминочный подход плюс одна строка bursts. Активация не
+попадала в объём, записи и прогрессию, а сессия читалась против `sets`, поэтому всегда выглядела
+короткой и вес не рос.
+
+### Исправление
+
+- Активация и bursts теперь одна рабочая строка: `60×10+4+3+3`.
+- В плане задаются bursts 1–6, rest, total reps и «weight up at»; сумма растёт на одно повторение
+  за чистую сессию, на верхней границе вес поднимается и сумма начинается заново.
+- Три промаха подряд дают deload; per-side и старые `totalReps`-планы читаются совместимо.
+- Тёплые подходы, plan share/print, Coach payload и подписи обновлены; `sets` для rest-pause
+  больше не используется.
+- Сохранены локальные правки: пирамиды, prescribed-веса и текущий двойной прогресс.
+
+### Ссылки
+
+- Коммит: `38f894500`.
+- Upstream: #1253 / #1252.
+- Спека: `2026-12-03-rest-pause-activation-design.md`.
+
+### Проверка
+
+- `rest-pause.test.js`, history/progression/session-start/warm-up/unilateral/failure/plan-share
+  suites; полный frontend suite, build, 25 locales, source strings.
+
+---
+
 ## 2026-12-03 — superset: optional rest between exercises
 
 ### Причина
