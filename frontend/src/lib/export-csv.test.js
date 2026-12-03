@@ -147,6 +147,18 @@ describe('the workout CSV', () => {
   })
 })
 
+describe('lengthened partials in the CSV', () => {
+  it('writes the partial reps on the set row and reads them back', () => {
+    const S = state()
+    S.workouts[0].entries[0].sets[1].partial = 3
+    const csv = workoutsCSV(S)
+    const row = parseCSV(csv).find(r => r[WORKOUT_COLUMNS.indexOf('exercise_id')] === '0025' && r[WORKOUT_COLUMNS.indexOf('reps')] === '8')
+    expect(row[WORKOUT_COLUMNS.indexOf('partial_reps')]).toBe('3')
+    const back = parseWorkoutCSV(csv, { unit: 'kg' })
+    expect(back.workouts[0].entries[0].sets.find(x => x.r === 8)?.partial).toBe(3)
+  })
+})
+
 describe('the round trip: our export through our own importer', () => {
   const S = state()
   const parsed = parseWorkoutCSV(workoutsCSV(S), { unit: 'kg' })
@@ -239,10 +251,11 @@ describe('a note on one set (v1.4.5)', () => {
     ] }] }
     const rows = workoutRows(S)
     const col = name => WORKOUT_COLUMNS.indexOf(name)
-    expect(WORKOUT_COLUMNS.at(-4)).toBe('set_note')
-    expect(WORKOUT_COLUMNS.at(-3)).toBe('tempo')
-    expect(WORKOUT_COLUMNS.at(-2)).toBe('bands')
-    expect(WORKOUT_COLUMNS.at(-1)).toBe('set_color')
+    expect(WORKOUT_COLUMNS.at(-5)).toBe('set_note')
+    expect(WORKOUT_COLUMNS.at(-4)).toBe('tempo')
+    expect(WORKOUT_COLUMNS.at(-3)).toBe('bands')
+    expect(WORKOUT_COLUMNS.at(-2)).toBe('set_color')
+    expect(WORKOUT_COLUMNS.at(-1)).toBe('partial_reps')
     expect(rows.map(r => [r[col('note')], r[col('set_note')]])).toEqual([['all good', ''], ['', 'grip slipped']])
   })
 })

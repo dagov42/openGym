@@ -76,6 +76,8 @@ const COLUMNS = [
   // A set's own note and its colour tag (ours writes them: lib/set-notes.js, lib/set-tags.js).
   ['setNote', ['set note']],
   ['setColor', ['set color', 'set colour']],
+  // Lengthened partial reps (ours writes them, lib/history.js).
+  ['partial', ['partial reps', 'partial repetitions']],
 ]
 
 export function mapHeader(header) {

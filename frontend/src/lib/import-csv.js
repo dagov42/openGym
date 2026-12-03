@@ -483,6 +483,8 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
       : isCardio
         ? { min: mins || 0, speed: mins > 0 ? Math.round(km / (mins / 60) * (own ? 100 : 10)) / (own ? 100 : 10) : 0, ...inclineFrom({ incline: clampIncline(num(cell(r, 'incline'))) }), ...levelFrom({ level: clampLevel(num(cell(r, 'level'))) }), done: true, ...(warmup ? { phase: 'warmup' } : {}) }
         : { w, r: reps || 0, done: true, u: rowUnit, ...(warmup ? { phase: 'warmup' } : {}) }
+    const partialReps = own && !timed && !isCardio ? Math.max(0, Math.min(50, Math.round(liftNumber(cell(r, 'partial'))))) : 0
+    if (partialReps > 0) set.partial = partialReps
     const tempo = !timed && !isCardio ? normalizeTempo(cell(r, 'tempo')) : null
     if (tempo) set.tempo = tempo
     if (own && !timed && !isCardio && map.bands !== undefined && cell(r, 'bands')) {
