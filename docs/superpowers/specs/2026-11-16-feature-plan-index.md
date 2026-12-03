@@ -4,7 +4,9 @@ Status: index for the fork's planned work ([`FORK_ROADMAP.md`](../../../FORK_ROA
 fork-operations spec (test hygiene, `fork-status`, sync checklist) landed on 2026-11-17; the other
 implemented specs are marked below. The four challenge specs from 2026-11-25 are agreed and ready
 for an implementation plan. A candidate is not a promise: read its "Open questions" before
-starting, and get the same sign-off the agreed ones got.
+starting, and get the same sign-off the agreed ones got. The two upstream port echelons from
+2026-12-03 (orders 20–21) and the post-port bug verification spec (order 22) are agreed, not
+implemented.
 
 Written for the fork (`dagov42/openGym`) but shaped to be upstreamable: pure logic in
 `frontend/src/lib` with tests beside it, no new dependency, no telemetry, no server call unless the
@@ -52,6 +54,25 @@ improvements done while the larger one runs).
 | [`2026-11-25-challenge-quests-design.md`](2026-11-25-challenge-quests-design.md) | Five new quests from existing facts, refreshed copy, monthly themes | **Agreed** | 19b |
 | [`2026-11-25-challenge-bingo-design.md`](2026-11-25-challenge-bingo-design.md) | A bonus 3×3 bingo card after two completed quests | **Agreed** | 19c |
 | [`2026-11-25-challenge-return-design.md`](2026-11-25-challenge-return-design.md) | A softer three-goal month after a 14-day break | **Agreed** | 19d |
+| [`2026-12-03-rest-pause-activation-design.md`](2026-12-03-rest-pause-activation-design.md) | Rest-pause activation set as work set, bursts and progression | **Agreed 2026-12-03** | 20a |
+| [`2026-12-03-prescribed-set-weights-design.md`](2026-12-03-prescribed-set-weights-design.md) | Preserve prescribed per-set weights when editing a workout | **Agreed 2026-12-03** | 20b |
+| [`2026-12-03-last-set-removal-design.md`](2026-12-03-last-set-removal-design.md) | Finish the exercise when the last open set is removed | **Agreed 2026-12-03** | 20c |
+| [`2026-12-03-leftovers-correctness-design.md`](2026-12-03-leftovers-correctness-design.md) | Swapped-out leftovers and routine ownership of a leftovers session | **Agreed 2026-12-03** | 20d |
+| [`2026-12-03-dumbbell-progression-trends-design.md`](2026-12-03-dumbbell-progression-trends-design.md) | Dumbbell/kettlebell step and set-trend convention | **Agreed 2026-12-03** | 20e |
+| [`2026-12-03-hevy-import-fixes-design.md`](2026-12-03-hevy-import-fixes-design.md) | Hevy supersets, measurements, miles and validation | **Agreed 2026-12-03** | 20f |
+| [`2026-12-03-session-targets-screen-design.md`](2026-12-03-session-targets-screen-design.md) | Session targets screen for the next session | **Agreed 2026-12-03** | 20g |
+| [`2026-12-03-finish-update-routine-design.md`](2026-12-03-finish-update-routine-design.md) | Finish summary updates the routine from the workout | **Agreed 2026-12-03** | 20h |
+| [`2026-12-03-timed-holds-double-progression-design.md`](2026-12-03-timed-holds-double-progression-design.md) | "Add time, then weight" for timed holds | **Agreed 2026-12-03** | 20i |
+| [`2026-12-03-superset-transition-rest-design.md`](2026-12-03-superset-transition-rest-design.md) | Optional rest between exercises in a superset | **Agreed 2026-12-03** | 20j |
+| [`2026-12-03-rir-next-load-policy-design.md`](2026-12-03-rir-next-load-policy-design.md) | Optional RIR-based next-load policy with exercise outcomes | **Agreed 2026-12-03** | 21a |
+| [`2026-12-03-completion-programme-weeks-design.md`](2026-12-03-completion-programme-weeks-design.md) | Completion-based programme weeks | **Agreed 2026-12-03** | 21b |
+| [`2026-12-03-weigh-in-coach-names-design.md`](2026-12-03-weigh-in-coach-names-design.md) | Weigh-in source labels and Coach names in the app language | **Agreed 2026-12-03** | 21c |
+| [`2026-12-03-small-ux-data-design.md`](2026-12-03-small-ux-data-design.md) | Start picker activities, calendar icons, static stretches | **Agreed 2026-12-03** | 21d |
+| [`2026-12-03-machine-code-self-host-design.md`](2026-12-03-machine-code-self-host-design.md) | Machine QR/NFC links, mTLS, custom Coach headers | **Agreed 2026-12-03** | 21e |
+| [`2026-12-03-strava-health-recovery-design.md`](2026-12-03-strava-health-recovery-design.md) | Strava upload and Health recovery suggestions | **Agreed 2026-12-03** | 21f |
+| [`2026-12-03-weekly-checklist-one-routine-design.md`](2026-12-03-weekly-checklist-one-routine-design.md) | Weekly checklist and one routine per day | **Agreed 2026-12-03** | 21g |
+| [`2026-12-03-swap-archive-partials-design.md`](2026-12-03-swap-archive-partials-design.md) | Swap logged sets, archived routines, lengthened partials | **Agreed 2026-12-03** | 21h |
+| [`2026-12-03-post-port-bug-verification.md`](2026-12-03-post-port-bug-verification.md) | Verify six upstream bugs after the two port echelons | **Agreed 2026-12-03** | 22a-f |
 | [`2026-11-19-upstream-p1-specs.md`](2026-11-19-upstream-p1-specs.md) | Upstream P1 batch: fifteen reviewed ports with acceptance tests | **Planned** | 19 |
 
 ## Decisions already made (do not re-open without a reason)

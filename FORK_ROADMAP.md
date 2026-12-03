@@ -10,7 +10,8 @@ own order and version policy.
 
 Current release: **v1.4.11**, tagged `v1.4.11` and published as a GitHub release. Versions are
 aligned everywhere; Tests and Release check are green, and the Standard APK, checksums and GPG
-signature are attached. The unreleased challenge work below is next, not part of 1.4.11.
+signature are attached. The next work is the two upstream port echelons below, then the challenge
+package; none of it is part of 1.4.11.
 
 ## План фич
 
@@ -91,6 +92,57 @@ signature are attached. The unreleased challenge work below is next, not part of
   - [ ] **Этап 3. Возвращение.** После 14+ дней без тренировок первый месяц снова начинается с
         трёх мягких целей, медаль остаётся бронза/серебро/золото. Спека:
         `docs/superpowers/specs/2026-11-25-challenge-return-design.md`.
+
+### Первый эшелон: перенос upstream
+
+Спеки согласованы 2026-12-03, реализация ещё не начата. Один пункт — один scoped PR; пункты
+20d/20e/20f могут внутри идти отдельными PR (левая/правая часть одной проблемы), но спеку
+и тесты имеют общие.
+
+| № | Фича | Спека | Upstream | Статус |
+|---|---|---|---|---|
+| 20a | Rest-pause: activation set как рабочий, bursts и progression | `2026-12-03-rest-pause-activation-design.md` | #1253 / #1252 | Спека готова |
+| 20b | Сохранять prescribed-веса отдельных подходов | `2026-12-03-prescribed-set-weights-design.md` | #1679 / #1629 | Спека готова |
+| 20c | Завершать упражнение при удалении последнего открытого подхода | `2026-12-03-last-set-removal-design.md` | #1676 | Спека готова |
+| 20d | Leftovers: swapped-out упражнения и рутина сессии | `2026-12-03-leftovers-correctness-design.md` | #1675 / #1684 / #1648 | Спека готова |
+| 20e | Dumbbell/kettlebell: шаг и сравнение set trends | `2026-12-03-dumbbell-progression-trends-design.md` | #1683 / #1678 / #1659 / #1657 | Спека готова |
+| 20f | Hevy CSV: supersets, измерения, мили и валидация | `2026-12-03-hevy-import-fixes-design.md` | #1689 / #1666 / #1589 / #1665 | Спека готова |
+| 20g | Session targets: экран следующей сессии | `2026-12-03-session-targets-screen-design.md` | #1682 | Спека готова |
+| 20h | Finish summary: обновить рутину из тренировки | `2026-12-03-finish-update-routine-design.md` | #1408 | Спека готова |
+| 20i | Timed holds: add time, then weight | `2026-12-03-timed-holds-double-progression-design.md` | #1622 / #1621 | Спека готова |
+| 20j | Superset: отдых между упражнениями | `2026-12-03-superset-transition-rest-design.md` | #1656 | Спека готова |
+
+### Второй эшелон: перенос upstream
+
+Спеки согласованы 2026-12-03, реализация после первого эшелона. Пункты 21c–21h — небольшие
+пакеты; внутри каждого всё равно отдельные scoped PR.
+
+| № | Фича | Спека | Upstream | Статус |
+|---|---|---|---|---|
+| 21a | RIR-based next-load policy | `2026-12-03-rir-next-load-policy-design.md` | #1661 | Спека готова |
+| 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | Спека готова |
+| 21c | Данные и локализация: источник веса, Coach names | `2026-12-03-weigh-in-coach-names-design.md` | #1647 / #1578 | Спека готова |
+| 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | Спека готова |
+| 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | Спека готова |
+| 21f | Strava upload и Health recovery | `2026-12-03-strava-health-recovery-design.md` | #1517 / #1485 | Спека готова |
+| 21g | Weekly checklist и одна рутина в день | `2026-12-03-weekly-checklist-one-routine-design.md` | #1662 / #1670 | Спека готова |
+| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | Спека готова |
+
+### Проверка багов после первых двух эшелонов
+
+Проверять после реализации 20a–21h: часть может закрыться сама. Один баг — один issue/PR после
+воспроизведения.
+
+| № | Баг | Upstream | Что проверить |
+|---|---|---|---|
+| 22a | Android rest-over chime молчит при открытом приложении | #1651 | приложение на экране / в фоне / экран выключен |
+| 22b | Stats streak расходится с «How streaks work» | #1627 | тренировки, исключённые из прогрессии |
+| 22c | Повторный тик подхода запускает отдых раунда раньше | #1623 | суперсет, повторный тик, пауза |
+| 22d | Импортированные упражнения получают `upper legs` без мышц | #1618 | Hevy/Strong/CSV, незнакомое имя |
+| 22e | Настройки/план/упражнение сразу прокручиваются вниз | #1688 | язык, добавление упражнения, клавиатура |
+| 22f | Watch APK перезаписывает телефонную установку | #1687 | versionCode, отдельный package |
+
+Спека проверки: `2026-12-03-post-port-bug-verification.md`.
 
 ### Сделано по версиям
 
