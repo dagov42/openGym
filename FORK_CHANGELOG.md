@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-03 — finish summary: update the routine from the workout
+
+### Причина
+
+Замены, удаления, добавления и порядок жили только в завершённой сессии. Чтобы закрепить их в
+рутине, приходилось вручную повторять всё в редакторе.
+
+### Исправление
+
+- Finish summary показывает «Changed from your routine», если сессия отличается от плана.
+- Превью перечисляет замены, удаления, добавления и смену порядка; `Update routine` записывает
+  изменения в рутину, `Undo` возвращает её.
+- Обновление затрагивает только `routine.ex`; история, PR и объёмы не переписываются.
+- Добавлены helper `routine-update.js`, ключи локалей и тесты.
+
+### Ссылки
+
+- Коммит: `ca9d37fe1`.
+- Upstream: #1408.
+- Спека: `2026-12-03-finish-update-routine-design.md`.
+
+### Проверка
+
+- `routine-update.test.js`, `sheets.finish-update-routine.test.jsx`, session/routine suites;
+  полный frontend suite, build, 25 locales, source strings.
+
+---
+
 ## 2026-12-03 — rest-pause: activation set as the work set
 
 ### Причина
