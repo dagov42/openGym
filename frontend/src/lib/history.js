@@ -415,6 +415,22 @@ export function canPairSuperset(items, first, second, max = MAX_SUPERSET) {
   return true
 }
 
+
+// Session entries keep settings on target; routine entries keep them flat. Clear the
+// new gap when a member leaves its group so a later pair cannot resurrect it. Clone
+// targets: pair/unpair are pure and their input may still be used for Undo.
+function clearOrphanSupersetGap(entries) {
+  for (const e of entries) {
+    if (e.sg) continue
+    delete e.sgGap
+    if (e.target && Object.hasOwn(e.target, 'sgGap')) {
+      e.target = { ...e.target }
+      delete e.target.sgGap
+    }
+  }
+  return entries
+}
+
 // Purely pair two adjacent entries. Existing contiguous groups on either side are merged, so
 // pairing the end of one group with the start of another produces one display unit. A caller can
 // provide a group id (useful when restoring a known id); otherwise an existing id is preferred,
@@ -426,12 +442,11 @@ export function pairAdjacent(items, first, second, groupId) {
   }
   if (Math.abs(first - second) !== 1) throw new RangeError('Superset entries must be adjacent')
 
+  const next = clearOrphanSupersetGap(items.map(e => ({ ...e })))
   const left = Math.min(first, second)
   const right = Math.max(first, second)
-  const members = new Set([...contiguousSgGroup(items, left), ...contiguousSgGroup(items, right)])
+  const members = new Set([...contiguousSgGroup(next, left), ...contiguousSgGroup(next, right)])
   if (members.size > MAX_SUPERSET) throw new RangeError('Superset holds too many exercises')
-
-  const next = items.map(e => ({ ...e }))
   const group = groupId || next[left].sg || next[right].sg || freshSg(next, left, right)
   members.forEach(i => { next[i].sg = group })
   return next
@@ -460,7 +475,7 @@ export function unpairSuperset(items, idx) {
   })
   // Keep the remaining group's name/rest/circuit and clear the detached row's metadata.
   syncSupersetMeta(next)
-  return next
+  return clearOrphanSupersetGap(next)
 }
 
 /**
