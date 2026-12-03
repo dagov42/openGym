@@ -102,11 +102,11 @@ package; none of it is part of 1.4.11.
 | № | Фича | Спека | Upstream | Статус |
 |---|---|---|---|---|
 | 20a | Rest-pause: activation set как рабочий, bursts и progression | `2026-12-03-rest-pause-activation-design.md` | #1253 / #1252 | Спека готова |
-| 20b | Сохранять prescribed-веса отдельных подходов | `2026-12-03-prescribed-set-weights-design.md` | #1679 / #1629 | Спека готова |
-| 20c | Завершать упражнение при удалении последнего открытого подхода | `2026-12-03-last-set-removal-design.md` | #1676 | Спека готова |
-| 20d | Leftovers: swapped-out упражнения и рутина сессии | `2026-12-03-leftovers-correctness-design.md` | #1675 / #1684 / #1648 | Спека готова |
-| 20e | Dumbbell/kettlebell: шаг и сравнение set trends | `2026-12-03-dumbbell-progression-trends-design.md` | #1683 / #1678 / #1659 / #1657 | Спека готова |
-| 20f | Hevy CSV: supersets, измерения, мили и валидация | `2026-12-03-hevy-import-fixes-design.md` | #1689 / #1666 / #1589 / #1665 | Спека готова |
+| 20b | Сохранять prescribed-веса отдельных подходов | `2026-12-03-prescribed-set-weights-design.md` | #1679 / #1629 | **Сделано** `0fa5e2108` |
+| 20c | Завершать упражнение при удалении последнего открытого подхода | `2026-12-03-last-set-removal-design.md` | #1676 | **Сделано** `0fa5e2108` |
+| 20d | Leftovers: swapped-out упражнения и рутина сессии | `2026-12-03-leftovers-correctness-design.md` | #1675 / #1684 / #1648 | **Сделано** `0fa5e2108` |
+| 20e | Dumbbell/kettlebell: шаг и сравнение set trends | `2026-12-03-dumbbell-progression-trends-design.md` | #1683 / #1678 / #1659 / #1657 | **Сделано** `0fa5e2108` |
+| 20f | Hevy CSV: supersets, измерения, мили и валидация | `2026-12-03-hevy-import-fixes-design.md` | #1689 / #1666 / #1589 / #1665 | **Частично** `0fa5e2108`: supersets, измерения, мили; отчёт о битых строках остался |
 | 20g | Session targets: экран следующей сессии | `2026-12-03-session-targets-screen-design.md` | #1682 | Спека готова |
 | 20h | Finish summary: обновить рутину из тренировки | `2026-12-03-finish-update-routine-design.md` | #1408 | Спека готова |
 | 20i | Timed holds: add time, then weight | `2026-12-03-timed-holds-double-progression-design.md` | #1622 / #1621 | Спека готова |
