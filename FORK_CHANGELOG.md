@@ -51,6 +51,30 @@
 
 ---
 
+## 2026-12-03 — custom Coach headers on the phone
+
+### 21e. Custom headers
+
+- В мобильной настройке Coach у custom endpoint появилось поле **Extra headers**:
+  по одному `Name: value` на строку.
+- Заголовки валидируются теми же правилами, что в админке: до 8 штук, без
+  `Authorization`, `Content-Type`, `Host`, cookie и transport-заголовков.
+- Хранятся в device-файле Coach вместе с endpoint и отправляются при listing моделей и
+  запросах; пустое поле очищает ранее сохранённые заголовки.
+- mTLS и QR/NFC-часть 21e ещё остаются.
+
+### Ссылки
+
+- Коммит: `eca21ae40`.
+- Upstream: #1292.
+- Спека: `2026-12-03-machine-code-self-host-design.md`.
+
+### Проверка
+
+- `coach-headers.test.js`, Coach setup/local suites; полный frontend suite, build, 25 locales.
+
+---
+
 ## 2026-12-03 — weekly checklist and one-routine days
 
 ### 21g. Weekly checklist
