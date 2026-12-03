@@ -19,6 +19,7 @@ import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import { Button, Row, SelectRow, Switch } from '../components/ui.jsx'
 import { shareRoutineSheet } from '../components/RoutineShare.jsx'
+import { sessionTargetSheet } from '../components/SessionTargetSheet.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { RoutineFolderRow } from '../components/RoutineFolder.jsx'
 import { workoutControls } from '../lib/workout-controls.js'
@@ -672,6 +673,7 @@ export default function RoutineEdit() {
     {/* The routine's own actions (P4): one grouped list instead of three stacked buttons, and
         Delete on its own below it, a red row that says what it removes. */}
     <div className="sect-b re-acts">
+      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => sessionTargetSheet(r.id)}><Icon name="calendar" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Plan next session')}</span></span></button>
       <button type="button" className="lrow tap" onClick={() => {
         const copy = copyRoutine(r, t('Copy'))
         update(s => { s.routines.push(copy) })
