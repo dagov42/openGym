@@ -21,6 +21,13 @@ describe('unit labels follow the UI language', () => {
     expect(volumeParts(5000, 'kg')).toEqual({ value: '5', unit: 'т' })
   })
 
+  it('declines the Russian weigh-in challenge without the English preposition', () => {
+    _setLangState('ru', ru, null, null)
+    expect(challengeTitle({ id: 'weighins', n: 10 }, 'kg')).toBe('Взвешивайся 10 дней')
+    expect(challengeTitle({ id: 'weighins', n: 2 }, 'kg')).toBe('Взвешивайся 2 дня')
+    expect(challengeTitle({ id: 'weighins', n: 1 }, 'kg')).toBe('Взвешивайся 1 день')
+  })
+
   it('keeps the symbols in English', () => {
     expect(fmtUnit('kg')).toBe('kg')
     expect(unitText('t')).toBe('t')
