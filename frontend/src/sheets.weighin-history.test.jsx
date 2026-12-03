@@ -42,6 +42,14 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
 describe('weigh-ins sheet', () => {
+  it('says whether a weigh-in came from the health hub or an import', () => {
+    install({ bodyweight: [{ d: '2026-09-09', w: 80, t: 1, src: 'hc' }, { d: '2026-09-08', w: 80.2, t: 2, src: 'import' }] })
+    weighInsSheet()
+    const host = mountTopSheet()
+    expect(host.textContent).toContain('Health Connect')
+    expect(host.textContent).toContain('Import')
+  })
+
   it('lists every weigh-in under its week, newest first, with the week\'s average and change', () => {
     weighInsSheet()
     const host = mountTopSheet()

@@ -366,8 +366,13 @@ export function bwSheet(opts = {}) {
 // Either way the toast offers Undo (#756): the weigh-in comes back as it was, and the store
 // records it as added back (stampDeletions, or the reading stamped anew), so a device that synced
 // the removal keeps it too. `dayShown` false leaves the date out (it heads the day's group).
+// Where a weigh-in came from (#1647): shown beside its time, so a number from the health hub or
+// a file is not mistaken for one typed here. A manual reading has no `src` and no label.
+const WEIGH_IN_SRC = { hc: 'Health Connect', ah: 'Apple Health', health: 'Health', watch: 'Watch', import: 'Import' }
+const weighInSrc = src => WEIGH_IN_SRC[src] ? t(WEIGH_IN_SRC[src]) : ''
 function WeighInRow({ d, r, unit, confirm = false, dayShown = true }) {
   const time = readingTime(r)
+  const src = weighInSrc(r.src)
   const delEntry = () => {
     let undo = null
     update(s => { undo = removeWeighIn(s, d, r.id) })
@@ -377,17 +382,17 @@ function WeighInRow({ d, r, unit, confirm = false, dayShown = true }) {
       onAction: () => update(s => { restoreWeighIn(s, undo) }),
     })
   }
-  const when = [dayShown ? fmtDate(d, true) : '', time].filter(Boolean).join(' · ') || fmtDate(d, true)
+  const when = [dayShown ? fmtDate(d, true) : '', time, src].filter(Boolean).join(' · ') || fmtDate(d, true)
   // For a screen reader the day is always said (P4): a day's second weigh-in shows only its time,
   // and "Delete weigh-in, 06:30" would be the name of one button per day.
-  const whenSaid = [fmtDate(d, true), time].filter(Boolean).join(' · ')
+  const whenSaid = [fmtDate(d, true), time, src].filter(Boolean).join(' · ')
   const ask = () => confirmSheet({
     title: t('Delete weigh-in?'), message: `${[fmtDate(d, true), time].filter(Boolean).join(' · ')} · ${fmtNum(r.w)} ${unit}`,
     confirmText: t('Delete'), danger: true, onConfirm: delEntry,
   })
   return <div className={'row between bw-row' + (dayShown ? '' : ' bw-sub')} data-reading={r.id}>
     <button type="button" className="bw-when-btn small muted" onClick={() => bwSheet({ edit: { d, id: r.id } })} aria-label={t('Edit weigh-in') + ', ' + whenSaid}>
-      {when}{r.src && r.src !== 'import' && <Icon name="heart" className="bw-src" />}
+      {when}
     </button>
     <span className="row" style={{ gap: 12 }}><b>{fmtNum(r.w)} {unit}</b>
       <button className="iconbtn" data-tour="weighin-del" style={{ width: 32, height: 30, borderRadius: 8, fontSize: 'var(--fs-subhead)', color: 'var(--red)' }} onClick={confirm ? ask : delEntry} aria-label={t('Delete weigh-in') + ', ' + whenSaid}><Icon name="trash" /></button></span>
