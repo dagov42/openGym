@@ -125,8 +125,8 @@ package; none of it is part of 1.4.11.
 | 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Сделано** `899bb6688`, `09f0f77c3` |
 | 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | Спека готова |
 | 21f | Strava upload и Health recovery | `2026-12-03-strava-health-recovery-design.md` | #1517 / #1485 | Спека готова |
-| 21g | Weekly checklist и одна рутина в день | `2026-12-03-weekly-checklist-one-routine-design.md` | #1662 / #1670 | Спека готова |
-| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | **Частично** `f79a8c24b`: архив; swap и partials ещё нет |
+| 21g | Weekly checklist и одна рутина в день | `2026-12-03-weekly-checklist-one-routine-design.md` | #1662 / #1670 | **Частично** `93b8a0c6a`: one-of-them; weekly checklist ещё нет |
+| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | **Частично** `e05dad32b`, `93b8a0c6a`: архив и swap; partials ещё нет |
 
 ### Проверка багов после первых двух эшелонов
 

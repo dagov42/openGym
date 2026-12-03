@@ -20,6 +20,35 @@
 
 ---
 
+## 2026-12-03 — swap can move logged sets; one routine can make a day
+
+### 21h. Swap записанных подходов
+
+- Если у старого и нового упражнения одинаковый режим, при Swap предлагается перенести уже
+  записанные подходы в новое упражнение.
+- Перенос — relabel той же записи: подходы, группа, слот рутины и отдых остаются на месте.
+- Альтернатива «Keep … and add …» сохраняет старую запись и вставляет новую после неё.
+
+### 21g. Одна рутина закрывает день
+
+- В Plan → день появился третий режим **One of them**: любой один тренированный вариант
+  закрывает день, остальные остаются необязательными.
+- Режим хранится в существующем `S.weekApart` (`true`/`'one'`), без новой карты.
+
+### Ссылки
+
+- Коммит: `93b8a0c6a`.
+- Upstream: #1685, #1670.
+- Спеки: `2026-12-03-swap-archive-partials-design.md`,
+  `2026-12-03-weekly-checklist-one-routine-design.md`.
+
+### Проверка
+
+- `active-exercise-swap.test.js`, `sheets.swap.test.jsx`, `day-sessions.test.js`; полный
+  frontend suite, build, 25 locales.
+
+---
+
 ## 2026-12-03 — static stretches start as timed holds; routines can be archived
 
 ### 21d. Статические растяжки
