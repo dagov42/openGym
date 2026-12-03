@@ -18,6 +18,7 @@ import { recentRoutines } from '../lib/recent-routines.js'
 import { sessionLength, uiMinutes } from '../lib/session-length.js'
 import { Button, Row } from './ui.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
+import { sessionTargetSheet } from './SessionTargetSheet.jsx'
 
 const ui = () => useUI.getState()
 const S = () => useStore.getState().S
@@ -163,6 +164,7 @@ function Preview({ ids, close }) {
       : <div className="muted small" style={{ margin: '12px 0 16px' }}>{t('No exercises in it yet. You can add them once it runs.')}</div>}
     <Button variant="primary" icon="play" onClick={start}>{t('Start {0}', name)}</Button>
     <div style={{ height: 8 }} />
+    {built.routines.length === 1 && <><Button variant="ghost" icon="calendar" onClick={() => { close(); sessionTargetSheet(built.routines[0].id) }}>{t('Plan next session')}</Button><div style={{ height: 8 }} /></>}
     <Button variant="ghost" className="dim" icon="swap" onClick={other}>{t('Choose a different workout')}</Button>
   </>
 }
