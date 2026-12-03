@@ -107,7 +107,7 @@ package; none of it is part of 1.4.11.
 | 20d | Leftovers: swapped-out упражнения и рутина сессии | `2026-12-03-leftovers-correctness-design.md` | #1675 / #1684 / #1648 | **Сделано** `0fa5e2108` |
 | 20e | Dumbbell/kettlebell: шаг и сравнение set trends | `2026-12-03-dumbbell-progression-trends-design.md` | #1683 / #1678 / #1659 / #1657 | **Сделано** `0fa5e2108` |
 | 20f | Hevy CSV: supersets, измерения, мили и валидация | `2026-12-03-hevy-import-fixes-design.md` | #1689 / #1666 / #1589 / #1665 | **Частично** `0fa5e2108`: supersets, измерения, мили; отчёт о битых строках остался |
-| 20g | Session targets: экран следующей сессии | `2026-12-03-session-targets-screen-design.md` | #1682 | Спека готова |
+| 20g | Session targets: экран следующей сессии | `2026-12-03-session-targets-screen-design.md` | #1682 | **Сделано** `010b52d32` |
 | 20h | Finish summary: обновить рутину из тренировки | `2026-12-03-finish-update-routine-design.md` | #1408 | **Сделано** `ca9d37fe1` |
 | 20i | Timed holds: add time, then weight | `2026-12-03-timed-holds-double-progression-design.md` | #1622 / #1621 | **Сделано** `6c38a3b4b` |
 | 20j | Superset: отдых между упражнениями | `2026-12-03-superset-transition-rest-design.md` | #1656 | **Сделано** `d3b3db4bb` |
