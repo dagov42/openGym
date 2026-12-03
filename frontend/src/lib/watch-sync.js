@@ -324,6 +324,7 @@ function watchSet (s) {
     // Its bands by name (lib/bands.js), shown as text; a watch app that does not know it ignores it.
     ...(setBandsOf(s).length ? { band: bandText(setBandsOf(s)) } : {}),
     ...(num(s.m) > 0 ? { m: num(s.m) } : {}),
+    ...(num(s.partial) > 0 ? { partial: num(s.partial) } : {}),
   }
 }
 

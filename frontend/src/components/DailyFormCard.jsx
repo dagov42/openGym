@@ -8,7 +8,7 @@ import { t, tn } from '../lib/i18n.js'
 import { fmtNum, todayISO } from '../lib/format.js'
 import { MOBILE, nativePlatform } from '../lib/mobile.js'
 import { loadHealth, onHealthChange } from '../lib/health-sync.js'
-import { vitalsSummary } from '../lib/vitals.js'
+import { vitalsSummary, recoveryNoteOf } from '../lib/vitals.js'
 import { formDays, formScore, offerCheckin } from '../lib/daily-form.js'
 import { useStore } from '../store/useStore.js'
 import { Button } from './ui.jsx'
@@ -105,6 +105,7 @@ export default function DailyFormCard({ S }) {
   const shown = insights.filter(x => !x.flat).slice(0, 3)
   const flatOnes = insights.filter(x => x.flat)
   const progress = !insights.length ? insightProgress(S, { vitals, perf }) : null
+  const healthNote = recoveryNoteOf(vitals, today)
   const hm = m => { const hh = Math.floor(m / 60), mm = Math.round(m % 60); return mm ? t('{0} h {1} min', fmtNum(hh), fmtNum(mm)) : t('{0} h', fmtNum(hh)) }
   const usual = (u, f) => (u ? t('Usually {0}', f(u)) : null)
 
@@ -118,6 +119,11 @@ export default function DailyFormCard({ S }) {
         {vs.steps && <Vital label={vs.steps.d === today ? t('Steps today') : t('Steps')} value={fmtNum(vs.steps.v)} usual={usual(vs.steps.usual, v => fmtNum(v))} />}
       </div>
       <div className="small dim dfc-src">{platform === 'ios' ? t('From Apple Health, read-only, on this phone only.') : t('From Health Connect, read-only, on this phone only.')}</div>
+      {healthNote && <div className="small dfc-note" data-health-recovery>
+        {healthNote.kind === 'sleep' ? t('Short sleep ({0}). Keep it lighter today, or stop a set early.', hm(healthNote.minutes))
+          : healthNote.kind === 'rhr' ? t('Resting heart rate is {0} bpm above your usual. Go easier today.', fmtNum(healthNote.bpm - healthNote.usual))
+            : t('HRV is below your usual. A lighter session may feel better.')}
+      </div>}
     </>}
     {shown.length > 0 && <div className="dfc-ins" data-insights>
       {shown.map(x => { const w = insightWords(x, S); return <div className="dfc-in" key={x.factor + x.metric}>

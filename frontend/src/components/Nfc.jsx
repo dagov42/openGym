@@ -20,6 +20,7 @@ import { sessionHistory } from '../lib/backfill.js'
 import { startFlow, confirmSheet, exerciseDetailSheet } from '../sheets.jsx'
 import { Button, Section, Row } from './ui.jsx'
 import Icon from './Icon.jsx'
+import QrCanvas from './QrCanvas.jsx'
 
 const ui = () => useUI.getState()
 
@@ -43,7 +44,7 @@ const errorText = code => ({
 }[code] || t('That didn’t work. Hold your phone still on the sticker and try again.'))
 
 // The write step both sheets share: one button, then "hold it there", then done.
-export function WriteSticker({ url, close }) {
+export function WriteSticker({ url, close, qr = false }) {
   const [step, setStep] = useState('idle') // idle | waiting | done | error
   const [err, setErr] = useState('')
   const live = useRef(true)
@@ -70,6 +71,10 @@ export function WriteSticker({ url, close }) {
       ? <Button onClick={() => { cancelWrite(); setStep('idle') }}>{t('Cancel')}</Button>
       : <Button variant="primary" icon="nfc" style={{ marginTop: 10 }} disabled={step === 'waiting'} onClick={go}>{step === 'error' ? t('Try again') : t('Write sticker')}</Button>}
     <div className="small dim" style={{ marginTop: 10 }}>{t('Any blank NTAG sticker works. Writing replaces what was on it.')}</div>
+    {qr && <div style={{ marginTop: 14 }}>
+      <div className="small muted" style={{ marginBottom: 6 }}>{t('Or scan this QR code to open the same screen.')}</div>
+      <QrCanvas value={url} size={168} />
+    </div>}
   </>
 }
 
@@ -103,7 +108,7 @@ function ExerciseSticker({ ex, close }) {
   return <>
     <h3>{t('NFC sticker for this exercise')}</h3>
     <div className="small muted" style={{ marginBottom: 6 }}>{t('Stick it on the machine. Tap it during a workout to jump to {0}, or to add it.', exerciseNameText(ex))}</div>
-    <WriteSticker url={tagUrl({ kind: 'exercise', id: ex.id })} close={close} />
+    <WriteSticker qr url={tagUrl({ kind: 'exercise', id: ex.id })} close={close} />
   </>
 }
 export const nfcExerciseSheet = ex => ui().openSheet(close => <ExerciseSticker ex={ex} close={close} />)

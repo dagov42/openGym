@@ -6178,4 +6178,8 @@ export default {
   "Lengthened partials": "Lengthened partials",
   "Extra partial reps at the end of this set; they are not counted as full reps.": "Extra partial reps at the end of this set; they are not counted as full reps.",
   "Partial reps": "Partial reps",
+  "Short sleep ({0}). Keep it lighter today, or stop a set early.": "Short sleep ({0}). Keep it lighter today, or stop a set early.",
+  "Resting heart rate is {0} bpm above your usual. Go easier today.": "Resting heart rate is {0} bpm above your usual. Go easier today.",
+  "HRV is below your usual. A lighter session may feel better.": "HRV is below your usual. A lighter session may feel better.",
+  "Or scan this QR code to open the same screen.": "Or scan this QR code to open the same screen.",
 };

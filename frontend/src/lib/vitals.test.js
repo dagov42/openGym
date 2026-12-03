@@ -1,7 +1,7 @@
 // Vitals from the phone's health store (lib/vitals.js): sleep merged as time, never summed; a day
 // a read covered is rewritten, older ones kept; the card's summary against your own usual.
 import { describe, it, expect } from 'vitest'
-import { unionOf, minus, sleepByDay, mergeVitals, vitalsSummary, sleepHoursOn, VITALS_KEEP_DAYS } from './vitals.js'
+import { unionOf, minus, sleepByDay, mergeVitals, vitalsSummary, sleepHoursOn, VITALS_KEEP_DAYS, recoveryNoteOf } from './vitals.js'
 
 const at = (iso, h, m = 0) => new Date(`${iso}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`).getTime()
 
@@ -67,5 +67,17 @@ describe('the card’s summary', () => {
   })
   it('says nothing about a reading more than a week old', () => {
     expect(vitalsSummary({ days: { '2026-10-01': { steps: 9000 } } }, '2026-11-06').steps).toBeNull()
+  })
+})
+
+describe('one recovery suggestion from the vitals', () => {
+  const days = (kind, values) => ({ days: Object.fromEntries(values.map((v, i) => ['2026-11-' + String(i + 1).padStart(2, '0'), { [kind]: v }])) })
+  it('names short sleep, and says nothing without a reading', () => {
+    expect(recoveryNoteOf(days('sleepMin', [480, 480, 480, 480, 480, 480, 480, 300]), '2026-11-08')).toMatchObject({ kind: 'sleep', minutes: 300 })
+    expect(recoveryNoteOf({ days: {} }, '2026-11-08')).toBeNull()
+  })
+  it('names a resting rate well above the usual and a low HRV', () => {
+    expect(recoveryNoteOf(days('rhr', [60, 60, 60, 60, 60, 60, 60, 68]), '2026-11-08')).toMatchObject({ kind: 'rhr', bpm: 68, usual: 60 })
+    expect(recoveryNoteOf(days('hrv', [50, 50, 50, 50, 50, 50, 50, 35]), '2026-11-08')).toMatchObject({ kind: 'hrv' })
   })
 })

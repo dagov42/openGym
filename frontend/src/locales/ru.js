@@ -6165,4 +6165,8 @@ export default {
   "Lengthened partials": "Удлинённые частичные",
   "Extra partial reps at the end of this set; they are not counted as full reps.": "Дополнительные частичные повторения в конце подхода; они не считаются полными.",
   "Partial reps": "Частичные повторения",
+  "Short sleep ({0}). Keep it lighter today, or stop a set early.": "Короткий сон ({0}). Сегодня лучше заниматься легче или закончить подход раньше.",
+  "Resting heart rate is {0} bpm above your usual. Go easier today.": "Пульс покоя на {0} уд/мин выше обычного. Сегодня лучше снизить нагрузку.",
+  "HRV is below your usual. A lighter session may feel better.": "HRV ниже обычного. Лёгкая тренировка может ощущаться лучше.",
+  "Or scan this QR code to open the same screen.": "Или отсканируй этот QR-код, чтобы открыть тот же экран.",
 };

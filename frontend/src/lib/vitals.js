@@ -157,6 +157,20 @@ export function vitalsSummary(store, today = isoOf(new Date())) {
 }
 
 /** Hours slept the night before `iso` (it ends on that day), or null. */
+
+/**
+ * One optional recovery line from the Health vitals, or null. It is only a suggestion: the plan,
+ * the schedule and the streak are not touched. Short sleep (< 6 h), a resting rate 7 bpm above the
+ * person's usual, or an HRV more than 20% below usual. Explainable by the numbers it names.
+ */
+export function recoveryNoteOf(store, today = isoOf(new Date())) {
+  const vs = vitalsSummary(store, today)
+  if (vs.sleep && vs.sleep.v > 0 && vs.sleep.v < 360) return { kind: 'sleep', minutes: vs.sleep.v }
+  if (vs.rhr?.usual && vs.rhr.v >= vs.rhr.usual + 7) return { kind: 'rhr', bpm: vs.rhr.v, usual: vs.rhr.usual }
+  if (vs.hrv?.usual && vs.hrv.v > 0 && vs.hrv.v < vs.hrv.usual * 0.8) return { kind: 'hrv', v: vs.hrv.v, usual: vs.hrv.usual }
+  return null
+}
+
 export const sleepHoursOn = (store, iso) => {
   const m = Number(store?.days?.[iso]?.sleepMin)
   return m > 0 ? Math.round((m / 60) * 10) / 10 : null

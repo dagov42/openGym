@@ -563,7 +563,7 @@ function cleanSet(s) {
   const o = { done: !!s.done };
   if (isWarmupSet(s)) o.warmup = true;
   else if (s.failure === true) o.failure = true;
-  for (const k of ['w', 'r', 'sec', 'min', 'speed', 'rir', 'rpe']) if (num(s[k]) !== undefined) o[k] = s[k];
+  for (const k of ['w', 'r', 'sec', 'min', 'speed', 'rir', 'rpe', 'partial']) if (num(s[k]) !== undefined) o[k] = s[k];
   return o;
 }
 const entriesOf = w => list(w.entries).filter(en => en && typeof en === 'object');
