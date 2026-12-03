@@ -37,6 +37,8 @@ const COLUMNS = [
   ['rir', ['rir', 'reps in reserve']],
   ['distanceKm', ['distance km']],
   ['distanceM', ['distance meters', 'distance m', 'distance metres']],
+  // Hevy uses distance_miles when the account is set to imperial units.
+  ['distanceMi', ['distance miles', 'distance mi']],
   ['distance', ['distance']],
   ['distanceUnit', ['distance unit']],
   // gravl writes a treadmill's grade per set; "Incline (%)" normalises to the same name.

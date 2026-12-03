@@ -319,3 +319,27 @@ describe('AM/PM time parsing', () => {
     expect(parseWhen('2026-09-06 1:05:99 PM')).toBeNull()
   })
 })
+
+describe('Hevy occurrences and measurements', () => {
+  const head = 'title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe'
+  const row = (name, ss, i, w, r) =>
+    `"Push","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","${name}","${ss}","",${i},normal,${w},${r},,,`
+
+  it('keeps the same exercise in two supersets as two entries', () => {
+    const csv = [head, row('Bench Press (Barbell)', '1', 0, 80, 5), row('Bench Press (Barbell)', '2', 0, 70, 8)].join('\n')
+    const [w] = parseWorkoutCSV(csv, { unit: 'kg' }).workouts
+    expect(w.entries).toHaveLength(2)
+    expect(w.entries.map(e => e.sets[0].w)).toEqual([80, 70])
+  })
+
+  it('reads a Hevy body file and its measurements', () => {
+    const csv = [
+      '"date","weight_kg","fat_percent","waist_cm"',
+      '"2026-03-03","80.5","18.2","84"',
+    ].join('\n')
+    const parsed = parseBodyweight(csv, { unit: 'kg' })
+    expect(parsed.source).toBe('Hevy')
+    expect(parsed.bodyweight[0].w).toBe(80.5)
+    expect(parsed.measurements[0].values).toMatchObject({ bodyFat: 18.2, waist: 84 })
+  })
+})

@@ -370,7 +370,9 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
       ? num(cell(r, 'distanceKm'))
       : map.distanceM !== undefined && cell(r, 'distanceM')
         ? toKm(cell(r, 'distanceM'), 'm')
-        : toKm(cell(r, 'distance'), cell(r, 'distanceUnit'))
+        : map.distanceMi !== undefined && cell(r, 'distanceMi')
+          ? toKm(cell(r, 'distanceMi'), 'mi')
+          : toKm(cell(r, 'distance'), cell(r, 'distanceUnit'))
     if (!w && !reps && !mins && !km) { skipped++; continue }
     // Nobody lifts a negative weight or 2 t, nor does 1,000 reps in a set; a cell like that is
     // broken, and kept it would show as an infinite PR or a NaN chart. Skip the row, say so.
@@ -514,8 +516,13 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
         : toMinutes(cell(r, 'workoutDuration'))
       if (len > 0) day.end = (day.start ?? 18 * 3600000) + Math.round(len * 60000)
     }
-    if (!day.ex.has(id)) day.ex.set(id, [])
-    const list = day.ex.get(id)
+    const superset = cell(r, 'superset')
+    // Hevy can repeat an exercise in different supersets. Keep each superset's occurrence apart;
+    // the exercise id alone merged them into one entry and broke the pairing. Our own export
+    // keeps its historical grouping by id.
+    const entryKey = source === 'Hevy' && superset ? id + '|ss:' + superset : id
+    if (!day.ex.has(entryKey)) day.ex.set(entryKey, [])
+    const list = day.ex.get(entryKey)
     const prev = list[list.length - 1]
     const side = own ? cell(r, 'side').toUpperCase() : ''
     const setNo = cell(r, 'setNo')
@@ -546,14 +553,14 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
     // A note written against a set belongs to the exercise that day; the app keeps one per entry.
     if (setNoteRaw) notesSeen++
     if (setNote) {
-      const list = day.notes.get(id) || []
+      const list = day.notes.get(entryKey) || []
       if (!list.includes(setNote)) list.push(setNote)
-      day.notes.set(id, list)
+      day.notes.set(entryKey, list)
     }
-    const ss = cell(r, 'superset')
-    if (ss && !day.sg.has(id)) {
+    const ss = superset
+    if (ss && !day.sg.has(entryKey)) {
       if (!day.groups.has(ss)) day.groups.set(ss, importId('is', sessionKey + '|' + ss))
-      day.sg.set(id, day.groups.get(ss))
+      day.sg.set(entryKey, day.groups.get(ss))
     }
     sets++
   }
@@ -596,7 +603,8 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
   const dates = days.map(day => day.d)
   const workouts = days.map(day => {
     const d = day.d
-    const entries = [...day.ex.entries()].map(([id, ss]) => {
+    const entries = [...day.ex.entries()].map(([entryKey, ss]) => {
+      const id = entryKey.split('|ss:')[0]
       // Drops and sides are in the row's unit too. Per-side rows get their summary from the sides.
       const conv2 = ss.map(({ u, _no, _sides, ...s }) => {
         if (s.w === undefined && !s.sides) return s
@@ -609,8 +617,8 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
         return { ...s, w: c(s.w), ...drops(s.drops) }
       })
       const mx = Math.max(0, ...conv2.filter(s => !isWarmupRow(s)).map(s => s.w || 0))
-      const note = (day.notes.get(id) || []).join(' · ').slice(0, NOTE_MAX)
-      return { id, sets: conv2, topW: mx || null, ...(day.sg.has(id) ? { sg: day.sg.get(id) } : {}), ...(note ? { note } : {}) }
+      const note = (day.notes.get(entryKey) || []).join(' · ').slice(0, NOTE_MAX)
+      return { id, sets: conv2, topW: mx || null, ...(day.sg.has(entryKey) ? { sg: day.sg.get(entryKey) } : {}), ...(note ? { note } : {}) }
     })
     // A superset is exercises next to each other; one left without a neighbour sharing its
     // tag is not a superset (the same rule history.js's cleanupSg applies).
@@ -720,11 +728,17 @@ export function parseBodyweight(text, { unit = 'kg' } = {}) {
       }
       return finishBodyweight(out, unit, source)
     }
-    // a weight-only CSV: whichever weight column it has
+    // A wide body CSV: whichever weight column it has, plus any recognised measurements.
     const wCol = map.weightKg ?? map.weightLb ?? map.weight
     const dCol = map.date ?? map.startTime
     if (wCol === undefined || dCol === undefined) return { error: 'unrecognised' }
-    measurements = bodyCsvMeasurements(rows)
+    const head = rows[0].map(h => String(h ?? '').trim())
+    // Hevy quotes every header cell and starts with this exact trio; openGym's writer leaves
+    // these names unquoted. The rest of the length columns vary by what the account measured.
+    const first = s.replace(/^\uFEFF/, '').split(/[\r\n]/, 1)[0]
+    const hevy = /^"date","weight_(kg|lbs)","fat_percent"/i.test(first)
+    if (hevy) source = 'Hevy'
+    measurements = bodyCsvMeasurements(rows, head, hevy)
     if (map.weightKg !== undefined) fileUnit = 'kg'
     else if (map.weightLb !== undefined) fileUnit = 'lb'
     for (let i = 1; i < rows.length; i++) {
@@ -738,15 +752,25 @@ export function parseBodyweight(text, { unit = 'kg' } = {}) {
   return finishBodyweight(out, unit, source, fileUnit, measurements, activities)
 }
 
-// Our own body CSV (lib/export-csv.js bodyCSV) carries the measurements too (#718): a column per
-// built-in field (`waist_cm`) and per custom field ("Muscle ratio (%)", lib/measurements.js). Only
-// a file with our header is read this way, so another app's Notes column never turns into a
-// measurement. Values stay in their column's unit here; mergeImport files them.
-function bodyCsvMeasurements(rows) {
-  const head = rows[0].map(h => String(h ?? '').trim())
-  if (head[0]?.toLowerCase() !== 'date' || !/^weight_(kg|lb)$/.test(head[1] || '')) return []
-  const builtin = new Map(MEASUREMENT_FIELDS.map(f => [builtinCsvColumn(f), f.key]))
-  const cols = head.slice(2).map((h, i) => builtin.has(h) ? { i: i + 2, key: builtin.get(h) } : { i: i + 2, ...parseCustomCsvColumn(h) })
+// The openGym and Hevy body CSVs have a column per measurement. Built-in lengths use cm in state.
+// Custom values keep their column's unit here; mergeImport converts them when storing them.
+const HEVY_LENGTH_FIELDS = {
+  neck: 'neck', shoulder: 'shoulders', chest: 'chest', left_bicep: 'upperArmLeft', right_bicep: 'upperArmRight',
+  left_forearm: 'forearmLeft', right_forearm: 'forearmRight', abdomen: 'abdomen', waist: 'waist', hips: 'hips',
+  left_thigh: 'thighLeft', right_thigh: 'thighRight', left_calf: 'calfLeft', right_calf: 'calfRight',
+}
+
+function bodyCsvMeasurements(rows, head, hevy) {
+  if (!hevy && (head[0]?.toLowerCase() !== 'date' || !/^weight_(kg|lb)$/.test(head[1] || ''))) return []
+  const builtin = new Map(MEASUREMENT_FIELDS.map(f => [builtinCsvColumn(f), { key: f.key }]))
+  if (hevy) {
+    builtin.set('fat_percent', { key: 'bodyFat' })
+    for (const [site, key] of Object.entries(HEVY_LENGTH_FIELDS)) {
+      builtin.set(`${site}_cm`, { key })
+      builtin.set(`${site}_in`, { key, unit: 'in' })
+    }
+  }
+  const cols = head.slice(2).map((h, i) => ({ i: i + 2, ...(builtin.get(h) || parseCustomCsvColumn(h)) }))
     .filter(c => c.key || c.name)
   const days = []
   for (const r of rows.slice(1)) {
