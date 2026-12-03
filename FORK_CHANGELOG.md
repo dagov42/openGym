@@ -49,6 +49,29 @@
 - `unit-labels.test.js`, challenge/wrapped/distance/cardio suites; полный frontend suite,
   build, 25 locales.
 
+
+---
+
+## 2026-12-03 — lengthened partial reps
+
+### 21h. Partials
+
+- У рабочего подхода в меню появился пункт **Lengthened partials**.
+- Можно указать число частичных повторений; ноль убирает поле, старые подходы не меняются.
+- В истории подход читается как `60×10 + 3 partial reps`; полные повторения и рекорды
+  считаются по `r`, частичные в них не попадают.
+- Русский: «60×10 + 3 частичных повторения».
+- Перенос в CSV/watch/Coach пока не добавлен; это остаток 21h.
+
+### Ссылки
+
+- Коммит: `bff9ddb1a`.
+- Upstream: #866.
+
+### Проверка
+
+- `history.test.js`, `Workout.test.jsx`; полный frontend suite, build, 25 locales.
+
 ---
 
 ## 2026-12-03 — custom Coach headers on the phone
