@@ -120,7 +120,7 @@ package; none of it is part of 1.4.11.
 | № | Фича | Спека | Upstream | Статус |
 |---|---|---|---|---|
 | 21a | RIR-based next-load policy | `2026-12-03-rir-next-load-policy-design.md` | #1661 | **Сделано** `98c5ce60c`, `9a829a08f`, `5dc3d15b2` |
-| 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | **Частично** `a005a64b3`: режим, переключатель и базовые тесты; rest-дни и каскад недель ещё нет |
+| 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | **Частично** `a005a64b3`, `6a07ae34d`: режим, переключатель и rest-дни; каскада недель ещё нет |
 | 21c | Данные и локализация: источник веса, Coach names | `2026-12-03-weigh-in-coach-names-design.md` | #1647 / #1578 | **Сделано** `9144d5438`, `a27466b96` |
 | 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Сделано** `899bb6688`, `09f0f77c3` |
 | 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | **Частично** `eca21ae40`: custom headers на телефоне; mTLS и QR/NFC-доводка ещё нет |
