@@ -50,6 +50,39 @@
   build, 25 locales.
 
 
+
+---
+
+## 2026-12-03 — watch/Coach partials, Health recovery note, QR for stickers
+
+### 21h. Partials everywhere
+
+- Частичные повторения теперь попадают в snapshot часов (`partial`) и в payload Coach.
+- CSV уже хранил их; UI и история тоже.
+
+### 21f. Health recovery
+
+- Daily form показывает одну объяснимую подсказку из Health-данных:
+  короткий сон, пульс покоя выше обычного или HRV ниже обычного.
+- Это только текст: план, расписание и streak не меняются; данные остаются на телефоне.
+- Strava upload остаётся как был.
+
+### 21e. QR для стикера упражнения
+
+- Экран NFC-стикера упражнения показывает QR-код той же ссылки.
+- Его можно распечатать или показать; сканирование открывает упражнение так же, как NFC.
+- mTLS пока остаётся нативной задачей.
+
+### Ссылки
+
+- Коммит: `ecad9a1c8`.
+- Upstream: #866, #1485, #1523.
+
+### Проверка
+
+- `vitals.test.js`, `Nfc.test.jsx`, `watch-sync.test.js`, Coach payload tests;
+  полный frontend suite, API suite, build, 25 locales.
+
 ---
 
 ## 2026-12-03 — lengthened partial reps

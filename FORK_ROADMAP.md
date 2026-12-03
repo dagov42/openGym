@@ -123,10 +123,10 @@ package; none of it is part of 1.4.11.
 | 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | **Частично** `a005a64b3`, `6a07ae34d`: режим, переключатель и rest-дни; каскада недель ещё нет |
 | 21c | Данные и локализация: источник веса, Coach names | `2026-12-03-weigh-in-coach-names-design.md` | #1647 / #1578 | **Сделано** `9144d5438`, `a27466b96` |
 | 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Сделано** `899bb6688`, `09f0f77c3` |
-| 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | **Частично** `eca21ae40`: custom headers на телефоне; mTLS и QR/NFC-доводка ещё нет |
-| 21f | Strava upload и Health recovery | `2026-12-03-strava-health-recovery-design.md` | #1517 / #1485 | Спека готова |
+| 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | **Частично** `eca21ae40`, `ecad9a1c8`: custom headers, QR для стикера; mTLS ещё нет |
+| 21f | Strava upload и Health recovery | `2026-12-03-strava-health-recovery-design.md` | #1517 / #1485 | **Сделано** `ecad9a1c8`: Strava уже был, Health-подсказка добавлена |
 | 21g | Weekly checklist и одна рутина в день | `2026-12-03-weekly-checklist-one-routine-design.md` | #1662 / #1670 | **Сделано** `93b8a0c6a`, `f2b23dd29` |
-| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | **Частично** `e05dad32b`, `93b8a0c6a`, `bff9ddb1a`, `631cad9d6`: архив, swap, partials и CSV; watch/Coach ещё нет |
+| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | **Сделано** `e05dad32b`, `93b8a0c6a`, `bff9ddb1a`, `631cad9d6`, `ecad9a1c8`: архив, swap, partials, CSV, watch и Coach |
 
 ### Проверка багов после первых двух эшелонов
 
