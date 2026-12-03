@@ -6159,4 +6159,9 @@ export default {
   "Cardio goal": "Cardio goal",
   "Extra headers (optional)": "Extra headers (optional)",
   "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.": "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.",
+  "{0} partial rep": "{0} partial rep",
+  "{0} partial reps": { one: "{0} dalinis pakartojimas", few: "{0} daliniai pakartojimai", many: "{0} dalinių pakartojimų", other: "{0} dalinio pakartojimo" },
+  "Lengthened partials": "Lengthened partials",
+  "Extra partial reps at the end of this set; they are not counted as full reps.": "Extra partial reps at the end of this set; they are not counted as full reps.",
+  "Partial reps": "Partial reps",
 };

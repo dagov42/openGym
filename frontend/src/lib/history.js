@@ -28,7 +28,7 @@ const workRowsForMode = (entry = {}, mode = 'reps') => {
 // React. i18n.js is the Vite half — import.meta.glob over the locale packs, useSyncExternalStore
 // for the hook — and it re-exports this very `t` from core, so nothing changes here except what
 // gets dragged along behind it.
-import { t } from './i18n-core.js'
+import { t, tn } from './i18n-core.js'
 import { isoRun, ltrRun } from './bidi.js'
 import { gymSplitView } from './gym-split.js'
 import { queueNext, pinState, queueLiveOn } from './queue.js'
@@ -244,7 +244,10 @@ function setLabelText(id, s, cfg, speedUnit) {
   }
   // Bodyweight reads as what you did — "12", or "+10 × 12" once there is a belt involved —
   // rather than "0×12", which says a set was performed with no weight and means nothing.
-  return oneSide(s) + fail + effortTail(s)
+  // Lengthened partials (#866) are shown beside the full reps and never counted as reps in a
+  // record: the set's `r` stays the full reps, `partial` is only the extra qualifier.
+  const partialTail = Number(s.partial) > 0 ? ' + ' + tn('{0} partial rep', '{0} partial reps', Number(s.partial)) : ''
+  return oneSide(s) + fail + effortTail(s) + partialTail
 }
 // Default config for a freshly added exercise. A catalogue hold starts timed; `modeOf` itself is
 // left alone, so an entry saved without a mode (a plank logged as reps) still reads as it did.

@@ -58,6 +58,8 @@ describe('fmtSec', () => {
 
 describe('setLabel', () => {
   it('describes each mode in its own terms', () => {
+    expect(setLabel(LIFT, { w: 60, r: 10, partial: 3 })).toBe('60×10 + 3 partial reps')
+    expect(setLabel(LIFT, { w: 60, r: 10, partial: 1 })).toBe('60×10 + 1 partial rep')
     expect(setLabel(LIFT, { w: 60, r: 10 })).toBe('60×10')
     expect(setLabel(CARDIO, { min: 20, speed: 9 })).toBe('20 min @ 9 km/h')
     expect(setLabel(LIFT, { sec: 45, w: 0 }, { mode: 'time' })).toBe('0:45')

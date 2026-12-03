@@ -4455,6 +4455,21 @@ function SetNote({ entryIdx, setIdx, title, close }) {
   </>
 }
 
+
+// Lengthened partials (#866): the extra partial reps at the end of one set, kept beside the full
+// reps. Optional and zero by default, so an existing workout reads exactly as before.
+function PartialsSheet({ value, onDone, close }) {
+  const [n, setN] = useState(value || 0)
+  return <>
+    <h3>{t('Lengthened partials')}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('Extra partial reps at the end of this set; they are not counted as full reps.')}</div>
+    <Stepper label={t('Partial reps')} value={n} min={0} max={50} step={1} decimal={false} onChange={setN} />
+    <div style={{ height: 12 }} />
+    <Button variant="primary" onClick={() => { close(); onDone(n) }}>{t('Save')}</Button>
+  </>
+}
+export const partialsSheet = (value, onDone) => useUI.getState().openSheet(close => <PartialsSheet value={value} onDone={onDone} close={close} />)
+
 export const setNoteSheet = (entryIdx, setIdx, title) =>
   ui().openSheet(close => <SetNote entryIdx={entryIdx} setIdx={setIdx} title={title} close={close} />)
 

@@ -6160,4 +6160,9 @@ export default {
   "Cardio goal": "Цель по кардио",
   "Extra headers (optional)": "Доп. заголовки (необязательно)",
   "One Name: value per line, sent with every request to this endpoint. Never Authorization or Content-Type.": "По одному «Имя: значение» на строку, с каждым запросом к этому адресу. Authorization и Content-Type запрещены.",
+  "{0} partial rep": "{0} частичное повторение",
+  "{0} partial reps": { one: "{0} частичное повторение", few: "{0} частичных повторения", many: "{0} частичных повторений", other: "{0} частичных повторения" },
+  "Lengthened partials": "Удлинённые частичные",
+  "Extra partial reps at the end of this set; they are not counted as full reps.": "Дополнительные частичные повторения в конце подхода; они не считаются полными.",
+  "Partial reps": "Частичные повторения",
 };
