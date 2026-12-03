@@ -51,6 +51,33 @@
 
 ---
 
+## 2026-12-03 — weekly checklist and one-routine days
+
+### 21g. Weekly checklist
+
+- На Stats появился компактный чек-лист текущей недели.
+- Строки строятся из уже существующих данных: cardio-цели и включённые check-in reminders.
+- «Готово» вычисляется по недельному итогу cardio и дате последней записи; новое состояние
+  не хранится.
+- Строка cardio открывает редактор цели, check-in — экран взвешиваний.
+
+### 21g. Одна рутина в день
+
+- В Plan → день появился режим **One of them**.
+- Любая одна тренированная рутина закрывает день; остальные остаются необязательными.
+
+### Ссылки
+
+- Коммит: `f2b23dd29`, `93b8a0c6a`.
+- Upstream: #1662, #1670.
+- Спека: `2026-12-03-weekly-checklist-one-routine-design.md`.
+
+### Проверка
+
+- `WeeklyChecklist.test.jsx`, `day-sessions.test.js`; полный frontend suite, build, 25 locales.
+
+---
+
 ## 2026-12-03 — swap can move logged sets; one routine can make a day
 
 ### 21h. Swap записанных подходов
