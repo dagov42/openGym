@@ -6125,4 +6125,7 @@ export default {
   "No loadable next weight was found. Keep the target.": "Подходящий следующий вес не найден. Оставьте цель.",
   "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.": "Последний подход: {0} повт. при RIR {1}. {2} {3} на {4} повт. при RIR {5}.",
   "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.": "Последний подход: {0} повт. при RIR {1}. Оставьте {2} {3} на {4} повт. при RIR {5}.",
+  "Advance when the week is done": "Переходить после завершения недели",
+  "On: all sessions closed, any weekday": "Вкл.: все сессии закрыты, в любой день",
+  "Off: the calendar week": "Выкл.: календарная неделя",
 };

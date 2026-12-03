@@ -189,6 +189,30 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d
 const isISO = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 
 /**
+ * The required sessions of a programme week, with repeats kept: two days of the same routine are
+ * two sessions to close. Rest slots are not sessions.
+ */
+function weekSessions(p) {
+  return p.sequence
+    ? p.sequence.filter(id => id !== REST)
+    : [0, 1, 2, 3, 4, 5, 6].flatMap(d => (p.days?.[d] || []))
+}
+
+/** Whether every required session of the calendar week starting `from` is closed by `today`. */
+function weekComplete(S, p, from, today) {
+  const need = weekSessions(p)
+  if (!need.length) return false
+  const workouts = (S.workouts || []).filter(w => String(w.d || '') >= from && String(w.d || '') <= today)
+  const done = new Map()
+  for (const w of workouts) {
+    for (const id of [].concat(w.routineIds || [], w.routineId || [])) done.set(id, (done.get(id) || 0) + 1)
+  }
+  const remaining = new Map()
+  for (const id of need) remaining.set(id, (remaining.get(id) || 0) + 1)
+  return [...remaining].every(([id, n]) => (done.get(id) || 0) >= n)
+}
+
+/**
  * Where the running programme stands on `today`: `{ programme, run, week (1-based), weeks, paused,
  * done, current (the Week, or null once done) }`. Null with no programme running, or one whose
  * definition is gone (removed on another device: the schedule it wrote just stays).
@@ -201,8 +225,16 @@ export function programmeStatus(S, today = todayISO()) {
   const ws = weekStartOf(S)
   const at = isISO(run.pausedOn) && run.pausedOn < today ? run.pausedOn : today
   const held = isISO(run.pausedOn) ? 0 : heldWeeksBetween(S, run.startedOn, at, ws)
-  const week = Math.max(1, weeksBetween(run.startedOn, at, ws) + 1 - held)
+  const calendarWeek = Math.max(1, weeksBetween(run.startedOn, at, ws) + 1 - held)
   const weeks = p.weeks.length
+  // Sessions mode moves one week on when the current calendar week's sessions are all closed.
+  // It never chains more than one step: a future week has no sessions to judge yet, and a user
+  // who trained ahead should see that week next, not skip it. Pausing holds the week where it is.
+  let week = calendarWeek
+  if (run.advance === 'sessions' && !isISO(run.pausedOn) && calendarWeek <= weeks) {
+    const from = weekKey(at, ws)
+    if (weekComplete(S, p, from, at)) week = calendarWeek + 1
+  }
   const done = week > weeks
   return {
     programme: p, run, week: Math.min(week, weeks), weeks, done,
@@ -248,13 +280,13 @@ function applySchedule(s, p, today, now) {
  * its plan put back, so `saved` always holds the plan you had before any programme. Returns false
  * when there is no such programme.
  */
-export function startProgramme(s, id, today = todayISO(), now = Date.now(), { cycle = 1, bump = 0 } = {}) {
+export function startProgramme(s, id, today = todayISO(), now = Date.now(), { cycle = 1, bump = 0, advance = null } = {}) {
   const p = programmeById(s, id)
   if (!p) return false
   if (s.programme) endProgramme(s, today)
   const saved = snapshot(s)
   applySchedule(s, p, today, now)
-  s.programme = { id, startedOn: today, cycle, bump, saved }
+  s.programme = { id, startedOn: today, cycle, bump, saved, ...(advance === 'sessions' ? { advance } : {}) }
   return true
 }
 

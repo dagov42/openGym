@@ -85,6 +85,15 @@ function RunningCard({ S, nav }) {
     </div>
     {!st.done && <div className="prog-bar" aria-hidden="true"><span style={{ width: `${(st.week / st.weeks) * 100}%` }} /></div>}
     {!st.done && st.current && <div className="small dim" style={{ marginTop: 6 }}>{weekSummary(st.current, S)}</div>}
+    {!st.done && <button type="button" className="lrow tap" style={{ marginTop: 8, paddingInline: 0 }} onClick={() => update(s => {
+      if (!s.programme) return
+      s.programme = { ...s.programme, advance: s.programme.advance === 'sessions' ? 'calendar' : 'sessions' }
+    })}>
+      <Icon name="calendar" className="re-act-i" />
+      <span className="lrow-m"><span className="lrow-t">{t('Advance when the week is done')}</span>
+        <span className="lrow-s">{st.run.advance === 'sessions' ? t('On: all sessions closed, any weekday') : t('Off: the calendar week')}</span></span>
+      <span className="tag">{st.run.advance === 'sessions' ? t('On') : t('Off')}</span>
+    </button>}
     {st.done ? <>
       <div className="small" style={{ margin: '8px 0' }}>{t('“{0}” is done. Nicely lifted. What next?', p.name || t('Programme'))}</div>
       <div className="prog-actions">

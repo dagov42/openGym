@@ -117,6 +117,36 @@ describe('running a programme', () => {
     expect(s.programme).toBeNull()
   })
 
+  it('advances a sessions-mode week when every scheduled session is closed', () => {
+    const s = state()
+    saveProgramme(s, block())
+    startProgramme(s, 'P', '2026-10-19', undefined, { advance: 'sessions' })
+    expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 1, done: false })
+    s.workouts.push(logged('2026-10-20', BENCH, 60, 5, 'A'))
+    expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 1, done: false })
+    s.workouts.push(logged('2026-10-21', SQUAT, 80, 5, 'B'))
+    expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 2, done: false })
+  })
+
+  it('keeps calendar mode on the calendar even after every session is closed', () => {
+    const s = state()
+    saveProgramme(s, block())
+    startProgramme(s, 'P', '2026-10-19')
+    s.workouts.push(logged('2026-10-20', BENCH, 60, 5, 'A'), logged('2026-10-21', SQUAT, 80, 5, 'B'))
+    expect(programmeStatus(s, '2026-10-21').week).toBe(1)
+  })
+
+  it('does not advance a paused sessions-mode programme, and finishes its last week', () => {
+    const s = state()
+    saveProgramme(s, block({ weeks: [{}] }))
+    startProgramme(s, 'P', '2026-10-19', undefined, { advance: 'sessions' })
+    pauseProgramme(s, '2026-10-20')
+    s.workouts.push(logged('2026-10-20', BENCH, 60, 5, 'A'), logged('2026-10-21', SQUAT, 80, 5, 'B'))
+    expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 1, paused: true, done: false })
+    resumeProgramme(s, '2026-10-21')
+    expect(programmeStatus(s, '2026-10-21')).toMatchObject({ done: true, current: null })
+  })
+
   it('runs a loop programme as a loop of its own and gives your loop back', () => {
     const s = state({ week: {}, rotation: { id: 'mine', sequence: ['C'], label: '' }, scheduleMode: 'rotation' })
     s.queue = { ids: ['C'], since: 1, startsOn: '2026-10-01', label: '', rotationId: 'mine' }

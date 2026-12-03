@@ -6093,4 +6093,7 @@ export default {
   "No loadable next weight was found. Keep the target.": "No loadable next weight was found. Keep the target.",
   "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.": "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.",
   "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.": "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.",
+  "Advance when the week is done": "Advance when the week is done",
+  "On: all sessions closed, any weekday": "On: all sessions closed, any weekday",
+  "Off: the calendar week": "Off: the calendar week",
 };
