@@ -2428,6 +2428,8 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
         <Stepper label={t('Seconds up to')} value={c.sec ?? normalizeSecRange(c.sec, c.secMin, inc).sec} step={inc > 0 ? inc : DEFAULT_SEC_INCREMENT} decimal={false}
           onChange={v => setC(x => ({ ...x, sec: v }))} />
       </>}
+      {mode === 'reps' && active === 'rir' && <Stepper label={t('RIR target')} value={c.rirTarget ?? 2} step={1} min={0} max={5} decimal={false}
+        onChange={v => setC(x => ({ ...x, rirTarget: v }))} />}
       {/* Where triple progression stops adding sets; the Sets above are where it starts. */}
       {active === 'triple' && <Stepper label={t('Sets up to')} value={c.setsMax ?? setsMaxOf(c)} step={1} decimal={false}
         onChange={v => setC(x => ({ ...x, setsMax: v }))} />}
@@ -2652,6 +2654,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
     if (mode === 'reps' && activePolicy === 'density') {
       const restMin = Math.max(15, Math.min(600, Math.round(Number(c.restMin)) || DENSITY_FLOOR))
       if (restMin !== DENSITY_FLOOR) prog.restMin = restMin
+    }
+    // RIR policy: the target reps in reserve, omitted at its default of 2.
+    if (mode === 'reps' && activePolicy === 'rir') {
+      const rirTarget = Math.max(0, Math.min(5, Math.round(Number(c.rirTarget ?? 2))))
+      if (rirTarget !== 2) prog.rirTarget = rirTarget
     }
     // Written only when it differs from what the dataset already says, so a barbell config
     // stays exactly the shape it was before these flags existed.

@@ -6085,4 +6085,13 @@ export default {
   "Target removed": "Target removed",
   "Or log something else": "Or log something else",
   "Run, ride, match or a walk": "Run, ride, match or a walk",
+  "RIR-based load": "RIR-based load",
+  "Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.": "Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.",
+  "RIR target": "RIR target",
+  "Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.": "Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.",
+  "No RIR was logged. Keep the load and note your reps in reserve next time.": "No RIR was logged. Keep the load and note your reps in reserve next time.",
+  "The last set had no completed reps to read. Keep the target.": "The last set had no completed reps to read. Keep the target.",
+  "No loadable next weight was found. Keep the target.": "No loadable next weight was found. Keep the target.",
+  "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.": "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.",
+  "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.": "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.",
 };

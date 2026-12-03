@@ -6116,4 +6116,13 @@ export default {
   "Target removed": "Цель удалена",
   "Or log something else": "Или запишите другое",
   "Run, ride, match or a walk": "Бег, велосипед, матч или прогулка",
+  "RIR-based load": "Нагрузка по RIR",
+  "Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.": "Использует записанные повторы и запас повторов, чтобы подобрать вес с целевым RIR.",
+  "RIR target": "Целевой RIR",
+  "Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.": "Упражнение остановлено из-за боли. Автоматические рекомендации веса приостановлены.",
+  "No RIR was logged. Keep the load and note your reps in reserve next time.": "RIR не записан. Оставьте вес и в следующий раз отметьте запас повторов.",
+  "The last set had no completed reps to read. Keep the target.": "В последнем подходе нет выполненных повторов. Оставьте цель.",
+  "No loadable next weight was found. Keep the target.": "Подходящий следующий вес не найден. Оставьте цель.",
+  "Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.": "Последний подход: {0} повт. при RIR {1}. {2} {3} на {4} повт. при RIR {5}.",
+  "Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.": "Последний подход: {0} повт. при RIR {1}. Оставьте {2} {3} на {4} повт. при RIR {5}.",
 };

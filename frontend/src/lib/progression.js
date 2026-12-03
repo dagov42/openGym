@@ -23,15 +23,16 @@ import { normalizeRepRange } from './rep-range.js'
 import { nextRung } from './ladders.js'
 import { gymSplitView } from './gym-split.js'
 import { restPausePlan, judgeRestPause, restPausePrescription } from './rest-pause.js'
+import { rirNextLoad, rirOf, rirTargetOf } from './rir.js'
 import { isPyramid, PYRAMID_MAX, MAX_PYRAMID_SETS } from './pyramid.js'
 import { backoffAt } from './backoff.js'
 import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround } from './dumbbells.js'
 
-export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'time', 'timeDouble']
+export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'time', 'timeDouble', 'rir']
 
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
-  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder'],
+  reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'rir'],
   time: ['off', 'time', 'timeDouble'],
   cardio: ['off']
 }
@@ -47,7 +48,8 @@ export const POLICY_NAME = {
   density: 'Shorter rests',
   ladder: 'Skill ladder',
   time: 'Add time',
-  timeDouble: 'Add time, then weight'
+  timeDouble: 'Add time, then weight',
+  rir: 'RIR-based load'
 }
 export const POLICY_DESC = {
   off: 'Targets stay where you set them.',
@@ -60,7 +62,8 @@ export const POLICY_DESC = {
   density: 'Same weight, a bit less rest each time every set is clean. At your shortest rest the weight goes up and the rest starts over.',
   ladder: 'For bodyweight skills. One more rep each clean session up to the top of the range, then the next, harder variation of the ladder, back at the bottom.',
   time: 'Hold every set for the full duration and the target goes up.',
-  timeDouble: 'Work up a time range at the same weight. Hold every set through the top and the weight goes up, the time back to the bottom.'
+  timeDouble: 'Work up a time range at the same weight. Hold every set through the top and the weight goes up, the time back to the bottom.',
+  rir: 'Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.'
 }
 
 // The Epley target is a soft objective mapped onto the exercise's real load grid. Keep the
@@ -385,6 +388,13 @@ export function readSession(entry, fallback) {
     count: reps.length,                                   // the dimension bodyweight work grows (#33)
     low: reps.length ? Math.min(...reps) : 0,
     amrap: reps.length ? reps[reps.length - 1] : 0,       // Greyskull's final set
+    // The last completed set's effort, for the optional RIR policy. RPE is converted at the
+    // source; a session without either keeps null and the policy holds instead of guessing.
+    rir: (() => {
+      const done = sets.filter(s => s.done && !isWarmupRow(s))
+      return done.length ? rirOf(done[done.length - 1]) : null
+    })(),
+    ...(entry?.outcome ? { outcome: entry.outcome } : {}),
     ok: enough && sets.length > 0 && sets.every(s => s.done) && (setGoals || goal > 0) && reps.every((r, k) => r >= (setGoals ? setGoals[k] ?? goal : goal))
   }
 }
@@ -679,11 +689,33 @@ export function nextPrescription(S, cfg, routine) {
       const aim = set ? range.repsMin : Math.min(range.reps, Math.max(range.repsMin, last.low + repStep(cfg)))
       return { policy, kind: 'hold', ...held, reps: aim, why }
     }
+    if (policy === 'rir') return { policy, kind: 'hold', ...held, reps: cfg.reps || undefined, why }
     return { policy, kind: 'hold', ...held, reps: cfg.reps || undefined, why }
   }
 
   const stalls = stallCount(sessions, policy)
   const deloadAt = DELOAD_AFTER[policy] || 3
+
+  if (mode === 'reps' && policy === 'rir') {
+    if (last.outcome === 'pain') return { policy, kind: 'hold', weight: last.weight, reps: cfg.reps || undefined, paused: true, why: ['Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.'] }
+    if (last.rir == null) return { policy, kind: 'hold', weight: last.weight, reps: cfg.reps || undefined, why: ['No RIR was logged. Keep the load and note your reps in reserve next time.'] }
+    if (!(last.weight > 0) || !(last.low > 0)) return { policy, kind: 'hold', weight: last.weight || cfg.weight || 0, reps: cfg.reps || undefined, why: ['The last set had no completed reps to read. Keep the target.'] }
+    const targetReps = Math.max(1, Math.round(Number(cfg.reps) || last.goal || last.low))
+    const targetRir = rirTargetOf(cfg)
+    const next = rirNextLoad({ weight: last.weight, reps: last.low, rir: last.rir, targetReps, targetRir, step: inc })
+    if (!next) return { policy, kind: 'hold', weight: last.weight, reps: targetReps, why: ['No loadable next weight was found. Keep the target.'] }
+    // A mental stop is not a physical regression: never hand back less weight for it.
+    const weight = last.outcome === 'mental' && next.weight < last.weight ? last.weight : next.weight
+    const kind = weight > last.weight ? 'up' : weight < last.weight ? 'deload' : 'hold'
+    return {
+      policy, kind, weight, reps: targetReps,
+      why: kind === 'up'
+        ? ['Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.', last.low, last.rir, weight, unit, targetReps, targetRir]
+        : kind === 'deload'
+          ? ['Last set {0} reps at RIR {1}. {2} {3} for {4} reps at RIR {5}.', last.low, last.rir, weight, unit, targetReps, targetRir]
+          : ['Last set {0} reps at RIR {1}. Keep {2} {3} for {4} reps at RIR {5}.', last.low, last.rir, weight, unit, targetReps, targetRir],
+    }
+  }
 
   // Add time, then weight (timeDouble): the hold climbs its range at one weight, and the top in
   // every set raises the weight and starts the range again. A loaded hold only: a plank with no
