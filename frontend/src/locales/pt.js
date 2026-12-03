@@ -6156,4 +6156,9 @@ export default {
   "m": "m",
   "yd": "yd",
   "ft": "ft",
+  "This week’s checklist": "This week’s checklist",
+  "One place to see what is left": "One place to see what is left",
+  "Last {0}": "Last {0}",
+  "Not logged yet": "Not logged yet",
+  "Cardio goal": "Cardio goal",
 };

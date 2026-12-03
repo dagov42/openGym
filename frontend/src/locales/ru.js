@@ -6153,4 +6153,9 @@ export default {
   "m": "м",
   "yd": "ярд",
   "ft": "фут",
+  "This week’s checklist": "Чек-лист недели",
+  "One place to see what is left": "Всё оставшееся в одном месте",
+  "Last {0}": "Последний раз {0}",
+  "Not logged yet": "Ещё не записано",
+  "Cardio goal": "Цель по кардио",
 };
