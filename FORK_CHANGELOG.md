@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-03 — timed holds: add time, then weight
+
+### Причина
+
+У timed holds не было двойной прогрессии: можно было добавлять только время или только вес,
+но не «дошёл до верха диапазона — поднял вес и начал диапазон заново».
+
+### Исправление
+
+- Новый policy `timeDouble`: диапазон `secMin..sec` в секундах, на верхнем значении вес растёт,
+  а время возвращается к нижнему.
+- Если вес не задан или это assistance-машина, остаётся обычный «Add time».
+- Диапазон входит в план и в plan share; правка диапазона перезапускает прогрессию.
+- Добавлены строки во все 25 locale-пакетов.
+
+### Ссылки
+
+- Коммит: `6c38a3b4b`.
+- Upstream: #1622 / #1621.
+- Спека: `2026-12-03-timed-holds-double-progression-design.md`.
+
+### Проверка
+
+- `progression.time-double.test.js`, `session-start.time-double.test.js`, существующие
+  progression/session-routines/config-typing suites.
+
+---
+
 ## 2026-12-03 — upstream port, first batch: workout correctness, leftovers and Hevy
 
 ### Причина
