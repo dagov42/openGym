@@ -6096,4 +6096,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Rest-pause hedefine ulaşıldı. Ağırlık artıyor ve toplam yeniden {0} ile başlıyor.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Art arda {0} kez rest-pause hedefinin altında. Daha hafif bir ağırlık, toplam yeniden {1} ile başlıyor.",
   "Short of {0} reps in total last time. Same target again.": "Geçen sefer toplam {0} tekrara ulaşamadın. Aynı hedef yine.",
-}
+  'Swap: {0} → {1}': 'Değişti: {0} → {1}',
+  'Removed: {0}': 'Çıkarıldı: {0}',
+  'Added: {0}': 'Eklendi: {0}',
+  'Order changed': 'Sıra değişti',
+  '“{0}” updated': '“{0}” güncellendi',
+  'The routine changed since, so it stays as it is.': 'Rutin o zamandan beri değişti, bu yüzden olduğu gibi kalıyor.',
+  '“{0}” already matches this workout.': '“{0}” zaten bu antrenmanla aynı.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'Bir dahaki sefere rutin bu değişikliklerle başlar. Bu antrenman kaydettiğin gibi kalır.',
+  'Changed from your routine': 'Rutininden farklı',
+  '“{0}” now matches this workout': '“{0}” artık bu antrenmanla aynı',
+  'Update “{0}”': '“{0}” rutinini güncelle',
+};

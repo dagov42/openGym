@@ -6096,4 +6096,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "歇息暂停组目标达成。加重，总次数从 {0} 重新开始。",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "连续 {0} 次没达到歇息暂停组目标。减轻重量，总次数从 {1} 重新开始。",
   "Short of {0} reps in total last time. Same target again.": "上次没达到总共 {0} 次。目标不变，再来一次。",
-}
+  'Swap: {0} → {1}': '替换：{0} → {1}',
+  'Removed: {0}': '已移除：{0}',
+  'Added: {0}': '已添加：{0}',
+  'Order changed': '顺序已调整',
+  '“{0}” updated': '已更新「{0}」',
+  'The routine changed since, so it stays as it is.': '训练日在此期间已有改动，所以保持不变。',
+  '“{0}” already matches this workout.': '「{0}」已经和这次训练一致。',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': '下次，训练日会带着这些改动开始。这次训练保持你记录的样子。',
+  'Changed from your routine': '与你的训练日不同',
+  '“{0}” now matches this workout': '「{0}」现在和这次训练一致了',
+  'Update “{0}”': '更新「{0}」',
+};

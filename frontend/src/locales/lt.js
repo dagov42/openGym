@@ -6092,4 +6092,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Rest-pause tikslas pasiektas. Svoris didėja, o suma vėl prasideda nuo {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Rest-pause tikslas nepasiektas {0} kartus iš eilės. Lengvesnis svoris, o suma vėl prasideda nuo {1}.",
   "Short of {0} reps in total last time. Same target again.": "Praėjusį kartą pritrūko iki {0} kartojimų iš viso. Tas pats tikslas dar kartą.",
-}
+  "Swap: {0} → {1}": "Pakeista: {0} → {1}",
+  "Removed: {0}": "Pašalinta: {0}",
+  "Added: {0}": "Pridėta: {0}",
+  "Order changed": "Pakeista tvarka",
+  "“{0}” updated": "„{0}“ atnaujinta",
+  "The routine changed since, so it stays as it is.": "Programa nuo to laiko pasikeitė, todėl lieka tokia, kokia yra.",
+  "“{0}” already matches this workout.": "„{0}“ jau atitinka šią treniruotę.",
+  "Next time, the routine starts with these changes. This workout stays as you logged it.": "Kitą kartą programa prasidės su šiais pakeitimais. Ši treniruotė lieka tokia, kokią užrašėte.",
+  "Changed from your routine": "Kitaip nei jūsų programoje",
+  "“{0}” now matches this workout": "„{0}“ dabar atitinka šią treniruotę",
+  "Update “{0}”": "Atnaujinti „{0}“",
+};

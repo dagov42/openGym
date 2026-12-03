@@ -6062,4 +6062,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Cíl rest-pause splněn. Váha jde nahoru a součet začíná znovu od {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Pod cílem rest-pause {0}× po sobě. Nižší váha a součet začíná znovu od {1}.",
   "Short of {0} reps in total last time. Same target again.": "Minule chybělo do {0} opakování celkem. Stejný cíl znovu.",
-}
+  'Swap: {0} → {1}': 'Výměna: {0} → {1}',
+  'Removed: {0}': 'Odebráno: {0}',
+  'Added: {0}': 'Přidáno: {0}',
+  'Order changed': 'Změněné pořadí',
+  '“{0}” updated': '„{0}“ aktualizováno',
+  'The routine changed since, so it stays as it is.': 'Sestava se mezitím změnila, takže zůstává, jak je.',
+  '“{0}” already matches this workout.': '„{0}“ už odpovídá tomuto tréninku.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'Příště sestava začne s těmito změnami. Tento trénink zůstane, jak jste ho zapsali.',
+  'Changed from your routine': 'Změněno oproti sestavě',
+  '“{0}” now matches this workout': '„{0}“ teď odpovídá tomuto tréninku',
+  'Update “{0}”': 'Aktualizovat „{0}“',
+};

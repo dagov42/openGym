@@ -6116,4 +6116,15 @@ export default {
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "{0}-mal in Folge unter dem Rest-Pause-Ziel. Weniger Gewicht, und die Summe beginnt wieder bei {1}.",
   "Short of {0} reps in total last time. Same target again.": "Letztes Mal unter {0} Wiederholungen insgesamt. Gleiches Ziel noch einmal.",
   "Bursts": "Bursts",
-}
+  'Swap: {0} → {1}': 'Getauscht: {0} → {1}',
+  'Removed: {0}': 'Entfernt: {0}',
+  'Added: {0}': 'Hinzugefügt: {0}',
+  'Order changed': 'Reihenfolge geändert',
+  '“{0}” updated': '„{0}“ aktualisiert',
+  'The routine changed since, so it stays as it is.': 'Die Routine wurde inzwischen geändert und bleibt deshalb, wie sie ist.',
+  '“{0}” already matches this workout.': '„{0}“ passt schon zu diesem Workout.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'Beim nächsten Mal startet die Routine mit diesen Änderungen. Dieses Workout bleibt, wie du es eingetragen hast.',
+  'Changed from your routine': 'Anders als deine Routine',
+  '“{0}” now matches this workout': '„{0}“ passt jetzt zu diesem Workout',
+  'Update “{0}”': '„{0}“ aktualisieren',
+};

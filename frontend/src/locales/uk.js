@@ -6093,4 +6093,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Ціль рест-паузи досягнуто. Вага зростає, а сума знову починається з {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Ціль рест-паузи не досягнуто {0} рази поспіль. Менша вага, і сума знову починається з {1}.",
   "Short of {0} reps in total last time. Same target again.": "Минулого разу бракувало до {0} повторень усього. Та сама ціль знову.",
-}
+  'Swap: {0} → {1}': 'Заміна: {0} → {1}',
+  'Removed: {0}': 'Прибрано: {0}',
+  'Added: {0}': 'Додано: {0}',
+  'Order changed': 'Порядок змінено',
+  '“{0}” updated': '«{0}» оновлено',
+  'The routine changed since, so it stays as it is.': 'Програма відтоді змінилася, тож лишається як є.',
+  '“{0}” already matches this workout.': '«{0}» уже збігається з цим тренуванням.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'Наступного разу програма почнеться з цими змінами. Це тренування лишиться таким, як ви його записали.',
+  'Changed from your routine': 'Не так, як у програмі',
+  '“{0}” now matches this workout': '«{0}» тепер збігається з цим тренуванням',
+  'Update “{0}”': 'Оновити «{0}»',
+};

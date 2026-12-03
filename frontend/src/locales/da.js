@@ -6036,4 +6036,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Rest-pause-målet er nået. Vægten går op, og summen starter igen ved {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Under rest-pause-målet {0} gange i træk. Lidt mindre vægt, og summen starter igen ved {1}.",
   "Short of {0} reps in total last time. Same target again.": "Under {0} reps i alt sidst. Samme mål igen.",
-}
+  "Swap: {0} → {1}": "Skift: {0} → {1}",
+  "Removed: {0}": "Fjernet: {0}",
+  "Added: {0}": "Tilføjet: {0}",
+  "Order changed": "Rækkefølge ændret",
+  "“{0}” updated": "“{0}” opdateret",
+  "The routine changed since, so it stays as it is.": "Rutinen er ændret siden, så den bliver, som den er.",
+  "“{0}” already matches this workout.": "“{0}” passer allerede til denne træning.",
+  "Next time, the routine starts with these changes. This workout stays as you logged it.": "Næste gang starter rutinen med disse ændringer. Denne træning bliver, som du loggede den.",
+  "Changed from your routine": "Ændret fra din rutine",
+  "“{0}” now matches this workout": "“{0}” passer nu til denne træning",
+  "Update “{0}”": "Opdater “{0}”",
+};

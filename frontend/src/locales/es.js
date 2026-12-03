@@ -6096,4 +6096,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Objetivo de rest-pause conseguido. Sube el peso y el total vuelve a empezar en {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "Por debajo del objetivo de rest-pause {0} veces seguidas. Menos peso, y el total vuelve a empezar en {1}.",
   "Short of {0} reps in total last time. Same target again.": "Te faltaron reps para las {0} en total la última vez. Mismo objetivo otra vez.",
-}
+  'Swap: {0} → {1}': 'Cambio: {0} → {1}',
+  'Removed: {0}': 'Quitado: {0}',
+  'Added: {0}': 'Añadido: {0}',
+  'Order changed': 'Orden cambiado',
+  '“{0}” updated': '«{0}» actualizada',
+  'The routine changed since, so it stays as it is.': 'La rutina ha cambiado desde entonces, así que se queda como está.',
+  '“{0}” already matches this workout.': '«{0}» ya coincide con este entreno.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'La próxima vez, la rutina empieza con estos cambios. Este entreno se queda como lo registraste.',
+  'Changed from your routine': 'Distinto de tu rutina',
+  '“{0}” now matches this workout': '«{0}» ya coincide con este entreno',
+  'Update “{0}”': 'Actualizar «{0}»',
+};

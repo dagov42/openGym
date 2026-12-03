@@ -88,7 +88,8 @@ function loggedDropset(done) {
   return { type: 'dropset', count: drops.length, pct, ...(every ? {} : { on: 'last' }) }
 }
 
-function copiedEntry(entry, source) {
+export function copiedEntry(entry, source) {
+// Also how an update from the finish summary sets up an added exercise (lib/routine-update.js).
   const rows = Array.isArray(entry?.sets) ? entry.sets : []
   const work = rows.filter(row => !isWarmupRow(row))
   // A saved entry can retain planned rows after an early finish. Match history.js lastEntryFor:

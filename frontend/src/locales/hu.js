@@ -6099,4 +6099,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "Rest-pause cél teljesítve. Nő a súly, és az összeg újra {0}-ről indul.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "{0} alkalommal egymás után a rest-pause cél alatt. Kisebb súly, és az összeg újra {1}-ről indul.",
   "Short of {0} reps in total last time. Same target again.": "Legutóbb nem jött össze a {0} ismétlés. Ugyanaz a cél újra.",
-}
+  'Swap: {0} → {1}': 'Csere: {0} → {1}',
+  'Removed: {0}': 'Eltávolítva: {0}',
+  'Added: {0}': 'Hozzáadva: {0}',
+  'Order changed': 'Megváltozott a sorrend',
+  '“{0}” updated': '„{0}” frissítve',
+  'The routine changed since, so it stays as it is.': 'A rutin azóta megváltozott, így marad, ahogy van.',
+  '“{0}” already matches this workout.': '„{0}” már megegyezik ezzel az edzéssel.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'Legközelebb a rutin ezekkel a változásokkal indul. Ez az edzés úgy marad, ahogy rögzítetted.',
+  'Changed from your routine': 'Eltér a rutinodtól',
+  '“{0}” now matches this workout': '„{0}” most már megegyezik ezzel az edzéssel',
+  'Update “{0}”': '„{0}” frissítése',
+};

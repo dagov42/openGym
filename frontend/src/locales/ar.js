@@ -6151,4 +6151,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "تحقق هدف الريست بوز. يزيد الوزن ويبدأ الإجمالي من جديد عند {0}.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "دون هدف الريست بوز {0} مرات متتالية. وزن أخف، ويبدأ الإجمالي من جديد عند {1}.",
   "Short of {0} reps in total last time. Same target again.": "لم تبلغ {0} تكرارًا إجمالًا في المرة السابقة. الهدف نفسه مجددًا.",
-}
+  'Swap: {0} → {1}': 'استبدال: {0} ← {1}',
+  'Removed: {0}': 'محذوف: {0}',
+  'Added: {0}': 'مضاف: {0}',
+  'Order changed': 'تغيّر الترتيب',
+  '“{0}” updated': 'تم تحديث «{0}»',
+  'The routine changed since, so it stays as it is.': 'تغيّر الروتين منذ ذلك الحين، لذا يبقى كما هو.',
+  '“{0}” already matches this workout.': '«{0}» يطابق هذا التمرين بالفعل.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'في المرة القادمة يبدأ الروتين بهذه التغييرات. يبقى هذا التمرين كما سجّلته.',
+  'Changed from your routine': 'تغيّر عن روتينك',
+  '“{0}” now matches this workout': '«{0}» يطابق هذا التمرين الآن',
+  'Update “{0}”': 'تحديث «{0}»',
+};

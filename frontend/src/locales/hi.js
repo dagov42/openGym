@@ -6096,4 +6096,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "रेस्ट-पॉज़ लक्ष्य पूरा हुआ। वज़न बढ़ता है और कुल फिर से {0} से शुरू होता है।",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "लगातार {0} बार रेस्ट-पॉज़ लक्ष्य से कम। हल्का वज़न, और कुल फिर से {1} से शुरू होता है।",
   "Short of {0} reps in total last time. Same target again.": "पिछली बार कुल {0} रेप्स से कम रहे। वही लक्ष्य फिर से।",
-}
+  'Swap: {0} → {1}': 'बदला: {0} → {1}',
+  'Removed: {0}': 'हटाया: {0}',
+  'Added: {0}': 'जोड़ा: {0}',
+  'Order changed': 'क्रम बदला',
+  '“{0}” updated': '“{0}” अपडेट हो गया',
+  'The routine changed since, so it stays as it is.': 'रूटीन इस बीच बदल गया है, इसलिए वह जैसा है वैसा ही रहेगा।',
+  '“{0}” already matches this workout.': '“{0}” पहले से इस वर्कआउट से मेल खाता है।',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'अगली बार रूटीन इन बदलावों के साथ शुरू होगा। यह वर्कआउट वैसा ही रहेगा जैसा आपने लॉग किया।',
+  'Changed from your routine': 'आपके रूटीन से अलग',
+  '“{0}” now matches this workout': '“{0}” अब इस वर्कआउट से मेल खाता है',
+  'Update “{0}”': '“{0}” अपडेट करें',
+};

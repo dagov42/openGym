@@ -6062,4 +6062,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "هدف رست‌پاز محقق شد. وزنه بالا می‌رود و مجموع دوباره از {0} شروع می‌شود.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "{0} بار پشت سر هم کمتر از هدف رست‌پاز. وزنه سبک‌تر، و مجموع دوباره از {1} شروع می‌شود.",
   "Short of {0} reps in total last time. Same target again.": "دفعه قبل به {0} تکرار در مجموع نرسیدید. همان هدف دوباره.",
-}
+  "Swap: {0} → {1}": "جایگزینی: {0} ← {1}",
+  "Removed: {0}": "حذف شد: {0}",
+  "Added: {0}": "اضافه شد: {0}",
+  "Order changed": "ترتیب تغییر کرد",
+  "“{0}” updated": "«{0}» به‌روزرسانی شد",
+  "The routine changed since, so it stays as it is.": "روتین از آن زمان تغییر کرده، پس همان‌طور که هست می‌ماند.",
+  "“{0}” already matches this workout.": "«{0}» از قبل با این تمرین یکی است.",
+  "Next time, the routine starts with these changes. This workout stays as you logged it.": "دفعهٔ بعد روتین با این تغییرها شروع می‌شود. این تمرین همان‌طور که ثبتش کردی می‌ماند.",
+  "Changed from your routine": "متفاوت با روتین تو",
+  "“{0}” now matches this workout": "«{0}» حالا با این تمرین یکی است",
+  "Update “{0}”": "به‌روزرسانی «{0}»",
+};

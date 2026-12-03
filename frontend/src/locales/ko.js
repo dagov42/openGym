@@ -6096,4 +6096,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "레스트포즈 목표 달성. 무게가 오르고 총합은 다시 {0}회부터 시작해요.",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "레스트포즈 목표에 {0}번 연속 못 미쳤어요. 무게를 줄이고 총합은 다시 {1}회부터 시작해요.",
   "Short of {0} reps in total last time. Same target again.": "지난번 총 {0}회에 못 미쳤어요. 같은 목표로 다시 해요.",
-}
+  'Swap: {0} → {1}': '교체: {0} → {1}',
+  'Removed: {0}': '삭제: {0}',
+  'Added: {0}': '추가: {0}',
+  'Order changed': '순서 변경',
+  '“{0}” updated': '“{0}” 업데이트됨',
+  'The routine changed since, so it stays as it is.': '그사이 루틴이 바뀌어서 그대로 둘게요.',
+  '“{0}” already matches this workout.': '“{0}”은(는) 이미 이번 운동과 같아요.',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': '다음 번에는 이 변경 사항으로 루틴이 시작돼요. 이번 운동은 기록한 그대로 남아요.',
+  'Changed from your routine': '루틴과 달라진 점',
+  '“{0}” now matches this workout': '이제 “{0}”이(가) 이번 운동과 같아요',
+  'Update “{0}”': '“{0}” 업데이트',
+};

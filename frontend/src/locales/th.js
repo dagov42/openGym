@@ -6107,4 +6107,15 @@ export default {
   "Rest-pause target reached. The weight goes up and the total starts again at {0}.": "ถึงเป้าเรสต์-พอสแล้ว น้ำหนักเพิ่มและยอดรวมเริ่มใหม่ที่ {0}",
   "Short of the rest-pause target {0} times in a row. A lighter weight, and the total starts again at {1}.": "ต่ำกว่าเป้าเรสต์-พอส {0} ครั้งติดกัน ลดน้ำหนักลง และยอดรวมเริ่มใหม่ที่ {1}",
   "Short of {0} reps in total last time. Same target again.": "ครั้งก่อนยังไม่ถึงยอดรวม {0} ครั้ง เป้าเดิมอีกครั้ง",
-}
+  'Swap: {0} → {1}': 'สลับ: {0} → {1}',
+  'Removed: {0}': 'นำออก: {0}',
+  'Added: {0}': 'เพิ่ม: {0}',
+  'Order changed': 'เปลี่ยนลำดับ',
+  '“{0}” updated': 'อัปเดต “{0}” แล้ว',
+  'The routine changed since, so it stays as it is.': 'รูทีนเปลี่ยนไปแล้วตั้งแต่นั้น จึงคงไว้ตามเดิม',
+  '“{0}” already matches this workout.': '“{0}” ตรงกับการออกกำลังกายนี้อยู่แล้ว',
+  'Next time, the routine starts with these changes. This workout stays as you logged it.': 'ครั้งหน้ารูทีนจะเริ่มด้วยการเปลี่ยนแปลงเหล่านี้ การออกกำลังกายนี้ยังคงตามที่คุณบันทึกไว้',
+  'Changed from your routine': 'ต่างจากรูทีนของคุณ',
+  '“{0}” now matches this workout': 'ตอนนี้ “{0}” ตรงกับการออกกำลังกายนี้แล้ว',
+  'Update “{0}”': 'อัปเดต “{0}”',
+};
