@@ -199,6 +199,14 @@ function weekSessions(p) {
 }
 
 /** Whether every required session of the calendar week starting `from` is closed by `today`. */
+function restRemains(S, from, today) {
+  const end = addDays(from, 6)
+  for (let d = today; d <= end; d = addDays(d, 1)) {
+    if (d > today && S?.dayPlan?.[d] === 'rest') return true
+  }
+  return false
+}
+
 function weekComplete(S, p, from, today) {
   const need = weekSessions(p)
   if (!need.length) return false
@@ -233,7 +241,7 @@ export function programmeStatus(S, today = todayISO()) {
   let week = calendarWeek
   if (run.advance === 'sessions' && !isISO(run.pausedOn) && calendarWeek <= weeks) {
     const from = weekKey(at, ws)
-    if (weekComplete(S, p, from, at)) week = calendarWeek + 1
+    if (weekComplete(S, p, from, at) && !restRemains(S, from, at)) week = calendarWeek + 1
   }
   const done = week > weeks
   return {

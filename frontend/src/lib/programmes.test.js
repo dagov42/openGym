@@ -128,6 +128,16 @@ describe('running a programme', () => {
     expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 2, done: false })
   })
 
+  it('waits for a planned rest day still ahead in a sessions-mode week', () => {
+    const s = state()
+    saveProgramme(s, block())
+    startProgramme(s, 'P', '2026-10-19', undefined, { advance: 'sessions' })
+    s.workouts.push(logged('2026-10-19', BENCH, 60, 5, 'A'), logged('2026-10-19', SQUAT, 80, 5, 'B'))
+    s.dayPlan = { '2026-10-21': 'rest' }
+    expect(programmeStatus(s, '2026-10-19').week).toBe(1)
+    expect(programmeStatus(s, '2026-10-22').week).toBe(2)
+  })
+
   it('keeps calendar mode on the calendar even after every session is closed', () => {
     const s = state()
     saveProgramme(s, block())
