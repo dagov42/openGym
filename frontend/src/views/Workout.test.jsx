@@ -3887,7 +3887,7 @@ describe('the workout screen chrome (v1.3.11)', () => {
       ['More', [
         ['Exercise', ['Exercise settings', 'Plate loading', 'How to do it']],
         ['Order and supersets', ['Make superset with next', 'Move up', 'Move down']],
-        ['This session', ['Film a set', 'Don’t count for progression']],
+        ['This session', ['Film a set', 'Don’t count for progression', 'How it ended']],
       ]],
       [undefined, ['Remove exercise']],
     ])

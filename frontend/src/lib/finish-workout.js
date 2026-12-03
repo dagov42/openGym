@@ -132,6 +132,9 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
       // shape it always was. Without this the whitelist drops both at finish.
       ...(entry.rid ? { rid: entry.rid } : {}),
       ...(entry.noProg === true ? { noProg: true } : {}),
+      // The optional outcome of this exercise in this session (#1661): the next RIR-based
+      // prescription pauses on pain and never treats a mental stop as a physical regression.
+      ...(entry.outcome ? { outcome: entry.outcome } : {}),
       // What the routine asked for when the session was built (session-start.js), next to the
       // target the prescription moved — how the next session tells an edited plan (#275).
       ...(entry.planned ? { planned: entry.planned } : {}),

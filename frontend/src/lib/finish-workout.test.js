@@ -170,6 +170,14 @@ describe('completed workout boundary', () => {
     })
   })
 
+  it('keeps an exercise outcome in the saved workout', () => {
+    const active = {
+      id: 'a', d: '2026-09-18', start: 1000,
+      entries: [{ id: '0025', outcome: 'pain', sets: [{ done: true, w: 60, r: 8 }] }],
+    }
+    expect(buildCompletedWorkout(active, { end: 2000 }).entries[0].outcome).toBe('pain')
+  })
+
   it('carries per-entry rid and noProg onto the saved entry, written only when set', () => {
     const active = {
       id: 'w', d: '2026-08-08', start: 1, routineIds: ['strength', 'rehab'],

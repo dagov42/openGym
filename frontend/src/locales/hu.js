@@ -6134,4 +6134,8 @@ export default {
   "Advance when the week is done": "Advance when the week is done",
   "On: all sessions closed, any weekday": "On: all sessions closed, any weekday",
   "Off: the calendar week": "Off: the calendar week",
+  "How it ended": "How it ended",
+  "Mental stop": "Mental stop",
+  "Physical limit": "Physical limit",
+  "Pain": "Pain",
 };

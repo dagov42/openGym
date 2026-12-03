@@ -66,6 +66,8 @@ import { workoutCoachSheet } from '../components/WorkoutCoachSheet.jsx'
 import { splitLabel } from '../lib/gym-split.js'
 import { hasConsent } from '../lib/coach.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
+
+const OUTCOME_NAME = { mental: 'Mental stop', physical: 'Physical limit', pain: 'Pain' }
 import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bindWatchActions, markDiscarded, watchTickRest, applyRestStep, restAtFor, setStamp } from '../lib/watch-sync.js'
@@ -201,7 +203,7 @@ function LadderNext ({ entry, next }) {
   </div>
 }
 
-function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, onShowSets = null, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onUnpairSelf, inGroup, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, onShowSets = null, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onUnpairSelf, inGroup, onSetRowRef, onProgressionSettings, onRest, onNoProg, onOutcome, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   // The block reads the state as its exercise sees it (lib/ex-unit.js): in the exercise's own
   // weight unit when it has one (#657), so its rows, steppers, plates, owned weights, "last time"
   // and records all speak that unit. Every change goes through inEntryUnit or the parent's
@@ -649,6 +651,15 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
           // More here: the set's own menu has it on show, one tap from the set number.
           filmAt >= 0 && { icon: 'camera', label: t('Film a set'), sub: setTitle(entry.sets[filmAt], filmAt), onClick: () => filmSet(filmAt) },
           onNoProg && { icon: 'chartLineSlash', label: t('Don’t count for progression'), sub: t('This exercise, this session only'), on: entry.noProg === true, onClick: () => onNoProg(entry.noProg !== true) },
+          onOutcome && { icon: 'flag', label: t('How it ended'), sub: entry.outcome ? t(OUTCOME_NAME[entry.outcome]) : t('Normal'), onClick: () => menuSheet({
+            title: t('How it ended'),
+            items: [
+              { label: t('Normal'), on: !entry.outcome, onClick: () => onOutcome(null) },
+              { label: t('Mental stop'), on: entry.outcome === 'mental', onClick: () => onOutcome('mental') },
+              { label: t('Physical limit'), on: entry.outcome === 'physical', onClick: () => onOutcome('physical') },
+              { label: t('Pain'), on: entry.outcome === 'pain', onClick: () => onOutcome('pain') },
+            ],
+          }) },
         ] },
       ] },
       { items: [
@@ -1882,6 +1893,12 @@ function ActiveWorkout() {
   // so switching it off again leaves the numbers this session should count at. Counting one
   // exercise again also ends "the whole workout" from the header ⋮ (lib/session-noprog.js).
   const setNoProg = (idx, on) => update(s => setEntryNoProg(s.active, idx, on))
+  const setOutcome = (idx, value) => update(s => {
+    const entry = s.active?.entries?.[idx]
+    if (!entry) return
+    if (value) entry.outcome = value
+    else delete entry.outcome
+  })
   // A deload or rehab routine keeps its own exercises out (RoutineEdit). That is the routine's
   // setting, so its entries get the marker but no switch.
   const routineKeepsOut = e => !!e?.rid && S.routines.some(r => r.id === e.rid && r.excludeFromProgression === true)
@@ -2002,6 +2019,7 @@ function ActiveWorkout() {
       onProgressionSettings: editing ? null : () => openProgressionSettings(idx),
       onRest: editing ? null : () => openExerciseRest(idx),
       onNoProg: routineKeepsOut(A.entries[idx]) ? null : on => setNoProg(idx, on),
+      onOutcome: value => setOutcome(idx, value),
       routineUpdate: routineUpdateFor(idx),
     }
   }

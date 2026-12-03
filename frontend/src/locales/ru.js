@@ -6128,4 +6128,8 @@ export default {
   "Advance when the week is done": "Переходить после завершения недели",
   "On: all sessions closed, any weekday": "Вкл.: все сессии закрыты, в любой день",
   "Off: the calendar week": "Выкл.: календарная неделя",
+  "How it ended": "Как закончилось",
+  "Mental stop": "Остановился мысленно",
+  "Physical limit": "Физический предел",
+  "Pain": "Боль",
 };
