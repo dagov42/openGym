@@ -6156,4 +6156,7 @@ export default {
   "Physical limit": "Physical limit",
   "Pain": "Pain",
   "Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.": "Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.",
+  "Include archived workouts": "Include archived workouts",
+  "Include everything": "Include everything",
+  "Include “{0}” workouts": "Include “{0}” workouts",
 };
