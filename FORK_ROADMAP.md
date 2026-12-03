@@ -122,11 +122,11 @@ package; none of it is part of 1.4.11.
 | 21a | RIR-based next-load policy | `2026-12-03-rir-next-load-policy-design.md` | #1661 | **Сделано** `98c5ce60c`, `9a829a08f`, `5dc3d15b2` |
 | 21b | Completion-based programme weeks | `2026-12-03-completion-programme-weeks-design.md` | #1660 | **Частично** `a005a64b3`: режим, переключатель и базовые тесты; rest-дни и каскад недель ещё нет |
 | 21c | Данные и локализация: источник веса, Coach names | `2026-12-03-weigh-in-coach-names-design.md` | #1647 / #1578 | **Сделано** `9144d5438`, `a27466b96` |
-| 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Частично** `899bb6688`: activity/recovery в пикере и иконки календаря; статические растяжки ещё нет |
+| 21d | Малый UX: start picker, calendar icons, stretches | `2026-12-03-small-ux-data-design.md` | #1545 / #1590 / #1551 | **Сделано** `899bb6688`, `09f0f77c3` |
 | 21e | Машинные коды, mTLS и свои HTTP-заголовки | `2026-12-03-machine-code-self-host-design.md` | #1523 / #1686 / #1292 | Спека готова |
 | 21f | Strava upload и Health recovery | `2026-12-03-strava-health-recovery-design.md` | #1517 / #1485 | Спека готова |
 | 21g | Weekly checklist и одна рутина в день | `2026-12-03-weekly-checklist-one-routine-design.md` | #1662 / #1670 | Спека готова |
-| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | Спека готова |
+| 21h | Swap записанных подходов, архив рутин, partials | `2026-12-03-swap-archive-partials-design.md` | #1685 / #1608 / #866 | **Частично** `f79a8c24b`: архив; swap и partials ещё нет |
 
 ### Проверка багов после первых двух эшелонов
 

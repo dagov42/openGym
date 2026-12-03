@@ -20,6 +20,32 @@
 
 ---
 
+## 2026-12-03 — static stretches start as timed holds; routines can be archived
+
+### 21d. Статические растяжки
+
+- Семь статических растяжек из каталога по умолчанию открываются как timed holds, шесть из них
+  per side; данные пересобраны, каталог и generated-data проверены.
+
+### 21h. Архив рутин
+
+- Рутину можно архивировать вместо удаления: она скрыта из активного Plan/Start, но остаётся
+  в истории, печати и может быть восстановлена.
+- Активные и архивные рутины фильтруются через `routine-folders`, старые данные читаются как есть.
+
+### Ссылки
+
+- Коммиты: `09f0f77c3`, `f79a8c24b`.
+- Upstream: #1551, #1608.
+- Спеки: `2026-12-03-small-ux-data-design.md`, `2026-12-03-swap-archive-partials-design.md`.
+
+### Проверка
+
+- `static-stretch-defaults.test.js`, `routine-folders.test.js`, `plan-share.test.js`,
+  catalogue validate/build --check; полный frontend suite.
+
+---
+
 ## 2026-12-03 — programme weeks can follow finished sessions
 
 ### Причина
