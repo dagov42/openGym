@@ -158,6 +158,7 @@ export const SEARCH = [
   { page: 'workout', title: 'Automatic warm-ups', icon: 'sunrise', tint: 'var(--orange)', mod: 'plates', kw: 'warm-up warmup ramp automatic generator compounds' },
   { page: 'workout', title: 'Rest timer', icon: 'timer', tint: 'var(--orange)', kw: 'rest pause break seconds minutes timer countdown' },
   { page: 'workout', title: 'Rest-pause rest', icon: 'bolt', tint: 'var(--orange)', kw: 'burst cluster rest pause' },
+  { page: 'workout', title: 'Rest hint after hard sets', icon: 'chat', tint: 'var(--orange)', kw: 'rest hint failure rir rpe 30 seconds longer harder set' },
   { page: 'workout', title: 'Timer wheels', icon: 'timer', tint: 'var(--grey)', kw: 'wheel wheels picker scroll seconds step steps five 5 rest timer duration minutes' },
   { page: 'workout', title: 'Rest between warm-ups', icon: 'timer', tint: 'var(--yellow)', kw: 'warm-up warmup ramp rest break timer shorter no rest' },
   { page: 'workout', title: 'Rest between sides', icon: 'timer', tint: 'var(--blue)', kw: 'side sides unilateral left right per side rest break pause' },

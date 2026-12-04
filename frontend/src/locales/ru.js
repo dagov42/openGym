@@ -6172,4 +6172,7 @@ export default {
   "Copy diagnostics": "Скопировать диагностику",
   "Diagnostics copied": "Диагностика скопирована",
   "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.": "Версия, платформа, язык, модули, счётчики и последняя ошибка sync. Без заметок, имён и ключей.",
+  "Rest hint after hard sets": "Подсказка отдыха после тяжёлых подходов",
+  "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.": "После отказа или подхода с RIR 0 предложить ещё 30 секунд. Таймер сам не меняется.",
+  "Tough set. Want 30 more seconds of rest?": "Тяжёлый подход. Добавить 30 секунд отдыха?",
 };

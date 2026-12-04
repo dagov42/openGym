@@ -35,6 +35,7 @@ export function asksEffortFor(S, set, kind, side = null) {
  * marked as taken to failure (workout-model isFailureSet) is RIR 0 by definition, so it reads as
  * one when nothing was rated; a rating typed in by hand still wins, it is the more exact of the two.
  */
+export const wantsRestHint = (set, enabled) => enabled === true && rirOf(set) === 0
 export const rirOf = s =>
   !s ? null : s.rir != null ? s.rir : s.rpe != null ? 10 - s.rpe : isFailureSet(s) ? 0 : null
 

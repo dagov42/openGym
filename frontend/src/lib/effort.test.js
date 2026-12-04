@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  rirOf, toScale, displayScale, avgRir, effortSummary, hasEffort, hasEstimableEffort, effortWeeks,
+  rirOf, wantsRestHint, toScale, displayScale, avgRir, effortSummary, hasEffort, hasEstimableEffort, effortWeeks,
   effortHistogram, isHardSet, HARD_RIR, MIN_RATED,
   effortColor, EFFORT_BANDS, EFFORT_PRESETS, effortWarmupsOn, asksEffortFor
 } from './effort.js'
@@ -348,5 +348,14 @@ describe('estimated fallback resolver', () => {
     const hist = effortHistogram(st, 0, resolve)
     expect(hist[0].n).toBe(5)
     expect(hist.slice(1).every(b => b.n === 0)).toBe(true)
+  })
+})
+
+describe('the rest hint', () => {
+  it('offers only for a failure/RIR 0 set and only when switched on', () => {
+    expect(wantsRestHint({ rir: 0 }, true)).toBe(true)
+    expect(wantsRestHint({ rpe: 10 }, true)).toBe(true)
+    expect(wantsRestHint({ rir: 1 }, true)).toBe(false)
+    expect(wantsRestHint({ rir: 0 }, false)).toBe(false)
   })
 })

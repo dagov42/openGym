@@ -630,6 +630,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {sideRestRow}
         {nextRestRow}
         {restPauseRow}
+        <Row icon="chat" iconTint="var(--orange)" title={t('Rest hint after hard sets')}
+          subtitle={t('After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.')}>
+          <Switch checked={S.restHint === true} onChange={v => update(s => { s.restHint = v === true })} />
+        </Row>
         {/* How the seconds wheel of every duration picker steps (components/DurationWheel.jsx):
             1 s, the default, or 5 s. Only 5 is stored; 1 drops the field. */}
         <Row icon="timer" iconTint="var(--grey)" title={t('Timer wheels')} subtitle={t('Seconds in steps of 1 or 5')}>

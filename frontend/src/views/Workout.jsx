@@ -47,7 +47,7 @@ import { youtubeSearchUrl } from '../lib/youtube.js'
 import { openExternal } from '../components/CustomMedia.jsx'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet, finishWorkoutNow, swapActiveWorkoutToBackup, setNoteSheet, partialsSheet } from '../sheets.jsx'
 import { afterScrollRestore, scrollRestorePending } from '../components/Modals.jsx'
-import { effortColor, effortWarmupsOn, asksEffortFor } from '../lib/effort.js'
+import { effortColor, effortWarmupsOn, asksEffortFor, wantsRestHint } from '../lib/effort.js'
 import Elapsed from '../components/Elapsed.jsx'
 import LiveHeartRate from '../components/LiveHeartRate.jsx'
 import LiveCard from '../components/LiveCard.jsx'
@@ -1367,7 +1367,15 @@ function ActiveWorkout() {
   useEffect(() => { if (paused) useUI.getState().pauseAuto() }, [paused])
   // A past workout has no rest to time — the sets were done days ago. The work timer for
   // timed sets stays, since counting a hold is how its duration gets entered.
-  const startRest = (A.backfill || editing) ? () => {} : liveRest
+  const startRest = (A.backfill || editing) ? () => {} : (sec, idx, opts = {}) => {
+    liveRest(sec, idx, opts)
+    // The hint is only an offer: the timer above is already running and is never changed here.
+    const row = useStore.getState().S.active?.entries?.[idx]?.sets?.[opts.forSet ?? 0]
+    if (!wantsRestHint(row, useStore.getState().S.restHint)) return
+    useUI.getState().toast(t('Tough set. Want 30 more seconds of rest?'), {
+      action: t('+30 s'), onAction: () => useUI.getState().addRest(30),
+    })
+  }
   const units = supersetUnits(A.entries)
   const cur = Number.isInteger(A.cur)
     ? Math.min(Math.max(A.cur, 0), Math.max(0, A.entries.length - 1))

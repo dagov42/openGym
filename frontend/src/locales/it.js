@@ -6185,4 +6185,7 @@ export default {
   "Copy diagnostics": "Copy diagnostics",
   "Diagnostics copied": "Diagnostics copied",
   "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.": "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.",
+  "Rest hint after hard sets": "Rest hint after hard sets",
+  "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.": "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.",
+  "Tough set. Want 30 more seconds of rest?": "Tough set. Want 30 more seconds of rest?",
 };
