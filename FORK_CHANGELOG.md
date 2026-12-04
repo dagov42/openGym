@@ -51,6 +51,30 @@
 
 
 
+
+---
+
+## 2026-12-04 — post-port bug verification (22a–22f)
+
+- **22a** — уже закрыт текущим кодом: `RestAlert` при `appInFront()` не играет второй звук, страница
+  сама играет chime; нативная ручная проверка на устройстве ещё нужна.
+- **22b** — Home и Stats используют один `streakInfo` → общий `streakWalk`; расхождения по
+  исключённым тренировкам нет.
+- **22c** — `restOnRecheck` не трогает уже идущий/паузный rest; повторный тик не запускает новый.
+  Регрессии покрыты `supersetFlow.test.js` и `Workout.test.jsx`.
+- **22d** — воспроизведён и исправлен: неизвестное импортированное упражнение больше не получает
+  `upper legs`; `bp` пустой. Hostile-категории (`__proto__`, `constructor`) получают реальную
+  безопасную группу. Коммит `b26090a85`.
+- **22e** — в web-тестах не воспроизведён: новый маршрут явно делает `scrollTo(0,0)`; нужна
+  проверка на Android с открытой клавиатурой.
+- **22f** — уже закрыт: watch `versionCode` = phone − 10000, поэтому watch APK не может заменить
+  телефонную установку; общий `applicationId` нужен Data Layer.
+
+### Проверка
+
+- `import-csv.test.js`, `import-csv.hostile.test.js`, `supersetFlow.test.js`, `streak.test.js`,
+  `Workout.test.jsx`; полный frontend suite, build.
+
 ---
 
 ## 2026-12-04 — programme weeks cascade
