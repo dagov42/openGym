@@ -14,6 +14,8 @@ describe('unit labels follow the UI language', () => {
     expect(unitText('t')).toBe('т')
     expect(unitText('km')).toBe('км')
     expect(unitText('mi')).toBe('ми')
+    expect(unitText('km/h')).toBe('км/ч')
+    expect(unitText('mph')).toBe('миль/ч')
     expect(fmtDist(5, 'km')).toBe('5 км')
     expect(challengeTitle({ id: 'volume', n: 5000, u: 'kg' }, 'kg')).toContain('5 т')
     expect(challengeTitle({ id: 'volume', n: 5000, u: 'kg' }, 'kg')).not.toContain(' t')

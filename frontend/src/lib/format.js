@@ -113,7 +113,7 @@ export const fmtPlate = n => formatter(Intl.NumberFormat, dateLocale()).format(M
 // "7'535 kg" — two numbers you can't compare at a glance.
 // "8,055 kg" stays one left-to-right run in Arabic and Persian (lib/bidi.js), so a line of them
 // ("8,055 kg · 78.6 kg") does not run its numbers and units together into "kg · 78.6 kg 8,055".
-export const unitText = unit => t(unit === 'lb' ? 'lb' : unit === 't' ? 't' : unit === 'km' ? 'km' : unit === 'mi' ? 'mi' : unit === 'cm' ? 'cm' : unit === 'in' ? 'in' : unit === 'bpm' ? 'bpm' : unit === 'kcal' ? 'kcal' : unit === 'm' ? 'm' : unit === 'yd' ? 'yd' : unit === 'ft' ? 'ft' : unit)
+export const unitText = unit => t(unit === 'lb' ? 'lb' : unit === 't' ? 't' : unit === 'km' ? 'km' : unit === 'mi' ? 'mi' : unit === 'cm' ? 'cm' : unit === 'in' ? 'in' : unit === 'bpm' ? 'bpm' : unit === 'kcal' ? 'kcal' : unit === 'm' ? 'm' : unit === 'yd' ? 'yd' : unit === 'ft' ? 'ft' : unit === 'km/h' ? 'km/h' : unit === 'mph' ? 'mph' : unit)
 export const fmtUnit = unit => unitText(unit === 'lb' ? 'lb' : 'kg')
 // Dataset words arrive lowercase; tags and chips want "Рычажный тренажёр", not every word
 // capitalised. Only the first letter changes, so names inside a term keep their case.

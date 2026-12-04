@@ -11,7 +11,7 @@ import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
 import { activeGym, gymLabel, switchGym } from '../lib/gym-inventory.js'
 import { startTour, TUTORIALS, TUTORIAL_COPY, tutorialDone } from '../lib/tour.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, DAYN, fmtPlate, fmtDate } from '../lib/format.js'
+import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, SATURDAY, DAYN, fmtPlate, fmtDate, unitText } from '../lib/format.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
 import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
@@ -208,7 +208,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     if (v === S.unit) return
     menuSheet({
       title: t('Convert to {0}?', v),
-      subtitle: t('Every stored weight (logged sets, working weights, routine targets, body weight, bar weights) is in {0}. Convert the numbers, or keep them and only change the label?', S.unit),
+      subtitle: t('Every stored weight (logged sets, working weights, routine targets, body weight, bar weights) is in {0}. Convert the numbers, or keep them and only change the label?', unitText(S.unit)),
       items: [
         { icon: 'calculator', label: t('Convert the numbers'), onClick: () => setUnit(v) },
         { icon: 'pencil', label: t('Keep the numbers, change the label'), onClick: () => setUnit(v, { convert: false }) },
@@ -482,7 +482,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     alerts: () => [S.sound ? t('Sound') : null, canVibrate && S.vibrate !== false ? t('Vibrate') : null, S.timerFlash ? t('Flash') : null].filter(Boolean).join(' · ') || t('Silent'),
     reminders: () => (S.reminder?.on ? (S.reminder.time || DEF.reminder?.time || '') : t('Off')),
     plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S)),
-    units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
+    units: () => unitText(S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : activeEquipment(S)?.name || t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
     modules: () => { const p = presetOf(S); return p === 'custom' ? t('Custom') : presetCopy()[p][0] },
@@ -1000,7 +1000,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       <Section footer={t('Switching the unit offers to convert every stored weight.')}>
         <Row icon="scale" iconTint="var(--teal)" title={t('Weight unit')}>
           <Segmented className="seg-inline"
-            options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]}
+            options={[{ value: 'kg', label: unitText('kg') }, { value: 'lb', label: unitText('lb') }]}
             value={S.unit} onChange={v => switchUnit(v)} />
         </Row>
         {/* Display only: one decimal reads fine for plate-loadable numbers, two for anyone whose
@@ -1041,7 +1041,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             Until chosen it follows the weight unit, so a profile in pounds already reads mph. */}
         <Row icon="figureRun" iconTint="var(--teal)" title={t('Speed unit')}>
           <Segmented className="seg-inline"
-            options={[{ value: 'kmh', label: 'km/h' }, { value: 'mph', label: 'mph' }]}
+            options={[{ value: 'kmh', label: unitText('km/h') }, { value: 'mph', label: unitText('mph') }]}
             value={speedUnitOf(S)} onChange={v => update(s => { s.speedUnit = v })} />
         </Row>
         {/* Which formula turns a set into an estimated 1RM (Discord, #155): the exercise page,

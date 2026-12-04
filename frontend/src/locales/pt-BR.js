@@ -4518,4 +4518,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Resting heart rate is {0} bpm above your usual. Go easier today.": "Resting heart rate is {0} bpm above your usual. Go easier today.",
   "HRV is below your usual. A lighter session may feel better.": "HRV is below your usual. A lighter session may feel better.",
   "Or scan this QR code to open the same screen.": "Or scan this QR code to open the same screen.",
+  "km/h": "km/h",
+  "mph": "mph",
 };
