@@ -6138,4 +6138,7 @@ export default {
   "Resting heart rate is {0} bpm above your usual. Go easier today.": "Resting heart rate is {0} bpm above your usual. Go easier today.",
   "HRV is below your usual. A lighter session may feel better.": "HRV is below your usual. A lighter session may feel better.",
   "Or scan this QR code to open the same screen.": "Or scan this QR code to open the same screen.",
+  "Copy diagnostics": "Copy diagnostics",
+  "Diagnostics copied": "Diagnostics copied",
+  "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.": "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.",
 };

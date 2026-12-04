@@ -6169,4 +6169,7 @@ export default {
   "Resting heart rate is {0} bpm above your usual. Go easier today.": "Пульс покоя на {0} уд/мин выше обычного. Сегодня лучше снизить нагрузку.",
   "HRV is below your usual. A lighter session may feel better.": "HRV ниже обычного. Лёгкая тренировка может ощущаться лучше.",
   "Or scan this QR code to open the same screen.": "Или отсканируй этот QR-код, чтобы открыть тот же экран.",
+  "Copy diagnostics": "Скопировать диагностику",
+  "Diagnostics copied": "Диагностика скопирована",
+  "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.": "Версия, платформа, язык, модули, счётчики и последняя ошибка sync. Без заметок, имён и ключей.",
 };

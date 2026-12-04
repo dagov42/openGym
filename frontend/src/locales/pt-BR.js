@@ -4520,4 +4520,7 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Or scan this QR code to open the same screen.": "Or scan this QR code to open the same screen.",
   "km/h": "km/h",
   "mph": "mph",
+  "Copy diagnostics": "Copy diagnostics",
+  "Diagnostics copied": "Diagnostics copied",
+  "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.": "Build, platform, language, modules, counts and the last sync error. No notes, names or keys.",
 };

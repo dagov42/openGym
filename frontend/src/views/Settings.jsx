@@ -68,6 +68,7 @@ import { shortcutsSheet } from '../components/ShortcutsSheet.jsx'
 import { itemsFor, normalizeVersion, readSeen } from '../lib/whats-new.js'
 import { checkForUpdate, forgetDownloadedUpdate, resetUpdateCheck, RELEASES_PAGE } from '../lib/update.js'
 import { getChannel, gymReminderBuilt } from '../lib/channel.js'
+import { diagnosticsText } from '../lib/diagnostics.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration, wheelStepOf } from '../lib/duration.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, menuSheet } from '../sheets.jsx'
@@ -494,6 +495,17 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     wear: () => '',
     garmin: () => '',
     zepp: () => '',
+  }
+
+  // A short, redacted bundle for a bug report: counts and settings, never the log itself.
+  const copyDiagnostics = async () => {
+    const channel = await getChannel().catch(() => 'web')
+    const text = diagnosticsText(S, {
+      version: __APP_VERSION__, platform: MOBILE ? platformNow() : 'web', channel, lang,
+      theme: S.theme || 'dark', offline, modules: presetOf(S), sync: useStore.getState().sync,
+      ua: typeof navigator === 'undefined' ? '' : navigator.userAgent,
+    })
+    if (await copyText(text)) toast(t('Diagnostics copied'))
   }
 
   const open = id => {
@@ -1332,6 +1344,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             ? <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--acc)', display: 'inline-block' }} />
             : null}
           onClick={() => openWhatsNew()} />
+        <Row icon="copy" iconTint="var(--yellow)" title={t('Copy diagnostics')}
+          subtitle={t('Build, platform, language, modules, counts and the last sync error. No notes, names or keys.')}
+          accessory="chevron" onClick={copyDiagnostics} />
         <Row icon="key" iconTint="var(--yellow)" title={t('Keyboard shortcuts')} subtitle={t('Space, Enter, arrows, Escape, / and ?')}
           accessory="chevron" onClick={shortcutsSheet} />
       </Section>
