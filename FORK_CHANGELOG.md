@@ -54,6 +54,20 @@
 
 
 
+
+---
+
+## 2026-12-04 — rest hint after a maximal set
+
+- Opt-in переключатель **Rest hint after hard sets** в Settings → Workout.
+- После подхода с отказом, RIR 0 или RPE 10 появляется предложение **+30 s**.
+- Таймер сам не меняется: только действие в toast добавляет 30 секунд.
+- Коммит: `489ad32e5`.
+
+### Проверка
+
+- `effort.test.js`, `settings-pages.test.jsx`; full frontend suite, build.
+
 ---
 
 ## 2026-12-04 — diagnostics bundle in Settings → About
