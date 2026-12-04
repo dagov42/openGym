@@ -6181,4 +6181,6 @@ export default {
   "Rest hint after hard sets": "Rest hint after hard sets",
   "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.": "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.",
   "Tough set. Want 30 more seconds of rest?": "Tough set. Want 30 more seconds of rest?",
+  "Sides are within {0}%": "Sides are within {0}%",
+  "+30 s": "+30 s",
 };

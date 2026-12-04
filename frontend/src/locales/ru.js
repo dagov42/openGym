@@ -6175,4 +6175,6 @@ export default {
   "Rest hint after hard sets": "Подсказка отдыха после тяжёлых подходов",
   "After a set taken to failure or rated RIR 0, offer 30 extra seconds. The timer never changes on its own.": "После отказа или подхода с RIR 0 предложить ещё 30 секунд. Таймер сам не меняется.",
   "Tough set. Want 30 more seconds of rest?": "Тяжёлый подход. Добавить 30 секунд отдыха?",
+  "Sides are within {0}%": "Разница сторон в пределах {0}%",
+  "+30 s": "+30 с",
 };
