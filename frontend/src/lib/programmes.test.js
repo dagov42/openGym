@@ -128,6 +128,17 @@ describe('running a programme', () => {
     expect(programmeStatus(s, '2026-10-21')).toMatchObject({ week: 2, done: false })
   })
 
+  it('skips the following weeks too when the sessions were trained ahead', () => {
+    const s = state()
+    saveProgramme(s, block())
+    startProgramme(s, 'P', '2026-10-19', undefined, { advance: 'sessions' })
+    s.workouts.push(
+      logged('2026-10-19', BENCH, 60, 5, 'A'), logged('2026-10-19', SQUAT, 80, 5, 'B'),
+      logged('2026-10-20', BENCH, 60, 5, 'A'), logged('2026-10-20', SQUAT, 80, 5, 'B'),
+    )
+    expect(programmeStatus(s, '2026-10-21').week).toBe(3)
+  })
+
   it('waits for a planned rest day still ahead in a sessions-mode week', () => {
     const s = state()
     saveProgramme(s, block())

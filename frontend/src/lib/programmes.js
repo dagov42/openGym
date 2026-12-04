@@ -208,16 +208,32 @@ function restRemains(S, from, today) {
 }
 
 function weekComplete(S, p, from, today) {
+  return weeksEarned(S, p, from, today) > 0
+}
+
+/** How many consecutive weeks the sessions between `from` and `today` cover. A session extra to
+ *  the current week closes the same slot in the next week: a user who trained ahead skips the
+ *  week they already did, not one they merely reached. */
+function weeksEarned(S, p, from, today) {
   const need = weekSessions(p)
-  if (!need.length) return false
+  if (!need.length) return 0
   const workouts = (S.workouts || []).filter(w => String(w.d || '') >= from && String(w.d || '') <= today)
   const done = new Map()
   for (const w of workouts) {
-    for (const id of [].concat(w.routineIds || [], w.routineId || [])) done.set(id, (done.get(id) || 0) + 1)
+    // One workout is one session even when it carries both routineIds and the older routineId.
+    for (const id of new Set([].concat(w.routineIds || [], w.routineId || []))) done.set(id, (done.get(id) || 0) + 1)
   }
-  const remaining = new Map()
-  for (const id of need) remaining.set(id, (remaining.get(id) || 0) + 1)
-  return [...remaining].every(([id, n]) => (done.get(id) || 0) >= n)
+  const required = new Map()
+  for (const id of need) required.set(id, (required.get(id) || 0) + 1)
+  const canTake = () => [...required].every(([id, n]) => (done.get(id) || 0) >= n)
+  if (!canTake()) return 0
+  for (const [id, n] of required) done.set(id, done.get(id) - n)
+  let weeks = 1
+  while (weeks < 16 && canTake()) {
+    for (const [id, n] of required) done.set(id, done.get(id) - n)
+    weeks++
+  }
+  return weeks
 }
 
 /**
@@ -235,13 +251,14 @@ export function programmeStatus(S, today = todayISO()) {
   const held = isISO(run.pausedOn) ? 0 : heldWeeksBetween(S, run.startedOn, at, ws)
   const calendarWeek = Math.max(1, weeksBetween(run.startedOn, at, ws) + 1 - held)
   const weeks = p.weeks.length
-  // Sessions mode moves one week on when the current calendar week's sessions are all closed.
-  // It never chains more than one step: a future week has no sessions to judge yet, and a user
-  // who trained ahead should see that week next, not skip it. Pausing holds the week where it is.
+  // Sessions mode moves on when the current calendar week's sessions are closed. Extra sessions
+  // in the same stretch count for the following weeks too, so training ahead skips the weeks it
+  // already closed; a planned rest day still holds the whole move. Pausing holds the week.
   let week = calendarWeek
   if (run.advance === 'sessions' && !isISO(run.pausedOn) && calendarWeek <= weeks) {
     const from = weekKey(at, ws)
-    if (weekComplete(S, p, from, at) && !restRemains(S, from, at)) week = calendarWeek + 1
+    const earned = restRemains(S, from, at) ? 0 : weeksEarned(S, p, from, at)
+    if (earned > 0) week = calendarWeek + earned
   }
   const done = week > weeks
   return {
