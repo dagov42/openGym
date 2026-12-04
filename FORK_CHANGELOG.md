@@ -53,6 +53,16 @@
 
 ---
 
+## 2026-12-04 — programme weeks cascade
+
+- Sessions-режим теперь учитывает тренировки, сделанные заранее: лишние закрытые сессии
+  текущей недели закрывают и следующую.
+- Один workout с `routineIds` и старым `routineId` считается одной сессией, не двумя.
+- Явный будущий Rest-день по-прежнему удерживает переход.
+- Коммит: `d6647d499`.
+
+---
+
 ## 2026-12-03 — watch/Coach partials, Health recovery note, QR for stickers
 
 ### 21h. Partials everywhere
