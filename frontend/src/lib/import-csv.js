@@ -445,11 +445,16 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
       if (!c) {
         c = {
           id: fileId || importId('im', source + '|' + name.toLowerCase()), n: own ? name : name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
-          bp: CATEGORY_BP[cell(r, 'category').toLowerCase()] || (km ? 'cardio' : null)
+          bp: ((cat) => {
+            // A category that spells an object property is hostile input, not a body part: give
+            // it a real (if generic) one instead of letting Object.prototype through (#1618).
+            if (/^(__proto__|constructor|prototype)$/.test(cat)) return 'upper legs'
+            return Object.prototype.hasOwnProperty.call(CATEGORY_BP, cat) ? CATEGORY_BP[cat] : ''
+          })(cell(r, 'category').toLowerCase()) || (km ? 'cardio' : null)
             // Seconds with nothing else is a hold when the name says what it is (a plank is
             // core work); a name that says nothing keeps being read as cardio, as before.
             || (mins && !reps ? (secs > 0 ? bpFromName(name.toLowerCase()) : null) || 'cardio' : null)
-            || bpFromName(name.toLowerCase()) || 'upper legs',
+            || bpFromName(name.toLowerCase()) || '',
         }
         created.set(key, c)
         unmatched.add(name)

@@ -114,6 +114,8 @@ describe('mergeImport and custom exercises', () => {
     mergeImport(S, parseWorkoutCSV(EXPORT_A, { unit: 'kg' }))
     const [zorb] = S.customEx
     expect(zorb.n).toBe('zorb roller')
+    // An unknown catalogue name has no body part; it must not be filed under upper legs (#1618).
+    expect(zorb.bp).toBe('')
 
     expect(mergeImport(S, parseWorkoutCSV(EXPORT_B, { unit: 'kg' }))).toEqual({ added: 1, skipped: 1 })
     expect(S.customEx).toHaveLength(1)
