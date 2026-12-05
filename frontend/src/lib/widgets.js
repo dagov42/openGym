@@ -29,8 +29,8 @@ import { t, tn, dateLocale } from './i18n.js'
 import { effectiveRoutines, exLine, bestWeightForEntry, sessionVolume, lastBW } from './history.js'
 import { streakInfo } from './streak.js'
 import { levelOf } from './levels.js'
-import { challengesOn, monthChallenges, progressOf } from './challenges.js'
-import { challengeTitle, challengeCount, doneLine, praiseFor } from './challenge-copy.js'
+import { challengesOn, monthChallenges, progressOf, tierOf } from './challenges.js'
+import { challengeTitle, challengeCount, doneLine, praiseFor, tierLabel } from './challenge-copy.js'
 import { sexOf } from './strength-level.js'
 import { deriveSessionName } from './session-merge.js'
 import { queueOf, weekTally } from './queue.js'
@@ -195,7 +195,7 @@ function volumeOf (S, today) {
 function challengesOfWidget (S, today) {
   if (!challengesOn(S) || !(S.workouts || []).length) return null
   try {
-    const month = monthChallenges(S, today.slice(0, 7))
+    const month = monthChallenges(S, today.slice(0, 7), today)
     const unit = S.unit === 'lb' ? 'lb' : 'kg'
     const items = progressOf(S, month).map(p => ({ id: p.id, title: challengeTitle(p, unit), count: challengeCount(p, unit), pct: Math.round(p.pct * 100), done: p.done }))
     if (!items.length) return null
@@ -206,7 +206,7 @@ function challengesOfWidget (S, today) {
       done,
       total: items.length,
       items,
-      line: doneLine(done, items.length),
+      line: tierOf(done) ? tierLabel(tierOf(done)) + ' В· ' + done + '/' + items.length : doneLine(done, items.length),
       next: open ? `${open.title} · ${open.count}` : praiseFor(sexOf(S)),
     }
   } catch { return null }

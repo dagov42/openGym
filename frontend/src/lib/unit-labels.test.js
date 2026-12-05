@@ -17,17 +17,14 @@ describe('unit labels follow the UI language', () => {
     expect(unitText('km/h')).toBe('км/ч')
     expect(unitText('mph')).toBe('миль/ч')
     expect(fmtDist(5, 'km')).toBe('5 км')
-    expect(challengeTitle({ id: 'volume', n: 5000, u: 'kg' }, 'kg')).toContain('5 т')
-    expect(challengeTitle({ id: 'volume', n: 5000, u: 'kg' }, 'kg')).not.toContain(' t')
+    expect(challengeTitle({ id: 'volume', n: 5000, u: 'kg' }, 'kg')).toBe('Собери тоннаж')
     expect(challengeCount({ id: 'volume', n: 5000, u: 'kg', have: 2500 }, 'kg')).toContain('2,5 / 5 т')
     expect(volumeParts(5000, 'kg')).toEqual({ value: '5', unit: 'т' })
   })
 
   it('declines the Russian weigh-in challenge without the English preposition', () => {
     _setLangState('ru', ru, null, null)
-    expect(challengeTitle({ id: 'weighins', n: 10 }, 'kg')).toBe('Взвешивайся 10 дней')
-    expect(challengeTitle({ id: 'weighins', n: 2 }, 'kg')).toBe('Взвешивайся 2 дня')
-    expect(challengeTitle({ id: 'weighins', n: 1 }, 'kg')).toBe('Взвешивайся 1 день')
+    expect(challengeTitle({ id: 'weighins', n: 10 }, 'kg')).toBe('Дневник веса')
   })
 
   it('keeps the symbols in English', () => {

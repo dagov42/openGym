@@ -15,16 +15,24 @@ const volText = (n, from, unit) => (unit === 'lb' ? pounds(volIn(n, from || 'kg'
 export function challengeTitle(p, unit = 'kg') {
   const n = p.n
   switch (p.id) {
-    case 'workouts': return tn('{0} workout this month', '{0} workouts this month', n)
-    case 'weeks': return t('Train every week this month')
-    case 'volume': return t('Lift {0} this month', volText(n, p.u, unit))
-    case 'prs': return tn('Hit {0} new PR', 'Hit {0} new PRs', n)
-    case 'pullups': return tn('{0} pull-up this month', '{0} pull-ups this month', n)
-    case 'pushups': return tn('{0} push-up this month', '{0} push-ups this month', n)
-    case 'cardio': return tn('{0} minute of cardio', '{0} minutes of cardio', n)
-    case 'newex': return tn('Try {0} exercise you have never done', 'Try {0} exercises you have never done', n)
-    case 'muscles': return t('Every muscle group at least once')
-    case 'weighins': return tn('Log your weight on {0} day', 'Log your weight on {0} days', n)
+    case 'workouts': return t('Hold the rhythm')
+    case 'weeks': return t('No empty weeks')
+    case 'morning': return t('The day starts at the gym')
+    case 'weekend': return t('Weekend on')
+    case 'volume': return t('Build the tonnage')
+    case 'prs': return t('Three new highs')
+    case 'pullups': return t('The bar is calling')
+    case 'pushups': return t('No pauses')
+    case 'cardio': return t('Easy cardio')
+    case 'workSets': return t('Working volume')
+    case 'cardioSessions': return t('Four exits')
+    case 'newex': return t('New ground')
+    case 'variety': return t('Mix it up')
+    case 'muscles': return t('The whole body')
+    case 'weighins': return t('Weight log')
+    case 'return-workouts': return t('Back on the floor')
+    case 'return-weeks': return t('Two weeks in rhythm')
+    case 'return-sets': return t('Ten working sets')
     default: return t('Challenges')
   }
 }
@@ -47,6 +55,12 @@ export function monthLabel(key, { short = false } = {}) {
   const [y, m] = key.split('-').map(Number)
   try { return new Date(y, m - 1, 15).toLocaleDateString(dateLocale(), short ? { month: 'short', year: 'numeric' } : { month: 'long', year: 'numeric' }) } catch { return key }
 }
+
+export const tierLabel = tier => t(tier === 'gold' ? 'Gold month' : tier === 'silver' ? 'Silver month' : tier === 'bronze' ? 'Bronze month' : 'No medal yet')
+export const tierResult = tier => t(tier === 'gold' ? 'Gold month. All three done.' : tier === 'silver' ? 'Silver month. One to go.' : 'Bronze month. Two to go.')
+
+export const themeLabel = theme => t(theme === 'foundation' ? 'Foundation' : theme === 'drive' ? 'Drive' : theme === 'endurance' ? 'Endurance' : theme === 'variety' ? 'Variety' : theme === 'return' ? 'Return' : 'Foundation')
+export const themeIntro = theme => t(theme === 'foundation' ? 'Three steps so the month does not fall apart.' : theme === 'drive' ? 'A little more than usual, without the rush.' : theme === 'endurance' ? 'A month for the heart and the breath.' : theme === 'variety' ? 'New movements and new groups.' : theme === 'return' ? 'First rhythm, then records.' : 'Three steps so the month does not fall apart.')
 
 /** "2 of 3 done". */
 export const doneLine = (done, total) => t('{0} of {1} done', done, total)

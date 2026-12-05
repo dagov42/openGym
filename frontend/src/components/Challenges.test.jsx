@@ -56,7 +56,7 @@ describe('Home card', () => {
     expect(row().classList.contains('done')).toBe(true)
     expect(S().challenges[KEY].done).toEqual(['workouts'])
     const party = el.querySelector('.streak-party')
-    expect(party.textContent).toContain('Challenge done: 3 workouts this month. New badge!')
+    expect(party.textContent).toContain('Bronze month. Two to go.')
     expect(party.classList.contains('still')).toBe(false)
     // the month's first badge is bronze, and the burst flies
     expect(party.querySelector('.medal-bronze')).toBeTruthy()
@@ -74,7 +74,7 @@ describe('Home card', () => {
     const el = render()
     act(() => { useStore.getState().update(s => { s.workouts.push(wo(9)) }) })
     const party = el.querySelector('.streak-party')
-    expect(party.textContent).toContain('All three done. Gold month!')
+    expect(party.textContent).toContain('Gold month. All three done.')
     expect(party.classList.contains('still')).toBe(true)
     expect(party.querySelector('.sparks')).toBeNull()
     expect(el.textContent).toContain('Great results. You are worthy of praise.')
@@ -128,8 +128,31 @@ describe('Home card', () => {
     const early = new Date(2026, 10, 2, 9)
     function Early() { const st = useStore(s => s.S); return <ChallengesCard S={st} now={early} /> }
     const el = render(Early)
-    expect(el.textContent).toContain('New month, new challenges.')
+    expect(el.textContent).toContain('A month for the heart and the breath.')
     expect(el.textContent).not.toMatch(/missed|failed/i)
+  })
+
+  it('uses the return goals after two weeks away, and keeps them once stored', () => {
+    setS({ workouts: [wo(1)], challenges: undefined })
+    const el = render()
+    expect(el.textContent).toContain('Return')
+    expect(el.textContent).toContain('Back on the floor')
+    expect(S().challenges[KEY].picked.map(p => p.id)).toEqual(['return-workouts', 'return-weeks', 'return-sets'])
+    // A saved return month is still a return month after the first workout.
+    act(() => { useStore.getState().update(s => { s.workouts.push(wo(14)) }) })
+    expect(render().textContent).toContain('Return')
+  })
+
+  it('shows the bingo only after two quests, and folds with the card', () => {
+    const picked = [{ id: 'workouts', n: 99 }, { id: 'weeks', n: 99 }, { id: 'newex', n: 99 }]
+    setS({ challenges: { [KEY]: { picked, done: ['workouts'], at: 1 } } })
+    expect(render().querySelector('[data-challenge-bingo]')).toBeNull()
+    act(() => { useStore.getState().update(s => { s.challenges[KEY].done.push('weeks') }) })
+    const el = render()
+    expect(el.querySelector('[data-challenge-bingo]')).toBeTruthy()
+    expect(el.querySelectorAll('.ch-bingo-cell')).toHaveLength(9)
+    act(() => el.querySelector('.card-head-toggle').click())
+    expect(el.querySelector('[data-challenge-bingo]')).toBeNull()
   })
 
   it('is found in Settings search', () => {
@@ -165,11 +188,12 @@ describe('Stats', () => {
     expect(months).toHaveLength(2)
     expect(months[0].classList.contains('gold')).toBe(true)
     expect(months[0].getAttribute('aria-label')).toMatch(/^Gold month: .*3 of 3 challenges$/)
-    // a medal per challenge done, bronze first, and an empty slot for each still open
+    // one medal per month, not one per completed challenge
     expect(months[1].querySelectorAll('.ch-medals > .got')).toHaveLength(1)
     expect(months[1].querySelector('.ch-medals > .got').classList.contains('medal-bronze')).toBe(true)
-    expect(months[1].querySelectorAll('.ch-medals > .ch-slot')).toHaveLength(2)
-    expect(months[0].querySelectorAll('.ch-medals > .medal-gold')).toHaveLength(3)
+    expect(months[1].querySelector('.ch-count').textContent).toBe('1 / 3')
+    expect(months[0].querySelectorAll('.ch-medals > .medal-gold')).toHaveLength(1)
+    expect(months[0].querySelector('.ch-count').textContent).toBe('3 / 3')
     expect(months[0].querySelector('.ch-crown')).toBeTruthy()
   })
 
@@ -180,7 +204,7 @@ describe('Stats', () => {
     expect(el.querySelectorAll('.ch-month')).toHaveLength(1)
     setS({ monthlyChallenges: true, challenges: undefined })
     el = unfold(render(Stats))
-    expect(el.textContent).toContain('Every challenge you finish puts a badge here')
+    expect(el.textContent).toContain('Finish one challenge for bronze, two for silver, three for gold.')
     expect(el.querySelectorAll('.ch-shelf-empty .medal-locked')).toHaveLength(3)
   })
 })
@@ -191,7 +215,7 @@ describe('widgets', () => {
     const snap = buildWidgetSnapshot(S(), { today: `${KEY}-15` })
     expect(snap.challenges).toMatchObject({ month: KEY, done: 0, total: 3, line: '0 of 3 done' })
     expect(snap.challenges.items[0]).toMatchObject({ id: 'workouts', count: '2 / 3', pct: 67, done: false })
-    expect(snap.challenges.next).toBe('3 workouts this month · 2 / 3')
+    expect(snap.challenges.next).toBe('Hold the rhythm · 2 / 3')
     expect(snap.labels.kinds.challenges).toBe('Challenges')
     expect(buildWidgetSnapshot({ ...S(), monthlyChallenges: false }, { today: `${KEY}-15` }).challenges).toBeNull()
   })

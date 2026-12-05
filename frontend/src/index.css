@@ -3012,6 +3012,18 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 .ch-row.done .pbar i,.ch-mini .done i{background:var(--win-ink)}
 .ch-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .ch-mini .pbar{height:5px}
+.ch-bingo{margin-top:14px;padding-top:12px;border-top:1px solid var(--sep)}
+.ch-bingo-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ch-bingo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ch-bingo-cell{display:flex;align-items:center;gap:5px;min-height:42px;padding:7px;border-radius:10px;background:var(--surface-2);color:var(--label-2);font-size:var(--fs-caption);line-height:1.2}
+.ch-bingo-cell.done{color:var(--label);background:rgba(48,209,88,0.13);background:color-mix(in srgb,var(--green) 13%,var(--surface-2))}
+.ch-bingo-cell .icon{font-size:13px;color:var(--green)}
+.ch-spark{position:absolute;top:5px;right:5px;color:var(--yellow);font-size:13px}
+.ch-tier{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 7px;border-radius:9px;background:var(--surface-2);color:var(--label);font-size:var(--fs-caption);vertical-align:middle}
+.ch-tier .medal{font-size:1em}
+.ch-count{font-size:var(--fs-caption);color:var(--label)}
+.ch-tier-name{font-size:var(--fs-caption);color:var(--label-2)}
+.ch-month{padding-bottom:11px}
 .ch-note{display:flex;align-items:center;gap:6px;margin-top:14px}
 .ch-crown{color:var(--gold-ink)}
 .challenges.gold{background:rgba(255,214,10,.08);background:color-mix(in srgb,var(--yellow) 8%,var(--surface))}

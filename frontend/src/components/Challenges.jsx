@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { isoOf } from '../lib/format.js'
 import { useStore } from '../store/useStore.js'
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import CardHead from './CardHead.jsx'
 import { Medal, PartyBanner, PARTY_MS, TIERS } from './Streak.jsx'
 import {
   monthKeyOf, shiftMonth, monthChallenges, progressOf, newlyDone, savePicks, markDone, isGold,
-  cleanChallenges, storedMonth, shelfOf, challengesOn, hiddenFor, factsFor,
+  cleanChallenges, storedMonth, shelfOf, challengesOn, hiddenFor, factsFor, tierOf, themeOf,
 } from '../lib/challenges.js'
-import { challengeTitle, challengeCount, monthLabel, doneLine, praiseFor } from '../lib/challenge-copy.js'
+import { challengeTitle, challengeCount, monthLabel, doneLine, praiseFor, tierLabel, tierResult, themeLabel, themeIntro } from '../lib/challenge-copy.js'
+import { bingoOn, bingoProgress } from '../lib/challenge-bingo.js'
 import { sexOf } from '../lib/strength-level.js'
 
 /* The monthly challenges (lib/challenges.js): Home's card with the month's three and their
@@ -42,9 +44,26 @@ function ChallengeParty({ party, onClose }) {
     const tm = setTimeout(onClose, PARTY_MS)
     return () => clearTimeout(tm)
   }, [party, onClose])
-  const text = party.gold ? t('All three done. Gold month!') : t('Challenge done: {0}. New badge!', party.title)
-  const icon = party.gold ? <Icon name="crown" className="ch-crown" /> : <Medal tier={TIERS[Math.max(0, Math.min(2, (party.n || 1) - 1))]} />
+  const tier = tierOf(party.n)
+  const text = tierResult(tier)
+  const icon = party.gold ? <Icon name="crown" className="ch-crown" /> : <Medal tier={tier || 'locked'} />
   return <PartyBanner text={text} icon={icon} className={'ch-party' + (party.gold ? ' gold' : '')} onClose={onClose} />
+}
+
+
+/** The bonus bingo: only after two quests are done, never a medal, never stored. */
+export function ChallengeBingo({ S, monthKey }) {
+  if (!bingoOn(S, monthKey)) return null
+  const b = bingoProgress(S, monthKey)
+  const spark = b.sparks === 3 ? t('Constellation') : b.sparks === 2 ? t('Bright spark') : b.sparks === 1 ? t('Spark') : null
+  return <div className="ch-bingo" data-challenge-bingo>
+    <div className="ch-bingo-h"><b>{t('Bonus')} В· {t('Month bingo')}</b><span className="small muted">{tn('{0} line', '{0} lines', b.lines)}{spark ? ' · ' + spark : ''}</span></div>
+    <div className="ch-bingo-grid" role="list" aria-label={t('Month bingo') + (spark ? ', ' + spark : '')}>
+      {b.cells.map(c => <div key={c.id} role="listitem" className={'ch-bingo-cell' + (c.done ? ' done' : '')} aria-label={t(c.title) + ': ' + (c.done ? t('Done') : t('Not done'))}>
+        {c.done && <Icon name="check" />}<span>{t(c.title)}</span>
+      </div>)}
+    </div>
+  </div>
 }
 
 /** Home: this month's challenges. Folds to one line, × hides it until next month, off in Settings. */
@@ -54,7 +73,7 @@ export function ChallengesCard({ S, now = new Date() }) {
   const closeParty = useCallback(() => setParty(null), [])
   const key = monthKeyOf(now)
   const on = challengesOn(S) && !hiddenFor(S, key) && (S.workouts || []).length > 0
-  const month = useMemo(() => (on ? monthChallenges(S, key) : null), [on, key, S.challenges, S.workouts, S.bodyweight, S.unit, S.weekStart]) // eslint-disable-line react-hooks/exhaustive-deps
+  const month = useMemo(() => (on ? monthChallenges(S, key, isoOf(now)) : null), [on, key, S.challenges, S.workouts, S.bodyweight, S.unit, S.weekStart]) // eslint-disable-line react-hooks/exhaustive-deps
   const progress = useMemo(() => (month ? progressOf(S, month) : []), [month, S.workouts, S.bodyweight, S.unit]) // eslint-disable-line react-hooks/exhaustive-deps
   const fresh = month ? newlyDone(month, progress) : []
   const freshKey = fresh.join(',')
@@ -93,14 +112,14 @@ export function ChallengesCard({ S, now = new Date() }) {
   const praise = praiseFor(sexOf(S))
   return <div className={'card challenges' + (gold ? ' gold' : '')} data-challenges>
     <CardHead icon={gold ? 'crown' : 'target'} tint={gold ? 'var(--yellow)' : 'var(--orange)'}
-      eyebrow={<>{monthLabel(key)} · {doneLine(done, progress.length)}</>} title={t('This month’s challenges')}
+      eyebrow={<>{month.mode === 'return' ? t('Return') : themeLabel(themeOf(key))} · {monthLabel(key)} · {doneLine(done, progress.length)}{done > 0 && <span className="ch-tier"><Medal tier={tierOf(done)} /> {tierLabel(tierOf(done))}</span>}</>} title={t('This month’s challenges')}
       toggle={{ expanded: !folded, onToggle: () => update(s => { s.challengesFold = !folded }) }}
       action={<button type="button" className="iconbtn" onClick={() => update(s => { s.challengesHidden = key })} aria-label={t('Hide until next month')}><Icon name="xmark" /></button>} />
     {folded
       ? <div className="ch-mini" aria-hidden="true">{progress.map(p => <span key={p.id} className={'pbar' + (p.done ? ' done' : '')}><i style={{ '--p': Math.min(1, Math.max(0, p.pct)) }} /></span>)}</div>
-      : <ChallengeRows progress={progress} unit={S.unit} />}
+      : <><ChallengeRows progress={progress} unit={S.unit} /><ChallengeBingo S={S} monthKey={key} /></>}
     {!folded && gold && <div className="ch-note small"><Icon name="crown" className="ch-crown" /> {praise}</div>}
-    {!folded && !gold && newMonth && <div className="ch-note small muted">{t('New month, new challenges.')}</div>}
+    {!folded && !gold && newMonth && <div className="ch-note small muted">{themeIntro(month.mode === 'return' ? 'return' : themeOf(key))}</div>}
     {party && <ChallengeParty party={party} onClose={closeParty} />}
   </div>
 }
@@ -109,7 +128,7 @@ export function ChallengesCard({ S, now = new Date() }) {
 export function ChallengesStatsCard({ S, now = new Date() }) {
   const key = monthKeyOf(now)
   const on = challengesOn(S)
-  const month = useMemo(() => (on ? monthChallenges(S, key) : null), [on, key, S.challenges, S.workouts, S.bodyweight, S.unit, S.weekStart]) // eslint-disable-line react-hooks/exhaustive-deps
+  const month = useMemo(() => (on ? monthChallenges(S, key, isoOf(now)) : null), [on, key, S.challenges, S.workouts, S.bodyweight, S.unit, S.weekStart]) // eslint-disable-line react-hooks/exhaustive-deps
   const progress = useMemo(() => (month ? progressOf(S, month) : []), [month, S.workouts, S.bodyweight, S.unit]) // eslint-disable-line react-hooks/exhaustive-deps
   const shelf = useMemo(() => shelfOf(S), [S.challenges]) // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false)
@@ -128,18 +147,18 @@ export function ChallengesStatsCard({ S, now = new Date() }) {
     {shelf.length
       ? <div className="ch-shelf" role="list">
         {shelf.map(m => <div key={m.key} role="listitem" className={'ch-month' + (m.gold ? ' gold' : '')}
-          aria-label={(m.gold ? t('Gold month') + ': ' : '') + t('{0}: {1} of {2} challenges', monthLabel(m.key), m.done, m.total)}>
+          aria-label={tierLabel(m.tier) + ': ' + t('{0}: {1} of {2} challenges', monthLabel(m.key), m.done, m.total)}>
           {m.gold && <Icon name="crown" className="ch-crown" aria-hidden="true" />}
-          <span className="ch-medals" aria-hidden="true">
-            {Array.from({ length: m.done }, (_, i) => <Medal key={i} className="got" tier={m.gold ? 'gold' : TIERS[Math.min(i, 2)]} />)}
-            {Array.from({ length: Math.max(0, m.total - m.done) }, (_, i) => <span key={'e' + i} className="ch-slot" />)}
-          </span>
+          <span className="ch-medals" aria-hidden="true"><Medal className="got" tier={m.tier || 'locked'} /></span>
+          <span className="ch-count">{m.done} / {m.total}</span>
           <span className="ch-m">{monthLabel(m.key, { short: true })}</span>
+          <span className="ch-tier-name">{tierLabel(m.tier)}</span>
+          {(() => { const b = bingoProgress(S, m.key); return b.sparks ? <span className="ch-spark" aria-label={b.sparks === 3 ? t('Constellation') : b.sparks === 2 ? t('Bright spark') : t('Spark')}><Icon name="sparkles" /></span> : null })()}
         </div>)}
       </div>
       : <div className="ch-shelf-empty">
         <span className="ch-medals" aria-hidden="true">{TIERS.slice(0, 3).map(tr => <Medal key={tr} tier="locked" />)}</span>
-        <span className="small muted">{t('Every challenge you finish puts a badge here, one shelf per month.')}</span>
+        <span className="small muted">{t('Finish one challenge for bronze, two for silver, three for gold.')}</span>
       </div>}
     </div>}
   </div>

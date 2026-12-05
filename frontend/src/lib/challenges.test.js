@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   monthKeyOf, shiftMonth, weeksOfMonth, factsFor, levelOf, stretch, pickChallenges, CHALLENGES, CHALLENGE_IDS,
   monthChallenges, progressOf, newlyDone, savePicks, markDone, isGold, cleanChallenges, mergeChallenges,
-  shelfOf, MONTHS_KEPT, PICKS, challengesOn, hiddenFor, GROUP_IDS,
+  shelfOf, MONTHS_KEPT, PICKS, challengesOn, hiddenFor, GROUP_IDS, themeOf, returningOn, pickReturn, RETURN_CHALLENGES,
 } from './challenges.js'
+import { isoOf } from './format.js'
 import { mergeStates } from './sync-merge.js'
 import { convertStateUnit } from './units.js'
 import * as api from '../../../api/sync-stamps.js'
@@ -50,14 +51,10 @@ describe('the target', () => {
   })
 
   it('follows the user: more workouts usual, a bigger goal', () => {
-    const at = key => pickChallenges(state({ workouts: [...month('2026-08', 8), ...month('2026-09', 8), ...month('2026-10', 8)] }), key)
-    const light = at('2026-11').find(p => p.id === 'workouts') || at('2026-12').find(p => p.id === 'workouts')
-    const busy = s => {
-      const S = state({ workouts: [...month('2026-08', 16), ...month('2026-09', 16), ...month('2026-10', 16)] })
-      return [pickChallenges(S, '2026-11'), pickChallenges(S, '2026-12')].flat().find(p => p.id === 'workouts')
-    }
-    expect(light.n).toBe(10)
-    expect(busy().n).toBe(19)
+    const workouts = CHALLENGES.find(c => c.id === 'workouts')
+    const target = n => workouts.target(levelOf(state({ workouts: [...month('2026-08', n), ...month('2026-09', n), ...month('2026-10', n)] }), '2026-11'))
+    expect(target(8).n).toBe(10)
+    expect(target(16).n).toBe(19)
   })
 
   it('averages only the months since the first workout', () => {
@@ -245,8 +242,8 @@ describe('done, stored and merged', () => {
     savePicks(s, '2026-11', picked, 3)
     expect(isGold(s.challenges['2026-10'])).toBe(true)
     expect(shelfOf(s)).toEqual([
-      { key: '2026-10', done: 3, total: 3, gold: true },
-      { key: '2026-09', done: 1, total: 3, gold: false },
+      { key: '2026-10', done: 3, total: 3, gold: true, tier: 'gold' },
+      { key: '2026-09', done: 1, total: 3, gold: false, tier: 'bronze' },
     ])
   })
 
@@ -316,5 +313,52 @@ describe('settings', () => {
 
   it('has a unique id per challenge', () => {
     expect(new Set(CHALLENGE_IDS).size).toBe(CHALLENGE_IDS.length)
+  })
+})
+
+describe('stage 1 facts and themes', () => {
+  it('counts morning and weekend workouts from local days', () => {
+    const S = state({ workouts: [
+      { id: 'a', d: '2026-11-07', start: new Date(2026, 10, 7, 8, 30).getTime(), entries: [] },
+      { id: 'b', d: '2026-11-08', start: new Date(2026, 10, 8, 18).getTime(), entries: [] },
+      { id: 'c', d: '2026-11-09', start: null, entries: [] },
+    ] })
+    expect(factsFor(S, ['2026-11'])['2026-11']).toMatchObject({ morningWorkouts: 1, weekendWorkouts: 2 })
+  })
+
+  it('counts variety, working sets and cardio sessions without warm-ups', () => {
+    const S = state({ workouts: [
+      wo('2026-11-02', [{ id: BENCH, sets: [{ w: 60, r: 5, done: true }, { w: 40, r: 5, phase: 'warmup' }] }, { id: SQUAT, sets: [{ w: 80, r: 5, done: true }] }]),
+      wo('2026-11-03', [{ id: RUN, sets: [{ min: 20, speed: 9, done: true }] }, { id: '0685', sets: [{ min: 10, speed: 8, done: true }] }]),
+    ] })
+    // wo takes entries directly in this fixture; one workout is one cardio session even with two entries.
+    const f = factsFor(S, ['2026-11'])['2026-11']
+    expect(f.variety).toBeGreaterThanOrEqual(3)
+    expect(f.workSets).toBe(4)
+    expect(f.cardioSessions).toBe(1)
+  })
+
+  it('themes are deterministic and rotate', () => {
+    expect(themeOf('2026-11')).toBe(themeOf('2026-11'))
+    expect(new Set(['2026-01', '2026-02', '2026-03', '2026-04', '2026-05'].map(themeOf)).size).toBe(5)
+  })
+})
+
+describe('return mode', () => {
+  const days = n => { const d = new Date(2026, 10, 20); d.setDate(d.getDate() - n); return isoOf(d) }
+  it('starts after 14 local days without a workout', () => {
+    expect(returningOn(state(), '2026-11-20')).toBe(false)
+    expect(returningOn(state({ workouts: [lift('2026-11-07')] }), '2026-11-20')).toBe(false) // 13 days
+    expect(returningOn(state({ workouts: [lift('2026-11-06')] }), '2026-11-20')).toBe(true)  // 14 days
+    expect(returningOn(state({ workouts: [lift('2026-11-20')] }), '2026-11-20')).toBe(false)
+  })
+  it('picks three fixed gentle goals only with no stored month', () => {
+    const S = state({ workouts: [lift('2026-10-01')] })
+    expect(pickReturn().map(p => [p.id, p.n])).toEqual([['return-workouts', 3], ['return-weeks', 2], ['return-sets', 10]])
+    const month = monthChallenges(S, '2026-11', '2026-11-20')
+    expect(month.mode).toBe('return')
+    expect(month.picked.map(p => p.id)).toEqual(RETURN_CHALLENGES.map(c => c.id))
+    const stored = state({ challenges: { '2026-11': { picked: [{ id: 'workouts', n: 3 }], done: [], at: 1 } } })
+    expect(monthChallenges(stored, '2026-11', '2026-11-20').mode).toBeUndefined()
   })
 })

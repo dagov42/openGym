@@ -31,7 +31,7 @@ import { workoutDay, sessionVolume, completedRepsOf, doneUnits } from './history
 import { isWarmupRow } from './workout-model.js'
 import { EXIDX, isCardio, canonicalExId } from './exercises.js'
 import { musclesOf } from './muscles.js'
-import { isoOf, weekKey, weekStartOf } from './format.js'
+import { isoOf, todayISO, weekKey, weekStartOf } from './format.js'
 import { LB_KG } from './units.js'
 import { isOn } from './modules.js'
 
@@ -53,6 +53,9 @@ const monthIndex = key => { const [y, m] = key.split('-').map(Number); return y 
 /** The month `n` months after `key` (before, for a negative n). */
 export const shiftMonth = (key, n) => { const i = monthIndex(key) + n; return `${Math.floor(i / 12)}-${pad((i % 12) + 1)}` }
 const daysIn = key => { const [y, m] = key.split('-').map(Number); return new Date(y, m, 0).getDate() }
+
+export const THEMES = ['foundation', 'drive', 'endurance', 'variety', 'return']
+export const themeOf = key => THEMES[monthIndex(key) % THEMES.length]
 
 /* ---------- muscle groups ---------- */
 
@@ -120,12 +123,20 @@ function monthFacts(S, key, ws, months, firstSeen) {
   const lb = S?.unit === 'lb'
   const weeks = weeksOfMonth(key, ws)
   const trainedWeeks = new Set()
+  const weekCounts = new Map()
   const exDone = new Set()
   const groups = new Set()
   let volume = 0, prs = 0, pullups = 0, pushups = 0, cardio = 0
+  let morningWorkouts = 0, weekendWorkouts = 0, workSets = 0, cardioSessions = 0
   for (const w of list) {
     const day = workoutDay(w)
-    trainedWeeks.add(weekKey(day, ws))
+    const wk = weekKey(day, ws)
+    trainedWeeks.add(wk)
+    weekCounts.set(wk, (weekCounts.get(wk) || 0) + 1)
+    const dow = new Date(day + 'T12:00:00').getDay()
+    if (dow === 0 || dow === 6) weekendWorkouts++
+    if (Number(w.start) > 0 && new Date(Number(w.start)).getHours() < 9) morningWorkouts++
+    let cardioHere = false
     let v = 0
     try { v = sessionVolume(w, S) } catch { v = 0 }
     volume += v
@@ -135,13 +146,18 @@ function monthFacts(S, key, ws, months, firstSeen) {
       const name = nameOf(e)
       if (PULLUP.test(name)) pullups += repsOf(e)
       else if (PUSHUP.test(name)) pushups += repsOf(e)
-      cardio += cardioMinOf(e)
+      const cm = cardioMinOf(e)
+      cardio += cm
+      if (cm > 0) cardioHere = true
+      for (const row of workRows(e)) if (doneUnits(row) > 0) workSets++
       const k = exKey(e.id)
       if (!workRows(e).some(s => doneUnits(s) > 0)) continue
       if (k) exDone.add(k)
       for (const g of mainGroupsOf(e)) groups.add(g)
     }
+    if (cardioHere) cardioSessions++
   }
+  const maxWeekWorkouts = weeks.reduce((n, wk) => Math.max(n, weekCounts.get(wk) || 0), 0)
   const from = key + '-01', to = key + '-' + pad(daysIn(key))
   let newEx = 0
   for (const k of exDone) { const f = firstSeen.get(k); if (f && f >= from && f <= to) newEx++ }
@@ -159,6 +175,12 @@ function monthFacts(S, key, ws, months, firstSeen) {
     weighDays,
     newEx,
     groups: groups.size,
+    morningWorkouts,
+    weekendWorkouts,
+    variety: exDone.size,
+    workSets,
+    cardioSessions,
+    maxWeekWorkouts,
   }
 }
 
@@ -205,7 +227,7 @@ export function levelOf(S, key) {
     const k = shiftMonth(key, -i)
     if (firstMonth && k >= firstMonth) keys.push(k)
   }
-  const base = { fresh: !keys.length, months: keys.length, workouts: 0, perWeek: 0, weekRate: 0, volumeKg: 0, prs: 0, pullups: 0, pushups: 0, cardioMin: 0, weighDays: 0, groups: 0 }
+  const base = { fresh: !keys.length, months: keys.length, workouts: 0, perWeek: 0, weekRate: 0, volumeKg: 0, prs: 0, pullups: 0, pushups: 0, cardioMin: 0, weighDays: 0, groups: 0, morningWorkouts: 0, weekendWorkouts: 0, variety: 0, workSets: 0, cardioSessions: 0 }
   if (!keys.length) return base
   const facts = factsFor(S, keys)
   const avg = f => keys.reduce((n, k) => n + f(facts[k]), 0) / keys.length
@@ -222,6 +244,11 @@ export function levelOf(S, key) {
     cardioMin: avg(f => f.cardioMin),
     weighDays: avg(f => f.weighDays),
     groups: avg(f => f.groups),
+    morningWorkouts: avg(f => f.morningWorkouts),
+    weekendWorkouts: avg(f => f.weekendWorkouts),
+    variety: avg(f => f.variety),
+    workSets: avg(f => f.workSets),
+    cardioSessions: avg(f => f.cardioSessions),
   }
 }
 
@@ -256,10 +283,31 @@ function volumeTarget(L, unit) {
  * user at all; `target(L, ctx)` its goal ({ n } and, for volume, the unit `u`); `have(F)` how far
  * the month's facts are. Add one here and it takes part in the rotation.
  */
+// A return month has its own ids so the normal rotation can never pick them. Fixed, low targets.
+export const RETURN_CHALLENGES = [
+  { id: 'return-workouts', kind: 'return', icon: 'dumbbell', target: () => ({ n: 3 }), have: F => F.workouts },
+  { id: 'return-weeks', kind: 'return', icon: 'calendar', target: () => ({ n: 2 }), have: F => F.weeksTrained },
+  { id: 'return-sets', kind: 'return', icon: 'layers', target: () => ({ n: 10 }), have: F => F.workSets },
+]
+export const pickReturn = () => RETURN_CHALLENGES.map(c => ({ id: c.id, ...c.target() }))
+
+/** True when the last workout is 14 or more local days before `today` (and there is one). */
+export function returningOn(S, today = todayISO()) {
+  const days = (Array.isArray(S?.workouts) ? S.workouts : []).map(workoutDay).filter(Boolean).sort()
+  const last = days.at(-1)
+  if (!last || last >= today) return false
+  const d = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000)
+  return d(last, today) >= 14
+}
+
 export const CHALLENGES = [
   { id: 'workouts', kind: 'habit', icon: 'dumbbell', fits: () => true,
     target: L => ({ n: stretch(L.workouts, { min: 4, max: 28 }) }), have: F => F.workouts },
   // Someone who already trains every single week gets nothing out of this one.
+  { id: 'morning', kind: 'habit', icon: 'sunrise', fits: L => L.fresh || L.morningWorkouts > 0,
+    target: L => ({ n: stretch(L.morningWorkouts, { min: 2, max: 10 }) }), have: F => F.morningWorkouts },
+  { id: 'weekend', kind: 'habit', icon: 'calendar', fits: L => L.fresh || L.weekendWorkouts > 0,
+    target: L => ({ n: stretch(L.weekendWorkouts, { min: 2, max: 6 }) }), have: F => F.weekendWorkouts },
   { id: 'weeks', kind: 'habit', icon: 'calendar', fits: L => L.fresh || L.weekRate < 0.99,
     target: (L, c) => ({ n: c.weeks }), have: F => F.weeksTrained },
   { id: 'volume', kind: 'effort', icon: 'plate', fits: L => L.volumeKg > 0,
@@ -272,8 +320,14 @@ export const CHALLENGES = [
     target: L => ({ n: stretch(L.pushups, { min: 30, max: 5000, step: 10 }) }), have: F => F.pushups },
   { id: 'cardio', kind: 'effort', icon: 'figureRun', fits: L => L.cardioMin > 0,
     target: L => ({ n: stretch(L.cardioMin, { min: 30, max: 3000, step: 15 }) }), have: F => Math.floor(F.cardioMin) },
+  { id: 'workSets', kind: 'effort', icon: 'layers', fits: L => L.workSets > 0,
+    target: L => ({ n: stretch(L.workSets, { min: 20, max: 400, step: 5 }) }), have: F => F.workSets },
+  { id: 'cardioSessions', kind: 'effort', icon: 'figureRun', fits: L => L.cardioSessions > 0,
+    target: L => ({ n: stretch(L.cardioSessions, { min: 2, max: 12 }) }), have: F => F.cardioSessions },
   { id: 'newex', kind: 'explore', icon: 'sparkles', fits: () => true,
     target: L => ({ n: L.fresh ? 3 : L.perWeek < 2 ? 2 : L.perWeek < 4 ? 3 : 4 }), have: F => F.newEx },
+  { id: 'variety', kind: 'explore', icon: 'grid', fits: () => true,
+    target: L => ({ n: L.fresh ? 8 : stretch(L.variety, { min: 8, max: 30 }) }), have: F => F.variety },
   { id: 'muscles', kind: 'explore', icon: 'figureStrength', fits: L => L.fresh || L.groups < GROUP_IDS.length - 0.01,
     target: () => ({ n: GROUP_IDS.length }), have: F => F.groups },
   // Daily weighers have nothing to stretch here.
@@ -281,7 +335,7 @@ export const CHALLENGES = [
     target: L => ({ n: stretch(L.weighDays, { min: 4, max: 25, bump: 2 }) }), have: F => F.weighDays },
 ]
 export const CHALLENGE_IDS = CHALLENGES.map(c => c.id)
-const BY_ID = Object.fromEntries(CHALLENGES.map(c => [c.id, c]))
+const BY_ID = Object.fromEntries([...CHALLENGES, ...RETURN_CHALLENGES].map(c => [c.id, c]))
 export const challengeOf = id => BY_ID[id] || null
 export const KINDS = ['habit', 'effort', 'explore']
 
@@ -365,10 +419,13 @@ export const storedMonth = (S, key) => cleanChallenges(S?.challenges)?.[key] || 
 /**
  * The month's challenges: the stored picks, or fresh ones (`stored` false: not saved yet).
  */
-export function monthChallenges(S, key) {
+export function monthChallenges(S, key, today = todayISO()) {
   const m = storedMonth(S, key)
-  if (m && m.picked.length) return { key, picked: m.picked, done: m.done, stored: true }
-  return { key, picked: pickChallenges(S, key), done: m ? m.done : [], stored: false }
+  const modeOf = picked => (picked.some(p => String(p.id).startsWith('return-')) ? { mode: 'return' } : {})
+  if (m && m.picked.length) return { key, picked: m.picked, done: m.done, stored: true, ...modeOf(m.picked) }
+  const returns = returningOn(S, today)
+  const picks = returns ? pickReturn() : pickChallenges(S, key)
+  return { key, picked: picks, done: m ? m.done : [], stored: false, ...(returns ? { mode: 'return' } : {}) }
 }
 
 /** Into `s` (inside a store update): the month's picks, if none are stored yet. True when it wrote. */
@@ -412,6 +469,9 @@ export function progressOf(S, month, facts = factsFor(S, [month.key])[month.key]
 /** The ids reached now but not yet stored as done. */
 export const newlyDone = (month, progress) => progress.filter(p => p.known && p.have >= p.n && !month.done.includes(p.id)).map(p => p.id)
 
+/** The month's one medal from its completed challenge count. */
+export const tierOf = done => (done >= 3 ? 'gold' : done === 2 ? 'silver' : done === 1 ? 'bronze' : null)
+
 /** Whether every challenge of the month is done: a gold month. */
 export const isGold = m => !!m && m.picked.length > 0 && m.picked.every(p => m.done.includes(p.id))
 
@@ -419,7 +479,7 @@ export const isGold = m => !!m && m.picked.length > 0 && m.picked.every(p => m.d
 export function shelfOf(S) {
   const all = cleanChallenges(S?.challenges) || {}
   return Object.keys(all).sort().reverse()
-    .map(k => ({ key: k, done: all[k].done.length, total: all[k].picked.length || PICKS, gold: isGold(all[k]) }))
+    .map(k => { const done = all[k].done.length; return { key: k, done, total: all[k].picked.length || PICKS, gold: isGold(all[k]), tier: tierOf(done) } })
     .filter(m => m.done > 0)
 }
 
