@@ -5,6 +5,12 @@ import { updateRepo } from './update.js'
 export const SEEN_KEY = 'whats_new_seen'
 
 export const RELEASES = {
+  '1.4.12': [
+    'Monthly challenges: one medal, themed quests, bingo and return mode',
+    'RIR progression, programme weeks that wait for rest, archived routines and partial reps',
+    'Health recovery notes, diagnostics, L/R asymmetry and a rest hint',
+    'Russian units, challenge wording and imported body parts are fixed',
+  ],
   '1.4.8.1': [
     'Check for updates asks GitHub again instead of repeating the cached answer',
     'A four-number patch like 1.4.8.1 is correctly newer than 1.4.8',
