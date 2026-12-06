@@ -46,18 +46,6 @@ round of unit and wording fixes.
 - Rest checks do not restart an already running rest, and a planned rest day holds a programme week.
 - Archived routines are hidden from active lists but remain in print and history.
 
-## Install
-
-This is the **fork-signed Standard APK**, built from the `dagov42/openGym` tree on top of upstream
-`v1.4.11`. It is signed with the same local fork key as the previous fork releases, so it installs
-over them and keeps the data.
-
-- If you are coming from the **official** openGym app, Android will refuse the APK because the
-  signing key differs. Export a backup, uninstall the official app, install this APK and restore
-  the backup.
-- The APK has 180 px animations built in. Plus/HD variants are not part of this release.
-- SHA-256: `c2b5528610ee04f7dcd6dab2d596ad7310d1a2935fc9d9cd5d95588f4378e46b`
-
 ## По-русски
 
 Этот релиз завершает второй эшелон переноса upstream и добавляет полный пакет месячных
@@ -105,16 +93,16 @@ over them and keeps the data.
   программы.
 - Архивные рутины скрыты из активных списков, но остаются в печати и истории.
 
-### Установка
+## Install
 
-Это **Standard APK, подписанный ключом форка**, собранный из дерева `dagov42/openGym` поверх
-upstream `v1.4.11`. Он подписан тем же локальным ключом, что и прошлые релизы форка, поэтому
-ставится поверх них и сохраняет данные.
+This is the **fork-signed Standard APK**, built from the `dagov42/openGym` tree on top of upstream
+`v1.4.11`. It is signed with the same local fork key as the previous fork releases, so it installs
+over them and keeps the data.
 
-- Если вы переходите с **официального** openGym, Android откажется ставить APK из-за другого
-  ключа. Сделайте резервную копию, удалите официальное приложение, установите этот APK и
-  восстановите копию.
-- В APK встроены анимации 180 px. Варианты Plus/HD в этот релиз не входят.
+- If you are coming from the **official** openGym app, Android will refuse the APK because the
+  signing key differs. Export a backup, uninstall the official app, install this APK and restore
+  the backup.
+- The APK has 180 px animations built in. Plus/HD variants are not part of this release.
 - SHA-256: `c2b5528610ee04f7dcd6dab2d596ad7310d1a2935fc9d9cd5d95588f4378e46b`
 
 ## Verification
