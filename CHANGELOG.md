@@ -121,6 +121,8 @@ over them and keeps the data.
 
 ## Unreleased
 
+- Static stretches start as timed holds: 436 more stretches now open as 3 × 30 seconds, while stretches you move through stay on reps (#1537).
+  По-русски: 436 статических растяжек теперь открываются как удержания 3 × 30 секунд; динамические растяжки остаются в повторах.
 - What's new after an update now follows the language the app is showing, including the
   system or instance language before anyone picks one. All 25 locales are translated.
   По-русски: «Что нового» после обновления теперь на языке приложения, включая системный
