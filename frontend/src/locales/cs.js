@@ -6203,4 +6203,5 @@ export default {
   'Hypertrophy': 'Hypertrofie',
   'Conditioning': 'Kondice',
   'Add to workout and plan': 'Přidat do tréninku a plánu',
+  '{0}s': '{0} s',
 };

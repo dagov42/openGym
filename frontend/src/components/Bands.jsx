@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { fmtNum, fmtUnit } from '../lib/format.js'
+import { fmtNum, fmtUnit, unitText } from '../lib/format.js'
 import { bandsOf, cleanBands, starterBands, newBandId, setBandsOf, bandLabel, BAND_COLORS, BAND_NAME_MAX, BAND_LEVEL_MAX, MAX_BANDS } from '../lib/bands.js'
 import { Button, TextField, NumberField } from './ui.jsx'
 import Icon from './Icon.jsx'
@@ -94,8 +94,8 @@ function BandsSheet({ close }) {
             {BAND_COLORS.map(c => <button key={c} type="button" role="radio" aria-checked={b.color === c} aria-label={c}
               className={'bandswatch' + (b.color === c ? ' on' : '')} style={{ '--band': c }} onClick={() => patch(b.id, { color: c })} />)}
           </div>
-          <NumberField className="input" decimal value={shown(b.kg) ?? ''} placeholder={t('Resistance ({0}, optional)', S.unit)}
-            aria-label={t('Resistance ({0}, optional)', S.unit)} onChange={v => patch(b.id, { kg: stored(v) })} />
+          <NumberField className="input" decimal value={shown(b.kg) ?? ''} placeholder={t('Resistance ({0}, optional)', unitText(S.unit))}
+            aria-label={t('Resistance ({0}, optional)', unitText(S.unit))} onChange={v => patch(b.id, { kg: stored(v) })} />
           <Button variant="danger" size="sm" icon="trash" onClick={() => { save(bands.filter(x => x.id !== b.id)); setEditing(null) }}>{t('Remove {0}', b.name)}</Button>
         </div>}
       </div>)}

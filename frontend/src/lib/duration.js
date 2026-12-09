@@ -57,7 +57,7 @@ export const secPage = step => Math.max(1, Math.round(10 / (step || 1)))
 export function fmtDuration(sec, { off = null } = {}) {
   const n = Math.max(0, Math.round(Number(sec)) || 0)
   if (!n && off != null) return off
-  if (n < 60) return n + 's'
+  if (n < 60) return t('{0}s', n)
   const { m, s } = splitDuration(n)
   return m + ':' + String(s).padStart(2, '0')
 }

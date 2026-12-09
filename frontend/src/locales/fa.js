@@ -6203,4 +6203,5 @@ export default {
   'Hypertrophy': 'هایپرتروفی',
   'Conditioning': 'آمادگی جسمانی',
   'Add to workout and plan': 'افزودن به تمرین و برنامه',
+  '{0}s': '{0} ث',
 };

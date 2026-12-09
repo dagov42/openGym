@@ -6240,4 +6240,5 @@ export default {
   'Hypertrophy': 'Hipertrófia',
   'Conditioning': 'Kondicionálás',
   'Add to workout and plan': 'Hozzáadás az edzéshez és a tervhez',
+  '{0}s': '{0} mp',
 };

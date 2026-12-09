@@ -6237,4 +6237,5 @@ export default {
   'Hypertrophy': '근비대',
   'Conditioning': '컨디셔닝',
   'Add to workout and plan': '운동과 계획에 추가',
+  '{0}s': '{0}초',
 };

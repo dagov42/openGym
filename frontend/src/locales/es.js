@@ -6237,4 +6237,5 @@ export default {
   'Hypertrophy': 'Hipertrofia',
   'Conditioning': 'Acondicionamiento',
   'Add to workout and plan': 'Añadir al entrenamiento y al plan',
+  '{0}s': '{0} s',
 };

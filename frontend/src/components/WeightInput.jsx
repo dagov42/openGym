@@ -5,7 +5,7 @@
 // everyday squat.
 import Icon from './Icon.jsx'
 import { NumberField, Slider } from './ui.jsx'
-import { fmtNum } from '../lib/format.js'
+import { fmtNum, unitText } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 
 const W_LO = 1
@@ -22,9 +22,9 @@ export default function WeightInput({ value, setValue, unit }) {
     <div className="bwstep">
       <button className="bw-pm" onClick={() => onSlide(value - 0.1)} aria-label={t('Decrease by {0}', fmtNum(0.1))}><Icon name="minus" /></button>
       <label className="bw-read">
-        <NumberField fit value={value} onChange={onType} aria-label={t('Weight ({0})', unit)} enterKeyHint="done"
+        <NumberField fit value={value} onChange={onType} aria-label={t('Weight ({0})', unitText(unit))} enterKeyHint="done"
           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-        <span className="u"> {unit}</span>
+        <span className="u"> {unitText(unit)}</span>
       </label>
       <button className="bw-pm" onClick={() => onSlide(value + 0.1)} aria-label={t('Increase by {0}', fmtNum(0.1))}><Icon name="plus" /></button>
     </div>
@@ -34,6 +34,6 @@ export default function WeightInput({ value, setValue, unit }) {
       <button className="chip" onClick={() => onSlide(value + 0.5)}>+{fmtNum(0.5)}</button>
       <button className="chip" onClick={() => onSlide(value + 1)}>+1</button>
     </div>
-    <Slider value={sv} min={W_LO} max={W_HI} step={0.5} onChange={onSlide} ariaLabel={t('Weight ({0})', unit)} />
+    <Slider value={sv} min={W_LO} max={W_HI} step={0.5} onChange={onSlide} ariaLabel={t('Weight ({0})', unitText(unit))} />
   </>
 }

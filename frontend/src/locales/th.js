@@ -6248,4 +6248,5 @@ export default {
   'Hypertrophy': 'ไฮเปอร์โทรฟี',
   'Conditioning': 'ความฟิต',
   'Add to workout and plan': 'เพิ่มในเวิร์กเอาต์และแผน',
+  '{0}s': '{0} วิ',
 };

@@ -6237,4 +6237,5 @@ export default {
   'Hypertrophy': 'Hipertrofi',
   'Conditioning': 'Kondisyon',
   'Add to workout and plan': 'Antrenmana ve plana ekle',
+  '{0}s': '{0} sn',
 };

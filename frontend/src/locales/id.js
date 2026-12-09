@@ -6202,4 +6202,5 @@ export default {
   'Hypertrophy': 'Hipertrofi',
   'Conditioning': 'Kebugaran',
   'Add to workout and plan': 'Tambahkan ke latihan dan rencana',
+  '{0}s': '{0} dtk',
 };

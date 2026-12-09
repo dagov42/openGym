@@ -6237,4 +6237,5 @@ export default {
   'Hypertrophy': 'हाइपरट्रॉफी',
   'Conditioning': 'कंडीशनिंग',
   'Add to workout and plan': 'वर्कआउट और प्लान में जोड़ें',
+  '{0}s': '{0} से',
 };

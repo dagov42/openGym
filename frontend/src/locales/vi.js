@@ -6203,4 +6203,5 @@ export default {
   'Hypertrophy': 'Phì đại cơ',
   'Conditioning': 'Thể lực',
   'Add to workout and plan': 'Thêm vào buổi tập và kế hoạch',
+  '{0}s': '{0} giây',
 };

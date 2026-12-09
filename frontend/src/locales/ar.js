@@ -6292,4 +6292,5 @@ export default {
   'Hypertrophy': 'تضخم العضلات',
   'Conditioning': 'لياقة',
   'Add to workout and plan': 'أضف إلى التمرين والخطة',
+  '{0}s': '{0} ث',
 };
