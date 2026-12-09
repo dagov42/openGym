@@ -4637,7 +4637,7 @@ function WorkoutComplete({ close, extras = [], onAdd }) {
         {extras.map(x => <button key={x.id} type="button" className="item" style={{ textAlign: 'start' }}
           onClick={() => { close(); onAdd?.(x.id) }}>
           <Thumb ex={exOr(x.id)} />
-          <span className="grow"><span className="tt">{exerciseNameFor(exOr(x.id))}</span><span className="ss">{t('{0}× as an extra', x.n)}</span></span>
+          <div className="grow"><div className="tt">{exerciseNameFor(exOr(x.id))}</div><div className="ss">{t('{0}× as an extra', x.n)}</div></div>
           <Icon name="plus" className="chev" />
         </button>)}
       </div>
