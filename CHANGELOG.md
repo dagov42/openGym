@@ -121,6 +121,8 @@ over them and keeps the data.
 
 ## Unreleased
 
+- The plan editor's exercise lines now show «60 кг», not «60 kg»: the shared `exLine` summary localizes its load unit.
+  По-русски: строки упражнений в редакторе плана теперь показывают «60 кг», а не «60 kg»: общий `exLine` переводит единицу веса.
 - Short durations and weight field labels follow the language: rest-pause shows «15 с» instead of «15s», and the exercise card, set header and bands say «Доп. (кг)», «Вес (кг)» and «Сопротивление (кг)» instead of raw kg.
   По-русски: короткие длительности и подписи веса переводятся: отдых рест-паузы показывает «15 с», а карточка упражнения, заголовок подходов и резина говорят «Доп. (кг)», «Вес (кг)» и «Сопротивление (кг)», а не сырое kg.
 - Adding an exercise during a planned workout offers Add to workout and plan: the same configured slot goes into the routine after the unit it follows. Pairing two exercises into a superset now writes that grouping back to their routine, so the next session starts grouped too.
