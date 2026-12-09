@@ -1,13 +1,17 @@
 // The What's new sheet, the automatic idle trigger, and the Settings row's opener.
 import { useEffect } from 'react'
-import { t } from '../lib/i18n.js'
+import { t, useLang, getLang } from '../lib/i18n.js'
 import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { changelogUrl, itemsFor, normalizeVersion, readSeen, shouldShow, writeSeen } from '../lib/whats-new.js'
 
-export function WhatsNewSheet({ version, items, close }) {
+export function WhatsNewSheet({ version, close }) {
+  // Re-render on a language change while the sheet is open, and read the language the app is
+  // actually showing (Settings → Language, or the system/instance language before a choice).
+  useLang()
+  const items = itemsFor(version, getLang()) || []
   // Closing by the button, the backdrop or Escape all unmount the sheet; that is the dismissal.
   useEffect(() => () => writeSeen(version), [version])
   return <>
@@ -34,7 +38,7 @@ export function openWhatsNew(version = __APP_VERSION__) {
     useUI.getState().toast(t('No notes for this build.'))
     return
   }
-  useUI.getState().openSheet(close => <WhatsNewSheet version={v} items={items} close={close} />)
+  useUI.getState().openSheet(close => <WhatsNewSheet version={v} close={close} />)
 }
 
 // The automatic sheet: once per version, in the first idle moment after boot. A workout or an

@@ -1,42 +1,35 @@
 // What's new after an update: a small in-app map of recent release highlights, plus the device's
 // last-seen version. No network, no server, no S field.
 import { updateRepo } from './update.js'
+import { getLang, baseLang } from './i18n-core.js'
+import { NOTES } from './whats-new-i18n.js'
 
 export const SEEN_KEY = 'whats_new_seen'
 
 export const RELEASES = {
-  '1.4.12': [
-    'Monthly challenges: one medal, themed quests, bingo and return mode',
-    'RIR progression, programme weeks that wait for rest, archived routines and partial reps',
-    'Health recovery notes, diagnostics, L/R asymmetry and a rest hint',
-    'Russian units, challenge wording and imported body parts are fixed',
-  ],
-  '1.4.8.1': [
-    'Check for updates asks GitHub again instead of repeating the cached answer',
-    'A four-number patch like 1.4.8.1 is correctly newer than 1.4.8',
-  ],
-  '1.4.8': [
-    'The Coach retries a long answer once after a dropped connection',
-    'Some iPhone photos are accepted again',
-    'Assisted machines count progress the right way round',
-    'A workout logged from text keeps the meaning it had',
-  ],
-  '1.4.7': [
-    'Programmes: routines as a block of weeks',
-    'Circuits, AMRAP, EMOM and Tabata',
-    'The live widget on the Lock Screen and the Home Screen',
-    'Recent routines at the top of the start picker',
-  ],
+  '1.4.12': ['challenges', 'rir', 'health', 'russian'],
+  '1.4.8.1': ['updates', 'fourNumber'],
+  '1.4.8': ['coachRetry', 'iphonePhotos', 'assisted', 'textWorkout'],
+  '1.4.7': ['programmes', 'circuits', 'widget', 'recent'],
 }
 
 /** Drop semver build metadata: 1.4.6+2026-11-16 -> 1.4.6. */
 export const normalizeVersion = v => String(v ?? '').split('+')[0].trim()
 
-/** The highlights for a version, or null when this build has no notes. */
-export function itemsFor(version) {
-  const items = RELEASES[normalizeVersion(version)]
-  return Array.isArray(items) && items.length ? items : null
+/**
+ * The highlights for a version, or null when this build has no notes. `lang` is the language the
+ * app is actually showing (Settings → Language, or the instance/system language before a choice);
+ * an untranslated locale falls back to English, never to a raw key.
+ */
+export function itemsFor(version, lang = 'en') {
+  const keys = RELEASES[normalizeVersion(version)]
+  if (!Array.isArray(keys) || !keys.length) return null
+  const table = NOTES[baseLang(lang)] || NOTES.en
+  return keys.map(key => table[key] || NOTES.en[key]).filter(Boolean)
 }
+
+/** The language the update notice should use, for a caller that does not already hold it. */
+export const notesLang = () => getLang()
 
 const partsOf = v => normalizeVersion(v).split('.').map(n => parseInt(n, 10) || 0)
 const isNewer = (a, b) => {

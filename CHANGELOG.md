@@ -121,6 +121,10 @@ over them and keeps the data.
 
 ## Unreleased
 
+- What's new after an update now follows the language the app is showing, including the
+  system or instance language before anyone picks one. All 25 locales are translated.
+  По-русски: «Что нового» после обновления теперь на языке приложения, включая системный
+  или язык инстанса до первого выбора; переведены все 25 языков.
 - Plan pause: Plan, Home and Settings → Plan can hold the schedule for a date range, or until
   you are back. During the pause the workout reminder and the missed-day nudge are silent, the
   weekly countdown is hidden, the streak neither breaks nor spends a freeze, and a running

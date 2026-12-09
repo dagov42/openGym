@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { WhatsNewSheet, openWhatsNew } from './WhatsNewSheet.jsx'
 import { itemsFor, readSeen, SEEN_KEY } from '../lib/whats-new.js'
+import { setLang } from '../lib/i18n.js'
 import { useUI } from '../store/useUI.js'
 
 const roots = []
@@ -34,6 +35,15 @@ describe('WhatsNewSheet', () => {
     expect(host.querySelector('a[href*="CHANGELOG.md"]')).not.toBeNull()
     act(() => [...host.querySelectorAll('button')].find(b => b.textContent.includes('Got it')).click())
     expect(close).toHaveBeenCalled()
+  })
+
+  it('follows the app language when it is changed', async () => {
+    await act(async () => { await setLang('ru') })
+    try {
+      const host = mount(<WhatsNewSheet version="1.4.12" close={() => {}} />)
+      expect(host.textContent).toContain('Месячные челленджи')
+      expect(host.textContent).not.toContain('Monthly challenges')
+    } finally { await act(async () => { await setLang('en') }) }
   })
 
   it('marks the version as seen when the sheet is dismissed', () => {

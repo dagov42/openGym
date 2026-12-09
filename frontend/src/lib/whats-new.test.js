@@ -14,6 +14,13 @@ describe('whats-new data', () => {
     try { expect(itemsFor('0.0.1')).toBeNull() } finally { delete RELEASES['0.0.1'] }
   })
 
+  it('localizes the notes for the app language, derived locales included', () => {
+    expect(itemsFor('1.4.12', 'ru')[0]).toContain('Месячные челленджи')
+    expect(itemsFor('1.4.12', 'de-CH')[0]).toContain('Monatliche Challenges')
+    expect(itemsFor('1.4.12', 'xx')).toEqual(itemsFor('1.4.12', 'en'))
+    expect(itemsFor('1.4.12', 'ru')).not.toEqual(itemsFor('1.4.12', 'en'))
+  })
+
   it('shows only for a newer version with notes, and waits while busy', () => {
     expect(shouldShow('', '1.4.8', { firstRun: true })).toBe('no')
     expect(shouldShow('', '1.4.8')).toBe('no')
