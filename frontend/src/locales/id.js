@@ -6201,4 +6201,5 @@ export default {
   'Rest presets': 'Preset istirahat',
   'Hypertrophy': 'Hipertrofi',
   'Conditioning': 'Kebugaran',
+  'Add to workout and plan': 'Tambahkan ke latihan dan rencana',
 };

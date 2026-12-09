@@ -6202,4 +6202,5 @@ export default {
   'Rest presets': 'Předvolby odpočinku',
   'Hypertrophy': 'Hypertrofie',
   'Conditioning': 'Kondice',
+  'Add to workout and plan': 'Přidat do tréninku a plánu',
 };

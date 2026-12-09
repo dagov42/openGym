@@ -6247,4 +6247,5 @@ export default {
   'Rest presets': 'พรีเซ็ตการพัก',
   'Hypertrophy': 'ไฮเปอร์โทรฟี',
   'Conditioning': 'ความฟิต',
+  'Add to workout and plan': 'เพิ่มในเวิร์กเอาต์และแผน',
 };

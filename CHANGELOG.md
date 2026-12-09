@@ -121,6 +121,8 @@ over them and keeps the data.
 
 ## Unreleased
 
+- Adding an exercise during a planned workout offers Add to workout and plan: the same configured slot goes into the routine after the unit it follows. Pairing two exercises into a superset now writes that grouping back to their routine, so the next session starts grouped too.
+  По-русски: при добавлении упражнения в запланированной тренировке появился выбор «Добавить в тренировку и план»: тот же настроенный слот встаёт в рутину после текущего блока. Если сгруппировать два упражнения в суперсет, группа сохраняется в рутине и в следующей тренировке.
 - Weight units follow the app language in the body-weight card and Stats: Russian shows кг, not kg. The current year and month say This year / This month instead of the ambiguous So far.
   По-русски: единицы веса в карточке тела и статистике переводятся: в русском показывается кг, а не kg. Текущие год и месяц подписаны «Этот год» и «Этот месяц» вместо неясного «Пока что».
 - Rest preset labels Strength, Hypertrophy and Conditioning are translated in every locale, not only the row title.

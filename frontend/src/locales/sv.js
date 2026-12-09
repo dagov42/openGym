@@ -6283,4 +6283,5 @@ export default {
   'Rest presets': 'Vilolägen',
   'Hypertrophy': 'Hypertrofi',
   'Conditioning': 'Kondition',
+  'Add to workout and plan': 'Lägg till i passet och planen',
 };

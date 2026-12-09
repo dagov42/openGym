@@ -6236,4 +6236,5 @@ export default {
   'Rest presets': 'Ajustes de descanso',
   'Hypertrophy': 'Hipertrofia',
   'Conditioning': 'Acondicionamiento',
+  'Add to workout and plan': 'Añadir al entrenamiento y al plan',
 };

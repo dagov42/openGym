@@ -6236,4 +6236,5 @@ export default {
   'Rest presets': 'Dinlenme ön ayarları',
   'Hypertrophy': 'Hipertrofi',
   'Conditioning': 'Kondisyon',
+  'Add to workout and plan': 'Antrenmana ve plana ekle',
 };

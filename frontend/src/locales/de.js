@@ -6256,4 +6256,5 @@ export default {
   'Rest presets': 'Ruhepausen-Vorlagen',
   'Hypertrophy': 'Hypertrophie',
   'Conditioning': 'Konditionierung',
+  'Add to workout and plan': 'Zur Einheit und zum Plan hinzufügen',
 };

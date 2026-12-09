@@ -6236,4 +6236,5 @@ export default {
   'Rest presets': 'आराम प्रीसेट',
   'Hypertrophy': 'हाइपरट्रॉफी',
   'Conditioning': 'कंडीशनिंग',
+  'Add to workout and plan': 'वर्कआउट और प्लान में जोड़ें',
 };

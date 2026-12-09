@@ -4587,4 +4587,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   'Conditioning': 'Condicionamento',
   'kg': 'kg',
   'This month': 'Este mês',
+  'Add to workout and plan': 'Adicionar ao treino e ao plano',
 };

@@ -6236,4 +6236,5 @@ export default {
   'Rest presets': '휴식 프리셋',
   'Hypertrophy': '근비대',
   'Conditioning': '컨디셔닝',
+  'Add to workout and plan': '운동과 계획에 추가',
 };

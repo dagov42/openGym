@@ -6202,4 +6202,5 @@ export default {
   'Rest presets': 'پیش‌تنظیم‌های استراحت',
   'Hypertrophy': 'هایپرتروفی',
   'Conditioning': 'آمادگی جسمانی',
+  'Add to workout and plan': 'افزودن به تمرین و برنامه',
 };

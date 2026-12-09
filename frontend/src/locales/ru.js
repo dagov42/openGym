@@ -6233,4 +6233,5 @@ export default {
   'Rest presets': 'Пресеты отдыха',
   'Hypertrophy': 'Гипертрофия',
   'Conditioning': 'Кондиция',
+  'Add to workout and plan': 'Добавить в тренировку и план',
 };

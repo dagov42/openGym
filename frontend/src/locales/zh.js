@@ -6236,4 +6236,5 @@ export default {
   'Rest presets': '休息预设',
   'Hypertrophy': '肌肥大',
   'Conditioning': '体能',
+  'Add to workout and plan': '添加到本次锻炼和计划',
 };

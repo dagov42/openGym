@@ -6176,4 +6176,5 @@ export default {
   'Rest presets': 'Hvileforvalg',
   'Hypertrophy': 'Hypertrofi',
   'Conditioning': 'Kondition',
+  'Add to workout and plan': 'Føj til træning og plan',
 };

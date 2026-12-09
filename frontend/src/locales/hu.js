@@ -6239,4 +6239,5 @@ export default {
   'Rest presets': 'Pihenő-előbeállítások',
   'Hypertrophy': 'Hipertrófia',
   'Conditioning': 'Kondicionálás',
+  'Add to workout and plan': 'Hozzáadás az edzéshez és a tervhez',
 };

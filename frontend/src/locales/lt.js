@@ -6232,4 +6232,5 @@ export default {
   'Rest presets': 'Poilsio nustatymai',
   'Hypertrophy': 'Hipertrofija',
   'Conditioning': 'Kondicija',
+  'Add to workout and plan': 'Pridėti prie treniruotės ir plano',
 };

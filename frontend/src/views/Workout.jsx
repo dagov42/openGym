@@ -58,6 +58,7 @@ import { progressionGuidance } from '../lib/progression-copy.js'
 import { rpeAs } from '../lib/programmes.js'
 import { buildPlannedEntry, buildSessionEntry, plannedConfigOf, builtOutOfProgression } from '../lib/session-start.js'
 import { routineChangesFromEntry, updateRoutineFromEntry, routineSlotIndex, ownWarmupsChange, keepOwnWarmups, replaceSlotExercise } from '../lib/routines.js'
+import { saveGroupToRoutine, clearGroupInRoutine } from '../lib/routine-groups.js'
 import { ownRowsLine } from '../lib/warmup-ramp.js'
 import { useCoachGate } from '../lib/use-coach-gate.js'
 // Opened in the same tick as the menu closes, like every other sheet from that menu: a sheet that
@@ -1842,15 +1843,18 @@ function ActiveWorkout() {
       if (!canPairSuperset(s.active.entries, first, second)) { capToast(); return }
       if (focusMode) focusPointerEpoch.current++
       s.active.entries = pairAdjacent(s.active.entries, first, second)
+      saveGroupToRoutine(s.active.entries, s.routines, first)
     })
   }
   const dissolveAt = idx => update(s => {
     if (focusMode) focusPointerEpoch.current++
     s.active.entries = dissolveSuperset(s.active.entries, idx)
+    clearGroupInRoutine(s.active.entries, s.routines, idx)
   })
   const unpairAt = idx => update(s => {
     if (focusMode) focusPointerEpoch.current++
     s.active.entries = unpairSuperset(s.active.entries, idx)
+    clearGroupInRoutine(s.active.entries, s.routines, idx)
   })
   const pairActionsFor = u => {
     // A circuit owns its own group and has no merge/unpair actions; an imported five-member
@@ -2130,17 +2134,34 @@ function ActiveWorkout() {
     // sheet and carry its completed rows forward. A planned session uses its configured
     // target when progression is off, while progression-enabled sessions keep their path.
     const seed = freestyle ? freestyleConfig(sessionHistory(S), { id: ex.id, ...pickedExerciseConfig(ex.id, undefined, S) }) : null
-    const commit = cfg => {
+    const commit = (cfg, toPlan = false) => {
       if (focusMode) focusPointerEpoch.current++
       update(s => {
         // A planned session builds the exercise the way its routine would (prescription, reps
         // source, target); freestyle reproduces what you did last time (buildSessionEntry).
+        const before = s.active.entries.slice()
         const built = buildSessionEntry(s, ex.id, cfg, routine, curEntry)
-        const insertAt = insertionIndexAfterCurrentUnit(supersetUnits(s.active.entries), s.active.cur, s.active.entries.length)
+        const insertAt = insertionIndexAfterCurrentUnit(supersetUnits(before), s.active.cur, before.length)
         // `addedInSession`: the finish summary offers to keep it in the routine (#592).
         s.active.entries.splice(insertAt, 0, joinSessionNoProg(s.active, { id: ex.id, ...built, ...(curRid ? { rid: curRid, addedInSession: true } : {}), ...(noProg ? { noProg: true } : {}) }))
         s.active.cur = insertAt
         useUI.getState().shiftRestOwner(insertAt, 1)
+        // "Add to workout and plan": put the same configured slot into the routine right after
+        // the unit it follows, so a later pair of the two is adjacent in both places.
+        if (toPlan && curRid) {
+          const liveR = (s.routines || []).find(r => r.id === curRid)
+          if (liveR?.ex) {
+            let after = -1
+            for (let j = insertAt - 1; j >= 0; j--) {
+              if (before[j]?.rid !== curRid) continue
+              const at = routineSlotIndex(liveR, before, j)
+              if (at >= 0) { after = at; break }
+            }
+            const slot = { id: ex.id, ...cfg }
+            if (after >= 0) liveR.ex.splice(after + 1, 0, slot)
+            else liveR.ex.push(slot)
+          }
+        }
       })
     }
     // The "+" on a picker row reads as "add this now" — routed through the same detail
@@ -2150,7 +2171,10 @@ function ActiveWorkout() {
     // who wants to set sets/reps first.
     if (quick) { commit(seed || pickedExerciseConfig(ex.id, undefined, S)); useUI.getState().toast(t('“{0}” added to {1}', exerciseNameText(ex), routine ? routine.name : t('Freestyle'))) }
     // The confirm names what it changes: this workout, never the routine behind it.
-    else exConfigSheet(ex, null, commit, null, routine, seed, null, t('Add to this workout'), { freestyle: freestyle ? 'add' : false })
+    else exConfigSheet(ex, null, commit, null, routine, seed, null, t('Add to this workout'), {
+      freestyle: freestyle ? 'add' : false,
+      ...(routine ? { onAddToRoutine: cfg => commit(cfg, true) } : {}),
+    })
   })
   // Ending the session without saving it, from the Finish sheet only. It used to end the header ⋯
   // as a red trash too, right where the exercise ⋯ keeps Remove exercise, and after a hard session

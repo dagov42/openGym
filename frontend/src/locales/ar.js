@@ -6291,4 +6291,5 @@ export default {
   'Rest presets': 'إعدادات الراحة المسبقة',
   'Hypertrophy': 'تضخم العضلات',
   'Conditioning': 'لياقة',
+  'Add to workout and plan': 'أضف إلى التمرين والخطة',
 };

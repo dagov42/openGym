@@ -6202,4 +6202,5 @@ export default {
   'Rest presets': 'Cài đặt sẵn thời gian nghỉ',
   'Hypertrophy': 'Phì đại cơ',
   'Conditioning': 'Thể lực',
+  'Add to workout and plan': 'Thêm vào buổi tập và kế hoạch',
 };

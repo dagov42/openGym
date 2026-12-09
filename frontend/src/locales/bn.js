@@ -6315,4 +6315,5 @@ export default {
   'Rest presets': 'বিশ্রাম প্রিসেট',
   'Hypertrophy': 'হাইপারট্রফি',
   'Conditioning': 'কন্ডিশনিং',
+  'Add to workout and plan': 'ওয়ার্কআউট ও প্ল্যানে যোগ করুন',
 };
