@@ -1439,6 +1439,20 @@ function ActiveWorkout() {
     if (readyRestEnds === undefined || !readyRest?.ready || listMode || editing) return
     const live = useStore.getState().S.active
     if (!live) return
+    // A timed per-side set: the short switch rest between L and R ends, and the other
+    // side's hold starts by itself. Before, the rest went away and the screen sat idle until
+    // Play was tapped (#1854).
+    if (readyRest.kind === 'switch' && Number.isInteger(readyRest.forSet)) {
+      const e = live.entries[readyRest.forIdx]
+      const row = e?.sets?.[readyRest.forSet]
+      const other = row?.side
+        ? (e.sets || []).findIndex((x, j) => j !== readyRest.forSet && x?.side && x.side !== row.side && !x.done)
+        : -1
+      if (other >= 0 && modeOf({ ...(e.target || {}), id: e.id }) === 'time') {
+        startTimed(readyRest.forIdx, other)
+        return
+      }
+    }
     // #1017: with "When the rest ends" on, weighted work moves on too.
     const every = autoNextMode(useStore.getState().S.autoNextExercise) === 'rest'
     const timed = idx => every || modeOf({ ...(live.entries[idx]?.target || {}), id: live.entries[idx]?.id }) === 'time'

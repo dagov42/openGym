@@ -335,6 +335,14 @@ describe('the calendar', () => {
     expect(host.textContent).toContain('1 bauble on the tree, 0 lit')
   })
 
+  it('opens a past ready door too, not only today (#1863)', async () => {
+    await openDay(2)
+    expect(store.S.advent).toEqual({ year: 2026, opened: [2], done: [] })
+    expect(host.querySelector('[data-door-open="2"]')).not.toBeNull()
+    act(() => host.querySelector('.xm-back').click())
+    expect(door(2).className).toContain('xm-open')
+  })
+
   describe('with motion', () => {
     beforeEach(() => {
       vi.useRealTimers()

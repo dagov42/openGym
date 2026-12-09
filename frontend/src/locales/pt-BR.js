@@ -4579,4 +4579,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Back on the floor": "Back on the floor",
   "Two weeks in rhythm": "Two weeks in rhythm",
   "Ten working sets": "Ten working sets",
+  "Heavier band than last time": "Heavier band than last time",
+  "Lighter band than last time": "Lighter band than last time",
 };

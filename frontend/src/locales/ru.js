@@ -6228,4 +6228,6 @@ export default {
   "Back on the floor": "Снова в зале",
   "Two weeks in rhythm": "Две недели в ритме",
   "Ten working sets": "Десять рабочих подходов",
+  "Heavier band than last time": "Более тяжёлая резина, чем в прошлый раз",
+  "Lighter band than last time": "Более лёгкая резина, чем в прошлый раз",
 };

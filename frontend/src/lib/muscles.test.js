@@ -276,6 +276,23 @@ describe('planned weekly muscle volume', () => {
       expect(loadOfWeeklyPlan(loop(['push'], 2)).biceps).toBeUndefined()
     })
 
+    // #1418: a loop with a repeat or a rest day runs one segment at a time, and the plan is the
+    // whole loop, not the segment that happens to be running.
+    it('with no target, counts one whole turn of a loop that runs in segments', () => {
+      const seq = ['push', 'arms', 'rest', 'push']
+      const turn = { chest: 4, triceps: 1.6, biceps: 3 }
+      expect(loadOfWeeklyPlan({ ...loop(seq, null, ['push', 'arms']), week: {} })).toEqual(turn)
+      expect(loadOfWeeklyPlan({ ...loop(seq, null, ['push']), week: {} })).toEqual(turn)
+    })
+
+    it('with no target, a weekday routine in the loop is its session, not one more', () => {
+      expect(loadOfWeeklyPlan(loop(['push', 'arms', 'rest', 'push'], null, ['push']))).toEqual({ chest: 4, triceps: 1.6, biceps: 3 })
+    })
+
+    it('with no target, a weekday routine the loop dropped still counts', () => {
+      expect(loadOfWeeklyPlan(loop(['push', 'rest', 'push'], null, ['push', 'arms']))).toEqual({ chest: 4, triceps: 1.6, biceps: 3 })
+    })
+
     it('with no target, or a queue that is not this rotation, counts as before', () => {
       expect(loadOfWeeklyPlan(loop(['push'], null, ['push']))).toEqual({ chest: 2, triceps: 0.8, biceps: 3 })
       const planner = { ...loop(['push'], 4, ['push']), queue: { ids: ['push'], since: 1, startsOn: '2026-08-17' } }

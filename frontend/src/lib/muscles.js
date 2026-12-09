@@ -405,22 +405,23 @@ export function loadOfWeeklyPlan(S, options = {}) {
   const exercises = Object.fromEntries((S?.customEx || []).map(exercise => [exercise.id, exercise]))
   const q = queueOf(S)
   const target = weekTargetOf(S)
-  if (q && target && S.rotation && q.rotationId === S.rotation.id) {
-    const sessions = sequenceOf(S).filter(id => id !== REST)
-    if (sessions.length) {
-      const load = {}
-      for (const id of sessions) {
-        for (const [slug, sets] of Object.entries(loadOfRoutine(routines.get(id), exercises, options))) {
-          load[slug] = (load[slug] || 0) + sets * target / sessions.length
-        }
+  const loop = q && S.rotation && q.rotationId === S.rotation.id ? sequenceOf(S).filter(id => id !== REST) : []
+  if (loop.length && target) {
+    const load = {}
+    for (const id of loop) {
+      for (const [slug, sets] of Object.entries(loadOfRoutine(routines.get(id), exercises, options))) {
+        load[slug] = (load[slug] || 0) + sets * target / loop.length
       }
-      return load
     }
+    return load
   }
-  const queued = new Set(q ? (S.queue.ids || []) : [])
+  const sessions = loop.length ? loop : (q ? q.ids : [])
+  // A weekday routine drops out only for a session counted below. The loop alone, when it is the
+  // plan: a queue merged apart from an edited loop can still name a routine the loop dropped.
+  const queued = new Set(loop.length ? loop : (q ? S.queue.ids || [] : []))
   const ids = [
     ...Object.values(S?.week || {}).flatMap(value => [].concat(value || [])).filter(id => !queued.has(id)),
-    ...(q ? q.ids : []),
+    ...sessions,
   ]
   const load = {}
   for (const id of ids) {

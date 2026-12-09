@@ -23,6 +23,7 @@ import { lastEntryFor, modeOf, workoutAt, entryRoutineId } from './history.js'
 import { isAssisted } from './exercises.js'
 import { entryAs, entryDbLoad } from './dumbbells.js'
 import { estimate1RM } from './onerm.js'
+import { compareBands, bandHelps } from './bands.js'
 import { t, tn } from './i18n-core.js'
 import { fmtNum } from './format.js'
 import { fmtSec } from './history.js'
@@ -40,8 +41,9 @@ export const setTrendOn = S => S?.setTrend !== false
  * say. `dir` is 1 (better), 0 (the same) or -1. `by` names what decided it: 'w' (weight; on an
  * assisted machine the help), 'r' (reps), 'e1rm', 'sec' (a hold), 'min' or 'speed' (cardio).
  * `delta` is the raw difference of that measure (today minus last time), for the label.
+ * Resistance bands count as load: at the same weight a heavier band is up even for fewer reps.
  */
-export function setTrend(cur, prev, { mode = 'reps', assisted = false, formula } = {}) {
+export function setTrend(cur, prev, { mode = 'reps', assisted = false, helps = assisted, bands, formula } = {}) {
   if (!cur || !prev || isWarmupRow(cur) || isWarmupRow(prev)) return null
   if (mode === 'time') {
     const a = num(cur.sec), b = num(prev.sec)
@@ -62,6 +64,8 @@ export function setTrend(cur, prev, { mode = 'reps', assisted = false, formula }
   const w = num(cur.w), pw = num(prev.w)
   const rawW = w - pw
   const dw = sign(assisted ? -rawW : rawW)
+  const band = dw ? 0 : compareBands(cur.bands, prev.bands, bands)
+  if (band) return { dir: helps ? -band : band, by: 'band', delta: band }
   const dr = sign(r - pr)
   if (!dw && !dr) return { dir: 0, by: 'w', delta: 0 }
   if (!dw) return { dir: dr, by: 'r', delta: r - pr }
@@ -80,7 +84,7 @@ export function setTrend(cur, prev, { mode = 'reps', assisted = false, formula }
  * done work sets of last time, in order), as an array aligned with `entry.sets`; null where a
  * row has none (a warm-up, a set not done, a set with no counterpart).
  */
-export function setTrendsFor(entry, last, { formula, mode, assisted } = {}) {
+export function setTrendsFor(entry, last, { formula, mode, assisted, bands } = {}) {
   const rows = Array.isArray(entry?.sets) ? entry.sets : []
   // lastEntryFor returns the previous target and sets without the exercise id.
   // Supply it so the same one-arm and two-bell rules apply as for records.
@@ -93,12 +97,13 @@ export function setTrendsFor(entry, last, { formula, mode, assisted } = {}) {
   const lastMode = last?.target ? modeOf({ ...last.target, id: entry.id }) : m
   if (lastMode !== m) return rows.map(() => null)
   const helped = assisted ?? isAssisted(entry)
+  const helps = bandHelps(entry)
   let n = -1
   return rows.map(s => {
     if (!s || isWarmupRow(s)) return null
     n++
     if (!doneOf(s) || !hasCompletedWork(s)) return null
-    return setTrend(s, prev[n], { mode: m, assisted: helped, formula })
+    return setTrend(s, prev[n], { mode: m, assisted: helped, helps, bands, formula })
   })
 }
 
@@ -135,6 +140,7 @@ export function trendLabel(tr, unit = 'kg') {
     const n = Math.round(d)
     return up ? tn('{0} more rep than last time', '{0} more reps than last time', n) : tn('{0} rep fewer than last time', '{0} reps fewer than last time', n)
   }
+  if (tr.by === 'band') return t(tr.delta > 0 ? 'Heavier band than last time' : 'Lighter band than last time')
   if (tr.by === 'e1rm') return t(up ? 'Better estimated 1RM than last time' : 'Lower estimated 1RM than last time')
   if (tr.by === 'sec') return t(up ? '{0} longer than last time' : '{0} shorter than last time', fmtSec(Math.round(d)))
   if (tr.by === 'min') return t(up ? '{0} longer than last time' : '{0} shorter than last time', fmtNum(Math.round(d * 10) / 10) + ' min')
