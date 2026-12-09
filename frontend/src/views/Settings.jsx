@@ -71,6 +71,7 @@ import { getChannel, gymReminderBuilt } from '../lib/channel.js'
 import { diagnosticsText } from '../lib/diagnostics.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration, wheelStepOf } from '../lib/duration.js'
+import { REST_PRESETS, presetOf as restPresetOf } from '../lib/rest-presets.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { durationSheet } from '../components/DurationWheel.jsx'
@@ -527,6 +528,23 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       footer: t('Scroll to 0:00 to turn the rest timer off.'),
       onDone: v => update(s => { s.restSec = v }),
     })} />
+  // Common working rests as one-tap shortcuts for the same profile setting. An exercise's own
+  // rest still wins, and any value that is not a preset reads as Custom.
+  const restPreset = restPresetOf(S.restSec)
+  const restPresetRow = <Row icon="timer" iconTint="var(--orange)" title={t('Rest presets')}
+    value={restPreset ? t(restPreset.label) : t('Custom')} accessory="chevron"
+    onClick={() => menuSheet({
+      title: t('Rest presets'),
+      items: [
+        ...REST_PRESETS.map(p => ({ icon: 'timer', label: t(p.label), subtitle: fmtRest(p.sec), on: restPreset?.id === p.id,
+          onClick: () => update(s => { s.restSec = p.sec }) })),
+        { icon: 'pencil', label: t('Custom'), on: !restPreset, onClick: () => durationSheet({
+          title: t('Rest timer'), value: S.restSec, max: REST_MAX, off: t('Off'),
+          footer: t('Scroll to 0:00 to turn the rest timer off.'),
+          onDone: v => update(s => { s.restSec = v }),
+        }) },
+      ],
+    })} />
   // Default for a rest-pause burst added live on a plain set. A planned exercise's own "Rest (s)"
   // (in its drop set / burst config) overrides it, the same way the main rest timer is the
   // fallback for an exercise without a rest of its own. On the wheel too, 5 s to 5 min: the
@@ -626,6 +644,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       </Section>}
       <Section title={t('Rest')} footer={t('Each exercise can have its own rest too. Set it in the exercise settings of a routine.')}>
         {restRow}
+        {restPresetRow}
         {warmupRestRow}
         {sideRestRow}
         {nextRestRow}

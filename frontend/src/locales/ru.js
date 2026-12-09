@@ -6230,4 +6230,5 @@ export default {
   "Ten working sets": "Десять рабочих подходов",
   "Heavier band than last time": "Более тяжёлая резина, чем в прошлый раз",
   "Lighter band than last time": "Более лёгкая резина, чем в прошлый раз",
+  'Rest presets': 'Пресеты отдыха',
 };

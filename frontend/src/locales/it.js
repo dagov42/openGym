@@ -6243,4 +6243,5 @@ export default {
   "Ten working sets": "Ten working sets",
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
+  'Rest presets': 'Preset di riposo',
 };

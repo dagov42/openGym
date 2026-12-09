@@ -121,6 +121,8 @@ over them and keeps the data.
 
 ## Unreleased
 
+- Rest presets in Settings → Workout: Strength 3:00, Hypertrophy 1:30 and Conditioning 1:00 are one tap, and any other value stays Custom. An exercise's own rest still wins.
+  По-русски: в «Настройки → Тренировка» появились пресеты отдыха: сила 3:00, гипертрофия 1:30 и кондиция 1:00; любое другое значение остаётся своим. Отдых упражнения по-прежнему главнее.
 - Static stretches start as timed holds: 436 more stretches now open as 3 × 30 seconds, while stretches you move through stay on reps (#1537).
   По-русски: 436 статических растяжек теперь открываются как удержания 3 × 30 секунд; динамические растяжки остаются в повторах.
 - What's new after an update now follows the language the app is showing, including the
