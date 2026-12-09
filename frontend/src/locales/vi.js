@@ -6204,4 +6204,7 @@ export default {
   'Conditioning': 'Thể lực',
   'Add to workout and plan': 'Thêm vào buổi tập và kế hoạch',
   '{0}s': '{0} giây',
+  'One more? Your next session will thank you.': 'Thêm một bài? Buổi tập sau sẽ cảm ơn bạn.',
+  'You often add': 'Bạn hay thêm',
+  '{0}× as an extra': '{0}× như bài thêm',
 };

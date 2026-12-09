@@ -6238,4 +6238,7 @@ export default {
   'Conditioning': 'Kondisyon',
   'Add to workout and plan': 'Antrenmana ve plana ekle',
   '{0}s': '{0} sn',
+  'One more? Your next session will thank you.': 'Bir tane daha? Sonraki antrenman sana teşekkür eder.',
+  'You often add': 'Sık eklediklerin',
+  '{0}× as an extra': '{0}× ekstra olarak',
 };

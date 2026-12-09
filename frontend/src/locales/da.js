@@ -6178,4 +6178,7 @@ export default {
   'Conditioning': 'Kondition',
   'Add to workout and plan': 'Føj til træning og plan',
   '{0}s': '{0} s',
+  'One more? Your next session will thank you.': 'Én mere? Din næste træning vil takke dig.',
+  'You often add': 'Du tilføjer ofte',
+  '{0}× as an extra': '{0}× som ekstra',
 };

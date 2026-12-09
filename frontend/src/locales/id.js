@@ -6203,4 +6203,7 @@ export default {
   'Conditioning': 'Kebugaran',
   'Add to workout and plan': 'Tambahkan ke latihan dan rencana',
   '{0}s': '{0} dtk',
+  'One more? Your next session will thank you.': 'Satu lagi? Latihan berikutnya akan berterima kasih.',
+  'You often add': 'Kamu sering menambahkan',
+  '{0}× as an extra': '{0}× sebagai tambahan',
 };

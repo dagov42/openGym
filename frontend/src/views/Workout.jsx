@@ -11,6 +11,7 @@ import { bestsFor, lastRowFor, oddValues } from '../lib/typo-check.js'
 import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../lib/plates.js'
 import { plateText } from '../lib/plate-text.js'
+import { extrasFor } from '../lib/keep-going.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, freestyleConfig, pickedExerciseConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, weightCascadeOn, liveReramp, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf, sessionVolume, MAX_SUPERSET, canPairSuperset, dissolveSuperset } from '../lib/history.js'
 import { cleanNum, fmtNum, fmtPlate, fmtVol, fmtWeight, unitText, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN, sentenceCase } from '../lib/format.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
@@ -1803,7 +1804,7 @@ function ActiveWorkout() {
       return
     }
     const next = nextUnfinishedUnit(fresh.entries, all, idx)
-    if (!next) { workoutCompleteSheet(); return }
+    if (!next) { openWorkoutComplete(); return }
     if (collapseOn && unit.includes(fresh.cur)) {
       revealCur.current = true
       update(s => { if (s.active) s.active.cur = next[0] })
@@ -2113,7 +2114,7 @@ function ActiveWorkout() {
     // Ticked here rather than row by row: without this, unticking and reticking one of them
     // would count as new progress and replay the flow a first tick runs.
     if (fresh) progressHighWater.current = fresh.entries.map(e => e.sets.filter(s => s.done).length)
-    workoutCompleteSheet()
+    openWorkoutComplete()
   }
   // Adds an exercise after the current unit: the button under the session and the ⋯ menu's Add.
   const addExercise = () => exercisePicker((ex, quick) => {
@@ -2176,6 +2177,34 @@ function ActiveWorkout() {
       ...(routine ? { onAddToRoutine: cfg => commit(cfg, true) } : {}),
     })
   })
+  // One-tap "You often add" from the finish sheet: after the current unit, with the same
+  // prescription quick-add uses. Nothing is written to the routine here; the finish summary still
+  // offers that (#592).
+  const addExtraExercise = id => {
+    if (!id || A.entries.some(e => e.id === id)) return
+    const curEntry = A.entries[A.cur]
+    const curRid = curEntry?.rid
+    const routine = curRid ? S.routines.find(r => r.id === curRid) : null
+    const cfg = !routine
+      ? freestyleConfig(sessionHistory(S), { id, ...pickedExerciseConfig(id, undefined, S) })
+      : pickedExerciseConfig(id, undefined, S)
+    if (focusMode) focusPointerEpoch.current++
+    update(s => {
+      const before = s.active.entries.slice()
+      const built = buildSessionEntry(s, id, cfg, routine, curEntry)
+      const insertAt = insertionIndexAfterCurrentUnit(supersetUnits(before), s.active.cur, before.length)
+      s.active.entries.splice(insertAt, 0, joinSessionNoProg(s.active, { id, ...built, ...(curRid ? { rid: curRid, addedInSession: true } : {}) }))
+      s.active.cur = insertAt
+      useUI.getState().shiftRestOwner(insertAt, 1)
+    })
+  }
+  const openWorkoutComplete = () => {
+    const live = useStore.getState().S
+    workoutCompleteSheet({
+      extras: extrasFor(live, { exclude: (live?.active?.entries || []).map(e => e.id) }),
+      onAdd: addExtraExercise,
+    })
+  }
   // Ending the session without saving it, from the Finish sheet only. It used to end the header ⋯
   // as a red trash too, right where the exercise ⋯ keeps Remove exercise, and after a hard session
   // the two got mixed up (#751).
@@ -2536,7 +2565,7 @@ function ActiveWorkout() {
     }, true)
     if (editing) return
     if (checked && !quiet) cheerRecord(idx, i)
-    if (workoutDone) workoutCompleteSheet()
+    if (workoutDone) openWorkoutComplete()
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 

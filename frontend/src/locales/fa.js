@@ -6204,4 +6204,7 @@ export default {
   'Conditioning': 'آمادگی جسمانی',
   'Add to workout and plan': 'افزودن به تمرین و برنامه',
   '{0}s': '{0} ث',
+  'One more? Your next session will thank you.': 'یکی دیگر؟ تمرین بعدی از تو تشکر می‌کند.',
+  'You often add': 'اغلب اضافه می‌کنی',
+  '{0}× as an extra': '{0}× به‌عنوان اضافه',
 };

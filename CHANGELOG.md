@@ -121,6 +121,8 @@ over them and keeps the data.
 
 ## Unreleased
 
+- Finish is a little more encouraging: the end sheet cheers you on, offers up to three exercises you often add as extras (one tap adds one after the current exercise), and the Finish sheet gains Continue workout.
+  По-русски: экран завершения подбадривает, предлагает до трёх упражнений, которые вы часто добавляете, и добавляет их одним нажатием; в листе Finish появилось «Продолжить тренировку».
 - The plan editor's exercise lines now show «60 кг», not «60 kg»: the shared `exLine` summary localizes its load unit.
   По-русски: строки упражнений в редакторе плана теперь показывают «60 кг», а не «60 kg»: общий `exLine` переводит единицу веса.
 - Short durations and weight field labels follow the language: rest-pause shows «15 с» instead of «15s», and the exercise card, set header and bands say «Доп. (кг)», «Вес (кг)» and «Сопротивление (кг)» instead of raw kg.

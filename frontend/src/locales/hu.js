@@ -6241,4 +6241,7 @@ export default {
   'Conditioning': 'Kondicionálás',
   'Add to workout and plan': 'Hozzáadás az edzéshez és a tervhez',
   '{0}s': '{0} mp',
+  'One more? Your next session will thank you.': 'Még egy? A következő edzés hálás lesz érte.',
+  'You often add': 'Gyakran hozzáadsz',
+  '{0}× as an extra': '{0}× pluszként',
 };

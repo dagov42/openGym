@@ -6238,4 +6238,7 @@ export default {
   'Conditioning': 'Conditionnement',
   'Add to workout and plan': 'Ajouter à la séance et au plan',
   '{0}s': '{0} s',
+  'One more? Your next session will thank you.': 'Encore une ? Ta prochaine séance te remerciera.',
+  'You often add': 'Tu ajoutes souvent',
+  '{0}× as an extra': '{0}× en plus',
 };

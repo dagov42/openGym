@@ -6238,4 +6238,7 @@ export default {
   'Conditioning': '컨디셔닝',
   'Add to workout and plan': '운동과 계획에 추가',
   '{0}s': '{0}초',
+  'One more? Your next session will thank you.': '하나 더? 다음 운동이 고마워할 거예요.',
+  'You often add': '자주 추가하는 운동',
+  '{0}× as an extra': '추가로 {0}회',
 };

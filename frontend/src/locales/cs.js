@@ -6204,4 +6204,7 @@ export default {
   'Conditioning': 'Kondice',
   'Add to workout and plan': 'Přidat do tréninku a plánu',
   '{0}s': '{0} s',
+  'One more? Your next session will thank you.': 'Ještě jedno? Příští trénink ti poděkuje.',
+  'You often add': 'Často přidáváš',
+  '{0}× as an extra': '{0}× jako doplněk',
 };

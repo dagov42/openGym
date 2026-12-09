@@ -6249,4 +6249,7 @@ export default {
   'Conditioning': 'ความฟิต',
   'Add to workout and plan': 'เพิ่มในเวิร์กเอาต์และแผน',
   '{0}s': '{0} วิ',
+  'One more? Your next session will thank you.': 'อีกท่าไหม? การออกกำลังกายครั้งหน้าจะขอบคุณ',
+  'You often add': 'คุณมักเพิ่ม',
+  '{0}× as an extra': '{0}× เป็นท่าเสริม',
 };

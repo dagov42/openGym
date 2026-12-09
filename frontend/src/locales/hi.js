@@ -6238,4 +6238,7 @@ export default {
   'Conditioning': 'कंडीशनिंग',
   'Add to workout and plan': 'वर्कआउट और प्लान में जोड़ें',
   '{0}s': '{0} से',
+  'One more? Your next session will thank you.': 'एक और? अगला वर्कआउट तुम्हें धन्यवाद देगा।',
+  'You often add': 'तुम अक्सर जोड़ते हो',
+  '{0}× as an extra': '{0}× अतिरिक्त के रूप में',
 };

@@ -6238,4 +6238,7 @@ export default {
   'Conditioning': '体能',
   'Add to workout and plan': '添加到本次锻炼和计划',
   '{0}s': '{0} 秒',
+  'One more? Your next session will thank you.': '再来一个？下次训练会感谢你。',
+  'You often add': '你常加的',
+  '{0}× as an extra': '{0}× 作为额外',
 };

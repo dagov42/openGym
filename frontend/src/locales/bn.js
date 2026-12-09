@@ -6317,4 +6317,7 @@ export default {
   'Conditioning': 'কন্ডিশনিং',
   'Add to workout and plan': 'ওয়ার্কআউট ও প্ল্যানে যোগ করুন',
   '{0}s': '{0} সে',
+  'One more? Your next session will thank you.': 'আরেকটি? পরের ওয়ার্কআউট তোমাকে ধন্যবাদ দেবে।',
+  'You often add': 'তুমি প্রায়ই যোগ করো',
+  '{0}× as an extra': '{0}× অতিরিক্ত হিসেবে',
 };

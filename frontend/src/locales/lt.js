@@ -6234,4 +6234,7 @@ export default {
   'Conditioning': 'Kondicija',
   'Add to workout and plan': 'Pridėti prie treniruotės ir plano',
   '{0}s': '{0} s',
+  'One more? Your next session will thank you.': 'Dar vienas? Kita treniruotė padėkos.',
+  'You often add': 'Dažnai pridedate',
+  '{0}× as an extra': '{0}× kaip papildomas',
 };

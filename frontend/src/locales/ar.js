@@ -6293,4 +6293,7 @@ export default {
   'Conditioning': 'لياقة',
   'Add to workout and plan': 'أضف إلى التمرين والخطة',
   '{0}s': '{0} ث',
+  'One more? Your next session will thank you.': 'واحد آخر؟ تمرينك القادم سيشكرك.',
+  'You often add': 'غالبًا تضيف',
+  '{0}× as an extra': '{0}× كإضافة',
 };
