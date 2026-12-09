@@ -6251,4 +6251,8 @@ export default {
   'One more? Your next session will thank you.': 'Ancora una? Il prossimo allenamento ti ringrazierà.',
   'You often add': 'Aggiungi spesso',
   '{0}× as an extra': '{0}× come extra',
+  'bandsRir': 'Le bande contano come carico, il RIR resta fermo e i hold per lato proseguono',
+  'stretchPresets': '436 allungamenti statici e preset di riposo',
+  'planGroups': 'Aggiungi ad allenamento e piano, le superserie restano nel piano',
+  'i18nFinish': 'Unità di peso e What’s New in tutte le lingue, extra alla fine',
 };

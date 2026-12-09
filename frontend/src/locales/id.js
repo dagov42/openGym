@@ -6206,4 +6206,8 @@ export default {
   'One more? Your next session will thank you.': 'Satu lagi? Latihan berikutnya akan berterima kasih.',
   'You often add': 'Kamu sering menambahkan',
   '{0}× as an extra': '{0}× sebagai tambahan',
+  'bandsRir': 'Band dihitung sebagai beban, RIR tetap, dan hold per sisi berjalan',
+  'stretchPresets': '436 peregangan statis dan preset istirahat',
+  'planGroups': 'Tambahkan ke latihan dan rencana, superset tetap di rencana',
+  'i18nFinish': 'Satuan berat dan What’s New di semua bahasa, tambahan di akhir',
 };

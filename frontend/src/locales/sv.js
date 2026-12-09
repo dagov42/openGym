@@ -6288,4 +6288,8 @@ export default {
   'One more? Your next session will thank you.': 'En till? Nästa pass tackar dig.',
   'You often add': 'Du lägger ofta till',
   '{0}× as an extra': '{0}× som extra',
+  'bandsRir': 'Band räknas som belastning, RIR står stilla och per-side holds fortsätter',
+  'stretchPresets': '436 statiska stretchar och vilolägen',
+  'planGroups': 'Lägg till i pass och plan, superset sparas i planen',
+  'i18nFinish': 'Viktenheter och What’s New på alla språk, extra vid avslut',
 };

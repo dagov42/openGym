@@ -6207,4 +6207,8 @@ export default {
   'One more? Your next session will thank you.': 'Thêm một bài? Buổi tập sau sẽ cảm ơn bạn.',
   'You often add': 'Bạn hay thêm',
   '{0}× as an extra': '{0}× như bài thêm',
+  'bandsRir': 'Dây kháng lực tính là tải, RIR đứng yên và hold mỗi bên tiếp tục',
+  'stretchPresets': '436 động tác giãn tĩnh và cài đặt nghỉ',
+  'planGroups': 'Thêm vào buổi tập và kế hoạch, superset được lưu trong kế hoạch',
+  'i18nFinish': 'Đơn vị cân nặng và What’s New mọi ngôn ngữ, gợi ý khi kết thúc',
 };

@@ -4592,4 +4592,8 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   'One more? Your next session will thank you.': 'Mais uma? O próximo treino agradece.',
   'You often add': 'Você costuma adicionar',
   '{0}× as an extra': '{0}× como extra',
+  'bandsRir': 'As bandas contam como carga, o RIR fica parado e os holds por lado continuam',
+  'stretchPresets': '436 alongamentos estáticos e predefinições de descanso',
+  'planGroups': 'Adicionar ao treino e ao plano, as superséries ficam no plano',
+  'i18nFinish': 'Unidades de peso e What’s New em todos os idiomas, extras no fim',
 };

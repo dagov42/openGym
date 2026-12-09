@@ -6244,4 +6244,8 @@ export default {
   'One more? Your next session will thank you.': 'Még egy? A következő edzés hálás lesz érte.',
   'You often add': 'Gyakran hozzáadsz',
   '{0}× as an extra': '{0}× pluszként',
+  'bandsRir': 'A gumik terhelésnek számítanak, a RIR nem ugrál, az oldalankénti holdok folytatódnak',
+  'stretchPresets': '436 statikus nyújtás és pihenő-előbeállítás',
+  'planGroups': 'Hozzáadás edzéshez és tervhez, a szuperszettek a tervben maradnak',
+  'i18nFinish': 'Súlyegységek és What’s New minden nyelven, extrák a végén',
 };

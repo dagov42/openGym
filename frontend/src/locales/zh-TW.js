@@ -6234,4 +6234,8 @@ export default {
   'One more? Your next session will thank you.': '再來一個？下次訓練會感謝你。',
   'You often add': '你常加的',
   '{0}× as an extra': '{0}× 作為額外',
+  'bandsRir': '彈力帶計為負荷，RIR 不再跳動，單側保持繼續運行',
+  'stretchPresets': '436 個靜態伸展和休息預設',
+  'planGroups': '加入本次鍛鍊和計畫，超級組保留在計畫中',
+  'i18nFinish': '所有語言的重量單位和 What’s New，結束時的額外選擇',
 };

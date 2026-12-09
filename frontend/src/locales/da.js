@@ -6181,4 +6181,8 @@ export default {
   'One more? Your next session will thank you.': 'Én mere? Din næste træning vil takke dig.',
   'You often add': 'Du tilføjer ofte',
   '{0}× as an extra': '{0}× som ekstra',
+  'bandsRir': 'Bånd tæller som belastning, RIR står stille, og per-side holds fortsætter',
+  'stretchPresets': '436 statiske stræk og hvileforvalg',
+  'planGroups': 'Føj til træning og plan, supersæt bliver i planen',
+  'i18nFinish': 'Vægtenheder og What’s New på alle sprog, ekstra ved afslutning',
 };

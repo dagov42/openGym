@@ -6241,4 +6241,8 @@ export default {
   'One more? Your next session will thank you.': 'Jeszcze jedno? Następny trening ci podziękuje.',
   'You often add': 'Często dodajesz',
   '{0}× as an extra': '{0}× jako dodatek',
+  'bandsRir': 'Gumy liczą się jako obciążenie, RIR nie skacze, a holds na stronę działają dalej',
+  'stretchPresets': '436 statycznych rozciągań i ustawienia odpoczynku',
+  'planGroups': 'Dodawanie do treningu i planu, superserie zostają w planie',
+  'i18nFinish': 'Jednostki wagi i What’s New we wszystkich językach, dodatki na finiszu',
 };

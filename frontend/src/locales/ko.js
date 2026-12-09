@@ -6241,4 +6241,8 @@ export default {
   'One more? Your next session will thank you.': '하나 더? 다음 운동이 고마워할 거예요.',
   'You often add': '자주 추가하는 운동',
   '{0}× as an extra': '추가로 {0}회',
+  'bandsRir': '밴드는 부하로 계산되고 RIR은 그대로이며 사이드별 홀드는 계속됩니다',
+  'stretchPresets': '정적 스트레칭 436개와 휴식 프리셋',
+  'planGroups': '운동과 계획에 추가하고 슈퍼세트는 계획에 저장됩니다',
+  'i18nFinish': '모든 언어의 무게 단위와 What’s New, 마무리 추가',
 };

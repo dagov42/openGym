@@ -6241,4 +6241,8 @@ export default {
   'One more? Your next session will thank you.': 'Bir tane daha? Sonraki antrenman sana teşekkür eder.',
   'You often add': 'Sık eklediklerin',
   '{0}× as an extra': '{0}× ekstra olarak',
+  'bandsRir': 'Bantlar yük sayılır, RIR yerinde kalır ve yan başına holdlar devam eder',
+  'stretchPresets': '436 statik esneme ve dinlenme ön ayarı',
+  'planGroups': 'Antrenmana ve plana ekle, süpersetler planda kalır',
+  'i18nFinish': 'Tüm dillerde ağırlık birimleri ve What’s New, bitişte ekstralar',
 };

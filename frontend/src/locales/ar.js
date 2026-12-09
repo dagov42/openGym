@@ -6296,4 +6296,8 @@ export default {
   'One more? Your next session will thank you.': 'واحد آخر؟ تمرينك القادم سيشكرك.',
   'You often add': 'غالبًا تضيف',
   '{0}× as an extra': '{0}× كإضافة',
+  'bandsRir': 'الأشرطة تُحسب كحمل، RIR ثابت، وتمارين كل جانب تستمر',
+  'stretchPresets': '436 تمرين إطالة ثابتًا وإعدادات الراحة',
+  'planGroups': 'أضف إلى التمرين والخطة، والـ supersets تبقى في الخطة',
+  'i18nFinish': 'وحدات الوزن وWhat’s New بكل اللغات، وإضافات في النهاية',
 };

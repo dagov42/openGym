@@ -6207,4 +6207,8 @@ export default {
   'One more? Your next session will thank you.': 'Ještě jedno? Příští trénink ti poděkuje.',
   'You often add': 'Často přidáváš',
   '{0}× as an extra': '{0}× jako doplněk',
+  'bandsRir': 'Gumy se počítají jako zátěž, RIR neposkakuje a holdy na stranu pokračují',
+  'stretchPresets': '436 statických protahování a předvolby odpočinku',
+  'planGroups': 'Přidání do tréninku a plánu, supersérie zůstávají v plánu',
+  'i18nFinish': 'Jednotky váhy a What’s New ve všech jazycích, doplňky na konci',
 };

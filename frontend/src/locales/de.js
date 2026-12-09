@@ -6261,4 +6261,8 @@ export default {
   'One more? Your next session will thank you.': 'Noch eine? Dein nächstes Training wird es dir danken.',
   'You often add': 'Du fügst oft hinzu',
   '{0}× as an extra': '{0}× als Zusatz',
+  'bandsRir': 'Bänder zählen als Last, RIR bleibt stehen, per-side Holds laufen weiter',
+  'stretchPresets': '436 statische Dehnungen und Pausenvorlagen',
+  'planGroups': 'Zu Einheit und Plan hinzufügen, Supersätze bleiben im Plan',
+  'i18nFinish': 'Gewichtseinheiten und What’s New in allen Sprachen, Extras am Ende',
 };

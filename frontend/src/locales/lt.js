@@ -6237,4 +6237,8 @@ export default {
   'One more? Your next session will thank you.': 'Dar vienas? Kita treniruotė padėkos.',
   'You often add': 'Dažnai pridedate',
   '{0}× as an extra': '{0}× kaip papildomas',
+  'bandsRir': 'Gumos laikomos apkrova, RIR nejuda, o kiekvienos pusės holdai tęsiasi',
+  'stretchPresets': '436 statinių tempimų ir poilsio nustatymai',
+  'planGroups': 'Pridėti prie treniruotės ir plano, supersetai lieka plane',
+  'i18nFinish': 'Svorio vienetai ir What’s New visomis kalbomis, papildymai pabaigoje',
 };

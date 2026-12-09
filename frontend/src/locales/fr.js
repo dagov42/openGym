@@ -6241,4 +6241,8 @@ export default {
   'One more? Your next session will thank you.': 'Encore une ? Ta prochaine séance te remerciera.',
   'You often add': 'Tu ajoutes souvent',
   '{0}× as an extra': '{0}× en plus',
+  'bandsRir': 'Les élastiques comptent comme charge, le RIR reste en place, les holds par côté continuent',
+  'stretchPresets': '436 étirements statiques et préréglages de repos',
+  'planGroups': 'Ajout à la séance et au plan, les superséries restent dans le plan',
+  'i18nFinish': 'Unités de poids et What’s New dans toutes les langues, extras à la fin',
 };
