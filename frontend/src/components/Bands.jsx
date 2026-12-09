@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { fmtNum } from '../lib/format.js'
+import { fmtNum, fmtUnit } from '../lib/format.js'
 import { bandsOf, cleanBands, starterBands, newBandId, setBandsOf, bandLabel, BAND_COLORS, BAND_NAME_MAX, BAND_LEVEL_MAX, MAX_BANDS } from '../lib/bands.js'
 import { Button, TextField, NumberField } from './ui.jsx'
 import Icon from './Icon.jsx'
@@ -81,7 +81,7 @@ function BandsSheet({ close }) {
         <button type="button" className="bandrow-main" aria-expanded={editing === b.id} onClick={() => setEditing(editing === b.id ? null : b.id)}>
           <span className="banddot big" style={{ '--band': b.color }} aria-hidden="true" />
           <span className="bandrow-name">{bandLabel(b)}</span>
-          <span className="dim small">{b.kg > 0 ? `${fmtNum(shown(b.kg))} ${S.unit}` : ''}</span>
+          <span className="dim small">{b.kg > 0 ? `${fmtNum(shown(b.kg))} ${fmtUnit(S.unit)}` : ''}</span>
         </button>
         <button type="button" className="iconbtn" aria-label={t('Move {0} up', b.name)} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="chevronUp" /></button>
         <button type="button" className="iconbtn" aria-label={t('Move {0} down', b.name)} disabled={i === bands.length - 1} onClick={() => move(i, 1)}><Icon name="chevronDown" /></button>

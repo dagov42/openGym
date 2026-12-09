@@ -6200,4 +6200,6 @@ export default {
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
   'Rest presets': 'پیش‌تنظیم‌های استراحت',
+  'Hypertrophy': 'هایپرتروفی',
+  'Conditioning': 'آمادگی جسمانی',
 };

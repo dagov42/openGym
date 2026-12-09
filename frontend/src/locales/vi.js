@@ -6200,4 +6200,6 @@ export default {
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
   'Rest presets': 'Cài đặt sẵn thời gian nghỉ',
+  'Hypertrophy': 'Phì đại cơ',
+  'Conditioning': 'Thể lực',
 };

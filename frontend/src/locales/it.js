@@ -6244,4 +6244,6 @@ export default {
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
   'Rest presets': 'Preset di riposo',
+  'Hypertrophy': 'Ipertrofia',
+  'Conditioning': 'Condizionamento',
 };

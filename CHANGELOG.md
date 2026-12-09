@@ -121,6 +121,10 @@ over them and keeps the data.
 
 ## Unreleased
 
+- Weight units follow the app language in the body-weight card and Stats: Russian shows кг, not kg. The current year and month say This year / This month instead of the ambiguous So far.
+  По-русски: единицы веса в карточке тела и статистике переводятся: в русском показывается кг, а не kg. Текущие год и месяц подписаны «Этот год» и «Этот месяц» вместо неясного «Пока что».
+- Rest preset labels Strength, Hypertrophy and Conditioning are translated in every locale, not only the row title.
+  По-русски: названия пресетов отдыха «Сила», «Гипертрофия» и «Кондиция» переведены во всех языках, а не только заголовок ряда.
 - Rest presets in Settings → Workout: Strength 3:00, Hypertrophy 1:30 and Conditioning 1:00 are one tap, and any other value stays Custom. An exercise's own rest still wins.
   По-русски: в «Настройки → Тренировка» появились пресеты отдыха: сила 3:00, гипертрофия 1:30 и кондиция 1:00; любое другое значение остаётся своим. Отдых упражнения по-прежнему главнее.
 - Static stretches start as timed holds: 436 more stretches now open as 3 × 30 seconds, while stretches you move through stay on reps (#1537).

@@ -6234,4 +6234,6 @@ export default {
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
   'Rest presets': '휴식 프리셋',
+  'Hypertrophy': '근비대',
+  'Conditioning': '컨디셔닝',
 };

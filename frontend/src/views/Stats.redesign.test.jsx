@@ -108,7 +108,7 @@ describe('Stats redesign: Overview', () => {
     const yearRows = [...card('#stats-body [data-stats-links]').querySelectorAll('.lrow')]
       .filter(r => r.querySelector('.lrow-t')?.textContent === 'Your year')
     expect(yearRows).toHaveLength(years.length)
-    expect(yearRows.map(r => r.textContent.replace('Your year', ''))).toEqual(['So far', '2025', '2024', '2023', '2022', '2021'])
+    expect(yearRows.map(r => r.textContent.replace('Your year', ''))).toEqual(['This year', '2025', '2024', '2023', '2022', '2021'])
   })
 })
 

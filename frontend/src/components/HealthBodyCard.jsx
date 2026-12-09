@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { loadHealth, onHealthChange } from '../lib/health-sync.js'
 import { bodyCompSummary, LB_PER_KG } from '../lib/health-read.js'
 import { MOBILE, nativePlatform } from '../lib/mobile.js'
-import { fmtDate, fmtNum, isoOf } from '../lib/format.js'
+import { fmtDate, fmtNum, unitText, isoOf } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 
 const LABEL = { fat: 'Body fat', lean: 'Lean mass', bone: 'Bone mass', water: 'Body water', bmr: 'Basal metabolic rate' }
@@ -40,8 +40,8 @@ export default function HealthBodyCard({ unit }) {
         const ch = r.change == null || r.change === 0 ? null : bodyCompValue(r.kind, Math.abs(r.change), unit)
         return <div className="hc-body-cell" key={r.kind}>
           <span className="hc-body-k">{t(LABEL[r.kind])}</span>
-          <b>{fmtNum(now.v)} <i>{now.unit}</i></b>
-          <span className="hc-body-s">{ch ? t('{0} in a month', (r.change > 0 ? '+' : '−') + fmtNum(ch.v) + ' ' + ch.unit) : fmtDate(isoOf(new Date(r.t)), true)}</span>
+          <b>{fmtNum(now.v)} <i>{unitText(now.unit)}</i></b>
+          <span className="hc-body-s">{ch ? t('{0} in a month', (r.change > 0 ? '+' : '−') + fmtNum(ch.v) + ' ' + unitText(ch.unit)) : fmtDate(isoOf(new Date(r.t)), true)}</span>
         </div>
       })}
     </div>

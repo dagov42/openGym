@@ -6234,4 +6234,6 @@ export default {
   "Heavier band than last time": "Heavier band than last time",
   "Lighter band than last time": "Lighter band than last time",
   'Rest presets': 'Dinlenme ön ayarları',
+  'Hypertrophy': 'Hipertrofi',
+  'Conditioning': 'Kondisyon',
 };
