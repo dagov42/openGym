@@ -6374,4 +6374,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} ist aus, also ist alles davon ausgeblendet.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Körpermaße importiert: {0}",
+  "Import body measurements": "Körpermaße importieren",
+  "Workouts linked to their routine: {0}": "Trainings, die ihrer Routine zugeordnet wurden: {0}",
+  "Workouts to link to their routine: {0}": "Trainings, die ihrer Routine zugeordnet werden: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Dein Hevy-Konto zeigt Gewichte in {0}, diese App in {1}: Sie kommen als {1} an.",
 };

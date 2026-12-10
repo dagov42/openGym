@@ -12,19 +12,6 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 - Own warm-up rows can carry a fixed weight. The weight stays when the work weight, the day or
   the gym changes; a row can still be a share of the work weight or the bare bar (#1259).
-
-### По-русски
-
-- Собственные строки разминки могут иметь фиксированный вес. Он не пересчитывается от рабочего
-  веса и переживает лёгкий день, редактирование веса и смену зала; строка также может оставаться
-  долей рабочего веса или пустым грифом (#1259).
-
-## Unreleased
-
-### Added
-
-- Own warm-up rows can carry a fixed weight. The weight stays when the work weight, the day or
-  the gym changes; a row can still be a share of the work weight or the bare bar (#1259).
 - A routine can have a guided warm-up before its working sets: choose movements, edit their order
   and time or reps, or ask for suggestions based on the routine muscles. The workout shows each
   movement with its animation and timer, and can skip one or the whole preparation (#706).
@@ -37,6 +24,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   and What's New following it (#1026).
 - Complete Chinese catalogue: instructions and descriptions for the Simplified and Traditional
   catalogues, with the Traditional pack falling back to Simplified where its own text is missing (#1008).
+
+- Hevy API import now keeps routine links, routine folders, body measurements and the muscles and
+  equipment of custom exercises; a unit mismatch between Hevy and openGym is called out (#1158).
 
 ### По-русски
 
@@ -55,6 +45,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   и «Что нового» следуют за ним (#1026).
 - Полный китайский каталог: инструкции и описания для упрощённого и традиционного каталогов;
   там, где нет традиционного текста, используется упрощённый (#1008).
+- Импорт Hevy API сохраняет привязку тренировок к рутинам, папки рутин, измерения тела и мышцы/
+  оборудование своих упражнений; несовпадение единиц Hevy и openGym показывается отдельно (#1158).
 
 ## v1.4.13 (2026-12-09)
 
@@ -144,57 +136,6 @@ releases, so it installs over them and keeps the data.
 - API: full suite.
 - Android: release build, signature check and install test on a phone.
 - Release check and release-assets check.
-
-## Unreleased
-
-- Finish is a little more encouraging: the end sheet cheers you on, offers up to three exercises you often add as extras (one tap adds one after the current exercise), and the Finish sheet gains Continue workout.
-  По-русски: экран завершения подбадривает, предлагает до трёх упражнений, которые вы часто добавляете, и добавляет их одним нажатием; в листе Finish появилось «Продолжить тренировку».
-- The plan editor's exercise lines now show «60 кг», not «60 kg»: the shared `exLine` summary localizes its load unit.
-  По-русски: строки упражнений в редакторе плана теперь показывают «60 кг», а не «60 kg»: общий `exLine` переводит единицу веса.
-- Short durations and weight field labels follow the language: rest-pause shows «15 с» instead of «15s», and the exercise card, set header and bands say «Доп. (кг)», «Вес (кг)» and «Сопротивление (кг)» instead of raw kg.
-  По-русски: короткие длительности и подписи веса переводятся: отдых рест-паузы показывает «15 с», а карточка упражнения, заголовок подходов и резина говорят «Доп. (кг)», «Вес (кг)» и «Сопротивление (кг)», а не сырое kg.
-- Adding an exercise during a planned workout offers Add to workout and plan: the same configured slot goes into the routine after the unit it follows. Pairing two exercises into a superset now writes that grouping back to their routine, so the next session starts grouped too.
-  По-русски: при добавлении упражнения в запланированной тренировке появился выбор «Добавить в тренировку и план»: тот же настроенный слот встаёт в рутину после текущего блока. Если сгруппировать два упражнения в суперсет, группа сохраняется в рутине и в следующей тренировке.
-- Weight units follow the app language in the body-weight card and Stats: Russian shows кг, not kg. The current year and month say This year / This month instead of the ambiguous So far.
-  По-русски: единицы веса в карточке тела и статистике переводятся: в русском показывается кг, а не kg. Текущие год и месяц подписаны «Этот год» и «Этот месяц» вместо неясного «Пока что».
-- Rest preset labels Strength, Hypertrophy and Conditioning are translated in every locale, not only the row title.
-  По-русски: названия пресетов отдыха «Сила», «Гипертрофия» и «Кондиция» переведены во всех языках, а не только заголовок ряда.
-- Rest presets in Settings → Workout: Strength 3:00, Hypertrophy 1:30 and Conditioning 1:00 are one tap, and any other value stays Custom. An exercise's own rest still wins.
-  По-русски: в «Настройки → Тренировка» появились пресеты отдыха: сила 3:00, гипертрофия 1:30 и кондиция 1:00; любое другое значение остаётся своим. Отдых упражнения по-прежнему главнее.
-- Static stretches start as timed holds: 436 more stretches now open as 3 × 30 seconds, while stretches you move through stay on reps (#1537).
-  По-русски: 436 статических растяжек теперь открываются как удержания 3 × 30 секунд; динамические растяжки остаются в повторах.
-- What's new after an update now follows the language the app is showing, including the
-  system or instance language before anyone picks one. All 25 locales are translated.
-  По-русски: «Что нового» после обновления теперь на языке приложения, включая системный
-  или язык инстанса до первого выбора; переведены все 25 языков.
-- Plan pause: Plan, Home and Settings → Plan can hold the schedule for a date range, or until
-  you are back. During the pause the workout reminder and the missed-day nudge are silent, the
-  weekly countdown is hidden, the streak neither breaks nor spends a freeze, and a running
-  programme's week is held when its switch is on. Workouts are never blocked, and Resume now
-  ends the pause.
-- Cardio timer: while a cardio set is counting, an ongoing Android notification keeps the
-  elapsed time and a Stop button on the Lock Screen. Tapping it records the exact stop time
-  without unlocking the phone; openGym writes those minutes to the row the next time it is opened.
-  Logging the set from the workout card also carries the running cardio minutes, instead of
-  saving a set with no time.
-- A Yandex card that carries only `?si=...` now geocodes the address through OpenStreetMap
-  automatically when you tap Continue and opens that point on the map. The paste sheet has no
-  “find” or “current location” buttons and shows one error instead of the same one twice.
-
-### По-русски
-
-- Пауза плана: в Plan, Home и «Настройки → План» можно поставить расписание на паузу на диапазон
-  дат или до возвращения. Напоминание о тренировке и уведомление о пропуске молчат, недельный
-  счётчик скрыт, серия не рвётся и не тратит заморозку, а неделя программы держится, если включён
-  переключатель. Тренировку пауза не блокирует; «Продолжить сейчас» снимает паузу.
-- Кардио-таймер: пока идёт кардио-подход, в шторке Android висит уведомление с прошедшим
-  временем и кнопкой «Стоп». Нажатие на локскрине записывает точное время остановки без
-  разблокировки; openGym запишет эти минуты в подход при следующем открытии. Запись подхода
-  из карточки тренировки тоже переносит текущие минуты кардио, а не сохраняет подход без времени.
-- Карточка Яндекса без координат (только `?si=...`) теперь при нажатии «Продолжить» сама ищет
-  адрес через OpenStreetMap и открывает найденную точку на карте. В листе вставки нет отдельных
-  кнопок поиска и текущего места, ошибка показывается один раз.
-
 ## v1.4.12 (2026-12-06)
 
 **Release date:** 6 December 2026  

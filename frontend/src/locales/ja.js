@@ -6278,4 +6278,9 @@ export default {
   "Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.": "Use the reps and reps in reserve you actually logged to pick a load that leaves your target RIR at the target reps.",
   "Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.": "Pain stopped this exercise. Automatic load suggestions are paused until you choose RIR progression again.",
   "Untick body weight to hide body-weight exercises here. One that needs a pull-up bar or a bench shows when that is ticked.": "Untick body weight to hide body-weight exercises here. One that needs a pull-up bar or a bench shows when that is ticked.",
+  "Body measurements imported: {0}": "体の測定値をインポートしました: {0}",
+  "Import body measurements": "体の測定値をインポート",
+  "Workouts linked to their routine: {0}": "ルーティンにリンクしたワークアウト: {0}",
+  "Workouts to link to their routine: {0}": "ルーティンにリンクするワークアウト: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Hevyアカウントの重量単位は{0}、このアプリは{1}です。{1}として取り込みます。",
 }

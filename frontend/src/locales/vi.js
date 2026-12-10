@@ -6320,4 +6320,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} đang tắt, nên mọi thứ đều bị ẩn.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Số đo cơ thể đã nhập: {0}",
+  "Import body measurements": "Nhập số đo cơ thể",
+  "Workouts linked to their routine: {0}": "Buổi tập đã được gắn với lịch tập của nó: {0}",
+  "Workouts to link to their routine: {0}": "Buổi tập sẽ được gắn với lịch tập của nó: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Tài khoản Hevy của bạn hiển thị mức tạ bằng {0}, ứng dụng này bằng {1}: dữ liệu sẽ được nhập bằng {1}.",
 };

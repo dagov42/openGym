@@ -6433,4 +6433,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} বন্ধ, তাই এর সবকিছু লুকানো।",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "ইমপোর্ট হওয়া শরীরের মাপ: {0}",
+  "Import body measurements": "শরীরের মাপ ইমপোর্ট করুন",
+  "Workouts linked to their routine: {0}": "রুটিনের সঙ্গে যুক্ত হওয়া ওয়ার্কআউট: {0}",
+  "Workouts to link to their routine: {0}": "রুটিনের সঙ্গে যুক্ত করার ওয়ার্কআউট: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "আপনার Hevy অ্যাকাউন্টে ওজন {0}-এ দেখায়, এই অ্যাপে {1}-এ: সেগুলো {1}-এ আসবে।",
 };

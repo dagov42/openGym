@@ -6409,4 +6409,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} متوقف، لذا كل ما فيه مخفي.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "قياسات الجسم المستوردة: {0}",
+  "Import body measurements": "استيراد قياسات الجسم",
+  "Workouts linked to their routine: {0}": "تمارين رُبطت بروتينها: {0}",
+  "Workouts to link to their routine: {0}": "تمارين سيتم ربطها بروتينها: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "حسابك في Hevy يعرض الأوزان بوحدة {0}، وهذا التطبيق بوحدة {1}: ستصل بوحدة {1}.",
 };

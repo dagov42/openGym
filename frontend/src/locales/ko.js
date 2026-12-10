@@ -6354,4 +6354,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0}이(가) 꺼져 있어 모두 숨겨져 있습니다.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "가져온 신체 측정: {0}개",
+  "Import body measurements": "신체 측정 가져오기",
+  "Workouts linked to their routine: {0}": "루틴에 연결된 운동: {0}개",
+  "Workouts to link to their routine: {0}": "루틴에 연결할 운동: {0}개",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Hevy 계정은 무게를 {0}(으)로, 이 앱은 {1}(으)로 표시합니다. {1}(으)로 가져옵니다.",
 };

@@ -6320,4 +6320,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} خاموش است، پس همه‌اش پنهان است.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "اندازه‌گیری‌های بدن واردشده: {0}",
+  "Import body measurements": "وارد کردن اندازه‌گیری‌های بدن",
+  "Workouts linked to their routine: {0}": "تمرین‌هایی که به روتین خود پیوند خوردند: {0}",
+  "Workouts to link to their routine: {0}": "تمرین‌هایی که به روتین خود پیوند می‌خورند: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "حساب Hevy شما وزن‌ها را بر حسب {0} نشان می‌دهد و این برنامه بر حسب {1}: بر حسب {1} وارد می‌شوند.",
 };

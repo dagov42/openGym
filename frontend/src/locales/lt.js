@@ -6350,4 +6350,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} išjungtas, todėl viskas paslėpta.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Importuoti kūno matmenys: {0}",
+  "Import body measurements": "Importuoti kūno matmenis",
+  "Workouts linked to their routine: {0}": "Treniruotės, susietos su savo programa: {0}",
+  "Workouts to link to their routine: {0}": "Treniruotės, kurios bus susietos su savo programa: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Jūsų Hevy paskyra rodo svorį {0}, o ši programa {1}: jis bus perkeltas kaip {1}.",
 };

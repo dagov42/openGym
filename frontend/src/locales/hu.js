@@ -6357,4 +6357,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} ki van kapcsolva, így minden rejtve van.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Importált testméretek: {0}",
+  "Import body measurements": "Testméretek importálása",
+  "Workouts linked to their routine: {0}": "Edzéstervükhöz kapcsolt edzések: {0}",
+  "Workouts to link to their routine: {0}": "Edzéstervükhöz kapcsolandó edzések: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "A Hevy-fiókod {0} egységben mutatja a súlyokat, ez az app {1} egységben: {1} egységben érkeznek.",
 };

@@ -6401,4 +6401,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0} är avstängt, så allt är dolt.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Kroppsmått importerade: {0}",
+  "Import body measurements": "Importera kroppsmått",
+  "Workouts linked to their routine: {0}": "Pass kopplade till sin rutin: {0}",
+  "Workouts to link to their routine: {0}": "Pass som kopplas till sin rutin: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Ditt Hevy-konto visar vikter i {0}, den här appen i {1}: de kommer in som {1}.",
 };

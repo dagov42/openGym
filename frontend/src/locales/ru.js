@@ -6351,4 +6351,9 @@ export default {
   "{0} is off, so all of it is hidden.": "Модуль {0} выключен, поэтому всё скрыто.",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "Импортировано замеров тела: {0}",
+  "Import body measurements": "Импортировать замеры тела",
+  "Workouts linked to their routine: {0}": "Тренировки, привязанные к своей программе: {0}",
+  "Workouts to link to their routine: {0}": "Тренировки, которые будут привязаны к своей программе: {0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "Ваш аккаунт Hevy показывает вес в {0}, это приложение в {1}: вес придёт в {1}.",
 };

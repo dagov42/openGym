@@ -6347,4 +6347,9 @@ export default {
   "{0} is off, so all of it is hidden.": "{0}已關閉，所以全部隱藏。",
   "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
   "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
+  "Body measurements imported: {0}": "已匯入身體測量：{0}",
+  "Import body measurements": "匯入身體測量",
+  "Workouts linked to their routine: {0}": "已連結到對應訓練課表的訓練：{0}",
+  "Workouts to link to their routine: {0}": "將連結到對應訓練課表的訓練：{0}",
+  "Your Hevy account shows weights in {0}, this app in {1}: they come in as {1}.": "你的 Hevy 帳號以 {0} 顯示重量，本 App 以 {1} 顯示：匯入後為 {1}。",
 };
