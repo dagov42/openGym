@@ -35,6 +35,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   settings module for progression, plates, set types and units (#1235, #1237).
 - Japanese UI: a full Japanese locale, exercise names and catalogue text, with the language picker
   and What's New following it (#1026).
+- Complete Chinese catalogue: instructions and descriptions for the Simplified and Traditional
+  catalogues, with the Traditional pack falling back to Simplified where its own text is missing (#1008).
 
 ### По-русски
 
@@ -51,6 +53,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   для прогрессии, блинов, типов подходов и единиц (#1235, #1237).
 - Японский интерфейс: полный японский locale, названия упражнений и текст каталога; выбор языка
   и «Что нового» следуют за ним (#1026).
+- Полный китайский каталог: инструкции и описания для упрощённого и традиционного каталогов;
+  там, где нет традиционного текста, используется упрощённый (#1008).
 
 ## v1.4.13 (2026-12-09)
 
