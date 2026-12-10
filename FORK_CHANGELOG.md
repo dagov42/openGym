@@ -43,6 +43,34 @@
 - `ExerciseGoals`, `exercise-goals`, `Stats.modules`, `Stats.sections`, `LineChart`.
 - API suite: pass; MCP: 171 passed, 1 skipped.
 - Полный frontend suite: 10981 passed, 11 skipped; build успешно.
+## 2026-12-10 — P2: пошаговая разминка перед тренировкой
+
+### Что добавлено
+
+- В рутине появилась отдельная пошаговая разминка: движения, порядок, время или повторы,
+  включение/выключение и подсказки по мышцам рутины.
+- Перед рабочими подходами тренировка показывает эту разминку с анимацией, таймером, паузой,
+  пропуском движения и пропуском всей разминки; состояние переживает перезапуск и сохраняется
+  в историю, не попадая в объём и рекорды.
+- Разминка переносится через plan-share, session-routines, finish-workout, Coach/MCP payload и
+  отображается в плане.
+
+### Источник
+
+- Взят открытый upstream PR #706 (`dev/guided-warmup`) на 2.5k строк; конфликты с нашими
+  `Workout`, `sheets`, MCP и locale-файлами разрешены вручную.
+- Совместимость с форковой моделью мышц: подсказки учитывают split `front/side/rear-delts` и
+  группу `deltoids` одновременно.
+- Новые guided-строки добавлены во все locale-паки; русские значения взяты из PR, для остальных
+  языков, которых не было в PR, пока English fallback.
+
+### Проверка
+
+- `RoutineWarmup`, `GuidedWarmup`, `guided-warmup-session`, `warmup-suggestions`,
+  `session-routines`, `Workout`, `sheets.combine`, `sheets.picker-type`.
+- API guided-warmup/sync-stamps: 29 passed.
+- MCP suite: 173 passed, 1 skipped.
+- Полный frontend suite: 11022 passed, 11 skipped; build успешно.
 
 ## 2026-12-10 — P2: фиксированный вес собственных warm-up строк
 
