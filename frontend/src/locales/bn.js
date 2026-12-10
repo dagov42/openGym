@@ -6327,6 +6327,4 @@ export default {
   'stretchPresets': '৪৩৬টি স্ট্যাটিক স্ট্রেচ ও বিশ্রাম প্রিসেট',
   'planGroups': 'ওয়ার্কআউট ও প্ল্যানে যোগ করুন, সুপারসেট প্ল্যানে থাকে',
   'i18nFinish': 'সব ভাষায় ওজনের একক ও What’s New, শেষে অতিরিক্ত',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

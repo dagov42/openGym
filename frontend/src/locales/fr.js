@@ -6248,6 +6248,4 @@ export default {
   'stretchPresets': '436 étirements statiques et préréglages de repos',
   'planGroups': 'Ajout à la séance et au plan, les superséries restent dans le plan',
   'i18nFinish': 'Unités de poids et What’s New dans toutes les langues, extras à la fin',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

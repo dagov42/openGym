@@ -4599,6 +4599,4 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   'stretchPresets': '436 alongamentos estáticos e predefinições de descanso',
   'planGroups': 'Adicionar ao treino e ao plano, as superséries ficam no plano',
   'i18nFinish': 'Unidades de peso e What’s New em todos os idiomas, extras no fim',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

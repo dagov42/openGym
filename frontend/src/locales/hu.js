@@ -6251,6 +6251,4 @@ export default {
   'stretchPresets': '436 statikus nyújtás és pihenő-előbeállítás',
   'planGroups': 'Hozzáadás edzéshez és tervhez, a szuperszettek a tervben maradnak',
   'i18nFinish': 'Súlyegységek és What’s New minden nyelven, extrák a végén',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

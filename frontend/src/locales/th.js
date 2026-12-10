@@ -6259,6 +6259,4 @@ export default {
   'stretchPresets': 'ท่ายืดแบบค้าง 436 ท่าและพรีเซ็ตการพัก',
   'planGroups': 'เพิ่มในเวิร์กเอาต์และแผน ซูเปอร์เซ็ตยังอยู่ในแผน',
   'i18nFinish': 'หน่วยน้ำหนักและ What’s New ทุกภาษา, ตัวเลือกเสริมตอนจบ',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

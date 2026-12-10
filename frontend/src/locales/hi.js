@@ -6248,6 +6248,4 @@ export default {
   'stretchPresets': '436 स्टैटिक स्ट्रेच और आराम प्रीसेट',
   'planGroups': 'वर्कआउट और प्लान में जोड़ें, सुपरसेट प्लान में रहते हैं',
   'i18nFinish': 'सभी भाषाओं में वज़न इकाइयाँ और What’s New, अंत में अतिरिक्त',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

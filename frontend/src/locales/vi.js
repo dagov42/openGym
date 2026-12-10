@@ -6214,6 +6214,4 @@ export default {
   'stretchPresets': '436 động tác giãn tĩnh và cài đặt nghỉ',
   'planGroups': 'Thêm vào buổi tập và kế hoạch, superset được lưu trong kế hoạch',
   'i18nFinish': 'Đơn vị cân nặng và What’s New mọi ngôn ngữ, gợi ý khi kết thúc',
-  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
-  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };
