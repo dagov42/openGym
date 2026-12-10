@@ -6214,4 +6214,6 @@ export default {
   'stretchPresets': '436 statických protahování a předvolby odpočinku',
   'planGroups': 'Přidání do tréninku a plánu, supersérie zůstávají v plánu',
   'i18nFinish': 'Jednotky váhy a What’s New ve všech jazycích, doplňky na konci',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

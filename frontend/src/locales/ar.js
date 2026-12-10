@@ -6303,4 +6303,6 @@ export default {
   'stretchPresets': '436 تمرين إطالة ثابتًا وإعدادات الراحة',
   'planGroups': 'أضف إلى التمرين والخطة، والـ supersets تبقى في الخطة',
   'i18nFinish': 'وحدات الوزن وWhat’s New بكل اللغات، وإضافات في النهاية',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

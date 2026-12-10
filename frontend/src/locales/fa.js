@@ -6214,4 +6214,6 @@ export default {
   'stretchPresets': '۴۳۶ کشش ثابت و پیش‌تنظیم‌های استراحت',
   'planGroups': 'افزودن به تمرین و برنامه، سوپرست‌ها در برنامه می‌مانند',
   'i18nFinish': 'واحدهای وزن وWhat’s New در همه زبان‌ها، افزودنی‌های پایان',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

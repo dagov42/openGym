@@ -6245,4 +6245,6 @@ export default {
   'stretchPresets': '436 статических растяжек и пресеты отдыха',
   'planGroups': 'Добавление в тренировку и план, суперсеты сохраняются в плане',
   'i18nFinish': 'Единицы веса и «Что нового» на всех языках, частые дополнения на финише',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Упражнения с собственным весом доступны всегда, если для них не нужны турник или скамья.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Ваши строки: доля от рабочего веса, поэтому они растут вместе с ним.",
 };

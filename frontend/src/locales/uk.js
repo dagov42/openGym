@@ -6245,4 +6245,6 @@ export default {
   'stretchPresets': '436 статичних розтяжок і пресети відпочинку',
   'planGroups': 'Додавання до тренування й плану, суперсети зберігаються в плані',
   'i18nFinish': 'Одиниці ваги й «Що нового» всіма мовами, часті доповнення на фініші',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Вправи з власною вагою доступні завжди, якщо для них не потрібні турнік або лава.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Ваші рядки: частка робочої ваги, тому вони зростають разом із нею.",
 };

@@ -6295,4 +6295,6 @@ export default {
   'stretchPresets': '436 statiska stretchar och vilolägen',
   'planGroups': 'Lägg till i pass och plan, superset sparas i planen',
   'i18nFinish': 'Viktenheter och What’s New på alla språk, extra vid avslut',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

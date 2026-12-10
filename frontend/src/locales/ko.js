@@ -6248,4 +6248,6 @@ export default {
   'stretchPresets': '정적 스트레칭 436개와 휴식 프리셋',
   'planGroups': '운동과 계획에 추가하고 슈퍼세트는 계획에 저장됩니다',
   'i18nFinish': '모든 언어의 무게 단위와 What’s New, 마무리 추가',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

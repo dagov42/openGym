@@ -6258,4 +6258,6 @@ export default {
   'stretchPresets': '436 allungamenti statici e preset di riposo',
   'planGroups': 'Aggiungi ad allenamento e piano, le superserie restano nel piano',
   'i18nFinish': 'Unità di peso e What’s New in tutte le lingue, extra alla fine',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

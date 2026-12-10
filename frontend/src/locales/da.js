@@ -6188,4 +6188,6 @@ export default {
   'stretchPresets': '436 statiske stræk og hvileforvalg',
   'planGroups': 'Føj til træning og plan, supersæt bliver i planen',
   'i18nFinish': 'Vægtenheder og What’s New på alle sprog, ekstra ved afslutning',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

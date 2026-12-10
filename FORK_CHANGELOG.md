@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-10 — P2: фиксированный вес собственных warm-up строк
+
+### Что добавлено
+
+- Собственная строка разминки может хранить фиксированный вес (`fw`), а не только долю рабочего
+  веса или пустой гриф. Фиксированный вес не пересчитывается при изменении рабочего веса.
+- Фиксированные строки переживают лёгкий день, редактирование веса и смену зала; в плане,
+  routine-link, session-start, plan-share и Coach payload сохраняется их смысл.
+- В редакторе разминки появился переключатель fixed weight, а строка объясняет, что вес останется
+  прежним.
+
+### Источник
+
+- Перенесены upstream-коммиты `5bbe45db1` и `667ad6015` (issue #1259); конфликты `Workout.jsx`,
+  `prompts.js` и `id.js` разрешены вручную.
+
+### Проверка
+
+- `warmup-ramp.test.js`, `routines.warmup-rows.test.js`, `sheets.config-warmup-fixed.test.jsx`,
+  `units.test.js`, `ex-unit.test.js`, `Workout.test.jsx`, `session-start.test.js`.
+- API suite: 1132 passed, 5 skipped.
+- Полный frontend suite и production build.
+
 ## 2026-12-09 — P2: «ещё одно» на финише
 
 ### Что добавлено

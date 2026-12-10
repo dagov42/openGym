@@ -6241,4 +6241,6 @@ export default {
   'stretchPresets': '436 個靜態伸展和休息預設',
   'planGroups': '加入本次鍛鍊和計畫，超級組保留在計畫中',
   'i18nFinish': '所有語言的重量單位和 What’s New，結束時的額外選擇',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

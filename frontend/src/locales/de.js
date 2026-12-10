@@ -6268,4 +6268,6 @@ export default {
   'stretchPresets': '436 statische Dehnungen und Pausenvorlagen',
   'planGroups': 'Zu Einheit und Plan hinzufügen, Supersätze bleiben im Plan',
   'i18nFinish': 'Gewichtseinheiten und What’s New in allen Sprachen, Extras am Ende',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

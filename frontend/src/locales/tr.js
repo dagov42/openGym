@@ -6248,4 +6248,6 @@ export default {
   'stretchPresets': '436 statik esneme ve dinlenme ön ayarı',
   'planGroups': 'Antrenmana ve plana ekle, süpersetler planda kalır',
   'i18nFinish': 'Tüm dillerde ağırlık birimleri ve What’s New, bitişte ekstralar',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

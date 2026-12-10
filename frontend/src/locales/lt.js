@@ -6244,4 +6244,6 @@ export default {
   'stretchPresets': '436 statinių tempimų ir poilsio nustatymai',
   'planGroups': 'Pridėti prie treniruotės ir plano, supersetai lieka plane',
   'i18nFinish': 'Svorio vienetai ir What’s New visomis kalbomis, papildymai pabaigoje',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

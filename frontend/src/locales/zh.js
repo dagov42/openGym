@@ -6248,4 +6248,6 @@ export default {
   'stretchPresets': '436 个静态拉伸和休息预设',
   'planGroups': '添加到本次锻炼和计划，超级组保留在计划中',
   'i18nFinish': '所有语言的重量单位和 What’s New，结束时的额外选择',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };
