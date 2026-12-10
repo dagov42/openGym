@@ -326,7 +326,6 @@ P2 — полезно, но позже. Открытые upstream PR не счи
 - [ ] **#1245** — Skills and ladders.
 - [x] **#1235/#1237** — модули по частям (реализовано 2026-12-10).
 - [ ] **#1158** — Hevy API: links, folders, measurements.
-- [ ] **#773** — slim APK и on-demand animations.
 - [ ] **#722** — RENPHO как источник измерений.
 - [ ] **#706** — guided warm-up.
 - [x] **#702** — exercise goals (реализовано 2026-12-10).
