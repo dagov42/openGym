@@ -73,7 +73,7 @@ describe('plates for a weight', () => {
     }), RUNS)
   })
 
-  it('are the heaviest load you can make without going over, with the fewest plates', () => {
+  it('maximise load, preferring an exact heaviest-first stack, otherwise the fewest plates', () => {
     fc.assert(fc.property(weight, inventory('kg', 4, 3), (w, inv) => {
       const { plates } = plateStack(w, inv)
       const target = Math.floor(Math.max(0, w) * Q)

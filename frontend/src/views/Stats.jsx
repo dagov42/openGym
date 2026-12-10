@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { scrollToTop } from '../lib/scroll-top.js'
 import { useNavigate } from 'react-router-dom'
+import ExerciseGoals from '../components/ExerciseGoals.jsx'
 import { useStore } from '../store/useStore.js'
 import { countedS } from '../lib/counted-log.js'
 import { dayPhotosOf, serverTakesDayPhotos } from '../lib/day-photos.js'
@@ -889,6 +890,7 @@ export default function Stats() {
     ...(gone('overview') ? [] : [{ value: 'overview', label: t('Overview') }]),
     ...(bodyOn ? [{ value: 'body', label: t('Body') }] : []),
     { value: 'lifts', label: t('Lifts') },
+    { value: 'goals', label: t('Goals') },
     ...(hasEffortSect ? [{ value: 'effort', label: t('Effort') }] : []),
   ]
   const recent = [...workouts].reverse().slice(0, RECENT_ROWS)
@@ -1080,6 +1082,11 @@ export default function Stats() {
       { id: 'time', node: !effortOn && timeCard && <ExerciseTimeCard S={S} /> },
     ]} />
     {!bodyOn && statsLinks}
+    </section>
+
+    <section className="stats-sect" id="stats-goals" data-stats-sect="goals" aria-labelledby="stats-h-goals">
+      <h2 className="stats-sect-h" id="stats-h-goals">{t('Goals')}</h2>
+      <ExerciseGoals />
     </section>
 
     {hasEffortSect && <section className="stats-sect" id="stats-effort" data-stats-sect="effort" aria-labelledby="stats-h-effort">
