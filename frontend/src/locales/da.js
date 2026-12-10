@@ -6292,4 +6292,6 @@ export default {
   "Your week and Your month, once one is over.": "Din uge og Din måned, når de er forbi.",
   "Your year in December and January, and its notification.": "Dit år i december og januar, og dets notifikation.",
   "{0} is off, so all of it is hidden.": "{0} er slået fra, så det hele er skjult.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

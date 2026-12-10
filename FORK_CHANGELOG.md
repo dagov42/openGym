@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-10 — P2: японский интерфейс
+
+### Что добавлено
+
+- Добавлен японский locale-пак (`frontend/src/locales/ja.js`), японские названия упражнений и
+  `catalogue/i18n/ja.json`; язык выбирается в Settings и следует системному до первого выбора.
+- `i18n-core`, `default-lang`, catalogue-валидатор и website docs знают `ja`.
+- Для новых строк, которых не было в исходном PR, добавлены английские fallback-значения, чтобы
+  переключение языка никогда не показывало сырой ключ.
+
+### Источник
+
+- Взят upstream PR #1026 (закрыт, но mergeable); конфликт в `scripts/catalogue/validate.mjs`
+  разрешён вручную (LANGS + `side` в KEYS).
+
+### Проверка
+
+- `i18n-ja`, `default-lang`, `catalogue-langs`, `a11y-list-names`, `whats-new-i18n`.
+- Полный frontend suite: 11094 passed, 11 skipped; API 1148; MCP 173/1; build.
+
 ## 2026-12-10 — P2: модули по частям
 
 ### Что добавлено

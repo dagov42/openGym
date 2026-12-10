@@ -6345,4 +6345,6 @@ export default {
   "Your week and Your month, once one is over.": "你的一週和你的一個月，結束後顯示。",
   "Your year in December and January, and its notification.": "十二月和一月的年度回顧，以及它的通知。",
   "{0} is off, so all of it is hidden.": "{0}已關閉，所以全部隱藏。",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

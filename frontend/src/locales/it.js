@@ -6362,4 +6362,6 @@ export default {
   "Your week and Your month, once one is over.": "La tua settimana e Il tuo mese, quando finiscono.",
   "Your year in December and January, and its notification.": "Il tuo anno a dicembre e gennaio, e la sua notifica.",
   "{0} is off, so all of it is hidden.": "{0} è disattivato, quindi è tutto nascosto.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

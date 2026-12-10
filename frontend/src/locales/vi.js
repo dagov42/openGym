@@ -6318,4 +6318,6 @@ export default {
   "Your week and Your month, once one is over.": "Tuần của bạn và Tháng của bạn, khi đã kết thúc.",
   "Your year in December and January, and its notification.": "Năm của bạn vào tháng 12 và tháng 1, cùng thông báo.",
   "{0} is off, so all of it is hidden.": "{0} đang tắt, nên mọi thứ đều bị ẩn.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

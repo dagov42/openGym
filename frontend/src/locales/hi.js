@@ -6352,4 +6352,6 @@ export default {
   "Your week and Your month, once one is over.": "आपका हफ़्ता और आपका महीना, जब वह ख़त्म हो जाए।",
   "Your year in December and January, and its notification.": "दिसंबर और जनवरी में आपका साल, और उसकी सूचना।",
   "{0} is off, so all of it is hidden.": "{0} बंद है, इसलिए इसका सब कुछ छिपा है।",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

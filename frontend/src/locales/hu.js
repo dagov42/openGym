@@ -6355,4 +6355,6 @@ export default {
   "Your week and Your month, once one is over.": "A heted és A hónapod, amikor véget érnek.",
   "Your year in December and January, and its notification.": "Az éved decemberben és januárban, és az értesítése.",
   "{0} is off, so all of it is hidden.": "{0} ki van kapcsolva, így minden rejtve van.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

@@ -6431,4 +6431,6 @@ export default {
   "Your week and Your month, once one is over.": "আপনার সপ্তাহ আর আপনার মাস, শেষ হলে।",
   "Your year in December and January, and its notification.": "ডিসেম্বর আর জানুয়ারিতে আপনার বছর, আর তার নোটিফিকেশন।",
   "{0} is off, so all of it is hidden.": "{0} বন্ধ, তাই এর সবকিছু লুকানো।",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

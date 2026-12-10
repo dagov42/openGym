@@ -6407,4 +6407,6 @@ export default {
   "Your week and Your month, once one is over.": "أسبوعك وشهرك، عند انتهائهما.",
   "Your year in December and January, and its notification.": "سنتك في ديسمبر ويناير، وإشعارها.",
   "{0} is off, so all of it is hidden.": "{0} متوقف، لذا كل ما فيه مخفي.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

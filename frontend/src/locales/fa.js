@@ -6318,4 +6318,6 @@ export default {
   "Your week and Your month, once one is over.": "هفته شما و ماه شما، وقتی تمام شوند.",
   "Your year in December and January, and its notification.": "سال شما در دسامبر و ژانویه، و اعلانش.",
   "{0} is off, so all of it is hidden.": "{0} خاموش است، پس همه‌اش پنهان است.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

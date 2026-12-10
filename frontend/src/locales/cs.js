@@ -6318,4 +6318,6 @@ export default {
   "Your week and Your month, once one is over.": "Tvůj týden a Tvůj měsíc, jakmile skončí.",
   "Your year in December and January, and its notification.": "Tvůj rok v prosinci a lednu a jeho oznámení.",
   "{0} is off, so all of it is hidden.": "Modul {0} je vypnutý, takže je vše skryté.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };

@@ -527,4 +527,19 @@ export const NOTES = {
     planGroups: 'Hozzáadás edzéshez és tervhez, a szuperszettek a tervben maradnak',
     i18nFinish: 'Súlyegységek és What’s New minden nyelven, extrák a végén',
   },
+  ja: {
+    bandsRir: 'バンドは負荷として数え、RIRは動かさず、片側のホールドは続行します',
+    stretchPresets: '436個の静的ストレッチと休憩プリセット',
+    planGroups: 'ワークアウトとプランに追加、スーパーセットはプランに保存',
+    i18nFinish: '全言語の重量単位とWhat’s New、終了時の追加',
+  },
+}
+
+// Japanese is a newer pack: start from English for the historical notes and keep the
+// 1.4.13 lines translated, so an update notice never falls back to a raw key.
+NOTES.ja = { ...NOTES.en,
+  bandsRir: 'バンドは負荷として数え、RIRは動かさず、片側のホールドは続行します',
+  stretchPresets: '436個の静的ストレッチと休憩プリセット',
+  planGroups: 'ワークアウトとプランに追加、スーパーセットはプランに保存',
+  i18nFinish: '全言語の重量単位とWhat’s New、終了時の追加',
 }

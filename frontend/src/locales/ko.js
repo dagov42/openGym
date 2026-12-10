@@ -6352,4 +6352,6 @@ export default {
   "Your week and Your month, once one is over.": "한 주나 한 달이 끝나면 보여 주는 이번 주 정리와 이번 달 정리.",
   "Your year in December and January, and its notification.": "12월과 1월의 올해 정리와 알림.",
   "{0} is off, so all of it is hidden.": "{0}이(가) 꺼져 있어 모두 숨겨져 있습니다.",
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Your rows, as a share of the work weight, so they grow with it.": "Your rows, as a share of the work weight, so they grow with it.",
 };
