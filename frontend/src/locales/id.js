@@ -6210,4 +6210,9 @@ export default {
   'stretchPresets': '436 peregangan statis dan preset istirahat',
   'planGroups': 'Tambahkan ke latihan dan rencana, superset tetap di rencana',
   'i18nFinish': 'Satuan berat dan What’s New di semua bahasa, tambahan di akhir',
+  "Body-weight exercises are always available, unless they need a pull-up bar or a bench.": "Body-weight exercises are always available, unless they need a pull-up bar or a bench.",
+  "Kept. Same warm-ups next time; fixed weights stay as they are.": "Kept. Same warm-ups next time; fixed weights stay as they are.",
+  "Saved in the routine; fixed weights stay as they are": "Saved in the routine; fixed weights stay as they are",
+  "Your rows, as a share of the work weight or as fixed weights.": "Your rows, as a share of the work weight or as fixed weights.",
+  "Switch to {0}": "Beralih ke {0}",
 };
