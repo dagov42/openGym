@@ -39,7 +39,7 @@ import { DeloadCard } from '../components/DeloadCard.jsx'
 import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
-import { isOn } from '../lib/modules.js'
+import { isOn, partOn } from '../lib/modules.js'
 import { lockerOf, LOCKER_MAX } from '../lib/locker.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
@@ -283,7 +283,7 @@ export default function Home() {
     <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
-    {on('motivation') && <WrappedHomeCard S={S} />}
+    {partOn(S, 'motivation', 'year') && <WrappedHomeCard S={S} />}
 
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -295,7 +295,7 @@ export default function Home() {
 
     {/* A new profile picks how forgiving its streak is, once, right under the plan it starts with
         (components/StreakRule.jsx). */}
-    {on('motivation') && S.streakRuleAsk === true && !S.streakRule && <StreakRuleWelcome />}
+    {partOn(S, 'motivation', 'streak') && S.streakRuleAsk === true && !S.streakRule && <StreakRuleWelcome />}
 
     {/* The streak opens its calendar from its text (CardHead open); the weekly-sets line and the
         party banner are buttons of their own beside it, not inside a card that is a button. */}
@@ -303,13 +303,13 @@ export default function Home() {
         (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
     <Arranged page="home" S={S} items={[
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
-      { id: 'recap', node: <RecapHomeCard S={S} /> },
+      { id: 'recap', node: partOn(S, 'motivation', 'recaps') && <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
       { id: 'recovery', node: on('health') && <RecoveryHint S={S} /> },
       // A deload week now or next, or a lighter week suggested (lib/deload-cycle.js).
       { id: 'deload', node: <DeloadCard S={S} /> },
       // This month's three challenges and how far you are (lib/challenges.js).
-      { id: 'challenges', node: <ChallengesCard S={S} /> },
+      { id: 'challenges', node: partOn(S, 'motivation', 'challenges') && <ChallengesCard S={S} /> },
       // Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
       // arrival at the gym; folds away per user via the "Gym check-in" switch in Settings.
       { id: 'checkin', node: on('checkin') && (
@@ -330,7 +330,7 @@ export default function Home() {
               onClick={() => nav('/settings/gym-find', { state: { origin: 'home' } })} />
           </div>
         </div>) },
-      { id: 'bodyweight', node: on('body') && <div className="card">
+      { id: 'bodyweight', node: partOn(S, 'body', 'weight') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
         action={<Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>} />
@@ -367,7 +367,7 @@ export default function Home() {
         <Button size="sm" variant="ghost" icon="target" className="bw-goal" style={{ marginTop: 6, ...(S.targetW ? { color: 'var(--gold-ink)' } : {}) }} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
       </>}
     </div> },
-      { id: 'streak', node: on('motivation') ? <div className="card tap-host streak-card">
+      { id: 'streak', node: partOn(S, 'motivation', 'streak') ? <div className="card tap-host streak-card">
       <SeasonDeco spot="home-streak" />
       {/* in season, a Santa hat on the flame (components/Seasonal.jsx) */}
       <CardHead className="streak-head" glyph={<span className="streak-flame-wrap"><StreakFlame lit={streak.current > 0} /><SeasonDeco spot="streak-flame" /></span>}

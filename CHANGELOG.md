@@ -6,12 +6,18 @@ GitHub and GitLab are that section, word for word. New work goes under `## Unrel
 ### Added
 
 - A routine can have a guided warm-up before its working sets: choose movements, edit their order and time or reps, or ask for suggestions based on the routine muscles. The workout shows each movement with its animation and timer, and can skip one or the whole preparation (#706).
+- Modules can unfold into their parts: Body (weight, measurements, photos), Motivation (streak,
+  challenges, recaps, your year) and Strength levels, each with its own switch; an Exercise
+  settings module controls progression, plates, set types and units per exercise (#1235, #1237).
 - Own warm-up rows can carry a fixed weight. The weight stays when the work weight, the day or
   the gym changes; a row can still be a share of the work weight or the bare bar (#1259).
 
 ### По-русски
 
 - В рутине может быть пошаговая разминка перед рабочими подходами: движения, их порядок, время или повторы, подсказки по мышцам рутины. В тренировке показывается анимация и таймер, можно пропустить движение или всю разминку (#706).
+- Модули раскрываются на части: Body (вес, измерения, фото), Motivation (серия, челленджи,
+  итоги, год) и Strength levels — у каждой свой переключатель; модуль Exercise settings управляет
+  прогрессией, блинами, типами подходов и единицами в настройках упражнения (#1235, #1237).
 - Собственные строки разминки могут иметь фиксированный вес. Он не пересчитывается от рабочего
   веса и переживает лёгкий день, редактирование веса и смену зала; строка также может оставаться
   долей рабочего веса или пустым грифом (#1259).

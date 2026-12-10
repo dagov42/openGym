@@ -20,6 +20,27 @@
 
 ---
 
+## 2026-12-10 — P2: модули по частям
+
+### Что добавлено
+
+- В Settings → Modules у Body, Motivation и Strength levels появились раскрывающиеся части со
+  своими переключателями; новый модуль Exercise settings (progression, plates, intensity, units).
+- Экраны Home/Stats/Exercise settings спрашивают `partOn(S, module, part)`, поэтому выключенная
+  часть исчезает, а выключенный модуль скрывает все свои части.
+- Настройки поиска знают части; напоминания и год/итоги следуют своим частям.
+
+### Источник
+
+- Взят upstream PR #1237, который включает #1235; конфликты с редизайном Stats, Home и locale
+  разрешены вручную, части встроены в текущую структуру `Arranged`/Stats, а не в старую вёрстку PR.
+
+### Проверка
+
+- `modules.parts`, `Modules`, `Home`, `Stats.modules`, `Stats.sections`,
+  `sheets.config-module-parts`, `settings-pages`.
+- Полный frontend suite: 11076 passed, 11 skipped; build успешно.
+
 ## 2026-12-10 — P2: цели по упражнениям
 
 ### Что добавлено
