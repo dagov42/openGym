@@ -31,7 +31,7 @@ const cfg = { id: LIFT, mode: 'time', sets: 2, sec: 40, secMin: 30, weight: 20, 
 describe('timeDouble is a timed policy with its own range', () => {
   it('is offered for timed exercises and only there', () => {
     expect(POLICIES).toContain('timeDouble')
-    expect(POLICIES_FOR.time).toEqual(['off', 'time', 'timeDouble'])
+    expect(POLICIES_FOR.time).toEqual(['off', 'time', 'timeDouble', 'ladder'])
     expect(POLICIES_FOR.reps).not.toContain('timeDouble')
     expect(POLICY_NAME.timeDouble).toBe('Add time, then weight')
     expect(POLICY_DESC.timeDouble).toMatch(/weight goes up/)

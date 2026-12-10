@@ -107,6 +107,7 @@ import { sessionPrs, buildCompletedWorkout, sessionEnd } from './lib/finish-work
 import { reopenRecord, saveReopen, readReopen, canReopen, applyReopen } from './lib/forgotten-workout.js'
 import { refillAfter, restartOnRedo } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet } from './lib/workout-model.js'
+import { earnedSkills, withEarned, newlyHad, provedNames } from './lib/skill-tree.js'
 import { restPausePlan, restPauseToSave, RP_BURSTS_MAX } from './lib/rest-pause.js'
 import { ownExerciseRest } from './lib/supersetFlow.js'
 import { entryTimes } from './lib/exercise-time.js'
@@ -5087,6 +5088,7 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
   // And what it swapped, dropped or reordered in them: Update routine, on the summary.
   const plans = past ? [] : sessionRoutinePlans(A, st.routines)
   let shown = w
+  let unlocked = ''
   update(s => {
     if (past) {
       // Its start and end are in the past; the stamp says when it was logged, which is what a
@@ -5114,7 +5116,13 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
     // A session redone first starts the pass over from it.
     restartOnRedo(s, w)
     refillAfter(s, w)
+    const earned = earnedSkills({ workouts: [w], customEx: s.customEx })
+    const skills = withEarned(s.skills, earned)
+    const gained = newlyHad(s.skills, skills)
+    if (skills !== s.skills) s.skills = skills
+    if (gained.length) unlocked = provedNames(gained, earned)
   })
+  if (unlocked) toast(t('Unlocked from your sessions: {0}', unlocked))
   useStore.getState().autoBackupNow()
   useUI.getState().stopRest()
   // A hold still counting (a plank left unchecked, then Finish early) goes with the workout, as

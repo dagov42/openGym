@@ -27,6 +27,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 - Hevy API import now keeps routine links, routine folders, body measurements and the muscles and
   equipment of custom exercises; a unit mismatch between Hevy and openGym is called out (#1158).
+- Skills and ladders: 244 bodyweight skills across 37 branches, earned from logged sets or marked
+  by hand, with summary, list, body-map and tree views; a branch can be trained as a ladder, holds
+  included (#1245).
 
 ### По-русски
 
@@ -47,6 +50,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   там, где нет традиционного текста, используется упрощённый (#1008).
 - Импорт Hevy API сохраняет привязку тренировок к рутинам, папки рутин, измерения тела и мышцы/
   оборудование своих упражнений; несовпадение единиц Hevy и openGym показывается отдельно (#1158).
+- Skills и лестницы: 244 навыка в 37 ветках, получение из логов и вручную, четыре вида обзора
+  (сводка, список, карта тела, дерево); ветку можно тренировать как ladder, включая удержания
+  (#1245).
 
 ## v1.4.13 (2026-12-09)
 

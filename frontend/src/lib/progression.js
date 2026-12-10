@@ -35,7 +35,7 @@ export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'steady', 'trip
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
   reps: ['off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'rir'],
-  time: ['off', 'time', 'timeDouble'],
+  time: ['off', 'time', 'timeDouble', 'ladder'],
   cardio: ['off']
 }
 
@@ -635,6 +635,7 @@ export function nextPrescription(S, cfg, routine) {
     })
   }
   if (policy === 'ladder' && mode === 'reps') return ladderPrescription(S, cfg, last, policy)
+  if (policy === 'ladder' && mode === 'time' && !last) return ladderHoldPrescription(S, cfg, last, policy, inc)
   if (policy === 'undulating' && mode === 'reps') {
     const out = undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted })
     if (out) return out
@@ -695,6 +696,7 @@ export function nextPrescription(S, cfg, routine) {
     return { policy, kind: 'hold', ...held, reps: cfg.reps || undefined, why }
   }
 
+  if (policy === 'ladder' && mode === 'time') return ladderHoldPrescription(S, cfg, last, policy, inc)
   const stalls = stallCount(sessions, policy)
   const deloadAt = DELOAD_AFTER[policy] || 3
 
@@ -1061,10 +1063,12 @@ export function nextPrescription(S, cfg, routine) {
 export const LADDER_TOP = 12
 export const LADDER_BOTTOM = 5
 function ladderPrescription(S, cfg, last, policy) {
-  const range = normalizeRepRange(cfg.reps || LADDER_TOP, cfg.repsMin ?? Math.min(LADDER_BOTTOM, Math.max(1, (cfg.reps || LADDER_TOP) - 1)), 1)
+  const range = normalizeRepRange(cfg.reps || LADDER_TOP, cfg.repsMin ?? Math.min(LADDER_BOTTOM, Math.max(1, (cfg.reps || LADDER_TOP) - 1)), repStep(cfg))
   const weight = last && last.weight > 0 ? { weight: last.weight } : {}
-  if (!last) return { policy, kind: 'first', reps: range.repsMin, why: ['Nothing logged yet, so this session sets the baseline.'] }
-  const goal = Math.max(range.repsMin, Math.min(range.reps, last.goal || range.repsMin))
+  if (!last) return { policy, kind: 'first', reps: range.repsMin, rowReps: Array(Math.max(1, cfg.sets || 1)).fill(range.repsMin), why: ['Nothing logged yet, so this session sets the baseline.'] }
+  const step = repStep(cfg)
+  let goal = Math.max(range.repsMin, Math.min(range.reps, last.goal || range.repsMin))
+  if (step > 1) goal = range.repsMin + Math.floor((goal - range.repsMin) / step) * step
   if (!last.ok) return { policy, kind: 'hold', ...weight, reps: goal, why: ['Not every set made {0} yet. Same again.', goal] }
   if (goal >= range.reps) {
     const next = nextRung(S, cfg.id)
@@ -1072,7 +1076,29 @@ function ladderPrescription(S, cfg, last, policy) {
       ? { policy, kind: 'ladder', ...weight, reps: range.reps, next, why: ['Every set at {0}. You’re ready for the next rung.', range.reps] }
       : { policy, kind: 'hold', ...weight, reps: range.reps, why: ['Top of the ladder. Add weight, slow the tempo or make your own next rung.'] }
   }
-  return { policy, kind: 'up', ...weight, reps: goal + 1, why: ['Every set hit {0}. One more rep each.', goal] }
+  return { policy, kind: 'up', ...weight, reps: goal + step, why: ['Every set hit {0}. One more rep each.', goal] }
+}
+
+export const LADDER_SEC_TOP = 30
+export const LADDER_SEC_BOTTOM = 10
+// The same ladder for a hold (a lever, an L-sit, a planche): the seconds climb by the exercise's
+// step while every set is held, and at the top every set has to make it before the plan names
+// the next rung, which starts at the bottom again.
+function ladderHoldPrescription(S, cfg, last, policy, inc) {
+  const secTop = cfg.secTop ?? 0
+  const top = Math.max(LADDER_SEC_BOTTOM, secTop > 0 ? secTop : LADDER_SEC_TOP)
+  const weight = last && last.weight > 0 ? { weight: last.weight } : {}
+  if (!last) return { policy, kind: 'first', sec: Math.min(top, cfg.sec || LADDER_SEC_BOTTOM), why: ['Nothing logged yet, so this session sets the baseline.'] }
+  const goal = Math.max(1, Math.min(top, last.goal || cfg.sec || LADDER_SEC_BOTTOM))
+  if (!last.ok) return { policy, kind: 'hold', ...weight, sec: goal, why: ['Came up short last time. Same target again.'] }
+  if (goal >= top) {
+    const next = nextRung(S, cfg.id)
+    return next
+      ? { policy, kind: 'ladder', ...weight, sec: top, next, why: ['Every set at {0}. You’re ready for the next rung.', top + ' s'] }
+      : { policy, kind: 'hold', ...weight, sec: top, why: ['Top of the ladder. Add weight, slow the tempo or make your own next rung.'] }
+  }
+  const step = Math.min(inc, top - goal)
+  return { policy, kind: 'up', ...weight, sec: goal + step, why: ['Held every set for the full time. Target goes up by {0}s.', step] }
 }
 
 function undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted }) {
@@ -1110,7 +1136,8 @@ function undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted }) 
  */
 export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = false) {
   // A first session has nothing to prescribe from, except triple progression's start of a cycle.
-  if (!p || p.kind === 'off' || (p.kind === 'first' && !p.rowReps)) return sets
+  const firstLadder = p?.kind === 'first' && p.policy === 'ladder' && (p.rowReps || p.sec != null)
+  if (!p || p.kind === 'off' || (p.kind === 'first' && !p.rowReps && !firstLadder)) return sets
   const out = sets.map(s => {
     // Never rewrite a logged set (a ticked warm-up falling through here would be the data-loss
     // the cascade fix removed, two files over). The prescription speaks to the work rows; an
