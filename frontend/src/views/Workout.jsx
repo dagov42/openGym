@@ -84,6 +84,8 @@ import FocusView from './FocusView.jsx'
 import { closeOpenRow } from '../lib/use-swipe-row.js'
 import { startOrPreview } from '../components/StartSheets.jsx'
 import { isPaused, canPause, pauseWorkout, resumeWorkout } from '../lib/workout-pause.js'
+import GuidedWarmup from './GuidedWarmup.jsx'
+import { applyGuidedWarmupAction, pendingGuidedWarmup } from '../lib/guided-warmup-session.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
@@ -1363,6 +1365,7 @@ function ActiveWorkout() {
   const timerKey = useUI(s => s.timer && `${s.timer.endsAt}:${s.timer.forIdx ?? ''}`)
   const readyRestEnds = useUI(s => (s.timer?.ready ? s.timer.endsAt : undefined))
   const A = S.active
+  const preparing = pendingGuidedWarmup(A)
   const editing = !!A.editingWorkoutId
   const paused = isPaused(A)
   // A cardio set's clock kept from another workout, or whose set is gone or was ticked some other
@@ -1579,7 +1582,7 @@ function ActiveWorkout() {
   const hintSeen = !!(S.hints && S.hints.swipeSets)
   const hintTm = useRef(null)
   useEffect(() => {
-    if (!wc.swipeSets || hintSeen || !A.entries.length) return
+    if (preparing || !wc.swipeSets || hintSeen || !A.entries.length) return
     const startedAt = Date.now()
     let tm = null
     const quietIn = () => Math.max(HINT_DELAY_MS - (Date.now() - startedAt), lastTouchAt + HINT_QUIET_MS - Date.now())
@@ -1608,7 +1611,7 @@ function ActiveWorkout() {
     }
     later()
     return () => clearTimeout(tm)
-  }, [wc.swipeSets, hintSeen, A.entries.length, cur, listMode])
+  }, [preparing, wc.swipeSets, hintSeen, A.entries.length, cur, listMode])
   useEffect(() => () => { clearTimeout(hintTm.current); setUI({ swipeHint: null, setFlash: null }) }, [])
   useEffect(() => {
     const liveEntries = new Set(A.entries)
@@ -2753,11 +2756,20 @@ function ActiveWorkout() {
   // end-of-workout sheet). A row already ticked only takes the numbers.
   const toggleRef = useRef(toggle)
   toggleRef.current = toggle
+  const skipPreparation = () => {
+    if (!pendingGuidedWarmup(useStore.getState().S.active)) return
+    update(s => {
+      const active = s.active
+      if (pendingGuidedWarmup(active)) applyGuidedWarmupAction(active, active.id, active.warmup.steps[active.warmup.current].id, 'skip_all')
+    }, true)
+  }
+  // The Watch shows working sets, so logging one or finishing skips preparation still pending on the phone
   // The time is the watch's: the phone may hear of the set much later (lib/finish-workout.js
   // sessionEnd reads the sets' times). The watch's Finish runs the phone's Finish and save.
   useEffect(() => bindWatchActions({
     setDone: (idx, i, { w, r, sec, side, at, hr, rpe, rir, restEnd }) => {
       if (useStore.getState().S.active?.editingWorkoutId) return   // a saved workout being edited is not the session
+      skipPreparation()
       const now = useStore.getState().S.active?.entries?.[idx]?.sets?.[i]
       // One side of a per-side set (a unilateral exercise): that side's numbers and its own tick.
       const oneSide = side && isSideSet(now) ? side : null
@@ -2805,7 +2817,7 @@ function ActiveWorkout() {
       } else watchRest()
       if (at || hr) mutEntry(idx, en => { const set = en.sets[i]; if (!(oneSide ? set?.sides?.[oneSide]?.done : set?.done)) return; if (at) set.at = at; if (hr) set.hr = hr })
     },
-    finish: opts => { if (!useStore.getState().S.active?.editingWorkoutId) finishWorkoutNow(opts) },
+    finish: opts => { if (!useStore.getState().S.active?.editingWorkoutId) { skipPreparation(); finishWorkoutNow(opts) } },
     discard: () => { if (!useStore.getState().S.active?.editingWorkoutId) discardNow() },
     // The watch ended the workout as forgotten while it was being logged here (#904): kept running.
     idleKept: () => useUI.getState().toast(t('Your watch thought this workout was forgotten. It keeps going here.')),
@@ -2864,6 +2876,7 @@ function ActiveWorkout() {
     setDone: (idx, i, { at, min }) => {
       const A = useStore.getState().S.active
       if (!A || A.editingWorkoutId || A.entries?.[idx]?.sets?.[i]?.done) return
+      skipPreparation()
       const restBefore = useUI.getState().timer
       // Log set on a hold that is running: the hold ends there, with what was held up to the tap.
       const wk = useUI.getState().work
@@ -2979,6 +2992,7 @@ function ActiveWorkout() {
     return true
   }
   onKey.current = event => {
+    if (pendingGuidedWarmup(useStore.getState().S.active)) return false
     // A sheet on top owns the keyboard (Escape closes it, Enter confirms in it).
     if (useUI.getState().sheets.length) return false
     const action = workoutKeyAction(event, { tabbed: tabbed.current, rtl: document.documentElement.dir === 'rtl' })
@@ -3060,6 +3074,9 @@ function ActiveWorkout() {
       api('/api/activity', { method: 'POST', body: JSON.stringify({ active: false, reason: 'navigated' }) }).catch(() => {})
     }
   }, [])
+
+  // Keep the Watch handlers above mounted while the phone shows preparation
+  if (preparing) return <GuidedWarmup />
 
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,

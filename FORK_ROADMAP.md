@@ -328,7 +328,7 @@ P2 — полезно, но позже. Открытые upstream PR не счи
 - [ ] **#1158** — Hevy API: links, folders, measurements.
 - [ ] **#773** — slim APK и on-demand animations.
 - [ ] **#722** — RENPHO как источник измерений.
-- [ ] **#706** — guided warm-up.
+- [x] **#706** — guided warm-up (реализовано 2026-12-10).
 - [ ] **#702** — exercise goals.
 - [x] **#901** — Explorer по группам оборудования (реализовано 2026-11-20).
 - [x] **#879** — Finish: «ещё одно» и частые добавки (2026-12-09).

@@ -10,11 +10,13 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 ### Added
 
+- A routine can have a guided warm-up before its working sets: choose movements, edit their order and time or reps, or ask for suggestions based on the routine muscles. The workout shows each movement with its animation and timer, and can skip one or the whole preparation (#706).
 - Own warm-up rows can carry a fixed weight. The weight stays when the work weight, the day or
   the gym changes; a row can still be a share of the work weight or the bare bar (#1259).
 
 ### По-русски
 
+- В рутине может быть пошаговая разминка перед рабочими подходами: движения, их порядок, время или повторы, подсказки по мышцам рутины. В тренировке показывается анимация и таймер, можно пропустить движение или всю разминку (#706).
 - Собственные строки разминки могут иметь фиксированный вес. Он не пересчитывается от рабочего
   веса и переживает лёгкий день, редактирование веса и смену зала; строка также может оставаться
   долей рабочего веса или пустым грифом (#1259).
