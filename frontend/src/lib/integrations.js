@@ -32,6 +32,11 @@ export const CARDS = [
     syncs: ['Finished workouts and weigh-ins go to Health Connect.', 'Heart rate from your watch fills in each set.', 'Weigh-ins from your smart scale land here.'],
   },
   {
+    id: 'renpho', cat: 'health', name: 'RENPHO Health', icon: 'scale', tint: 'var(--teal)',
+    desc: 'Every reading of your scale, straight to your server.',
+    syncs: ['Your server signs in to your RENPHO account and keeps the sign-in encrypted.', 'Body measurements shows the latest of each value, segmental ones included.'],
+  },
+  {
     id: 'hevy', cat: 'training', name: 'Hevy', icon: 'key', tint: 'var(--teal)',
     desc: 'Bring your Hevy history over with a Pro API key.',
     syncs: ['Workouts, routines and weigh-ins, once.', 'The key is used for this import and then forgotten.'],
@@ -94,7 +99,7 @@ export const WORKS_WITH = [
   { name: 'Samsung Health', glyph: 'watch', reads: 'both' },
   { name: 'Oura', glyph: 'ring', reads: 'hr' },
   { name: 'Withings', glyph: 'scale', reads: 'weight' },
-  { name: 'Renpho', glyph: 'scale', reads: 'weight' },
+  { name: 'Renpho', glyph: 'scale', reads: 'weight', direct: 'renpho' },
 ]
 
 // The status pill, in the words the card shows.
@@ -135,6 +140,12 @@ export function cardState(id, ctx) {
       if (h.status === 'missing' || h.status === 'update') return { status: 'off', action: 'connect' }
       if (healthTrouble(h)) return { status: 'attention', action: 'manage' }
       return healthOn(h) ? { status: 'connected', action: 'manage' } : { status: 'off', action: 'connect' }
+    }
+    case 'renpho': {
+      if (ctx.demo || !ctx.user || ctx.renpho === false) return null
+      const r = ctx.renpho
+      if (r?.connected && r.error) return { status: 'attention', action: 'manage' }
+      return r?.connected ? { status: 'connected', action: 'manage' } : { status: 'off', action: 'connect' }
     }
     case 'hevy':
     case 'files':
@@ -193,7 +204,7 @@ export function cardState(id, ctx) {
 }
 
 // The module (lib/modules.js) a card belongs to: with it off, the card is not in the directory.
-export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health', webhook: 'integrations', mcp: 'integrations', calendar: 'integrations', strava: 'integrations', coach: 'coach', opennutrition: 'integrations' }
+export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health', renpho: 'health', webhook: 'integrations', mcp: 'integrations', calendar: 'integrations', strava: 'integrations', coach: 'coach', opennutrition: 'integrations' }
 
 /** The directory for this device: categories with their visible cards, empty ones left out.
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */

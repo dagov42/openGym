@@ -30,6 +30,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - Skills and ladders: 244 bodyweight skills across 37 branches, earned from logged sets or marked
   by hand, with summary, list, body-map and tree views; a branch can be trained as a ladder, holds
   included (#1245).
+- RENPHO Health can be connected on the server: the scale readings arrive every few hours, are
+  kept separately from the profile, and Body measurements shows body composition and segmental
+  analysis read-only (#722).
 
 ### По-русски
 
@@ -53,6 +56,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - Skills и лестницы: 244 навыка в 37 ветках, получение из логов и вручную, четыре вида обзора
   (сводка, список, карта тела, дерево); ветку можно тренировать как ladder, включая удержания
   (#1245).
+- RENPHO Health подключается на сервере: данные весов приходят каждые несколько часов, хранятся
+  отдельно от профиля, а Body measurements показывает состав тела и сегментарный анализ
+  read-only (#722).
 
 ## v1.4.13 (2026-12-09)
 

@@ -20,6 +20,31 @@
 
 ---
 
+## 2026-12-10 — P2: RENPHO Health
+
+### Что добавлено
+
+- Сервер подключается к облаку RENPHO по e-mail/паролю, хранит пароль зашифрованным секретом
+  инстанса и читает историю весов каждые `RENPHO_SYNC_HOURS` (6 по умолчанию) или по Sync now.
+- Сырые измерения лежат отдельно в `data/providers/renpho-<uid>.json` и не попадают в профиль,
+  sync, бэкап состояния или историю тренировок; disconnect/удаление аккаунта удаляет файл.
+- Body measurements показывает read-only карточку состава тела и сегментарный анализ.
+- Поддержан friend mode: второй RENPHO-аккаунт как друг основного, чтобы не разлогинивать
+  приложение RENPHO на телефоне.
+- Добавлены 47 строк во все 26 locale-паков.
+
+### Источник
+
+- Взяты профильные файлы и изменения upstream PR #722; `server.js` собран из финального
+  PR-блока, `openapi.yaml` — union текущих путей и пяти RENPHO-путей. `docs/SELF_HOSTING.md`
+  описывает облачную зависимость и отсутствие публичного API RENPHO.
+
+### Проверка
+
+- API: 1175 passed, 0 failed; RENPHO mapping/due/summary/sync-guard/server e2e.
+- Frontend: 11201 passed, 11 skipped; RENPHO UI/body/settings tests.
+- MCP: 173 passed, 1 skipped; production build успешно.
+
 ## 2026-12-10 — P2: Skills and ladders
 
 ### Что добавлено
