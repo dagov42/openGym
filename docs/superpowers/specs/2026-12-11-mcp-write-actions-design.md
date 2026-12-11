@@ -1,8 +1,7 @@
 # MCP write actions — design
 
 Date: 2026-12-11  
-Status: proposal for product/security review. No implementation until the decisions in section 10
-are answered.  
+Status: decisions recorded 2026-12-11; ready for implementation planning. No code yet.
 Related: [shared write contract](2026-12-11-write-actions-contract.md), [Coach write actions](2026-12-11-coach-write-actions-design.md),
 upstream #116, #1585, #1257, #1363, #960/#310 (existing routine writes), and `docs/MCP_REMOTE.md`.
 
@@ -220,21 +219,24 @@ the MCP tool listing is convenience, not authorization.
 
 **Main blocker:** approval transport and audit/undo scope. Do not code until section 10 is answered.
 
-## 10. Open decisions
+## 10. Decisions
 
-1. **Approval:** short-lived confirmation id bound to the preview (recommended), or `dry_run` plus a
-   plain `confirm: true` for non-destructive edits?
-2. **V1 tools:** notes + equipment + supersets/per-side + metadata, no media (recommended), or all
-   #116/#1585/#1257/#1363 including media in one release?
-3. **Equipment write:** include `update_equipment` in v1 (recommended) or defer to a separate
-   equipment phase?
-4. **Workout write:** metadata/note only (recommended) or add delete/date-move/set edits?
-5. **Audit:** server `audit-<uid>.jsonl` (recommended) or no audit until a later release?
-6. **Undo:** ship plan undo with the audit, defer workout undo (recommended), or no MCP undo at all?
-7. **Notes scope:** reuse owning `plans/workouts apply` (recommended) or add `notes: apply` now?
+Recorded with the product owner on 2026-12-11:
 
-Recommended defaults: confirmation id; notes/equipment/supersets/per-side/metadata, no media; audit
-file; plan undo only; metadata-only workout writes; reuse owning scopes.
+1. **Approval:** short-lived confirmation id bound to tool, payload, target, revision, profile and
+   expiry; `dry_run` remains the preview. A confirmation is single-use.
+2. **V1 tools:** notes, equipment, supersets/per-side and workout metadata; no media, no workout
+   delete, no completed-set edits.
+3. **Equipment:** `update_equipment` is in v1; a shrinking equipment list warns which planned
+   exercises become unavailable and requires explicit confirmation.
+4. **Workout writes:** metadata/note only (`update_workout`), no delete/date-move of a completed
+   workout's sets.
+5. **Audit:** server-side append-only `audit-<uid>.jsonl`; no new sync field.
+6. **Undo:** plan undo only after the audit is durable; no workout undo in v1.
+7. **Scopes:** reuse `plans: apply` and `workouts: apply`; no `notes: apply` or separate equipment
+   scope in v1.
+
+Recommended defaults are now fixed. The remaining work is implementation and normal review.
 
 ## 11. Implementation plan
 

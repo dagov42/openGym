@@ -42,9 +42,9 @@ improvements done while the larger one runs).
 | [`2026-11-16-backup-preview-design.md`](2026-11-16-backup-preview-design.md) | Say what is inside a backup before it replaces the profile, plus a data health report | Candidate | 10 |
 | [`2026-12-11-routine-slot-alternatives-design.md`](2026-12-11-routine-slot-alternatives-design.md) | A routine slot with a primary and 1–5 alternatives, chosen on demand in the workout | **Done 2026-12-11** | P1 |
 | [`2026-12-11-session-phases-design.md`](2026-12-11-session-phases-design.md) | Ordered mobility/work/accessory/cooldown blocks of whole exercises | **Done 2026-12-11** | P2 |
-| [`2026-12-11-write-actions-contract.md`](2026-12-11-write-actions-contract.md) | Shared preview/confirm, audit, scopes and conflict rules for AI writes | **Spec, decisions pending** | P2 |
-| [`2026-12-11-mcp-write-actions-design.md`](2026-12-11-mcp-write-actions-design.md) | Extend MCP beyond log/routine writes: notes, equipment, supersets, per-side | **Spec, decisions pending** | P2 |
-| [`2026-12-11-coach-write-actions-design.md`](2026-12-11-coach-write-actions-design.md) | Coach plan and active-session proposals with preview, stale checks and undo | **Spec, decisions pending** | P2 |
+| [`2026-12-11-write-actions-contract.md`](2026-12-11-write-actions-contract.md) | Shared preview/confirm, audit, scopes and conflict rules for AI writes | **Agreed 2026-12-11** | P2 |
+| [`2026-12-11-mcp-write-actions-design.md`](2026-12-11-mcp-write-actions-design.md) | Extend MCP beyond log/routine writes: notes, equipment, supersets, per-side | **Agreed 2026-12-11** | P2 |
+| [`2026-12-11-coach-write-actions-design.md`](2026-12-11-coach-write-actions-design.md) | Coach plan and active-session proposals with preview, stale checks and undo | **Agreed 2026-12-11** | P2 |
 | [`2026-12-11-gym-contexts-calibration-design.md`](2026-12-11-gym-contexts-calibration-design.md) | Per-gym pulley ratio/calibration, effective load and PR comparability | **Spec, decisions pending** | P1 |
 | [`2026-11-16-catalogue-quality-design.md`](2026-11-16-catalogue-quality-design.md) | A semantic catalogue audit, Russian name casing, and regression invariants | Candidate | 11 |
 | [`2026-11-16-fork-operations-design.md`](2026-11-16-fork-operations-design.md) | Test hygiene, a fork-status script, and a sync checklist | **Done 2026-11-17** | 12 |

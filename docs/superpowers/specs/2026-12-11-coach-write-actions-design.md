@@ -1,8 +1,7 @@
 # Coach write actions — design
 
 Date: 2026-12-11  
-Status: proposal for product review. No implementation until the decisions in section 10 are
-answered.  
+Status: decisions recorded 2026-12-11; ready for implementation planning. No code yet.
 Related: [shared write contract](2026-12-11-write-actions-contract.md), [MCP write actions](2026-12-11-mcp-write-actions-design.md),
 upstream #1930, #116, #1585, #1257, #1363, and the existing Coach proposal/apply code.
 
@@ -196,21 +195,21 @@ Answer section 10.
 
 Media, finish/discard/delete, completed set corrections, custom phase editor, server writes.
 
-## 10. Open decisions
+## 10. Decisions
 
-1. **Coach active-session writes:** allow the approved session types with preview/accept
-   (recommended), or keep the Coach plan-only in v1?
-2. **Session undo storage:** compact entries in the existing `coach` namespace (recommended), a
-   transient in-memory snapshot (no undo after reload), or no session undo?
-3. **Notes/equipment:** include both (recommended notes; equipment optional), or only notes?
-4. **Phase skip:** include `phase-skip` (recommended) or leave phases to the manual controls?
-5. **Plan changes:** keep existing types only (recommended) or add equipment/superset/per-side in
-   the same release?
-6. **Stale policy:** mark only the affected changes stale (recommended) or require a whole fresh
-   proposal if anything moved?
-7. **Completed workouts:** notes/title only (recommended) or no Coach writes to a completed workout
-   at all?
+Recorded with the product owner on 2026-12-11:
 
-Recommended defaults: session writes with preview; compact session undo in `coach`; notes yes,
-equipment later; phase-skip yes; existing plan types plus notes; per-change stale; completed
-workouts notes/title only.
+1. **Active session:** allowed for the approved types (swap, sets/reps/weight, add, skip, move,
+   rest, note, phase-skip) with preview and per-change stale checks. No finish/discard/delete.
+2. **Undo:** plan undo stays on the existing snapshots; session undo uses a compact snapshot of the
+   changed entries inside the bounded `coach` namespace; no full session snapshot and no new
+   top-level field.
+3. **Notes/equipment:** notes are in v1; equipment changes are deferred to a later phase.
+4. **Phase skip:** included; it only affects the current session and preserves logged sets.
+5. **Plan changes:** existing proposal types plus notes; no equipment/superset/per-side expansion in
+   this release beyond what the app already supports.
+6. **Stale:** per-change stale marking; independent changes may still apply, a stale change is
+   re-asked.
+7. **Completed workouts:** title/date/note only; sets, PRs and records are immutable.
+
+Recommended defaults are now fixed. The remaining work is implementation and normal review.

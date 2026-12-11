@@ -1,8 +1,7 @@
 # Write actions contract — MCP and Coach
 
 Date: 2026-12-11  
-Status: proposal for product/security review. No implementation until the decisions in section 10
-are answered.  
+Status: decisions recorded 2026-12-11; ready for implementation planning. No code yet.
 Related: [MCP write actions](2026-12-11-mcp-write-actions-design.md), [Coach write actions](2026-12-11-coach-write-actions-design.md),
 upstream #116, #1585, #1257, #1363, #1930, and the existing MCP write tools.
 
@@ -201,22 +200,25 @@ current profile and never lets a proposal change identity/auth.
 | Token used against another profile | uid check on every write |
 | Old client ignores new fields | Additive fields; server normalises; no migration |
 
-## 10. Open decisions
+## 10. Decisions
 
-1. **Approval transport:** short-lived confirmation id for MCP, or keep `dry_run` plus an explicit
-   user turn? Recommended: confirmation id for destructive/existing-data edits; `dry_run` still
-   available for previews.
-2. **V1 operations:** notes/equipment/supersets/per-side (recommended), or all of #116/#1585/
-   #1257/#1363 including media? Recommended: no binary media.
-3. **Audit location:** server-side `audit-<uid>.jsonl` (recommended, not synced) or a bounded
-   field in `S`? Recommended: server-side; Coach keeps its existing client log.
-4. **MCP undo:** ship `revert_last_ai_write` in v1, or defer until audit is durable? Recommended:
-   defer destructive workout undo, ship plan revert only after the audit exists.
-5. **Completed workout edits:** notes/title/date only (recommended) or set-level corrections too?
-6. **Coach active-workout writes:** swap/skip/target changes with preview (recommended), or plan-only
-   until a later phase?
-7. **Token categories:** reuse `plans/workouts apply` (recommended) or introduce `notes: apply` /
-   `equipment` scopes in v1?
+Recorded with the product owner on 2026-12-11:
+
+1. **Approval:** a short-lived confirmation id bound to the preview/payload/revision/profile.
+   `dry_run` stays as the preview; a destructive or existing-data edit cannot be applied without a
+   bound confirmation.
+2. **V1 operations:** notes, equipment, supersets/per-side and workout metadata. No binary media,
+   no workout delete, no completed-set edits. MCP reuses the owning `plans`/`workouts: apply`
+   scopes; no new `notes: apply` category in v1.
+3. **Audit:** a local, append-only server-side `audit-<uid>.jsonl`; no new synced state field. The
+   Coach keeps its existing bounded `coach.log`/snapshots.
+4. **MCP undo:** plan undo only after the audit is durable; no workout undo in v1. A logged
+   workout is never undone by AI.
+5. **Completed workouts:** title/date/note only; sets and PRs are immutable.
+6. **Coach active session:** allowed for the approved session change types with preview and
+   per-change stale checks; compact session undo inside the existing `coach` namespace.
+7. **Safety:** no auth/profile/identity writes, no secrets in prompts/audit, no media, no autonomous
+   background writes.
 
 ## 11. Implementation plan
 

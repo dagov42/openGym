@@ -518,7 +518,7 @@ mobility/work/accessory/cooldown. #1005 просит отдельный warm-up/
 
 #### 8. MCP/Coach write actions (P2)
 
-**Спеки:** [общий write-контракт](docs/superpowers/specs/2026-12-11-write-actions-contract.md), [MCP write actions](docs/superpowers/specs/2026-12-11-mcp-write-actions-design.md), [Coach write actions](docs/superpowers/specs/2026-12-11-coach-write-actions-design.md). Решения по approval, audit/undo и объёму v1 ещё не приняты; код не начат.
+**Спеки:** [общий write-контракт](docs/superpowers/specs/2026-12-11-write-actions-contract.md), [MCP write actions](docs/superpowers/specs/2026-12-11-mcp-write-actions-design.md), [Coach write actions](docs/superpowers/specs/2026-12-11-coach-write-actions-design.md). Решения по approval, audit/undo и объёму v1 приняты 2026-12-11; спеки готовы к реализации. Код не начат.
 
 **Проблема.** MCP уже читает и логирует, но #116 просит write для routine/workout/equipment,
 #1585 — notes/media, #1257/#1363 — supersets/per-side. #1930 — Coach swap меняет план, но не
