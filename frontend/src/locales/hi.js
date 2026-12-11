@@ -6453,4 +6453,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} माप · {1} नए · {2} अपडेट",
   "{0} min ago": "{0} मिनट पहले",
   "{0}% apart": "{0}% अंतर",
+  "Seated row": "सीटेड रो",
+  "Overhead press": "ओवरहेड प्रेस",
+  "Squat": "स्क्वाट",
+  "Biceps curl": "बाइसेप्स कर्ल",
+  "Triceps extension": "ट्राइसेप्स एक्सटेंशन",
+  "Lateral raise": "लेटरल रेज़",
+  "Calf raise": "काफ रेज़",
+  "Lunge": "लंज",
 };

@@ -6377,4 +6377,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "測定{0}件 · 新規{1}件 · 更新{2}件",
   "{0} min ago": "{0}分前",
   "{0}% apart": "差 {0}%",
+  "Seated row": "シーテッドロー",
+  "Overhead press": "オーバーヘッドプレス",
+  "Squat": "スクワット",
+  "Biceps curl": "バイセップスカール",
+  "Triceps extension": "トライセップスエクステンション",
+  "Lateral raise": "ラテラルレイズ",
+  "Calf raise": "カーフレイズ",
+  "Lunge": "ランジ",
 }

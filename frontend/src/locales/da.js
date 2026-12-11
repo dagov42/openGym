@@ -6393,4 +6393,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} målinger · {1} nye · {2} opdaterede",
   "{0} min ago": "for {0} min siden",
   "{0}% apart": "{0} % forskel",
+  "Seated row": "Siddende roning",
+  "Overhead press": "Skulderpres",
+  "Squat": "Squat",
+  "Biceps curl": "Bicepscurl",
+  "Triceps extension": "Tricepsstræk",
+  "Lateral raise": "Sidehævning",
+  "Calf raise": "Tåhævning",
+  "Lunge": "Lunges",
 };

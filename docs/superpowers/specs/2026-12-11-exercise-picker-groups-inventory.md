@@ -1,14 +1,14 @@
 # Exercise Picker 2.0 — first group inventory (review draft)
 
 Date: 2026-12-11  
-Status: approved 2026-12-11 for implementation planning. No code or locale changes yet.  
+Status: implemented behind the preview flag (2026-12-11). The current flat picker remains the default.
 Related spec: [2026-12-11-exercise-picker-2-design.md](2026-12-11-exercise-picker-2-design.md)
 
 ## Scope
 
 12 groups, 68 members. These are the first high-frequency movements that cause the "40 rows" scan. Each group is a presentation family only: exercise IDs, history, progression, PRs and custom exercises are untouched.
 
-The 12 Russian group labels and the 19 owner-supplied member names are approved on 2026-12-11. The other 18 names stay unchanged. Nothing is added to `catalogue/i18n/ru.json`, locale packs or production data yet; this document is the review record.
+The 12 Russian group labels and the 19 owner-supplied member names are approved on 2026-12-11 and are now implemented. The other 18 names stay unchanged. The 12 labels live in all 26 locale packs (8 new keys and 4 existing family keys, with Russian updated); the names live in `catalogue/i18n/ru.json` and the generated Russian name pack.
 
 ## Summary
 
@@ -16,7 +16,7 @@ The 12 Russian group labels and the 19 owner-supplied member names are approved 
 |---|---|---|---|---|
 | `seated-row` | **Тяга к поясу сидя** | Seated row | back | 5 |
 | `bench-press` | **Жим лёжа** | Bench press | chest | 6 |
-| `shoulder-press` | **Жим над головой** | Shoulder press | shoulders | 7 |
+| `shoulder-press` | **Жим над головой** | Overhead press | shoulders | 7 |
 | `lat-pulldown` | **Тяга верхнего блока** | Lat pulldown | back | 6 |
 | `squat` | **Приседания** | Squat | upper legs | 7 |
 | `deadlift` | **Становая тяга** | Deadlift | upper legs | 6 |
@@ -72,7 +72,7 @@ The 12 Russian group labels and the 19 owner-supplied member names are approved 
 - `0030` barbell close-grip bench press — узкий хват — верх рук, не грудь
 - `4070` barbell bench press with 1 board — доска/специальная техника — не базовый вариант
 
-### `shoulder-press` — Жим над головой / Shoulder press
+### `shoulder-press` — Жим над головой / Overhead press
 
 **Russian label:** Жим над головой  
 **Alternatives:** Вертикальный жим; Жим на плечи  
@@ -296,7 +296,7 @@ The following labels are approved:
 |---|---|---|
 | Seated row | **Тяга к поясу сидя** | chosen over «Тяга сидя» and «Горизонтальная тяга сидя» |
 | Bench press | **Жим лёжа** | includes incline/decline in this inventory |
-| Shoulder press | **Жим над головой** | includes seated and standing |
+| Overhead press | **Жим над головой** | includes seated and standing |
 | Lat pulldown | **Тяга верхнего блока** | chosen over «Вертикальная тяга» |
 | Squat | **Приседания** | broad family |
 | Deadlift | **Становая тяга** | conventional, sumo, trap bar, RDL, stiff-leg |
@@ -357,13 +357,9 @@ A later translation pass may normalize them; do not apply the earlier proposal s
 
 ## Next step
 
-The inventory is approved. The implementation order is:
+Implemented behind `VITE_EXERCISE_GROUPS=1` / `?groups=1`. Before making it the default:
 
-1. Add `catalogue/groups.json` with these 12 groups and the 19 approved Russian names; add build
-   validation for IDs, duplicates, body part and group size.
-2. Add the generated group maps and the read-only picker prototype behind a local flag.
-3. Run the current picker test matrix before enabling anything by default.
-4. Enable collapsed groups, then exact-search expansion, then filters.
-5. Keep the other 18 Russian names untouched in this release.
-
-No code is changed by this review document.
+1. Review collapsed groups, exact-search expansion and filter expansion in real use.
+2. Confirm the 12-family taxonomy with a second pass over the preview.
+3. Flip the default, remove the preview flag path, and keep the flat picker only as an internal test fixture.
+4. Keep the other 18 Russian names untouched unless a separate translation pass is approved.

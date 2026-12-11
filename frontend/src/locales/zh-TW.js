@@ -6446,4 +6446,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} 次測量 · {1} 新增 · {2} 更新",
   "{0} min ago": "{0} 分鐘前",
   "{0}% apart": "相差 {0}%",
+  "Seated row": "坐姿划船",
+  "Overhead press": "過頭推舉",
+  "Squat": "深蹲",
+  "Biceps curl": "彎舉",
+  "Triceps extension": "臂屈伸",
+  "Lateral raise": "側平舉",
+  "Calf raise": "提踵",
+  "Lunge": "弓步",
 };

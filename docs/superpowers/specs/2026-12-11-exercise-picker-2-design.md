@@ -1,8 +1,8 @@
 # Exercise Picker 2.0 — design
 
 Date: 2026-12-11  
-Status: product/UX decisions and the first group inventory are approved (2026-12-11). The next step
-is the implementation plan; no picker UI has been changed yet.  
+Status: implemented behind the preview flag (2026-12-11); the current flat picker remains the default.
+The first 12-family inventory and translations are in place.
 Related: upstream #1926 (grouped variants), #1140 (exercise facets), #1141 (commonality ranking),
 #40/#468 (replace/merge), #930 (start picker), the current `ExercisePicker` in `sheets.jsx`.
 
@@ -71,7 +71,7 @@ Initial groups should be curated, not generated from the name:
 - `seated row`: cable / lever / band / dumbbell / wide / rope / single-arm, etc.;
 - `bench press`: barbell / dumbbell / incline / decline / machine;
 - `squat`: barbell / front / goblet / hack / Smith / belt;
-- `pulldown`, `shoulder press`, `lateral raise`, `biceps curl`, `triceps extension`,
+- `pulldown`, `overhead press`, `lateral raise`, `biceps curl`, `triceps extension`,
   `leg curl`, `calf raise`, `lunge`, `deadlift`, `pull-up`/`chin-up` where the family is clear;
 - do **not** group unrelated movements: bench press ≠ bench dip, leg press ≠ calf press,
   Romanian deadlift ≠ conventional deadlift if the app treats them as distinct patterns,
@@ -302,7 +302,8 @@ proposed names stay unchanged for this feature. The exact table is in
 
 ### First group inventory
 
-Approved on 2026-12-11: 12 groups, 68 members, 19 Russian member names. The exact IDs, labels,
-exclusions and translation decisions are in
+Implemented on 2026-12-11: 12 groups, 68 members, 12 labels in all 26 locales, 19 Russian member
+names. The exact IDs, labels, exclusions and translation decisions are in
 [`2026-12-11-exercise-picker-groups-inventory.md`](2026-12-11-exercise-picker-groups-inventory.md).
-Implementation can proceed; the document remains the review record.
+The picker only turns it on with `VITE_EXERCISE_GROUPS=1` or `?groups=1`; the default stays flat
+until the preview review.

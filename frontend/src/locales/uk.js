@@ -6450,4 +6450,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "Вимірювань: {0} · нових: {1} · оновлено: {2}",
   "{0} min ago": "{0} хв тому",
   "{0}% apart": "різниця {0}%",
+  "Seated row": "Тяга до пояса сидя",
+  "Overhead press": "Жим над головою",
+  "Squat": "Присідання",
+  "Biceps curl": "Згинання на біцепс",
+  "Triceps extension": "Розгинання на трицепс",
+  "Lateral raise": "Махи в сторони",
+  "Calf raise": "Підйоми на носки",
+  "Lunge": "Випади",
 };

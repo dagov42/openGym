@@ -6418,4 +6418,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} pengukuran · {1} baru · {2} diperbarui",
   "{0} min ago": "{0} menit lalu",
   "{0}% apart": "selisih {0}%",
+  "Seated row": "Row duduk",
+  "Overhead press": "Military press",
+  "Squat": "Squat",
+  "Biceps curl": "Curl biceps",
+  "Triceps extension": "Ekstensi triceps",
+  "Lateral raise": "Lateral raise",
+  "Calf raise": "Calf raise",
+  "Lunge": "Lunges",
 };

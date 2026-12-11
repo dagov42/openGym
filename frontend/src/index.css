@@ -825,6 +825,13 @@ h4.sec{
 
 /* ----------------------------------------------------------------- list -- */
 .list{display:flex;flex-direction:column;gap:8px}
+/* A movement family in the exercise picker: one row for the family, variants under it. */
+.group-row{background:var(--surface-2)}
+.group-title{font-weight:600}
+.group-count{min-width:2em;justify-content:center}
+.group-variants{display:flex;flex-direction:column;gap:8px;margin:0 0 2px 16px;padding-inline-start:10px;border-inline-start:2px solid var(--sep)}
+.ex-grid .group-row{grid-column:1/-1}
+.ex-grid .group-variants{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-inline-start:0;padding-inline-start:10px}
 .item{
   display:flex;align-items:center;gap:12px;background:var(--surface);
   border-radius:var(--r-card);padding:10px 12px;min-height:60px;

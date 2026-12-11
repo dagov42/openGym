@@ -6419,4 +6419,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} měření · {1} nových · {2} aktualizovaných",
   "{0} min ago": "před {0} min",
   "{0}% apart": "rozdíl {0} %",
+  "Seated row": "Přítahy vsedě",
+  "Overhead press": "Tlaky nad hlavou",
+  "Squat": "Dřep",
+  "Biceps curl": "Bicepsový curl",
+  "Triceps extension": "Tricepsová extenze",
+  "Lateral raise": "Upažování",
+  "Calf raise": "Výpony na lýtkách",
+  "Lunge": "Výpad",
 };

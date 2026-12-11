@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "seated-row",
+      "label": "Seated row",
+      "bodyPart": "back",
+      "order": 10,
+      "variants": [
+        "0861",
+        "1350",
+        "3896",
+        "1323",
+        "1205"
+      ]
+    },
+    {
+      "id": "bench-press",
+      "label": "Bench press",
+      "bodyPart": "chest",
+      "order": 20,
+      "variants": [
+        "0025",
+        "0289",
+        "0047",
+        "0314",
+        "0033",
+        "0301"
+      ]
+    },
+    {
+      "id": "shoulder-press",
+      "label": "Overhead press",
+      "bodyPart": "shoulders",
+      "order": 30,
+      "variants": [
+        "0091",
+        "0405",
+        "0219",
+        "1454",
+        "0765",
+        "0426",
+        "1162"
+      ]
+    },
+    {
+      "id": "lat-pulldown",
+      "label": "Lat pulldown",
+      "bodyPart": "back",
+      "order": 40,
+      "variants": [
+        "0198",
+        "2291",
+        "1047",
+        "0245",
+        "7583",
+        "0579"
+      ]
+    },
+    {
+      "id": "squat",
+      "label": "Squat",
+      "bodyPart": "upper legs",
+      "order": 50,
+      "variants": [
+        "3593",
+        "0042",
+        "1760",
+        "3948",
+        "0770",
+        "0743",
+        "0046"
+      ]
+    },
+    {
+      "id": "deadlift",
+      "label": "Deadlift",
+      "bodyPart": "upper legs",
+      "order": 60,
+      "variants": [
+        "0032",
+        "0811",
+        "0117",
+        "0085",
+        "1543",
+        "0116"
+      ]
+    },
+    {
+      "id": "biceps-curl",
+      "label": "Biceps curl",
+      "bodyPart": "upper arms",
+      "order": 70,
+      "variants": [
+        "0031",
+        "0294",
+        "0868",
+        "0313",
+        "0070",
+        "0372"
+      ]
+    },
+    {
+      "id": "triceps-extension",
+      "label": "Triceps extension",
+      "bodyPart": "upper arms",
+      "order": 80,
+      "variants": [
+        "0201",
+        "0200",
+        "0194",
+        "0092",
+        "0060"
+      ]
+    },
+    {
+      "id": "lateral-raise",
+      "label": "Lateral raise",
+      "bodyPart": "shoulders",
+      "order": 90,
+      "variants": [
+        "0334",
+        "0178",
+        "0584",
+        "0396"
+      ]
+    },
+    {
+      "id": "leg-curl",
+      "label": "Leg curl",
+      "bodyPart": "upper legs",
+      "order": 100,
+      "variants": [
+        "0586",
+        "0599",
+        "4347",
+        "0911",
+        "6161"
+      ]
+    },
+    {
+      "id": "calf-raise",
+      "label": "Calf raise",
+      "bodyPart": "lower legs",
+      "order": 110,
+      "variants": [
+        "3018",
+        "0284",
+        "0605",
+        "0594",
+        "0417",
+        "1372"
+      ]
+    },
+    {
+      "id": "lunge",
+      "label": "Lunge",
+      "bodyPart": "upper legs",
+      "order": 120,
+      "variants": [
+        "0336",
+        "0054",
+        "1460",
+        "0676",
+        "1510"
+      ]
+    }
+  ]
+}

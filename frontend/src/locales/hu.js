@@ -6456,4 +6456,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} mérés · {1} új · {2} frissítve",
   "{0} min ago": "{0} perce",
   "{0}% apart": "{0}% eltérés",
+  "Seated row": "Evezés ülve",
+  "Overhead press": "Vállból nyomás",
+  "Squat": "Guggolás",
+  "Biceps curl": "Bicepsz hajlítás",
+  "Triceps extension": "Tricepsz nyújtás",
+  "Lateral raise": "Oldalemelés",
+  "Calf raise": "Vádliemelés",
+  "Lunge": "Kitörés",
 };

@@ -6453,4 +6453,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "측정 {0}개 · 새 항목 {1}개 · 갱신 {2}개",
   "{0} min ago": "{0}분 전",
   "{0}% apart": "{0}% 차이",
+  "Seated row": "시티드 로우",
+  "Overhead press": "오버헤드 프레스",
+  "Squat": "스쿼트",
+  "Biceps curl": "바이셉 컬",
+  "Triceps extension": "트라이셉 익스텐션",
+  "Lateral raise": "레터럴 레이즈",
+  "Calf raise": "카프 레이즈",
+  "Lunge": "런지",
 };

@@ -6453,4 +6453,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} ölçüm · {1} yeni · {2} güncellendi",
   "{0} min ago": "{0} dk önce",
   "{0}% apart": "%{0} fark",
+  "Seated row": "Oturarak kürek",
+  "Overhead press": "Baş üstü press",
+  "Squat": "Squat",
+  "Biceps curl": "Biceps curl",
+  "Triceps extension": "Triceps extension",
+  "Lateral raise": "Yan kaldırma",
+  "Calf raise": "Topuk kaldırma",
+  "Lunge": "Hamle",
 };

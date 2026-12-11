@@ -6508,4 +6508,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} قياسات · {1} جديدة · {2} محدّثة",
   "{0} min ago": "قبل {0} د",
   "{0}% apart": "فرق {0}%",
+  "Seated row": "تجديف جالس",
+  "Overhead press": "ضغط فوق الرأس",
+  "Squat": "سكوات",
+  "Biceps curl": "تجعيد البايسبس",
+  "Triceps extension": "تمديد الترايسبس",
+  "Lateral raise": "رفع جانبي",
+  "Calf raise": "رفع السمانة",
+  "Lunge": "اندفاع",
 };

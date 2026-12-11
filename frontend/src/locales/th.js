@@ -6464,4 +6464,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} การวัด · ใหม่ {1} · อัปเดต {2}",
   "{0} min ago": "{0} นาทีที่แล้ว",
   "{0}% apart": "ต่างกัน {0}%",
+  "Seated row": "ดึงเชือกนั่ง",
+  "Overhead press": "โอเวอร์เฮดเพรส",
+  "Squat": "สควอท",
+  "Biceps curl": "ไบเซ็ปส์เคิร์ล",
+  "Triceps extension": "ไทรเซ็ปส์เอ็กซ์เทนชัน",
+  "Lateral raise": "แลทเทอรัลเรส",
+  "Calf raise": "แคลฟเรส",
+  "Lunge": "ลันจ์",
 };

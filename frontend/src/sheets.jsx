@@ -68,6 +68,7 @@ import GymHiddenLine from './components/GymHiddenLine.jsx'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
 import { sameMuscleFirst, swapMuscleOf } from './lib/similar-exercises.js'
 import { suggestedSubstitutes, relatedSubstitutes } from './lib/exercise-substitutes.js'
+import { groupPickerList, groupOf } from './lib/exercise-groups.js'
 import { backupSuggestions } from './lib/backup-suggestions.js'
 import { refusalsFor, markUsed } from './lib/session-targets.js'
 import { isGymSplit, brandAt, withExGym, currentGymId, cleanBrand, BRAND_MAX, placesOf, onlyPlace } from './lib/gym-split.js'
@@ -1966,6 +1967,14 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
   const [gym, setGym] = useState(null)
   const [shown, setShown] = useState(50)
   const [byMuscle, setByMuscle] = useState(false)
+  // Movement families are a preview until the taxonomy has been through real use. `?groups=1`
+  // opens them locally; VITE_EXERCISE_GROUPS=1 does it for a build. No profile state is written.
+  const groupsOn = (() => {
+    try {
+      return import.meta.env.VITE_EXERCISE_GROUPS === '1' || new URLSearchParams(location.search).has('groups')
+    } catch { return false }
+  })()
+  const [openGroups, setOpenGroups] = useState(() => new Set())
   const searchRef = useRef(null)
   const bpStrip = useRef(null), eqStrip = useRef(null), catStrip = useRef(null)
   const onSearchFocus = useSheetKeyboard(searchRef)
@@ -2002,6 +2011,39 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
   const closeMatches = showSuggestions ? suggestedSubstitutes(pool, likeEx) : []
   const suggested = closeMatches.length ? closeMatches : showSuggestions ? relatedSubstitutes(pool, likeEx) : []
   const remaining = f.filter(e => !suggested.includes(e))
+  // Grouping is only the general browser. Chosen/favourites are already a short, deliberate list;
+  // guided warm-ups, backups and swaps need exact rows, not another disclosure in the way.
+  const groupedView = groupsOn && !ids && !backups && !like && !byMuscle && bp !== '★' && bp !== '☆'
+  const groupAutoOpen = groupedView && !!(q.trim() || bp || eqOn || catOn)
+  const pinnedFavourites = groupedView ? remaining.filter(e => isFav(st, e.id)) : []
+  // A search's best exact hit stays a normal row above its family; the family opens around the rest.
+  const pinnedSearch = groupedView && q.trim() && remaining[0] && groupOf(remaining[0].id)
+    ? remaining.slice(0, 1) : []
+  const pinnedRows = [...pinnedFavourites, ...pinnedSearch.filter(e => !pinnedFavourites.includes(e))]
+  const groupRows = groupedView ? groupPickerList(remaining, { pinned: pinnedRows }) : null
+  const toggleGroup = id => setOpenGroups(prev => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id); else next.add(id)
+    return next
+  })
+  const groupBlock = row => {
+    const open = groupAutoOpen || openGroups.has(row.group.id)
+    const titled = tn('{0} exercise', '{0} exercises', row.total)
+    return <Fragment key={'group:' + row.group.id}>
+      <div className="item group-row tap-host">
+        <button type="button" className="grow item-open tap-main" aria-expanded={open}
+          aria-controls={'group-' + row.group.id} onClick={() => toggleGroup(row.group.id)}>
+          <span className="tt group-title">{t(row.group.label)}</span>
+          <span className="ss">{titled}{row.pinned.some(e => isFav(st, e.id)) ? ' · ' + t('Favourites') : ''}</span>
+        </button>
+        <span className="tag group-count">{row.total}</span>
+        <Icon name={open ? 'chevronUp' : 'chevronDown'} className="chev" />
+      </div>
+      {open && <div id={'group-' + row.group.id} className="group-variants">
+        {row.variants.map(pickRow)}
+      </div>}
+    </Fragment>
+  }
   const chosenCount = Object.keys(usage).length
   const favCount = (st.favEx || []).length
   const special = bp === '★' || bp === '☆'
@@ -2109,7 +2151,10 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
         <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
       </div>}
-      {remaining.slice(0, shown).map(pickRow)}
+      {groupedView && pinnedRows.map(pickRow)}
+      {groupedView
+        ? groupRows.slice(0, shown).map(row => row.type === 'group' ? groupBlock(row) : pickRow(row.exercise))
+        : remaining.slice(0, shown).map(pickRow)}
       {f.length === 0 && !special && <div className="empty">{t('No matches. Try another search or equipment profile.')}</div>}
       {f.length === 0 && bp === '★' && <div className="empty">{t('Nothing picked yet. Add some exercises and they’ll show up here.')}</div>}
       {f.length === 0 && bp === '☆' && <div className="empty">{t('No favourites yet. Tap the star on an exercise to add one.')}</div>}

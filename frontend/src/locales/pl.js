@@ -6453,4 +6453,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "Pomiary: {0} · nowe: {1} · zaktualizowane: {2}",
   "{0} min ago": "{0} min temu",
   "{0}% apart": "{0}% różnicy",
+  "Seated row": "Wiosłowanie siedząc",
+  "Overhead press": "Wyciskanie nad głowę",
+  "Squat": "Przysiad",
+  "Biceps curl": "Uginanie na biceps",
+  "Triceps extension": "Prostowanie na triceps",
+  "Lateral raise": "Wznosy boczne",
+  "Calf raise": "Wspięcia na palce",
+  "Lunge": "Wykrok",
 };

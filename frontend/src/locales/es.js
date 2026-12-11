@@ -6453,4 +6453,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} mediciones · {1} nuevas · {2} actualizadas",
   "{0} min ago": "hace {0} min",
   "{0}% apart": "{0} % de diferencia",
+  "Seated row": "Remo sentado",
+  "Overhead press": "Press militar",
+  "Squat": "Sentadilla",
+  "Biceps curl": "Curl de bíceps",
+  "Triceps extension": "Extensión de tríceps",
+  "Lateral raise": "Elevación lateral",
+  "Calf raise": "Elevación de gemelos",
+  "Lunge": "Zancada",
 };

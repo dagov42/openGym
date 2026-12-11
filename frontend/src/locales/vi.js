@@ -6419,4 +6419,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} lần đo · {1} mới · {2} đã cập nhật",
   "{0} min ago": "{0} phút trước",
   "{0}% apart": "chênh {0}%",
+  "Seated row": "Kéo cáp ngồi",
+  "Overhead press": "Đẩy vai qua đầu",
+  "Squat": "Squat",
+  "Biceps curl": "Curl biceps",
+  "Triceps extension": "Duỗi tay triceps",
+  "Lateral raise": "Nâng tạ sang ngang",
+  "Calf raise": "Nhón gót",
+  "Lunge": "Chùng chân",
 };

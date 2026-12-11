@@ -6419,4 +6419,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} اندازه‌گیری · {1} جدید · {2} به‌روزشده",
   "{0} min ago": "{0} دقیقه پیش",
   "{0}% apart": "{0}٪ اختلاف",
+  "Seated row": "قایقرانی نشسته",
+  "Overhead press": "پرس بالای سر",
+  "Squat": "اسکات",
+  "Biceps curl": "جلو بازو",
+  "Triceps extension": "پشت بازو",
+  "Lateral raise": "نشر از جانب",
+  "Calf raise": "ساق پا",
+  "Lunge": "لانج",
 };

@@ -6473,4 +6473,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} Messungen · {1} neu · {2} aktualisiert",
   "{0} min ago": "vor {0} Min.",
   "{0}% apart": "{0} % Unterschied",
+  "Seated row": "Sitzendes Rudern",
+  "Overhead press": "Schulterdrücken",
+  "Squat": "Kniebeuge",
+  "Biceps curl": "Bizepscurl",
+  "Triceps extension": "Trizepsstrecken",
+  "Lateral raise": "Seitheben",
+  "Calf raise": "Wadenheben",
+  "Lunge": "Ausfallschritt",
 };

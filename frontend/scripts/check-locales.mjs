@@ -10,9 +10,16 @@
 // The reference is the union of all locales, not one blessed file: a key added to a
 // single locale then flags the other ten instead of passing unnoticed.
 
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
+// The fixtures in check-locales.test.mjs copy this script into a tiny tree without the generated
+// exercise data. The real app always has it; a fixture simply has no movement labels to check.
+const groupsFile = new URL('../src/lib/exercise-groups-data.js', import.meta.url)
+const groupLabels = existsSync(groupsFile)
+  ? (await import(groupsFile.href)).EXGROUPS.map(g => g.label)
+  : []
 
 const localesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales')
 const files = readdirSync(localesDir).filter(f => f.endsWith('.js')).sort()
@@ -128,12 +135,14 @@ for (const [lang, dict] of locales) {
     if (forms) return forms.filter(f => typeof f === 'string' && marks(f) !== marks(k)).map(f => [k, f])
     return typeof v === 'string' && marks(v) !== marks(k) ? [[k, v]] : []
   })
-  if (missing.length || orphans.length || blank.length || mangled.length) {
+  const missingGroups = groupLabels.filter(label => !Object.hasOwn(dict, label))
+  if (missing.length || orphans.length || blank.length || mangled.length || missingGroups.length) {
     failed = true
     console.error(`\n${lang}.js: ${keys.size}/${union.length} keys`)
     for (const k of missing) console.error(`  missing:   ${JSON.stringify(k)}`)
     for (const k of orphans) console.error(`  only here: ${JSON.stringify(k)}`)
     for (const k of blank) console.error(`  blank:     ${JSON.stringify(k)}`)
+    for (const k of missingGroups) console.error(`  group label: ${JSON.stringify(k)}`)
     for (const [k, v] of mangled)
       console.error(`  placeholders: ${JSON.stringify(k)} has [${marks(k) || '—'}], ${JSON.stringify(v)} has [${marks(v) || '—'}]`)
   }

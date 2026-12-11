@@ -6500,4 +6500,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} mätningar · {1} nya · {2} uppdaterade",
   "{0} min ago": "för {0} min sedan",
   "{0}% apart": "{0} % skillnad",
+  "Seated row": "Sittande rodd",
+  "Overhead press": "Press över huvudet",
+  "Squat": "Knäböj",
+  "Biceps curl": "Bicepscurl",
+  "Triceps extension": "Tricepspress",
+  "Lateral raise": "Sidolyft",
+  "Calf raise": "Vadpress",
+  "Lunge": "Utfall",
 };

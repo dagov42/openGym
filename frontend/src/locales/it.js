@@ -6463,4 +6463,12 @@ export default {
   "{0} measurements · {1} new · {2} updated": "{0} misurazioni · {1} nuove · {2} aggiornate",
   "{0} min ago": "{0} min fa",
   "{0}% apart": "{0}% di differenza",
+  "Seated row": "Rematore seduto",
+  "Overhead press": "Lento avanti",
+  "Squat": "Squat",
+  "Biceps curl": "Curl bicipiti",
+  "Triceps extension": "Estensioni tricipiti",
+  "Lateral raise": "Alzate laterali",
+  "Calf raise": "Sollevamento polpacci",
+  "Lunge": "Affondi",
 };

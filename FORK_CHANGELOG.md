@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-11 — Exercise Picker 2.0 (preview)
+
+### Что добавлено
+
+- `catalogue/groups.json`: 12 семейств движений, 68 упражнений. Группа — только представление:
+  exercise ID, история, прогрессия и PR не меняются.
+- Генератор `scripts/catalogue/build.mjs` валидирует ID, дубли, body part и размер группы и
+  выпускает `frontend/src/lib/exercise-groups-data.js`.
+- Пикер за флагом `VITE_EXERCISE_GROUPS=1` или `?groups=1`: свёрнутые группы, раскрытие вариантов,
+  точный поиск с отдельной строкой сверху, избранное точными строками, авто-раскрытие фильтров.
+- `ids` (guided warm-up), `backups`, `like` (swap/replace) и режим By muscle остаются плоскими.
+- 12 labels переведены во все 26 locale-паков; `check-locales` теперь проверяет и labels групп.
+- 19 русских названий упражнений обновлены по согласованным формулировкам; остальные 18 не
+  тронуты. Русские названия пересобраны в `frontend/src/exercise-names/ru.js`.
+
+### Проверка
+
+- Pure tests `exercise-groups.test.js`; UI tests `sheets.groups.test.jsx` (8 сценариев, включая
+  русские labels и special-режимы).
+- Полный frontend suite: 11220 passed, 11 skipped.
+- `catalogue/build.mjs --check`, `check-locales`, `check-source-strings`, production build — green.
+- Плоский пикер остаётся default; включение по умолчанию — после review preview.
+
 ## 2026-12-10 — P2: RENPHO Health
 
 ### Что добавлено
