@@ -442,6 +442,8 @@ reverse proxy, passkey, часы, cookie, порт. #329 — 21 коммента
 
 #### 4. Routine Slot Alternatives (P1)
 
+**Спека:** [`2026-12-11-routine-slot-alternatives-design.md`](docs/superpowers/specs/2026-12-11-routine-slot-alternatives-design.md). Решения по модели и выбору в сессии приняты 2026-12-11; спека готова к реализации. Реализация не начата.
+
 **Проблема.** #1548: в слоте нужна альтернатива («goblet / hack / Smith squat»), сейчас люди
 добавляют всё и отменяют лишнее. #1202: нужно отключить упражнение на день, не ломая streak.
 
