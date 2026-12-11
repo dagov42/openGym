@@ -1,7 +1,7 @@
 # Exercise Picker 2.0 — first group inventory (review draft)
 
 Date: 2026-12-11  
-Status: implemented behind the preview flag (2026-12-11). The current flat picker remains the default.
+Status: enabled by default (2026-12-11); the flat picker is the emergency opt-out.
 Related spec: [2026-12-11-exercise-picker-2-design.md](2026-12-11-exercise-picker-2-design.md)
 
 ## Scope
@@ -355,11 +355,17 @@ A later translation pass may normalize them; do not apply the earlier proposal s
 - Incline/decline stay in «Жим лёжа»; hammer/preacher stay in «Сгибания на бицепс».
 - The first group IDs were checked: no missing IDs, no duplicates, body part matches.
 
-## Next step
+## Status and follow-ups
 
-Implemented behind `VITE_EXERCISE_GROUPS=1` / `?groups=1`. Before making it the default:
+Enabled by default. UAT on 25069PTEBG (Android 16) covered all 12 groups, Russian and English
+queries, exact-hit ordering, body-part and equipment filters, list/cards, empty state, guided
+warm-up, swap, backups and variant selection. The device build without `VITE_EXERCISE_GROUPS`
+shows the grouped picker, so the default path is verified.
 
-1. Review collapsed groups, exact-search expansion and filter expansion in real use.
-2. Confirm the 12-family taxonomy with a second pass over the preview.
-3. Flip the default, remove the preview flag path, and keep the flat picker only as an internal test fixture.
-4. Keep the other 18 Russian names untouched unless a separate translation pass is approved.
+Follow-ups, not blockers:
+
+1. Native-speaker review of the 25 non-Russian label sets; the language QA pass found and fixed
+   the obvious semantic issues, but it is not a substitute for a native reviewer.
+2. Grow the taxonomy beyond these 12 families when real use asks for it.
+3. Keep the flat picker as the emergency escape hatch and regression fixture; do not delete it
+   without a separate decision.

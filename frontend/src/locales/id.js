@@ -6421,9 +6421,9 @@ export default {
   "Seated row": "Row duduk",
   "Overhead press": "Military press",
   "Squat": "Squat",
-  "Biceps curl": "Curl biceps",
-  "Triceps extension": "Ekstensi triceps",
-  "Lateral raise": "Lateral raise",
-  "Calf raise": "Calf raise",
+  "Biceps curl": "Curl bisep",
+  "Triceps extension": "Ekstensi trisep",
+  "Lateral raise": "Angkat samping",
+  "Calf raise": "Angkat betis",
   "Lunge": "Lunges",
 };

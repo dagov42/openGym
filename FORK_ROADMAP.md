@@ -175,8 +175,8 @@ P0-прогон 2026-12-09: #1863 не воспроизведён; #1841, #1852,
       вручную, ветка как ladder с удержаниями (#1245).
 - [x] **RENPHO Health** — сервер читает облако RENPHO, хранит сырые измерения отдельно от профиля
       и показывает состав тела в Body measurements (#722).
-- [x] **Exercise Picker 2.0 (preview)** — 12 семейств, 68 упражнений, 12 labels во всех локалях,
-      19 русских названий; за флагом `VITE_EXERCISE_GROUPS=1` / `?groups=1`, default пока плоский.
+- [x] **Exercise Picker 2.0** — 12 семейств, 68 упражнений, 12 labels во всех локалях, 19 русских
+      названий; включён по умолчанию, аварийно отключается `VITE_EXERCISE_GROUPS=0` / `?groups=0`.
 
 #### v1.4.11 (2026-11-25)
 
@@ -424,7 +424,7 @@ reverse proxy, passkey, часы, cookie, порт. #329 — 21 коммента
 
 #### 3. Exercise Picker 2.0 (P1)
 
-**Спека:** [`2026-12-11-exercise-picker-2-design.md`](docs/superpowers/specs/2026-12-11-exercise-picker-2-design.md). Реализовано за флагом `VITE_EXERCISE_GROUPS=1` / `?groups=1`: 12 групп, 68 упражнений, 12 labels во всех 26 локалях, 19 русских названий. Плоский пикер пока default; после review — включить по умолчанию. Inventory: [`2026-12-11-exercise-picker-groups-inventory.md`](docs/superpowers/specs/2026-12-11-exercise-picker-groups-inventory.md).
+**Спека:** [`2026-12-11-exercise-picker-2-design.md`](docs/superpowers/specs/2026-12-11-exercise-picker-2-design.md). Включено по умолчанию: 12 групп, 68 упражнений, 12 labels во всех 26 локалях, 19 русских названий. Аварийное отключение — `VITE_EXERCISE_GROUPS=0` / `?groups=0`. Inventory: [`2026-12-11-exercise-picker-groups-inventory.md`](docs/superpowers/specs/2026-12-11-exercise-picker-groups-inventory.md).
 
 **Проблема.** #1926: «seated row» возвращает 40 записей, различающихся оборудованием, хватом,
 стороной и posture. Люди тратят время на выбор и ошибаются. Подтверждают #40, #468, #1140/#1141.

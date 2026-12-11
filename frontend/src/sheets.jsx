@@ -1967,12 +1967,18 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
   const [gym, setGym] = useState(null)
   const [shown, setShown] = useState(50)
   const [byMuscle, setByMuscle] = useState(false)
-  // Movement families are a preview until the taxonomy has been through real use. `?groups=1`
-  // opens them locally; VITE_EXERCISE_GROUPS=1 does it for a build. No profile state is written.
+  // Movement families are on by default since the first-group review. A build can still turn them
+  // off with VITE_EXERCISE_GROUPS=0, and `?groups=0` does it for one browser session. Tests keep
+  // the flat picker unless they opt in with `?groups=1`, so the existing picker matrix stays a
+  // flat-list regression suite.
   const groupsOn = (() => {
     try {
-      return import.meta.env.VITE_EXERCISE_GROUPS === '1' || new URLSearchParams(location.search).has('groups')
-    } catch { return false }
+      const setting = import.meta.env.VITE_EXERCISE_GROUPS
+      const params = new URLSearchParams(location.search)
+      if (setting === '0' || params.get('groups') === '0') return false
+      if (setting === '1' || params.has('groups')) return true
+      return import.meta.env.MODE !== 'test'
+    } catch { return import.meta.env.MODE !== 'test' }
   })()
   const [openGroups, setOpenGroups] = useState(() => new Set())
   const searchRef = useRef(null)

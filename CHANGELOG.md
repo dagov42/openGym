@@ -33,10 +33,10 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - RENPHO Health can be connected on the server: the scale readings arrive every few hours, are
   kept separately from the profile, and Body measurements shows body composition and segmental
   analysis read-only (#722).
-- The exercise picker can group variants into 12 movement families (Seated row, Bench press,
+- The exercise picker groups variants into 12 movement families (Seated row, Bench press,
   Overhead press, Lat pulldown, Squat, Deadlift, Biceps curl, Triceps extension, Lateral raise,
-  Leg curl, Calf raise, Lunge). The groups are a preview behind `VITE_EXERCISE_GROUPS=1` or
-  `?groups=1`; the flat picker stays the default until the preview is reviewed (#1926).
+  Leg curl, Calf raise, Lunge), on by default; `VITE_EXERCISE_GROUPS=0` or `?groups=0` restores
+  the flat list (#1926).
 
 ### По-русски
 
@@ -63,10 +63,10 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - RENPHO Health подключается на сервере: данные весов приходят каждые несколько часов, хранятся
   отдельно от профиля, а Body measurements показывает состав тела и сегментарный анализ
   read-only (#722).
-- Пикер упражнений умеет группировать варианты в 12 семейств движений (тяга к поясу сидя, жим
-  лёжа, жим над головой, тяга верхнего блока, приседания, становая тяга, сгибания на бицепс,
-  разгибания на трицепс, махи в стороны, сгибания ног, подъёмы на носки, выпады). Группы —
-  preview за `VITE_EXERCISE_GROUPS=1` или `?groups=1`; плоский пикер пока остаётся default (#1926).
+- Пикер упражнений группирует варианты в 12 семейств движений (тяга к поясу сидя, жим лёжа,
+  жим над головой, тяга верхнего блока, приседания, становая тяга, сгибания на бицепс, разгибания
+  на трицепс, махи в стороны, сгибания ног, подъёмы на носки, выпады) и включён по умолчанию;
+  `VITE_EXERCISE_GROUPS=0` или `?groups=0` возвращает плоский список (#1926).
 
 ## v1.4.13 (2026-12-09)
 

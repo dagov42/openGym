@@ -6425,6 +6425,6 @@ export default {
   "Biceps curl": "جلو بازو",
   "Triceps extension": "پشت بازو",
   "Lateral raise": "نشر از جانب",
-  "Calf raise": "ساق پا",
+  "Calf raise": "بلند کردن پاشنه",
   "Lunge": "لانج",
 };

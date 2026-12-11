@@ -1,8 +1,8 @@
 # Exercise Picker 2.0 — design
 
 Date: 2026-12-11  
-Status: implemented behind the preview flag (2026-12-11); the current flat picker remains the default.
-The first 12-family inventory and translations are in place.
+Status: enabled by default (2026-12-11). The first 12-family inventory and translations are in
+place; `VITE_EXERCISE_GROUPS=0` or `?groups=0` is the escape hatch.
 Related: upstream #1926 (grouped variants), #1140 (exercise facets), #1141 (commonality ranking),
 #40/#468 (replace/merge), #930 (start picker), the current `ExercisePicker` in `sheets.jsx`.
 
@@ -312,5 +312,5 @@ proposed names stay unchanged for this feature. The exact table is in
 Implemented on 2026-12-11: 12 groups, 68 members, 12 labels in all 26 locales, 19 Russian member
 names. The exact IDs, labels, exclusions and translation decisions are in
 [`2026-12-11-exercise-picker-groups-inventory.md`](2026-12-11-exercise-picker-groups-inventory.md).
-The picker only turns it on with `VITE_EXERCISE_GROUPS=1` or `?groups=1`; the default stays flat
-until the preview review.
+The picker is on by default; `VITE_EXERCISE_GROUPS=0` or `?groups=0` restores the flat list for a
+build or a browser session.

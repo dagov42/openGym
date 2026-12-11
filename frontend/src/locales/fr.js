@@ -4098,7 +4098,7 @@ export default {
   "Squat machine": "Machine à squat",
   "Belt squat": "Belt squat",
   "Leg extension": "Leg extension",
-  "Leg curl": "Leg curl",
+  "Leg curl": "Flexion des jambes",
   "Calf machine": "Machine à mollets",
   "Hip thrust machine": "Machine hip thrust",
   "Hip abductor and adductor": "Abducteurs et adducteurs",
