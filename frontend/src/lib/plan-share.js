@@ -555,10 +555,12 @@ function exerciseHTML(stored, n, profile, { speedUnit, ticks, state }) {
   // one word and printed "Curlupper Legs".
   const part = ex && ex.bp && ex.bp !== 'cardio' ? ` <span class="part">${esc(t(ex.bp))}</span>` : ''
   const boxes = ticks ? `<div class="ticks">${'<i></i>'.repeat(Math.min(12, Math.max(1, e.sets || 1)))}</div>` : ''
+  const alternatives = e.alt === true ? (e.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor) : []
   return `<div class="ex"><div class="ex-num">${n}</div><div class="ex-main">`
     + `<div class="ex-n ${ex ? cls : ''}">${esc(name)}${part}</div>`
     + (en ? `<div class="ex-en">${esc(en)}</div>` : '')
     + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + (alternatives.length ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + alternatives.join(', '))}</div>` : '')
     + `</div><div class="ex-s">${schemeHTML(schemeParts(e, unit, speedUnit))}${boxes}</div></div>`
 }
 
@@ -668,6 +670,7 @@ function cellHTML(stored, n, profile, { speedUnit, ticks, state, pictures }) {
     + `<div class="gc-s">${schemeHTML(schemeParts(e, unit, speedUnit))}</div>`
     + rest
     + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + (e.alt === true ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + (e.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor).join(', '))}</div>` : '')
     + boxes
     + `</div></div></div>`
 }
