@@ -1,8 +1,8 @@
 # Exercise Picker 2.0 — design
 
 Date: 2026-12-11  
-Status: product/UX decisions recorded 2026-12-11. The only remaining gate is the reviewed first
-group inventory; no UI implementation starts before it.  
+Status: product/UX decisions and the first group inventory are approved (2026-12-11). The next step
+is the implementation plan; no picker UI has been changed yet.  
 Related: upstream #1926 (grouped variants), #1140 (exercise facets), #1141 (commonality ranking),
 #40/#468 (replace/merge), #930 (start picker), the current `ExercisePicker` in `sheets.jsx`.
 
@@ -292,64 +292,17 @@ Engineering defaults that follow from these decisions (not open product question
 - group labels are validated in every locale;
 - the group row expands only; the variant row keeps the current config/add behaviour.
 
-### Remaining open item
+### Translation (2026-12-11)
 
-The concrete first group inventory still needs review. The first 10–20 should cover the movements
-that actually cause the 40-row scan: row, bench press, shoulder press, pulldown, squat, deadlift,
-curl, triceps extension, lateral raise, leg curl, calf raise, lunge. Each proposed group needs:
+The 12 group labels and 19 Russian member names are approved in the companion inventory. The 19
+are normalized to sentence case and `ё`, with new wording for `0219` and `0868`. The other 18
+proposed names stay unchanged for this feature. The exact table is in
+[`2026-12-11-exercise-picker-groups-inventory.md`](2026-12-11-exercise-picker-groups-inventory.md);
+`catalogue/i18n/ru.json` is still untouched until implementation.
 
-- the exact member IDs;
-- the family label and body part;
-- why the variants are substitutable;
-- the order/commonality;
-- any variant deliberately left out.
+### First group inventory
 
-No UI implementation starts until that list is reviewed and added to the spec or a companion
-document.
-
-## 10. Acceptance and tests
-
-Pure tests:
-
-- group reference integrity: every id exists, no duplicate/conflicting membership;
-- group of one is hidden/flat; group with no available member is hidden;
-- group search matches labels and variant names;
-- exact variant query expands the right group;
-- favourites/chosen/custom/merged/alias cases;
-- filters never produce an empty dead-end;
-- `ids`/backups/swap modes remain flat/exact;
-- group order deterministic across catalogue order.
-
-Component/UX tests:
-
-- disclosure open/close, `aria-expanded`, count, focus;
-- quick-add on a variant commits the exact ID;
-- group row never adds;
-- list/cards, narrow screen, keyboard;
-- scroll position and expanded state after search/filter;
-- no duplicate click.
-- performance with 5,632 exercises.
-
-Manual/browser:
-
-- exact exercise known by name still one tap to config and one tap to add;
-- generic search "row" finds the intended family quickly;
-- a variant hidden by gym filter is discoverable via `Show all`;
-- swap/guided warm-up flows unchanged;
-- screen-reader pass on iOS/Android.
-
-## 11. Rollout
-
-1. Curate 10–20 high-frequency groups; add validation only (no UI).
-2. Add a feature flag (local setting or build flag) and a read-only expanded/collapsed prototype.
-3. Ship behind the flag for feedback; keep current flat list as the default.
-4. Enable by default only after the taxonomy and exact-search path are accepted.
-5. Add groups gradually; never rewrite IDs or history.
-
-## 12. References
-
-- upstream #1926, #1140, #1141, #40, #468, #930;
-- `frontend/src/sheets.jsx` (`ExercisePicker`, `exercisePicker`);
-- `frontend/src/lib/exercises.js` (`CATALOGUE`, `EXIDX`, `allExercises`, search);
-- `scripts/catalogue/build.mjs`, `catalogue/README.md`, `catalogue/exercises/*.json`;
-- `frontend/src/lib/i18n-core.js` and locale packs.
+Approved on 2026-12-11: 12 groups, 68 members, 19 Russian member names. The exact IDs, labels,
+exclusions and translation decisions are in
+[`2026-12-11-exercise-picker-groups-inventory.md`](2026-12-11-exercise-picker-groups-inventory.md).
+Implementation can proceed; the document remains the review record.

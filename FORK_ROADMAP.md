@@ -422,7 +422,7 @@ reverse proxy, passkey, часы, cookie, порт. #329 — 21 коммента
 
 #### 3. Exercise Picker 2.0 (P1)
 
-**Спека:** [`2026-12-11-exercise-picker-2-design.md`](docs/superpowers/specs/2026-12-11-exercise-picker-2-design.md). Решения по UX зафиксированы 2026-12-11; остался только review первого списка групп. До него код не начинаем.
+**Спека:** [`2026-12-11-exercise-picker-2-design.md`](docs/superpowers/specs/2026-12-11-exercise-picker-2-design.md). Решения по UX зафиксированы 2026-12-11; первый список групп утверждён 2026-12-11: [`2026-12-11-exercise-picker-groups-inventory.md`](docs/superpowers/specs/2026-12-11-exercise-picker-groups-inventory.md). Следующий шаг — implementation plan, затем код.
 
 **Проблема.** #1926: «seated row» возвращает 40 записей, различающихся оборудованием, хватом,
 стороной и posture. Люди тратят время на выбор и ошибаются. Подтверждают #40, #468, #1140/#1141.
