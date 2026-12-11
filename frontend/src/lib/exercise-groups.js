@@ -23,12 +23,13 @@ export const groupMembers = (group, exercises) => exercises.filter(e => groupOf(
  */
 export function groupPickerList(exercises, { pinned = [] } = {}) {
   const pinnedIds = new Set(pinned.map(e => e.id))
-  const items = []
+  const groups = []
+  const singles = []
   const seen = new Set()
   for (const exercise of exercises) {
     const group = groupOf(exercise.id)
     if (!group) {
-      if (!pinnedIds.has(exercise.id)) items.push({ type: 'exercise', exercise })
+      if (!pinnedIds.has(exercise.id)) singles.push({ type: 'exercise', exercise })
       continue
     }
     if (seen.has(group.id)) continue
@@ -37,10 +38,10 @@ export function groupPickerList(exercises, { pinned = [] } = {}) {
     const unpinned = visible.filter(e => !pinnedIds.has(e.id))
     if (!unpinned.length) continue
     if (unpinned.length === 1 && visible.length === 1) {
-      items.push({ type: 'exercise', exercise: unpinned[0] })
+      singles.push({ type: 'exercise', exercise: unpinned[0] })
       continue
     }
-    items.push({
+    groups.push({
       type: 'group',
       group,
       variants: unpinned,
@@ -48,7 +49,9 @@ export function groupPickerList(exercises, { pinned = [] } = {}) {
       total: visible.length,
     })
   }
-  return items
+  // Families lead the grouped browser. A variant named late in the alphabet must not hide the
+  // whole family behind 50 unrelated exact rows, especially while searching.
+  return [...groups, ...singles]
 }
 
 /**

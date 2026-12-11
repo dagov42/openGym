@@ -138,6 +138,13 @@ No new state in `S`, no sync field, no migration of history.
 
 ### 5.4 Ranking
 
+Families lead the grouped browser. Group rows come before ungrouped exact rows, ordered by the
+first matching variant in the current ranking; the variants inside a family keep the ranked order.
+Pinned favourites and a search's best exact hit stay exact rows above the families. This matters
+on a phone: a query such as "squat" can return hundreds of exact rows, and a family whose first
+variant is alphabetically late must not disappear below the first 50. The flat picker keeps its
+current ranking exactly.
+
 No telemetry. A deterministic order:
 
 1. exact/strong search match;

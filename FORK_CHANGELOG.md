@@ -42,6 +42,9 @@
 - Полный frontend suite: 11220 passed, 11 skipped.
 - `catalogue/build.mjs --check`, `check-locales`, `check-source-strings`, production build — green.
 - Плоский пикер остаётся default; включение по умолчанию — после review preview.
+- Проверка на устройстве (25069PTEBG, Android 16) выявила, что при поиске группы уходили ниже первых
+  50 строк; группы теперь идут первыми, а точные строки — после них. Это исправлено до финальной
+  сборки.
 
 ## 2026-12-10 — P2: RENPHO Health
 

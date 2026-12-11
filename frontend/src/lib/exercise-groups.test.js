@@ -11,17 +11,17 @@ describe('exercise movement families', () => {
     expect(GROUPS.every(g => g.variants.length >= 2)).toBe(true)
   })
 
-  it('keeps a group row where its first visible variant would be', () => {
+  it('puts families before ungrouped rows', () => {
     const rows = groupPickerList([
       ex('0001', 'before'),
       ex('0861', 'cable seated row'),
       ex('1350', 'lever seated row'),
       ex('0002', 'after'),
     ])
-    expect(rows.map(r => r.type)).toEqual(['exercise', 'group', 'exercise'])
-    expect(rows[1].group.id).toBe('seated-row')
-    expect(rows[1].variants.map(e => e.id)).toEqual(['0861', '1350'])
-    expect(rows[0].exercise.id).toBe('0001')
+    expect(rows.map(r => r.type)).toEqual(['group', 'exercise', 'exercise'])
+    expect(rows[0].group.id).toBe('seated-row')
+    expect(rows[0].variants.map(e => e.id)).toEqual(['0861', '1350'])
+    expect(rows[1].exercise.id).toBe('0001')
     expect(rows[2].exercise.id).toBe('0002')
   })
 
@@ -33,8 +33,8 @@ describe('exercise movement families', () => {
 
   it('keeps custom and ungrouped exercises as exact rows', () => {
     const rows = groupPickerList([ex('custom-1'), ex('0001'), ex('0861'), ex('1350')])
-    expect(rows.map(r => r.type)).toEqual(['exercise', 'exercise', 'group'])
-    expect(rows[0].exercise.id).toBe('custom-1')
+    expect(rows.map(r => r.type)).toEqual(['group', 'exercise', 'exercise'])
+    expect(rows[1].exercise.id).toBe('custom-1')
   })
 
   it('renders a group of one as an exact row', () => {
