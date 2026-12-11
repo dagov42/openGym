@@ -45,6 +45,7 @@ improvements done while the larger one runs).
 | [`2026-12-11-write-actions-contract.md`](2026-12-11-write-actions-contract.md) | Shared preview/confirm, audit, scopes and conflict rules for AI writes | **Spec, decisions pending** | P2 |
 | [`2026-12-11-mcp-write-actions-design.md`](2026-12-11-mcp-write-actions-design.md) | Extend MCP beyond log/routine writes: notes, equipment, supersets, per-side | **Spec, decisions pending** | P2 |
 | [`2026-12-11-coach-write-actions-design.md`](2026-12-11-coach-write-actions-design.md) | Coach plan and active-session proposals with preview, stale checks and undo | **Spec, decisions pending** | P2 |
+| [`2026-12-11-gym-contexts-calibration-design.md`](2026-12-11-gym-contexts-calibration-design.md) | Per-gym pulley ratio/calibration, effective load and PR comparability | **Spec, decisions pending** | P1 |
 | [`2026-11-16-catalogue-quality-design.md`](2026-11-16-catalogue-quality-design.md) | A semantic catalogue audit, Russian name casing, and regression invariants | Candidate | 11 |
 | [`2026-11-16-fork-operations-design.md`](2026-11-16-fork-operations-design.md) | Test hygiene, a fork-status script, and a sync checklist | **Done 2026-11-17** | 12 |
 | [`2026-11-16-cardio-records-design.md`](2026-11-16-cardio-records-design.md) | Cardio records and pace trends from the data already stored | Candidate | 13 |
