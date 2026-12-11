@@ -479,6 +479,8 @@ profiles.
 
 #### 6. Session Phases (P2)
 
+**Спека:** [`2026-12-11-session-phases-design.md`](docs/superpowers/specs/2026-12-11-session-phases-design.md) — текущий форк проверен: routine-поля `phases` ещё нет, есть только set-level `phase` и guided warm-up. Решения по модели и метрикам ещё не приняты; код не начат.
+
 **Проблема.** #57: сейчас есть warm-up sets и work sets, но нет верхнеуровневых фаз
 mobility/work/accessory/cooldown. #1005 просит отдельный warm-up/cooldown. Это прямое продолжение
 нашего guided warm-up.

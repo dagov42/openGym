@@ -41,6 +41,7 @@ improvements done while the larger one runs).
 | [`2026-11-26-cardio-block-design.md`](2026-11-26-cardio-block-design.md) | One cardio block per exercise, controlled from the existing workout notification (A1) | **Agreed 2026-11-26** | 19f |
 | [`2026-11-16-backup-preview-design.md`](2026-11-16-backup-preview-design.md) | Say what is inside a backup before it replaces the profile, plus a data health report | Candidate | 10 |
 | [`2026-12-11-routine-slot-alternatives-design.md`](2026-12-11-routine-slot-alternatives-design.md) | A routine slot with a primary and 1–5 alternatives, chosen on demand in the workout | **Done 2026-12-11** | P1 |
+| [`2026-12-11-session-phases-design.md`](2026-12-11-session-phases-design.md) | Ordered mobility/work/accessory/cooldown blocks of whole exercises | **Spec, decisions pending** | P2 |
 | [`2026-11-16-catalogue-quality-design.md`](2026-11-16-catalogue-quality-design.md) | A semantic catalogue audit, Russian name casing, and regression invariants | Candidate | 11 |
 | [`2026-11-16-fork-operations-design.md`](2026-11-16-fork-operations-design.md) | Test hygiene, a fork-status script, and a sync checklist | **Done 2026-11-17** | 12 |
 | [`2026-11-16-cardio-records-design.md`](2026-11-16-cardio-records-design.md) | Cardio records and pace trends from the data already stored | Candidate | 13 |
