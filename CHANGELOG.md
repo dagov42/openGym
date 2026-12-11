@@ -37,6 +37,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   Overhead press, Lat pulldown, Squat, Deadlift, Biceps curl, Triceps extension, Lateral raise,
   Leg curl, Calf raise, Lunge), on by default; `VITE_EXERCISE_GROUPS=0` or `?groups=0` restores
   the flat list (#1926).
+- A routine slot can be a choice: keep a primary and one to five alternatives, pick one on demand
+  in the workout, and switch back without skipped entries or changing the routine (#1548).
 
 ### По-русски
 
@@ -67,6 +69,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   жим над головой, тяга верхнего блока, приседания, становая тяга, сгибания на бицепс, разгибания
   на трицепс, махи в стороны, сгибания ног, подъёмы на носки, выпады) и включён по умолчанию;
   `VITE_EXERCISE_GROUPS=0` или `?groups=0` возвращает плоский список (#1926).
+- Слот рутины может быть выбором: основное упражнение и 1–5 альтернатив, выбор по требованию в
+  тренировке и возврат к основному без пропущенных строк и без изменения рутины (#1548).
 
 ## v1.4.13 (2026-12-09)
 

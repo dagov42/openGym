@@ -1,7 +1,7 @@
 # Routine Slot Alternatives — design
 
 Date: 2026-12-11  
-Status: product decisions recorded 2026-12-11; ready for implementation planning. No code yet.  
+Status: implemented 2026-12-11; UAT on device passed. Plan recorded in section 12.
 Related: upstream #1548 (exercise alternatives in a routine slot), #1202 (disable an exercise),
 #858 (per-set targets), and the existing planned backups (#649, #978, #1003).
 

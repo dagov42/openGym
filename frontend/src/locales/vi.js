@@ -6427,4 +6427,9 @@ export default {
   "Lateral raise": "Nâng tạ sang ngang",
   "Calf raise": "Nhón gót",
   "Lunge": "Chùng chân",
+  "Alternatives": "Lựa chọn thay thế",
+  "This slot is a choice": "Vị trí này là lựa chọn",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Chọn một lúc bắt đầu; bài tập được chọn sẽ được ghi lại.",
+  "Add an alternative": "Thêm lựa chọn thay thế",
+  "Add “{0}” as an alternative": "Thêm “{0}” làm lựa chọn thay thế",
 };

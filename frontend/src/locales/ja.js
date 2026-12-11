@@ -6385,4 +6385,9 @@ export default {
   "Lateral raise": "ラテラルレイズ",
   "Calf raise": "カーフレイズ",
   "Lunge": "ランジ",
+  "Alternatives": "代替種目",
+  "This slot is a choice": "この枠は選択式です",
+  "Choose one at the start; the exercise you pick is the one in your log.": "開始時に1つ選びます。選んだ種目が記録されます。",
+  "Add an alternative": "代替種目を追加",
+  "Add “{0}” as an alternative": "「{0}」を代替種目として追加",
 }

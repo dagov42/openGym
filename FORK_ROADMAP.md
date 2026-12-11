@@ -177,6 +177,8 @@ P0-прогон 2026-12-09: #1863 не воспроизведён; #1841, #1852,
       и показывает состав тела в Body measurements (#722).
 - [x] **Exercise Picker 2.0** — 12 семейств, 68 упражнений, 12 labels во всех локалях, 19 русских
       названий; включён по умолчанию, аварийно отключается `VITE_EXERCISE_GROUPS=0` / `?groups=0`.
+- [x] **Routine Slot Alternatives** — 1–5 альтернатив на слот, mode-aware редактор, выбор по
+      требованию в тренировке, Default/swap-back; UAT на устройстве (#1548).
 
 #### v1.4.11 (2026-11-25)
 
@@ -442,7 +444,7 @@ reverse proxy, passkey, часы, cookie, порт. #329 — 21 коммента
 
 #### 4. Routine Slot Alternatives (P1)
 
-**Спека:** [`2026-12-11-routine-slot-alternatives-design.md`](docs/superpowers/specs/2026-12-11-routine-slot-alternatives-design.md). Решения по модели и выбору в сессии приняты 2026-12-11; спека готова к реализации. Реализация не начата.
+**Спека:** [`2026-12-11-routine-slot-alternatives-design.md`](docs/superpowers/specs/2026-12-11-routine-slot-alternatives-design.md). Реализовано: `alt` поверх `subs`/`subCfg`, mode-aware редактор, выбор в тренировке, Default/swap-back; UAT на устройстве пройден.
 
 **Проблема.** #1548: в слоте нужна альтернатива («goblet / hack / Smith squat»), сейчас люди
 добавляют всё и отменяют лишнее. #1202: нужно отключить упражнение на день, не ломая streak.

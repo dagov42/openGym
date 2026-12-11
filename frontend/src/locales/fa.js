@@ -6427,4 +6427,9 @@ export default {
   "Lateral raise": "نشر از جانب",
   "Calf raise": "بلند کردن پاشنه",
   "Lunge": "لانج",
+  "Alternatives": "گزینه‌های جایگزین",
+  "This slot is a choice": "این جایگاه یک انتخاب است",
+  "Choose one at the start; the exercise you pick is the one in your log.": "در ابتدا یکی را انتخاب کنید؛ همان حرکت در دفتر ثبت می‌شود.",
+  "Add an alternative": "افزودن جایگزین",
+  "Add “{0}” as an alternative": "افزودن «{0}» به‌عنوان جایگزین",
 };

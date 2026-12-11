@@ -6426,4 +6426,9 @@ export default {
   "Lateral raise": "Angkat samping",
   "Calf raise": "Angkat betis",
   "Lunge": "Lunges",
+  "Alternatives": "Alternatif",
+  "This slot is a choice": "Slot ini adalah pilihan",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Pilih satu di awal; latihan yang dipilih yang dicatat.",
+  "Add an alternative": "Tambah alternatif",
+  "Add “{0}” as an alternative": "Tambah “{0}” sebagai alternatif",
 };

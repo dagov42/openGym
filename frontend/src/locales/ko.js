@@ -6461,4 +6461,9 @@ export default {
   "Lateral raise": "레터럴 레이즈",
   "Calf raise": "카프 레이즈",
   "Lunge": "런지",
+  "Alternatives": "대체 운동",
+  "This slot is a choice": "이 슬롯은 선택형입니다",
+  "Choose one at the start; the exercise you pick is the one in your log.": "시작할 때 하나를 고르세요. 고른 운동이 기록됩니다.",
+  "Add an alternative": "대체 운동 추가",
+  "Add “{0}” as an alternative": "“{0}”을(를) 대체 운동으로 추가",
 };

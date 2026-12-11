@@ -29,7 +29,7 @@ export function cleanBackups(list, selfId, known = () => true) {
 // takes the slot's plan, as it always did (backupSlotConfig).
 // What a backup's plan may not hold: who it is, its own backups, and the superset it sits in
 // (that belongs to the slot).
-const NOT_IN_BACKUP_CFG = ['id', 'subs', 'subCfg', 'sg', 'sgName', 'sgRest', 'sgGap', 'sgCircuit']
+const NOT_IN_BACKUP_CFG = ['id', 'subs', 'subCfg', 'alt', 'altPrimary', 'sg', 'sgName', 'sgRest', 'sgGap', 'sgCircuit']
 
 /** One backup's plan as it may be stored, or null when there is nothing usable. */
 export function cleanBackupConfig(cfg) {
@@ -58,6 +58,22 @@ export const withBackups = (list, selfId, known, configs) => {
   const subCfg = cleanBackupConfigs(configs, subs)
   return Object.keys(subCfg).length ? { subs, subCfg } : { subs }
 }
+
+/**
+ * A slot is a choice when it says `alt` and still has at least one alternative. The primary is
+ * the entry's own `id`; alternatives live in the same `subs` list the backups use.
+ */
+export const hasAlternatives = slot => Array.isArray(slot?.subs) && slot.subs.length > 0
+export const isChoiceSlot = slot => slot?.alt === true && hasAlternatives(slot)
+
+/** `{ subs }`, `{ subCfg }` and `alt` for a choice slot, or the ordinary backup fields. */
+export const withChoice = (list, selfId, known, configs) => {
+  const base = withBackups(list, selfId, known, configs)
+  return base.subs?.length ? { ...base, alt: true } : {}
+}
+
+/** The primary/default exercise of a choice slot. */
+export const choicePrimaryOf = slot => slot?.altPrimary || slot?.id || null
 
 /** The plan a backup has of its own in this slot, or null when it follows the slot's. */
 export const ownBackupConfig = (slot, id) => cleanBackupConfigs(slot?.subCfg, [id])[id] || null
@@ -89,5 +105,11 @@ export function backupSlotConfig(slot, backupId, S, rid, known) {
   const configs = { ...(old.subCfg || {}) }
   delete configs[backupId]
   if (old.id) { const mine = slotPlanOf(old); if (mine) configs[old.id] = mine }
-  return { ...out, ...withBackups([old.id, ...(old.subs || [])], backupId, known, configs) }
+  const backups = withBackups([old.id, ...(old.subs || [])], backupId, known, configs)
+  // An alternative choice stays a choice after swapping, and remembers the primary even when the
+  // current id is now an alternative. An ordinary backup slot does not gain the flag.
+  const choice = old.alt === true && backups.subs?.length
+    ? { alt: true, altPrimary: old.altPrimary || old.id }
+    : {}
+  return { ...out, ...backups, ...choice }
 }

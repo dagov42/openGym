@@ -39,7 +39,7 @@ import LineChart from './components/LineChart.jsx'
 import Stepper from './components/Stepper.jsx'
 import DateField from './components/DateField.jsx'
 import { durationSheet } from './components/DurationWheel.jsx'
-import { cleanBackups, cleanBackupConfigs, withBackups, MAX_BACKUPS, backupSlotConfig } from './lib/routine-backups.js'
+import { cleanBackups, cleanBackupConfigs, withBackups, withChoice, MAX_BACKUPS, backupSlotConfig, choicePrimaryOf } from './lib/routine-backups.js'
 import { replaceSlotExercise, replaceSlotWithConfig, routineSlotIndex } from './lib/routines.js'
 import { activeRoutines, inArchive } from './lib/routine-folders.js'
 import KitChips from './components/KitChips.jsx'
@@ -1936,7 +1936,7 @@ function usageMap(st) {
 }
 // The swap pickers' own scope (#473): exercises sharing the swapped exercise's target muscle.
 const SAME = '≈'
-function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, askCoach }) {
+function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, defaultId, askCoach }) {
   const st = useStore(s => s.S)
   const isSwap = !!like || title === t('Swap exercise') || title === t('Replace exercise') || title === 'Swap exercise' || title === 'Replace exercise'
   const quickIcon = actionIcon || (isSwap ? 'swap' : 'plus')
@@ -2069,6 +2069,7 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
   const pickRow = e => <div key={e.id} className="item tap-host">
         <Thumb ex={e} /><button type="button" className="grow item-open tap-main" onClick={() => onPick(e)}><span className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</span><span className="ss">{sentenceCase(t(MUSCLE_NAME[e.tg] || e.tg || e.bp))} · {sentenceCase(t(e.eq))}</span>{byBrand.has(e.id) && <span className="ss">{byBrand.get(e.id)}</span>}</button>
         {/* Accent tag = already in a routine/log ("Chosen"); the yellow star by the name = favourite. */}
+        {e.id === defaultId && <span className="tag">{t('Default')}</span>}
         {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}
         {/* "Not at my gym" (#923): takes this machine out of the gym the list is filtered for. */}
         {profile && !showAll && <NotHereButton profile={profile} ex={e} />}
@@ -2078,8 +2079,8 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
             config right away. In a swap or replace flow (#561), the opposed-arrows glyph makes it clear
             this replaces the chosen exercise rather than adding a new one. Tapping the row itself still
             opens the detail/config sheet, for when you want to set sets/reps before committing. */}
-        <button type="button" className="iconbtn chev" aria-label={quickLabel(e)} style={{ padding: 8, margin: -8 }}
-          onClick={() => onPick(e, true)}><Icon name={quickIcon} /></button>
+        {e.id !== defaultId && <button type="button" className="iconbtn chev" aria-label={quickLabel(e)} style={{ padding: 8, margin: -8 }}
+          onClick={() => onPick(e, true)}><Icon name={quickIcon} /></button>}
       </div>
   if (byMuscle) return <>
     <div className="row between" style={{ marginBottom: 10 }}><h3>{title || t('Add exercise')}</h3>
@@ -2137,7 +2138,7 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
     {askCoach && !q.trim() && <Button icon="sparkles" className="picker-coach" onClick={() => { close(); askCoach() }}>{t('Ask the Coach for a swap')}</Button>}
     {/* The slot's planned substitutes, first, while nothing is typed: the plan already knows. */}
     {backupList.length > 0 && !q.trim() && <>
-      <h4 className="sec">{t('Your backups')}</h4>
+      <h4 className="sec">{defaultId ? t('Alternatives') : t('Your backups')}</h4>
       <div className={'list' + (st.exerciseView === 'cards' ? ' ex-grid' : '')}>{backupList.map(pickRow)}</div>
       {!like && <h4 className="sec">{t('Everything else')}</h4>}
     </>}
@@ -2176,7 +2177,16 @@ function ExercisePicker({ onPick, title, close, like, ids, actionIcon, backups, 
 // train the same muscle, same equipment first (#473), with suggested substitutes on top and a gym
 // choice that filters only this list (#674).
 // `backups`: the slot's planned substitutes (lib/routine-backups.js), listed first in a swap.
-export const exercisePicker = (onPick, { title, like, ids, actionIcon, backups, askCoach } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} ids={ids} actionIcon={actionIcon} backups={backups} askCoach={askCoach} close={close} />)
+export const exercisePicker = (onPick, { title, like, ids, actionIcon, backups, defaultId, askCoach } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} ids={ids} actionIcon={actionIcon} backups={backups} defaultId={defaultId} askCoach={askCoach} close={close} />)
+
+// The current exercise plus a choice slot's alternatives, unique. The primary may be the current
+// exercise (then its row is marked Default and has no quick-add) or one of the backups after a swap.
+function choiceTargets(target, currentId) {
+  const ids = target?.alt === true
+    ? [choicePrimaryOf(target), ...(target.subs || [])]
+    : (target?.subs || [])
+  return [...new Set(ids.filter(id => id && (target?.alt === true || id !== currentId)))]
+}
 
 /** Start a safe swap for one exact active-workout occurrence. */
 // `opts.askCoach`: offered at the top of the picker when the Coach can answer (#1003).
@@ -2210,7 +2220,12 @@ export function swapActiveWorkoutExercise(index, { askCoach } = {}) {
     : exConfigSheet(ex, null, cfg => swapTo(ex, cfg), null, eligible ? routine : null, seedFor(ex), null, t('Use in this workout'), {
         freestyle: (S().routines || []).some(r => r.id === active.entries[index].rid) ? false : 'add',
         ...(replaceInRoutine ? { onReplaceInRoutine: cfg => replaceInRoutine(ex, cfg) } : {}),
-      }), { title: t('Swap exercise'), like: current.id, backups: current.target?.subs, askCoach })
+      }), {
+        title: t('Swap exercise'), like: current.id,
+        backups: choiceTargets(current.target, current.id),
+        defaultId: current.target?.alt === true ? (current.target.altPrimary || current.id) : null,
+        askCoach,
+      })
   function swapTo(ex, cfg) {
     // The picker is a chooser here, not a stack you keep adding from: one swap, then back to
     // the workout. (The add flow deliberately leaves it open.)
@@ -2600,22 +2615,23 @@ const newRestPause = (reps, restSec) => {
 // The slot's planned substitutes: listed, each removable, and added from the library (the same
 // picker a swap uses, opened on the same muscle). A tap on one sets its own plan (#978): sets,
 // reps, weight, rest and progression, as for any exercise; until then it takes the slot's.
-function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfigs, onChange, close }) {
+function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfigs, alt: initialAlt = false, onChange, close }) {
   const live = useStore(s => s.S)
   const [subs, setSubs] = useState(() => cleanBackups(initial, ex.id, id => !!EXIDX[id]))
   const [configs, setConfigs] = useState(() => cleanBackupConfigs(initialConfigs, subs))
+  const [alt, setAlt] = useState(() => initialAlt === true)
   // The newest list, for a plan saved from the sheet stacked over this one.
-  const latest = useRef({ subs, configs })
-  const set = (nextSubs, nextConfigs = latest.current.configs) => {
+  const latest = useRef({ subs, configs, alt })
+  const set = (nextSubs, nextConfigs = latest.current.configs, nextAlt = latest.current.alt) => {
     const kept = cleanBackupConfigs(nextConfigs, nextSubs)
-    latest.current = { subs: nextSubs, configs: kept }
-    setSubs(nextSubs); setConfigs(kept); onChange(nextSubs, kept)
+    latest.current = { subs: nextSubs, configs: kept, alt: nextAlt === true }
+    setSubs(nextSubs); setConfigs(kept); setAlt(latest.current.alt); onChange(nextSubs, kept, latest.current.alt)
   }
   const add = () => {
     const picker = exercisePicker((pick) => {
       picker.close()
       set(cleanBackups([...latest.current.subs, pick.id], ex.id, id => !!EXIDX[id]))
-    }, { title: t('Add a backup'), like: ex.id })
+    }, { title: t(alt ? 'Add an alternative' : 'Add a backup'), like: ex.id })
   }
   const suggestions = subs.length < MAX_BACKUPS
     ? backupSuggestions(allExercises(live), ex, { taken: subs, available: e => exAvailable(live, e), n: Math.min(3, MAX_BACKUPS - subs.length) })
@@ -2627,8 +2643,12 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
     exConfigSheet(b, start, cfg => set(latest.current.subs, { ...latest.current.configs, [b.id]: cfg }), null, routine)
   }
   return <>
-    <h3>{t('Backups for {0}', exerciseNameText(ex))}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Machine taken? Pick what you’d do instead, and a swap mid-workout offers these first.')}</div>
+    <h3>{alt ? t('Alternatives') + ' · ' + exerciseNameText(ex) : t('Backups for {0}', exerciseNameText(ex))}</h3>
+    <div className="row between" style={{ padding: '2px 2px 10px', gap: 12 }}>
+      <div className="grow"><div className="tt">{t('This slot is a choice')}</div></div>
+      <Switch checked={alt} onChange={v => set(latest.current.subs, latest.current.configs, v)} aria-label={t('This slot is a choice')} />
+    </div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{alt ? t('Choose one at the start; the exercise you pick is the one in your log.') : t('Machine taken? Pick what you’d do instead, and a swap mid-workout offers these first.')}</div>
     {subs.length > 0 && <div className="sect-b" style={{ marginBottom: 12 }}>
       {subs.map(id => EXIDX[id]).filter(Boolean).map(b => <div key={b.id} className="lrow backup-row">
         <button type="button" className="backup-open" onClick={() => configure(b)}>
@@ -2652,13 +2672,13 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
             <span className="lrow-t">{exerciseNameText(b)}</span>
             <span className="lrow-s">{[b.eq ? t(b.eq) : '', b.tg ? t(MUSCLE_NAME[b.tg] || b.tg) : ''].filter(Boolean).join(' · ')}</span>
           </span>
-          <button type="button" className="iconbtn" aria-label={t('Add “{0}” as a backup', exerciseNameText(b))}
+          <button type="button" className="iconbtn" aria-label={t(alt ? 'Add “{0}” as an alternative' : 'Add “{0}” as a backup', exerciseNameText(b))}
             onClick={() => set(cleanBackups([...latest.current.subs, b.id], ex.id, id => !!EXIDX[id]))}><Icon name="plus" /></button>
         </div>)}
       </div>
     </>}
     {subs.length < MAX_BACKUPS
-      ? <Button icon="plus" onClick={add}>{t('Add a backup')}</Button>
+      ? <Button icon="plus" onClick={add}>{t(alt ? 'Add an alternative' : 'Add a backup')}</Button>
       : <div className="small dim">{t('That’s plenty of backups.')}</div>}
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={close}>{t('Done')}</Button>
@@ -2816,7 +2836,9 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
     // exact shape and rests as it always did (lib/supersetFlow.js warmupRestSecFor, sideRestFor).
     // Planned substitutes (lib/routine-backups.js): kept whenever the slot has them, whichever
     // sheet saves it, so an edit here never drops them; only real exercises, never itself.
-    const withSubs = withBackups(c.subs, ex.id, id => !!EXIDX[id], c.subCfg)
+    const withSubs = c.alt === true
+      ? withChoice(c.subs, ex.id, id => !!EXIDX[id], c.subCfg)
+      : withBackups(c.subs, ex.id, id => !!EXIDX[id], c.subCfg)
     // The rest into the next exercise (D#487), only when picked: else the profile's or the work rest.
     const withNext = c.nextRestOff === true ? { nextRestOff: true } : c.nextRestSec > 0 ? { nextRestSec: Math.round(c.nextRestSec) } : {}
     const withSetRests = {
@@ -3144,13 +3166,13 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         when the machine is taken. */}
     {backupsEditable && <>
       <div className="sect-b" style={{ marginBottom: 6 }}>
-        <Row icon="swap" iconTint="var(--teal)" title={t('Backups')} accessory="chevron"
+        <Row icon="swap" iconTint="var(--teal)" title={c.alt ? t('Alternatives') : t('Backups')} accessory="chevron"
           value={(c.subs || []).length ? String((c.subs || []).filter(id => EXIDX[id]).length) : t('None')}
           subtitle={(c.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor).join(', ') || undefined}
-          onClick={() => ui().openSheet(done => <BackupsSheet ex={ex} slot={c} routine={routine} subs={c.subs || []} configs={c.subCfg} onChange={(subs, subCfg) => setC(x => ({ ...x, subs, subCfg }))} close={done} />)} />
+          onClick={() => ui().openSheet(done => <BackupsSheet ex={ex} slot={c} routine={routine} subs={c.subs || []} configs={c.subCfg} alt={c.alt === true} onChange={(subs, subCfg, alt) => setC(x => ({ ...x, subs, subCfg, alt }))} close={done} />)} />
       </div>
       <div className="small dim" style={{ marginBottom: 18 }}>
-        {t('Machine taken? Pick what you’d do instead, and a swap mid-workout offers these first.')}
+        {c.alt ? t('Choose one at the start; the exercise you pick is the one in your log.') : t('Machine taken? Pick what you’d do instead, and a swap mid-workout offers these first.')}
       </div>
     </>}
     {/* ---------- bodyweight + per side (issues #31/#32/#33) ---------- */}

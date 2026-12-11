@@ -6461,4 +6461,9 @@ export default {
   "Lateral raise": "Elevación lateral",
   "Calf raise": "Elevación de gemelos",
   "Lunge": "Zancada",
+  "Alternatives": "Alternativas",
+  "This slot is a choice": "Esta posición es una elección",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Elige uno al empezar; el ejercicio elegido es el que se registra.",
+  "Add an alternative": "Añadir una alternativa",
+  "Add “{0}” as an alternative": "Añadir «{0}» como alternativa",
 };

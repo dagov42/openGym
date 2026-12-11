@@ -6540,4 +6540,9 @@ export default {
   "Lateral raise": "ল্যাটারাল রেইজ",
   "Calf raise": "কাফ রেইজ",
   "Lunge": "লাঞ্জ",
+  "Alternatives": "বিকল্পসমূহ",
+  "This slot is a choice": "এই স্লট একটি বিকল্প",
+  "Choose one at the start; the exercise you pick is the one in your log.": "শুরুতে একটি বেছে নিন; আপনি যে ব্যায়াম বেছে নেবেন সেটিই লগে যাবে।",
+  "Add an alternative": "বিকল্প যোগ করুন",
+  "Add “{0}” as an alternative": "“{0}” বিকল্প হিসেবে যোগ করুন",
 };

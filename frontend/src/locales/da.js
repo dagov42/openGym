@@ -6401,4 +6401,9 @@ export default {
   "Lateral raise": "Sidehævning",
   "Calf raise": "Tåhævning",
   "Lunge": "Lunges",
+  "Alternatives": "Alternativer",
+  "This slot is a choice": "Denne plads er et valg",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Vælg én ved starten; den valgte øvelse er den, der logges.",
+  "Add an alternative": "Tilføj en alternativ",
+  "Add “{0}” as an alternative": "Tilføj “{0}” som alternativ",
 };

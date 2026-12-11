@@ -188,14 +188,17 @@ export function replaceSlotWithConfig(slot, id, cfg) {
       }
     : {}
   const { id: _id, sg: _sg, sgName: _sgName, sgRest: _sgRest, sgCircuit: _sgCircuit, ...rest } = cfg || {}
-  return { ...group, ...rest, id }
+  // A replacement keeps the slot's choice intent; the alternative list stays on the slot, and a
+  // config sheet never owns it.
+  const choice = old.alt === true && Array.isArray(old.subs) && old.subs.length ? { alt: true } : {}
+  return { ...group, ...choice, ...rest, id }
 }
 
 export function replaceSlotExercise(slot, id, S, rid) {
   const old = slot || {}
   if (old.id === id) return { ...old }
   if ((modeOf(old) === 'cardio') !== isCardio(id)) {
-    const kept = ['sg', 'sgGap', 'note', 'restSec', 'restOff', 'subs', 'subCfg'].filter(key => old[key] != null)
+    const kept = ['sg', 'sgGap', 'note', 'restSec', 'restOff', 'subs', 'subCfg', 'alt', 'altPrimary'].filter(key => old[key] != null)
     // With the profile: a walk swapped in opens at a round 3 mph where speeds read in mph (lib/cardio-kind.js).
     return dropSelfBackup({ id, ...defaultConfig(id, undefined, S), ...Object.fromEntries(kept.map(key => [key, old[key]])) })
   }

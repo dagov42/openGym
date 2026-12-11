@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanBackups, cleanBackupConfigs, withBackups, MAX_BACKUPS, backupSlotConfig } from './routine-backups.js'
+import { cleanBackups, cleanBackupConfigs, withBackups, withChoice, isChoiceSlot, choicePrimaryOf, MAX_BACKUPS, backupSlotConfig } from './routine-backups.js'
 import { replaceSlotExercise } from './routines.js'
 import { parsePlan, buildPlanBundle } from './plan-share.js'
 
@@ -15,6 +15,33 @@ describe('cleanBackups', () => {
     expect(withBackups([], 'x')).toEqual({})
     expect(withBackups(undefined, 'x')).toEqual({})
     expect(withBackups(['a'], 'x')).toEqual({ subs: ['a'] })
+  })
+})
+
+describe('a choice slot', () => {
+  it('is a choice only while it has at least one alternative', () => {
+    expect(isChoiceSlot({ id: '0025', alt: true, subs: ['0047'] })).toBe(true)
+    expect(isChoiceSlot({ id: '0025', alt: true, subs: [] })).toBe(false)
+    expect(isChoiceSlot({ id: '0025', subs: ['0047'] })).toBe(false)
+    expect(choicePrimaryOf({ id: '0025', alt: true, subs: ['0047'] })).toBe('0025')
+    expect(choicePrimaryOf({ id: '0025', alt: true, altPrimary: '0025' })).toBe('0025')
+  })
+
+  it('stores the same list as a backup set, with the alt flag', () => {
+    expect(withChoice(['a', 'a', 'b'], 'self')).toEqual({ subs: ['a', 'b'], alt: true })
+    expect(withChoice([], 'self')).toEqual({})
+    expect(withChoice(['a'], 'x')).toEqual({ subs: ['a'], alt: true })
+  })
+
+  it('keeps the primary through a swap and back, and never lets an alternative plan own the choice', () => {
+    const slot = { id: '0025', alt: true, sets: 3, reps: 8, subs: ['0047'], subCfg: { '0047': { sets: 4, reps: 10 } } }
+    const alt = backupSlotConfig(slot, '0047', { workouts: [] }, 'r')
+    expect(alt).toMatchObject({ id: '0047', alt: true, altPrimary: '0025' })
+    expect(alt.subs).toEqual(['0025'])
+    const back = backupSlotConfig(alt, '0025', { workouts: [] }, 'r')
+    expect(back).toMatchObject({ id: '0025', alt: true, altPrimary: '0025' })
+    expect(back.subs).toEqual(['0047'])
+    expect(cleanBackupConfigs({ '0047': { sets: 4, reps: 10, alt: true, altPrimary: 'x' } }, ['0047'])).toEqual({ '0047': { sets: 4, reps: 10 } })
   })
 })
 
@@ -49,6 +76,12 @@ describe('a backup taking the slot in one tap (#649)', () => {
 describe('plan files', () => {
   const S = ex => ({ unit: 'kg', week: {}, customEx: [{ id: 'cu1', n: 'mine', bp: 'back', custom: true }], routines: [{ id: 'r', name: 'R', ex: [ex] }] })
   const roundTrip = ex => parsePlan(JSON.stringify(buildPlanBundle(S(ex), 'Plan'))).routines[0].ex[0]
+  it('carry the choice flag only while a catalogue alternative survives', () => {
+    expect(roundTrip({ id: '0025', sets: 3, reps: 8, alt: true, subs: ['0047'] })).toMatchObject({ alt: true, subs: ['0047'] })
+    expect('alt' in roundTrip({ id: '0025', sets: 3, reps: 8, alt: true, subs: ['cu1'] })).toBe(false)
+    expect('alt' in roundTrip({ id: '0025', sets: 3, reps: 8, subs: ['0047'] })).toBe(false)
+  })
+
   it('carry the catalogue backups, not someone\'s own exercises, and nothing when there are none', () => {
     expect(roundTrip({ id: '0025', sets: 3, reps: 8, subs: ['0047', 'cu1', 'nope', '0025'] }).subs).toEqual(['0047'])
     expect('subs' in roundTrip({ id: '0025', sets: 3, reps: 8 })).toBe(false)

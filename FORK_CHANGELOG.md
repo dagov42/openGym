@@ -20,6 +20,31 @@
 
 ---
 
+## 2026-12-11 — Routine Slot Alternatives
+
+### Что добавлено
+
+- Routine entry can be a choice: `alt` on the existing `subs`/`subCfg` list. Primary remains the
+  default; one to five alternatives are supported.
+- Routine editor: switch «Этот слот — выбор», mode-aware Alternatives/Backups labels, its own plan
+  per alternative, and a `Choice · N` chip on the routine row.
+- Workout: on-demand «Выберите упражнение»/Alternatives; the primary is shown as «По умолчанию»,
+  alternatives first, the full picker below; choosing one changes only the active session and
+  switching back is one tap. Alternatives never become separate skipped entries.
+- Shared plans keep `alt` and catalogue alternatives; Coach payload carries `alt`; custom
+  alternatives and their own `subCfg` stay local, as before.
+- Five new source strings translated in all 26 locale packs.
+
+### Проверка
+
+- Pure: `routine-backups.test.js` (choice normalization, swap/back, altPrimary, plan round-trip).
+- UI: `sheets.backups.test.jsx` (switch, alternatives label, picker Default row), RoutineEdit,
+  Workout, plan-share and Coach payload tests.
+- Frontend: **11226 passed, 11 skipped**; API: **1176 passed**; MCP: **173 passed, 1 skipped**.
+- Device UAT: 25069PTEBG, Android 16 — toggled a slot to choice, added an alternative, started a
+  workout, saw Default/alternative rows, chose the alternative, switched back; active workout was
+  discarded without saving sets. The routine was restored to its original state afterwards.
+
 ## 2026-12-11 — Exercise Picker 2.0
 
 ### Что добавлено

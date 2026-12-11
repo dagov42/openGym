@@ -115,6 +115,32 @@ describe('the routine editor\'s exercise sheet', () => {
     expect(saved.subCfg['0047'].id).toBeUndefined()
   })
 
+  it('turns the same list into alternatives and saves the choice flag', () => {
+    const onSave = vi.fn()
+    exConfigSheet(ex, { sets: 3, reps: 8, weight: 60, mode: 'reps', subs: ['0047'] }, onSave, null, null, null, null, undefined, { backups: true })
+    const host = render(useUI.getState().sheets.at(-1))
+    act(() => row(host, 'Backups').click())
+    const sheet = render(useUI.getState().sheets.at(-1))
+    expect(sheet.querySelector('h3').textContent).toBe('Backups for ' + exerciseNameText(ex))
+    act(() => sheet.querySelector('[role=switch]').click())
+    expect(sheet.querySelector('h3').textContent).toBe('Alternatives · ' + exerciseNameText(ex))
+    act(() => save(host))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ subs: ['0047'], alt: true })
+  })
+
+  it('shows the primary as Default in the alternatives picker', () => {
+    const picked = vi.fn()
+    exercisePicker(picked, { title: 'Swap exercise', like: '0025', backups: ['0025', '0289'], defaultId: '0025' })
+    const host = render(useUI.getState().sheets.at(-1))
+    expect(host.querySelector('h4.sec').textContent).toBe('Alternatives')
+    const rows = [...host.querySelectorAll('.list .item')]
+    const primary = rows.find(r => r.textContent.includes(exerciseNameFor(EXIDX['0025'])))
+    const alt = rows.find(r => r.textContent.includes(exerciseNameFor(EXIDX['0289'])))
+    expect(primary.querySelector('.tag').textContent).toBe('Default')
+    expect(primary.querySelector('button[aria-label]')).toBeNull()
+    expect(alt.querySelector('button[aria-label]')).toBeTruthy()
+  })
+
   it('elsewhere (a workout\'s own sheet) the row is not offered, and the backups still survive a save', () => {
     const onSave = vi.fn()
     exConfigSheet(ex, { sets: 3, reps: 8, weight: 60, mode: 'reps', subs: ['0047'] }, onSave)

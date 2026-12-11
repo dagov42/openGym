@@ -6461,4 +6461,9 @@ export default {
   "Lateral raise": "लेटरल रेज़",
   "Calf raise": "काफ रेज़",
   "Lunge": "लंज",
+  "Alternatives": "विकल्प",
+  "This slot is a choice": "यह स्लॉट एक विकल्प है",
+  "Choose one at the start; the exercise you pick is the one in your log.": "शुरुआत में एक चुनें; जो चुनेंगे वही लॉग में जाएगा।",
+  "Add an alternative": "विकल्प जोड़ें",
+  "Add “{0}” as an alternative": "“{0}” को विकल्प के रूप में जोड़ें",
 };

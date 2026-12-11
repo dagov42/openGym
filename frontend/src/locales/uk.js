@@ -6458,4 +6458,9 @@ export default {
   "Lateral raise": "Махи в сторони",
   "Calf raise": "Підйоми на носки",
   "Lunge": "Випади",
+  "Alternatives": "Альтернативи",
+  "This slot is a choice": "Цей слот — вибір",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Виберіть одне на початку; у журнал потрапить вибрана вправа.",
+  "Add an alternative": "Додати альтернативу",
+  "Add “{0}” as an alternative": "Додати «{0}» як альтернативу",
 };

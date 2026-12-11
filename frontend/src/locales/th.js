@@ -6472,4 +6472,9 @@ export default {
   "Lateral raise": "แลทเทอรัลเรส",
   "Calf raise": "แคลฟเรส",
   "Lunge": "ลันจ์",
+  "Alternatives": "ตัวเลือก",
+  "This slot is a choice": "ช่องนี้เป็นตัวเลือก",
+  "Choose one at the start; the exercise you pick is the one in your log.": "เลือกหนึ่งรายการตอนเริ่ม ระบบจะบันทึกท่าที่เลือก",
+  "Add an alternative": "เพิ่มตัวเลือก",
+  "Add “{0}” as an alternative": "เพิ่ม “{0}” เป็นตัวเลือก",
 };

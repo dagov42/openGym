@@ -613,7 +613,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   // The exercise's own rest, or the default it falls back to (lib/supersetFlow.js restSecFor).
   const ownRest = ownExerciseRest(entry.target)
   const restSub = ownRest === 0 ? t('No timer') : ownRest ? fmtRest(ownRest) : t('Default ({0})', fmtRest(S.restSec))
-  const backups = (entry.target?.subs || []).map(id => EXIDX[id]).filter(b => b && b.id !== entry.id)
+  const choiceDefaultId = entry.target?.alt === true ? (entry.target.altPrimary || entry.target.id) : null
+  const backupIds = [...new Set(choiceDefaultId ? [choiceDefaultId, ...(entry.target?.subs || [])] : (entry.target?.subs || []))]
+  const backups = backupIds.map(id => EXIDX[id]).filter(b => b && (choiceDefaultId ? true : b.id !== entry.id))
   // Form videos are a module (Settings → Modules): off, nothing offers to film; filmed ones stay.
   const videosOn = isOn(S, 'videos')
   // Settings → Modules → Effort off: no cardio chip either (the set menu keeps its row).
@@ -635,7 +637,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), sub: entry.note || undefined, onClick: () => exerciseNoteSheet(entryIdx) },
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         // The slot's planned backups (#649), one tap each: the machine is taken, the plan says what next.
-        ...(onSwapBackup ? backups.map(b => ({ icon: 'swap', label: t('Swap to {0}', exerciseNameText(b)), sub: entry.target?.subCfg?.[b.id] ? t('Planned backup, with its own plan') : t('Planned backup, same sets and reps'), onClick: () => onSwapBackup(b.id), disabled: busy })) : []),
+        onSwap && entry.target?.alt && { icon: 'swap', label: t('Choose exercise'), sub: t('Alternatives'), onClick: onSwap, disabled: busy },
+        ...(onSwapBackup ? backups.filter(b => b.id !== entry.id).map(b => ({ icon: 'swap', label: t('Swap to {0}', exerciseNameText(b)), sub: b.id === choiceDefaultId ? t('Default') : entry.target?.subCfg?.[b.id] ? t('Planned backup, with its own plan') : t('Planned backup, same sets and reps'), onClick: () => onSwapBackup(b.id), disabled: busy })) : []),
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: onAddWarmup },
         // Today's warm-ups as the routine's own from now on (#525, lib/warmup-ramp.js).
         // A fixed weight of your own is kept as one (lib/warmup-ramp.js ownRowsFromSession).

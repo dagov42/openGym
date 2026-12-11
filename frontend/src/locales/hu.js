@@ -6464,4 +6464,9 @@ export default {
   "Lateral raise": "Oldalemelés",
   "Calf raise": "Vádliemelés",
   "Lunge": "Kitörés",
+  "Alternatives": "Alternatívák",
+  "This slot is a choice": "Ez a hely egy választás",
+  "Choose one at the start; the exercise you pick is the one in your log.": "A kezdetkor válassz egyet; a választott gyakorlat kerül a naplóba.",
+  "Add an alternative": "Alternatíva hozzáadása",
+  "Add “{0}” as an alternative": "„{0}” hozzáadása alternatívaként",
 };

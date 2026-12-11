@@ -6516,4 +6516,9 @@ export default {
   "Lateral raise": "رفع جانبي",
   "Calf raise": "رفع السمانة",
   "Lunge": "اندفاع",
+  "Alternatives": "البدائل",
+  "This slot is a choice": "هذه الفئة خيار",
+  "Choose one at the start; the exercise you pick is the one in your log.": "اختر واحدًا في البداية؛ التمرين الذي تختاره هو ما سيُسجّل.",
+  "Add an alternative": "إضافة بديل",
+  "Add “{0}” as an alternative": "إضافة «{0}» كبديل",
 };

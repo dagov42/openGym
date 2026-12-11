@@ -317,7 +317,7 @@ function cleanEx(e, custom) {
   // The plan's own note on the exercise and its backups (#1003), so a review or a revision
   // keeps what the person (or an earlier plan) wrote instead of starting it over.
   if (typeof e.note === 'string' && e.note.trim()) o.note = text(e.note.trim(), EX_NOTE_MAX);
-  if (Array.isArray(e.subs)) { const subs = e.subs.filter(x => typeof x === 'string' && x).slice(0, 5).map(ident); if (subs.length) o.subs = subs; }
+  if (Array.isArray(e.subs)) { const subs = e.subs.filter(x => typeof x === 'string' && x).slice(0, 5).map(ident); if (subs.length) { o.subs = subs; if (e.alt === true) o.alt = true; } }
   // How the slot warms up (frontend/src/lib/warmup-ramp.js), so the Coach can explain it or
   // suggest another: its own choice, a block of its own as shares of the work weight or fixed
   // weights, or the older number of ramp sets. Absent means it follows the app's setting (`prefs.warmups`).

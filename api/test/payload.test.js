@@ -60,6 +60,14 @@ test('review payload carries the plan, the window, effort and aggregates', () =>
   assert.ok(Array.isArray(p.library) && p.library.length > 0);
 });
 
+test('a choice slot carries alt and its alternative ids to the Coach', () => {
+  const S = sampleState();
+  S.routines[0].ex[0] = { ...S.routines[0].ex[0], alt: true, subs: ['0025'] };
+  const ex = payload.build(S, { handle: handleFor('u1'), kind: 'review' }).plan.routines[0].ex[0];
+  assert.equal(ex.alt, true);
+  assert.deepEqual(ex.subs, ['0025']);
+});
+
 test('a stalling exercise shows up in the aggregates the way the engine counts it', () => {
   const S = sampleState();
   // Three sessions that all fell short of the 10-rep target.

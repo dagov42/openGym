@@ -266,6 +266,7 @@ export default function FocusView({
         { icon: 'plus', label: t('Add set'), onClick: addRow(onAddSet) },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: addRow(onAddWarmup) },
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
+        entry.target?.alt === true && { icon: 'swap', label: t('Choose exercise'), sub: t('Alternatives'), onClick: onSwap, disabled: busy },
         { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },
       ] },

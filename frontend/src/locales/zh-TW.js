@@ -6454,4 +6454,9 @@ export default {
   "Lateral raise": "側平舉",
   "Calf raise": "提踵",
   "Lunge": "弓步",
+  "Alternatives": "替代動作",
+  "This slot is a choice": "此位置為選擇",
+  "Choose one at the start; the exercise you pick is the one in your log.": "開始時選擇一個；記錄的就是你選擇的動作。",
+  "Add an alternative": "新增替代動作",
+  "Add “{0}” as an alternative": "將「{0}」新增為替代動作",
 };

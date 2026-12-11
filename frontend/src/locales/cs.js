@@ -6427,4 +6427,9 @@ export default {
   "Lateral raise": "Upažování",
   "Calf raise": "Výpony na lýtkách",
   "Lunge": "Výpad",
+  "Alternatives": "Alternativy",
+  "This slot is a choice": "Tento slot je volba",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Na začátku vyberte jeden; do deníku se zapíše zvolené cvičení.",
+  "Add an alternative": "Přidat alternativu",
+  "Add “{0}” as an alternative": "Přidat „{0}“ jako alternativu",
 };

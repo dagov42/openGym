@@ -6508,4 +6508,9 @@ export default {
   "Lateral raise": "Sidolyft",
   "Calf raise": "Vadpress",
   "Lunge": "Utfall",
+  "Alternatives": "Alternativ",
+  "This slot is a choice": "Den här platsen är ett val",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Välj en i början; den valda övningen loggas.",
+  "Add an alternative": "Lägg till ett alternativ",
+  "Add “{0}” as an alternative": "Lägg till ”{0}” som alternativ",
 };

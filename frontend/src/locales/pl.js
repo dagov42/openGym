@@ -6461,4 +6461,9 @@ export default {
   "Lateral raise": "Wznosy boczne",
   "Calf raise": "Wspięcia na palce",
   "Lunge": "Wykrok",
+  "Alternatives": "Alternatywy",
+  "This slot is a choice": "To miejsce jest wyborem",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Wybierz jedną na początku; wybrane ćwiczenie trafi do dziennika.",
+  "Add an alternative": "Dodaj alternatywę",
+  "Add “{0}” as an alternative": "Dodaj „{0}” jako alternatywę",
 };

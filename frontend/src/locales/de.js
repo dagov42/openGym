@@ -6481,4 +6481,9 @@ export default {
   "Lateral raise": "Seitheben",
   "Calf raise": "Wadenheben",
   "Lunge": "Ausfallschritt",
+  "Alternatives": "Alternativen",
+  "This slot is a choice": "Dieser Slot ist eine Auswahl",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Wähle zu Beginn eines; die gewählte Übung landet im Log.",
+  "Add an alternative": "Alternative hinzufügen",
+  "Add “{0}” as an alternative": "„{0}“ als Alternative hinzufügen",
 };

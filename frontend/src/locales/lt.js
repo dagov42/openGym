@@ -6457,4 +6457,9 @@ export default {
   "Lateral raise": "Rankų kėlimas į šalis",
   "Calf raise": "Blauzdų kėlimas",
   "Lunge": "Lunges",
+  "Alternatives": "Alternatyvos",
+  "This slot is a choice": "Šis lizdas yra pasirinkimas",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Pradžioje pasirinkite vieną; žurnale bus pasirinktas pratimas.",
+  "Add an alternative": "Pridėti alternatyvą",
+  "Add “{0}” as an alternative": "Pridėti „{0}“ kaip alternatyvą",
 };

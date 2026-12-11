@@ -6458,4 +6458,9 @@ export default {
   "Lateral raise": "Махи в стороны",
   "Calf raise": "Подъёмы на носки",
   "Lunge": "Выпады",
+  "Alternatives": "Альтернативы",
+  "This slot is a choice": "Этот слот — выбор",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Выберите одно в начале тренировки; в журнал попадёт выбранное упражнение.",
+  "Add an alternative": "Добавить альтернативу",
+  "Add “{0}” as an alternative": "Добавить «{0}» как альтернативу",
 };

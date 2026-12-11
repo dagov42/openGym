@@ -6461,4 +6461,9 @@ export default {
   "Lateral raise": "Yan kaldırma",
   "Calf raise": "Topuk kaldırma",
   "Lunge": "Hamle",
+  "Alternatives": "Alternatifler",
+  "This slot is a choice": "Bu yuva bir seçim",
+  "Choose one at the start; the exercise you pick is the one in your log.": "Başlangıçta birini seçin; seçtiğiniz hareket kaydedilir.",
+  "Add an alternative": "Alternatif ekle",
+  "Add “{0}” as an alternative": "“{0}” alternatif olarak ekle",
 };
