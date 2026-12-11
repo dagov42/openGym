@@ -4253,6 +4253,7 @@ export function beginWorkout(routineIds, bw, { id = null, start = null, lead = n
       bw: bw || null, cur: 0, entries,
       // The routines as they were at the start, for the summary's Update routine (lib/routine-update.js).
       ...(rids.length ? { startSlots: built.startSlots } : {}),
+      ...(built.phases ? { phases: built.phases } : {}),
       ...(warmup ? { warmup } : {}),
       // Snapshot the layout at start so the header ⋮ can change it for this session only —
       // changing the saved default (Settings → Workout view) mid-session leaves it alone.
@@ -4289,6 +4290,7 @@ export function repeatWorkout(w, close) {
       s.active = {
         id: uid(), d: todayISO(), start: Date.now(), routineIds: [],
         name: w.name || t('Freestyle'), bw: bw || null, cur: 0, entries,
+        ...(Array.isArray(w.phases) ? { phases: w.phases } : {}),
         ...(warmup ? { warmup } : {}),
         workoutView: s.workoutView || 'cards',
       }

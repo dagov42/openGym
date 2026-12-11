@@ -1687,6 +1687,20 @@ describe('active exercise swap control', () => {
   })
 })
 
+describe('session phases', () => {
+  it('shows the current phase and skips the rest of it for this session', async () => {
+    const mobility = exercise('plain-bench', [false], { phase: 'mobility' })
+    const work = exercise('row', [false], { phase: 'work' })
+    await mount([mobility, work], 0, { active: { phases: ['mobility', 'work'], skippedPhases: [] } })
+    expect(container.querySelector('.phase-bar')?.textContent).toContain('Mobility')
+    const skip = [...container.querySelectorAll('.phase-bar button')].find(b => b.textContent.trim() === 'Skip phase')
+    expect(skip).toBeTruthy()
+    await act(async () => { skip.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(mocks.S.active.skippedPhases).toEqual(['mobility'])
+    expect(mocks.S.active.cur).toBe(1)
+  })
+})
+
 describe('workout focus view', () => {
   it('shows only the first incomplete set with its prescription and tactile controls', async () => {
     await mount([exercise('plain-bench', [true, false, false], {

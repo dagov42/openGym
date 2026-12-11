@@ -53,7 +53,7 @@ export function swapActiveExercise(active, index, replacement, {
       !['id', 'target', 'plan', 'planned', 'carried', 'sets', 'sg', 'swapPlan'].includes(key)
     )))
     active.entries[index] = {
-      ...metadata, ...replacement, ...(current.sg ? { sg: current.sg } : {}),
+      ...metadata, ...replacement, ...(current.phase ? { phase: current.phase } : {}), ...(current.sg ? { sg: current.sg } : {}),
       // What the slot was before, kept to the end of the session and into the saved workout: the
       // replacement did the slot's job, so lib/leftovers.js must not offer the original next time.
       swapFrom: [...(Array.isArray(current.swapFrom) ? current.swapFrom : []), current.id],
@@ -75,6 +75,7 @@ export function swapActiveExercise(active, index, replacement, {
     // A swap does not change which routine the slot belongs to — carry its `rid` the same
     // way `sg` is carried, so a combined session's WorkoutDetail groups stay contiguous.
     ...(current.rid ? { rid: current.rid } : {}),
+    ...(current.phase ? { phase: current.phase } : {}),
     // Nor which slot of it: the replacement is what that slot became (lib/routine-update.js).
     ...(Number.isInteger(current.slotAt) ? { slotAt: current.slotAt } : {}),
     ...(keepGroup ? { sg: current.sg } : {})

@@ -60,6 +60,15 @@ test('review payload carries the plan, the window, effort and aggregates', () =>
   assert.ok(Array.isArray(p.library) && p.library.length > 0);
 });
 
+test('a routine phase reaches the Coach plan and its entries', () => {
+  const S = sampleState();
+  S.routines[0].phases = ['mobility', 'work'];
+  S.routines[0].ex[0] = { ...S.routines[0].ex[0], phase: 'mobility' };
+  const r = payload.build(S, { handle: handleFor('u1'), kind: 'review' }).plan.routines[0];
+  assert.deepEqual(r.phases, ['mobility', 'work']);
+  assert.equal(r.ex[0].phase, 'mobility');
+});
+
 test('a choice slot carries alt and its alternative ids to the Coach', () => {
   const S = sampleState();
   S.routines[0].ex[0] = { ...S.routines[0].ex[0], alt: true, subs: ['0025'] };

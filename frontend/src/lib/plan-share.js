@@ -13,6 +13,7 @@ import { normalizeTempo } from './tempo.js'
 import { warmupModeOf, ownRowsOf, fixedWeight } from './warmup-ramp.js'
 import { EXIDX, canonicalExId, isBodyweightEq, isCustomEx } from './exercises.js'
 import { cleanBackups } from './routine-backups.js'
+import { normalizePhases, phaseKind, phaseLabel } from './session-phases.js'
 import { cleanUrl } from './media-refs.js'
 import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history.js'
 import { deriveSessionName } from './session-merge.js'
@@ -161,6 +162,8 @@ function cleanEx(e) {
   else if (e.restOff === true) o.restOff = true   // "No timer" for this exercise
   if (e.warmupRestSec > 0) o.warmupRestSec = e.warmupRestSec   // the ramp's own rest travels with the work rest
   // The warm-ups' "no timer" and the break between sides travel the same way, only when set.
+  const phase = phaseKind(e.phase)
+  if (phase) o.phase = phase
   // Planned substitutes (lib/routine-backups.js): the catalogue's only, since the other end may
   // not have someone's own exercises.
   const subs = cleanBackups(e.subs, e.id, id => !!EXIDX[id] && !isCustomEx(EXIDX[id]))
@@ -295,6 +298,7 @@ export function buildPlanBundle(S, name) {
   if (!unit) unitError()
   const routines = (S.routines || []).map(r => ({
     id: r.id, name: r.name, emoji: r.emoji,
+    ...(normalizePhases(r.phases) ? { phases: normalizePhases(r.phases) } : {}),
     ...(r.prog ? { prog: r.prog } : {}),
     ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
     ...warmupFields(r),
@@ -351,8 +355,9 @@ export function parsePlan(raw, destinationUnit = 'kg') {
   const customEx = (Array.isArray(data.customEx) ? data.customEx : []).filter(c => c && c.id)
   const known = new Set(customEx.map(c => c.id))
   let dropped = 0
-  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(({ warmup, ...r }) => ({
+  const routines = data.routines.filter(r => r && Array.isArray(r.ex)).map(({ warmup, phases: rawPhases, ...r }) => ({
     ...r,
+    ...(normalizePhases(rawPhases) ? { phases: normalizePhases(rawPhases) } : {}),
     ...warmupFields({ warmup }),
     ex: r.ex.filter(e => {
       const ok = !!e && (known.has(e.id) || !!EXIDX[e.id])
@@ -384,9 +389,9 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const pyramidRest = pyramid.length ? normalizePyramidRest(e.pyramidRest, pyramid.length) : []
       const pyramidWeight = pyramid.length ? normalizePyramidWeight(e.pyramidWeight, pyramid.length) : []
       const warmChoice = cleanWarmupChoice(e)
-      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, ...passthrough } = e
+      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, ...passthrough } = e
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
-      return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
+      return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
     })
   }))
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
@@ -447,6 +452,7 @@ export function mergePlan(s, bundle, { schedule } = {}) {
       name: r.name || t('Shared routine'),
       emoji: r.emoji,
       ...(r.prog ? { prog: r.prog } : {}),
+      ...(normalizePhases(r.phases) ? { phases: normalizePhases(r.phases) } : {}),
       ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
       ...warmupFields(r),
       ex: (r.ex || []).map(e => ({ ...e, id: exIdMap[e.id] || canonicalExId(e.id) }))
@@ -556,10 +562,12 @@ function exerciseHTML(stored, n, profile, { speedUnit, ticks, state }) {
   const part = ex && ex.bp && ex.bp !== 'cardio' ? ` <span class="part">${esc(t(ex.bp))}</span>` : ''
   const boxes = ticks ? `<div class="ticks">${'<i></i>'.repeat(Math.min(12, Math.max(1, e.sets || 1)))}</div>` : ''
   const alternatives = e.alt === true ? (e.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor) : []
+  const phase = phaseKind(e.phase) ? `<div class="ex-note">${esc(t(phaseLabel(e.phase)))}</div>` : ''
   return `<div class="ex"><div class="ex-num">${n}</div><div class="ex-main">`
     + `<div class="ex-n ${ex ? cls : ''}">${esc(name)}${part}</div>`
     + (en ? `<div class="ex-en">${esc(en)}</div>` : '')
     + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + phase
     + (alternatives.length ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + alternatives.join(', '))}</div>` : '')
     + `</div><div class="ex-s">${schemeHTML(schemeParts(e, unit, speedUnit))}${boxes}</div></div>`
 }
@@ -670,6 +678,7 @@ function cellHTML(stored, n, profile, { speedUnit, ticks, state, pictures }) {
     + `<div class="gc-s">${schemeHTML(schemeParts(e, unit, speedUnit))}</div>`
     + rest
     + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + (phaseKind(e.phase) ? `<div class="ex-note">${esc(t(phaseLabel(e.phase)))}</div>` : '')
     + (e.alt === true ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + (e.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor).join(', '))}</div>` : '')
     + boxes
     + `</div></div></div>`

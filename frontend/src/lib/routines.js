@@ -7,6 +7,7 @@ import { cleanupSg } from './history.js'
 import { ownExerciseRest } from './supersetFlow.js'
 import { warmupModeOf, ownRowsOf, ownRowsFromSession, withRowsLeftOut, sameOwnRows, rungRows, fixedWeight } from './warmup-ramp.js'
 import { isRungRow } from './warmup-snap.js'
+import { phaseKind } from './session-phases.js'
 
 /**
  * Create a deep copy of a routine with a new id and a "(Copy)" suffix.
@@ -39,6 +40,7 @@ export function copyExerciseToRoutine(s, fromId, index, toId) {
   delete copy.sgName
   delete copy.sgRest
   delete copy.sgCircuit
+  if (!Array.isArray(to.phases) || !to.phases.includes(phaseKind(copy.phase))) delete copy.phase
   to.ex.push(copy)
   cleanupSg(to.ex)
   return to
@@ -191,14 +193,15 @@ export function replaceSlotWithConfig(slot, id, cfg) {
   // A replacement keeps the slot's choice intent; the alternative list stays on the slot, and a
   // config sheet never owns it.
   const choice = old.alt === true && Array.isArray(old.subs) && old.subs.length ? { alt: true } : {}
-  return { ...group, ...choice, ...rest, id }
+  const phase = cfg?.phase ? { phase: cfg.phase } : old.phase ? { phase: old.phase } : {}
+  return { ...group, ...choice, ...phase, ...rest, id }
 }
 
 export function replaceSlotExercise(slot, id, S, rid) {
   const old = slot || {}
   if (old.id === id) return { ...old }
   if ((modeOf(old) === 'cardio') !== isCardio(id)) {
-    const kept = ['sg', 'sgGap', 'note', 'restSec', 'restOff', 'subs', 'subCfg', 'alt', 'altPrimary'].filter(key => old[key] != null)
+    const kept = ['sg', 'sgGap', 'note', 'restSec', 'restOff', 'subs', 'subCfg', 'alt', 'altPrimary', 'phase'].filter(key => old[key] != null)
     // With the profile: a walk swapped in opens at a round 3 mph where speeds read in mph (lib/cardio-kind.js).
     return dropSelfBackup({ id, ...defaultConfig(id, undefined, S), ...Object.fromEntries(kept.map(key => [key, old[key]])) })
   }

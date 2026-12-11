@@ -3,6 +3,7 @@
 import { stopAt, pauseSpans, pausedBetween } from './workout-pause.js'
 import { bestWeightForEntry, bestWeightFor, cleanupSg } from './history.js'
 import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
+import { isTrainingEntry } from './session-phases.js'
 import { beatsWeight, betterWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
 import { entryDbLoad } from './dumbbells.js'
@@ -107,7 +108,7 @@ export const isWeightPr = (H, exId, w, as = 'as') => beatsWeight(exId, Number(w)
 export function sessionPrs(H, entries, { formula } = {}) {
   const prs = []
   const e1prs = []
-  ;(entries || []).forEach(e => {
+  ;(entries || []).filter(isTrainingEntry).forEach(e => {
     const loads = (e.sets || []).filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
     if (isWeightPr(H, e.id, mx, entryDbLoad(e))) prs.push(e.id)
@@ -132,6 +133,7 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
       // only when set/true, so a single-routine non-excluded session is byte-for-byte the
       // shape it always was. Without this the whitelist drops both at finish.
       ...(entry.rid ? { rid: entry.rid } : {}),
+      ...(entry.phase ? { phase: entry.phase } : {}),
       ...(entry.noProg === true ? { noProg: true } : {}),
       // The optional outcome of this exercise in this session (#1661): the next RIR-based
       // prescription pauses on pain and never treats a mental stop as a physical regression.
@@ -199,6 +201,7 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
     name,
     bw: active.bw,
     entries,
+    ...(active?.phases ? { phases: active.phases } : {}),
     prs,
     ...(warmup ? { warmup } : {}),
     ...(allNoProg ? { excludeFromProgression: true } : {}),

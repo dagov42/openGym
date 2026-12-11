@@ -39,6 +39,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   the flat list (#1926).
 - A routine slot can be a choice: keep a primary and one to five alternatives, pick one on demand
   in the workout, and switch back without skipped entries or changing the routine (#1548).
+- A routine can opt into session phases: Mobility, Work, Accessory and Cooldown blocks of whole
+  exercises, with Skip/Resume in the workout; Mobility and Cooldown stay out of volume, PRs,
+  progression and fatigue (#57).
 
 ### По-русски
 
@@ -71,6 +74,9 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   `VITE_EXERCISE_GROUPS=0` или `?groups=0` возвращает плоский список (#1926).
 - Слот рутины может быть выбором: основное упражнение и 1–5 альтернатив, выбор по требованию в
   тренировке и возврат к основному без пропущенных строк и без изменения рутины (#1548).
+- В рутине можно включить фазы тренировки: блоки Mobility, Work, Accessory и Cooldown из целых
+  упражнений, с пропуском/возвратом в тренировке; Mobility и Cooldown не входят в объём, рекорды,
+  прогрессию и усталость (#57).
 
 ## v1.4.13 (2026-12-09)
 

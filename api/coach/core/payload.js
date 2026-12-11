@@ -314,6 +314,8 @@ function cleanEx(e, custom) {
   if (e.side) o.side = true;
   // A superset tag is an id the app mints (sg-0-1, hs + uid()), so it is bounded like one.
   if (e.sg) o.sg = ident(e.sg);
+  // A whole-exercise phase (session phases); the set-level `phase` is handled separately below.
+  if (['mobility', 'work', 'accessory', 'cooldown'].includes(e.phase)) o.phase = e.phase;
   // The plan's own note on the exercise and its backups (#1003), so a review or a revision
   // keeps what the person (or an earlier plan) wrote instead of starting it over.
   if (typeof e.note === 'string' && e.note.trim()) o.note = text(e.note.trim(), EX_NOTE_MAX);
@@ -408,6 +410,7 @@ export function canonicalPlan(S) {
   return {
     routines: (S.routines || []).map(r => ({
       id: r.id, name: r.name || '', prog: r.prog || '',
+      phases: Array.isArray(r.phases) ? r.phases.join(' ') : '',
       ex: (r.ex || []).map(e => {
         const mode = modeOf(e, exOf(e.id, custom));
         return {
@@ -422,7 +425,7 @@ export function canonicalPlan(S) {
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.
           bodyweight: isBw(e, exOf(e.id, custom)), side: isPerSide(e),
-          sg: e.sg || '',
+          sg: e.sg || '', phase: e.phase || '',
           // A pyramid is its own prescription, so a change to its targets, rests or loads is a
           // plan change like any other. Strings, so "no pyramid" is one value rather than an
           // absent field that would hash apart from an empty list.
@@ -448,6 +451,7 @@ export function cleanPlan(S, now) {
     id: ident(r.id), name: r.name == null ? r.name : text(String(r.name), NAME_MAX),
     emoji: r.emoji == null ? r.emoji : glyphStr(String(r.emoji)),
     ...(policy(r.prog) ? { prog: r.prog } : {}),
+    ...(Array.isArray(r.phases) && r.phases.length ? { phases: r.phases.filter(x => ['mobility', 'work', 'accessory', 'cooldown'].includes(x)) } : {}),
     ex: list(r.ex).filter(e => e && typeof e === 'object').map(e => cleanEx(e, custom))
   }));
   // A weekday holds routine ids, so each entry is bounded like one.

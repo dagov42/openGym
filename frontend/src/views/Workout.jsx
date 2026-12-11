@@ -26,6 +26,7 @@ import { api, beacon } from '../lib/api.js'
 import { pyramidRestFor, maxRecordAt, isPyramid, pyramidLabel } from '../lib/pyramid.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, supersetGapFor, supersetTransitionRest, shouldStartSupersetTransition, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor, restKindAfter } from '../lib/supersetFlow.js'
 import { autoNextMode } from '../lib/auto-next.js'
+import { phaseOf, phaseLabel, phaseProgress, nextOpenPhaseIndex } from '../lib/session-phases.js'
 import Media from '../components/Media.jsx'
 import WorkoutScrollAnchor from '../components/WorkoutScrollAnchor.jsx'
 import WorkoutChips from '../components/WorkoutChips.jsx'
@@ -1753,6 +1754,35 @@ function ActiveWorkout() {
   // whenever the session holds something to weigh, so nothing moves when the first set is
   // ticked; runs, holds and bodyweight work alone have no tonnage to show.
   const vol = sessionVolume(A, S)
+  // Session phases (lib/session-phases.js): a flat session has none, so this block disappears.
+  const phaseOrder = Array.isArray(A.phases) ? A.phases : []
+  const currentPhase = A.entries.length ? phaseOf(A.entries[cur]) : null
+  const phaseSkipped = !!(currentPhase && (A.skippedPhases || []).includes(currentPhase))
+  const currentPhaseDone = currentPhase ? phaseProgress(A.entries, currentPhase) : { done: 0, total: 0 }
+  const skipCurrentPhase = () => {
+    if (!currentPhase || phaseSkipped) return
+    const go = () => update(s => {
+      if (!s.active) return
+      const next = [...new Set([...(s.active.skippedPhases || []), currentPhase])]
+      const at = nextOpenPhaseIndex(s.active.entries, supersetUnits(s.active.entries), unitIdx, next)
+      s.active.skippedPhases = next
+      if (at != null) s.active.cur = at
+    })
+    const logged = A.entries.some(e => phaseOf(e) === currentPhase && (e.sets || []).some(x => x.done))
+    if (!logged) { go(); return }
+    confirmSheet({
+      title: t('Skip the rest of this phase?'),
+      message: t('Logged sets stay; the remaining exercises in this phase are skipped for this session.'),
+      confirmText: t('Skip phase'),
+      onConfirm: go,
+    })
+  }
+  const skippedOther = phaseOrder.find(p => p !== currentPhase && (A.skippedPhases || []).includes(p))
+  const resumePhase = phase => update(s => {
+    if (!s.active || !phase) return
+    s.active.skippedPhases = (s.active.skippedPhases || []).filter(p => p !== phase)
+  })
+  const resumeCurrentPhase = () => resumePhase(currentPhase)
   const weighable = vol > 0 || A.entries.some(e => { const c = { ...(e.target || {}), id: e.id }; return modeOf(c) === 'reps' && !isBw(c) })
 
   // An exercise with a unit of its own (#657) is changed in that unit, as it is shown and typed:
@@ -3119,6 +3149,12 @@ function ActiveWorkout() {
         anywhere in a long stack. */}
     {listMode && chipRow}
     </div>
+    {phaseOrder.length > 0 && currentPhase && <div className="phase-bar row between" style={{ padding: '7px 2px', gap: 8 }}>
+      <span className="tag">{t(phaseLabel(currentPhase))}</span>
+      <span className="small dim grow">{t('{0} of {1} done', currentPhaseDone.done, currentPhaseDone.total)}</span>
+      {skippedOther && <button type="button" className="chip" onClick={() => resumePhase(skippedOther)}>{t('Resume phase')} · {t(phaseLabel(skippedOther))}</button>}
+      <button type="button" className="chip" onClick={phaseSkipped ? resumeCurrentPhase : skipCurrentPhase}>{phaseSkipped ? t('Resume phase') : t('Skip phase')}</button>
+    </div>}
     {/* Paused (#976): said plainly, with the one thing to do about it. Set a set done and it resumes too. */}
     {paused && <div className="wpause" role="status">
       <span className="wpause-i" aria-hidden="true"><Icon name="pause" /></span>
@@ -3142,7 +3178,12 @@ function ActiveWorkout() {
           const isCollapsed = collapsed.has(u.join('-'))
           // Finished and tapped open again: it says it can fold back, and does on a tap.
           const reopened = collapseOn && !isCur && !isCollapsed && opened.has(u.join('-')) && finished(u)
-          return <section key={u.join('-')} className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
+          const unitPhase = phaseOf(A.entries[u[0]])
+          const showPhase = phaseOrder.length > 0 && (ui === 0 || phaseOf(A.entries[units[ui - 1][0]]) !== unitPhase)
+          const phDone = showPhase ? phaseProgress(A.entries, unitPhase) : null
+          return <Fragment key={u.join('-')}>
+            {showPhase && <div className="phase-sec"><span className="tag">{t(phaseLabel(unitPhase))}</span><span className="small dim">{t('{0} of {1} done', phDone.done, phDone.total)}</span></div>}
+          <section className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}>
             <div className="wl-hd">
               <span className="muted small">{multi ? t('Superset {0} / {1}', ui + 1, units.length) : t('Exercise {0} / {1}', ui + 1, units.length)}</span>
               <span className="row" style={{ gap: 6 }}>
@@ -3169,6 +3210,7 @@ function ActiveWorkout() {
             )}
             </div>
           </section>
+          </Fragment>
         })}
       </div>
     ) : <>

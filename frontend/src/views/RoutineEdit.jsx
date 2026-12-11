@@ -31,6 +31,7 @@ import BodyMap from '../components/BodyMap.jsx'
 import RoutineWarmup from '../components/RoutineWarmup.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
 import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
+import { PHASE_KINDS, DEFAULT_PHASES, normalizePhases, phaseOf, phaseLabel, addPhase, removePhase, movePhase, withoutEntryPhases } from '../lib/session-phases.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
@@ -382,6 +383,7 @@ export default function RoutineEdit() {
   // included: this still unmounts after the delete button navigates away.
   useEffect(() => () => useStore.getState().autoBackupNow(), [])
   const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex) })
+  const editRoutine = fn => update(s => { const routine = s.routines.find(x => x.id === id); if (routine) fn(routine) })
   const reorder = useRoutineReorder(r, r?.ex || [], (sourceIndex, targetSlot) => {
     edit(exercises => { reorderRoutineUnit(exercises, sourceIndex, targetSlot) })
   })
@@ -397,6 +399,42 @@ export default function RoutineEdit() {
       ex.splice(0, ex.length, ...reordered)
       cleanupSg(ex)
     })
+  }
+  const phaseOrder = normalizePhases(r.phases) || []
+  const phased = phaseOrder.length > 0
+  const phaseName = kind => t(phaseLabel(kind))
+  const phaseCount = kind => r.ex.filter(e => phaseOf(e) === kind).length
+  const togglePhases = on => editRoutine(x => {
+    if (on) {
+      x.phases = [...DEFAULT_PHASES]
+      for (const e of x.ex) if (!e.phase) e.phase = 'work'
+    } else {
+      delete x.phases
+      x.ex = withoutEntryPhases(x.ex)
+    }
+  })
+  const addOnePhase = kind => editRoutine(x => { x.phases = addPhase(x.phases, kind) })
+  const removeOnePhase = kind => editRoutine(x => {
+    x.phases = removePhase(x.phases, kind)
+    for (const e of x.ex) if (phaseOf(e) === kind) e.phase = 'work'
+  })
+  const moveOnePhase = (kind, dir) => editRoutine(x => { x.phases = movePhase(x.phases, kind, dir) })
+  const choosePhase = i => {
+    const units = supersetUnits(r.ex)
+    const unit = units.find(u => u.includes(i)) || [i]
+    menuSheet({
+      title: t('Move to phase'),
+      items: phaseOrder.map(kind => ({
+        label: phaseName(kind),
+        onClick: () => edit(ex => { for (const j of unit) ex[j] = { ...ex[j], phase: kind } }),
+      })),
+    })
+  }
+  const phaseMissing = () => PHASE_KINDS.filter(k => !phaseOrder.includes(k))
+  const addPhaseMenu = () => {
+    const missing = phaseMissing()
+    if (!missing.length) { toast(t('Every phase is already in this routine.')); return }
+    menuSheet({ title: t('Add phase'), items: missing.map(kind => ({ label: phaseName(kind), onClick: () => addOnePhase(kind) })) })
   }
   // Replace (#110): the picker chooses what goes into slot `i`, and the slot keeps its sets, reps,
   // weight and the rest (lib/routines.js replaceSlotExercise). "+" on a picker row replaces at
@@ -567,6 +605,27 @@ export default function RoutineEdit() {
 
     <RoutineWarmup routineId={id} />
 
+    <div className="card" style={{ marginBottom: 16 }}>
+      <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
+        <div className="grow">
+          <div className="tt">{t('Session phases')}</div>
+          <div className="ss">{t('Group whole exercises into mobility, work, accessory and cooldown.')}</div>
+        </div>
+        <Switch checked={phased} onChange={togglePhases} aria-label={t('Session phases')} />
+      </div>
+      {phased && <>
+        <div style={{ marginTop: 10 }}>
+          {phaseOrder.map((kind, pi) => <div key={kind} className="row between" style={{ padding: '7px 0', borderTop: pi ? '1px solid var(--sep)' : 'none', gap: 8 }}>
+            <span className="grow"><span className="tt">{phaseName(kind)}</span> <span className="small dim">{phaseCount(kind)}</span></span>
+            <button type="button" className="iconbtn" aria-label={t('Move {0} up', phaseName(kind))} disabled={pi === 0} onClick={() => moveOnePhase(kind, -1)}><Icon name="chevronUp" /></button>
+            <button type="button" className="iconbtn" aria-label={t('Move {0} down', phaseName(kind))} disabled={pi === phaseOrder.length - 1} onClick={() => moveOnePhase(kind, 1)}><Icon name="chevronDown" /></button>
+            {kind !== 'work' && <button type="button" className="iconbtn" aria-label={t('Remove {0}', phaseName(kind))} onClick={() => removeOnePhase(kind)}><Icon name="xmark" /></button>}
+          </div>)}
+        </div>
+        <Button size="sm" variant="tinted" icon="plus" onClick={addPhaseMenu} style={{ marginTop: 8 }}>{t('Add phase')}</Button>
+      </>}
+    </div>
+
     {/* "Add exercise" heads the list (v1.3.11): with it under the last exercise, a long routine
         had to be scrolled to the bottom before anything could be added. */}
     <div className="row between plan-sec-h routine-ex-h">
@@ -610,7 +669,7 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgGap ? { sgGap: x[i].sgGap } : {}), ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true, onCopy: copyTo })
+      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, ...(x[i].phase ? { phase: x[i].phase } : {}), sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgGap ? { sgGap: x[i].sgGap } : {}), ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true, onCopy: copyTo })
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}
@@ -619,6 +678,7 @@ export default function RoutineEdit() {
           <Thumb ex={ex} />
           <button type="button" className="grow item-open tap-main" data-row-open aria-haspopup="dialog" onClick={openEx}><span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span><span className="ss">{exLine(viewTarget(S, e.id, e), exUnitOf(S, e.id), speedUnitOf(S))}</span>
             {e.note && <span className="small dim" style={{ marginTop: 2 }}>{e.note}</span>}</button>
+          {phased && <button type="button" className="tag nocap" title={t('Move to phase')} onClick={() => choosePhase(i)}><Icon name="list" /> {phaseName(phaseOf(e))}</button>}
           {e.alt === true && (e.subs || []).length > 0 && <span className="tag nocap" title={t('Alternatives')}><Icon name="swap" /> {t('Alternatives')} {e.subs.length}</span>}
           {noEquip && <span className="tag" style={{ color: 'var(--orange-ink)', borderColor: 'var(--orange)' }} title={t('Needs {0}, which isn’t in your active profile', t(ex.eq))}><Icon name="warning" /></span>}
           {/* One rail (P4): the superset link beside the two move buttons, each a finger-sized

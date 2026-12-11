@@ -1,8 +1,7 @@
 # Session Phases — design
 
 Date: 2026-12-11  
-Status: proposal for product/engineering review. No implementation until the decisions in section 12
-are answered.  
+Status: implemented 2026-12-11; device UAT passed.
 Related: upstream #57 (mobility / work / accessory / cooldown), #610 (the larger workout-phases
 patch), #1005 (separate warm-up/cooldown routines), and the existing guided warm-up (#706).
 
@@ -254,25 +253,21 @@ snapshotted in the session and history.
 
 **Main blocker:** phase semantics and metric rules. Do not code until those are decided.
 
-## 12. Open decisions
+## 12. Decisions
 
-1. **Phase list:** fixed four kinds with optional inclusion and ordering (recommended v1), or
-   arbitrary custom names/colours from #610 immediately?
-2. **Accessory metrics:** count accessory as full training work (recommended), or exclude it from
-   PR/progression but keep volume/fatigue?
-3. **Mobility/cooldown:** excluded from volume/PR/progression (recommended) but visible in history
-   and optional fatigue; confirm.
-4. **Skip behaviour:** skip/resume the remaining phase work (recommended), or only collapse it in
-   the UI without a session skip?
-5. **Editor scope:** phase add/remove + move up/down + assign exercise (recommended), or require
-   drag-and-drop and custom colours in the first merge?
-6. **Warm-up ramp in non-work phases:** hide by default (recommended) or keep it?
-7. **Print/watch:** phase headings in print and a phase label on the watch (recommended), or
-   primary-only until later?
+Recorded with the product owner on 2026-12-11:
 
-Recommended defaults: fixed four phases; accessory training work; mobility/cooldown excluded;
-session skip/resume; no drag/custom colours v1; hide ramps in non-work phases; phase headings in
-print, phase label on watch.
+1. **Model:** fixed four phases (Mobility, Work, Accessory, Cooldown); Work is mandatory,
+   optional phases may be included and ordered. No arbitrary names or colours in v1.
+2. **Accessory metrics:** full training work. Volume, fatigue, PR/1RM and progression all count.
+3. **Mobility/Cooldown:** fully outside volume, PR, progression and fatigue; still visible in
+   history and the workout.
+4. **Skip:** skip/resume the remaining work of a phase for the current session; logged sets stay,
+   skipped work does not count as completed or failed progression.
+5. **Editor:** add/remove phases, move up/down, assign exercises and collapse; no drag-and-drop or
+   custom colours in v1.
+
+These remove the blocker in section 11. The remaining work is implementation and normal review.
 
 ## 13. Implementation plan
 
@@ -317,6 +312,10 @@ Answer section 12. No code before phase semantics are agreed.
 - Full frontend/API/MCP suite, build, device UAT (mobility/work/accessory/cooldown, skip/resume,
   superset, circuit, old flat routine).
 - Update changelog/roadmap/spec.
+- Delivered: frontend **11243 passed, 11 skipped**; API **1177**; MCP **173 passed, 1 skipped**;
+  device UAT on 25069PTEBG toggled phases, assigned a mobility exercise, started the session, saw
+  the phase bar/progress, skipped Mobility, resumed it, then discarded the workout and restored the
+  routine to flat.
 
 ### Test matrix
 

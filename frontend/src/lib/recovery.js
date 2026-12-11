@@ -1,5 +1,6 @@
 import { EXIDX, isAssisted } from './exercises.js'
 import { modeOf, workoutAt } from './history.js'
+import { isTrainingEntry } from './session-phases.js'
 import { MUSCLES, musclesOf } from './muscles.js'
 import { isWarmupRow, dropsOf, isSideSet } from './workout-model.js'
 import { estimate1RM, REP_CAP } from './onerm.js'
@@ -285,6 +286,7 @@ function sessionEffSets(workout, anchors, opts = {}) {
     }
   }
   for (const entry of workout?.entries || []) {
+    if (!isTrainingEntry(entry)) continue
     const ex = exerciseFor(entry)
     const weights = musclesOf(ex)
     for (const set of entry.sets || []) {
@@ -327,7 +329,7 @@ function sessionBests(workout, opts = {}) {
     }
   }
   for (const entry of workout?.entries || []) {
-    if (isAssisted(entry?.id ? { id: entry.id } : entry)) continue
+    if (!isTrainingEntry(entry) || isAssisted(entry?.id ? { id: entry.id } : entry)) continue
     const ex = exerciseFor(entry)
     for (const set of entry.sets || []) consider(ex, set, entry, entry.id)
   }
@@ -521,6 +523,7 @@ export function strengthOf(workouts, now, opts = {}) {
     const timestamp = workoutTimestamp(workout)
     if (!Number.isFinite(timestamp)) continue
     for (const entry of workout.entries || []) {
+      if (!isTrainingEntry(entry)) continue
       if (!(entry.sets || []).some(set => set?.done === true && !isWarmupRow(set))) continue
       for (const slug of Object.keys(musclesOf(exerciseFor(entry)))) {
         if (Object.prototype.hasOwnProperty.call(MUSCLES_BY_SLUG, slug) && timestamp > latest[slug]) {

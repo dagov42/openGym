@@ -14,6 +14,7 @@
 // exercise or snapshot saved before the split (no `mv: 2`) that names it gets both (LEGACY).
 
 import { isWarmupRow } from './workout-model.js'
+import { isTrainingEntry } from './session-phases.js'
 import { EXIDX, smOf, isBuiltinEx } from './exercises.js'
 import { todayISO, weekKey, MONDAY } from './format.js'
 import { queueOf } from './queue.js'
@@ -322,7 +323,7 @@ export function loadOf(items, { mainOnly = false } = {}) {
   const load = {}
   items.forEach(item => {
     const { id, sets } = item || {}
-    if (!sets) return
+    if (!sets || !isTrainingEntry(item)) return
     const historical = item.ex || item.exercise
     const source = historical?.muscleWeights ? historical : (EXIDX[id] || historical || item)
     const m = musclesOf(source)
@@ -343,7 +344,7 @@ export function loadOf(items, { mainOnly = false } = {}) {
  */
 export const loadOfWorkouts = (workouts, pick, options = {}) =>
   loadOf((workouts || []).flatMap(w =>
-    (w.entries || []).map(e => ({ id: e.id, ex: e.exercise || e, sets: (e.sets || []).filter(s => s.done && !isWarmupRow(s) && (!pick || pick(s))).length }))), options)
+    (w.entries || []).map(e => ({ id: e.id, phase: e.phase, ex: e.exercise || e, sets: (e.sets || []).filter(s => s.done && !isWarmupRow(s) && (!pick || pick(s))).length }))), options)
 
 /**
  * Workouts in one existing Muscle balance range, with time injected for deterministic tests.
@@ -361,7 +362,7 @@ export function muscleBalanceWindow(workouts, win, now = Date.now(), today = tod
 
 /** Load a routine *would* produce, from its planned set counts. */
 export const loadOfRoutine = (routine, exercises = {}, options = {}) =>
-  loadOf((routine?.ex || []).map(c => ({ id: c.id, ex: exercises[c.id] || c, sets: c.sets || 1 })), options)
+  loadOf((routine?.ex || []).map(c => ({ id: c.id, phase: c.phase, ex: exercises[c.id] || c, sets: c.sets || 1 })), options)
 
 /**
  * A running session's muscles (#670): `done` from the sets ticked so far, `planned` from every
@@ -370,7 +371,7 @@ export const loadOfRoutine = (routine, exercises = {}, options = {}) =>
  */
 export function sessionLoad(entries) {
   const of = pick => loadOf((entries || []).map(e => ({
-    id: e.id, ex: e.exercise || e, sets: (e.sets || []).filter(s => !isWarmupRow(s) && pick(s)).length,
+    id: e.id, phase: e.phase, ex: e.exercise || e, sets: (e.sets || []).filter(s => !isWarmupRow(s) && pick(s)).length,
   })))
   return { done: of(s => s.done), planned: of(() => true) }
 }

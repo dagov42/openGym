@@ -21,6 +21,36 @@ describe('buildCombinedEntries', () => {
     expect(routineIds).toEqual(['r1', 'r2'])
   })
 
+  it('carries a routine phase order and each entry phase, leaving a flat routine flat', () => {
+    const phased = {
+      unit: 'kg', workouts: [], exWeights: {},
+      routines: [{ id: 'p', prog: 'off', phases: ['mobility', 'work', 'cooldown'], ex: [
+        { id: '0025', phase: 'work', sets: 2, reps: 5, weight: 60 },
+        { id: '0031', phase: 'mobility', sets: 1, reps: 10 },
+        { id: '0047', phase: 'cooldown', sets: 1, reps: 10 },
+      ] }],
+    }
+    const { entries, phases } = buildCombinedEntries(phased, ['p'])
+    expect(phases).toEqual(['mobility', 'work', 'cooldown'])
+    expect(entries.map(e => e.phase)).toEqual(['work', 'mobility', 'cooldown'])
+    const flat = buildCombinedEntries({ ...phased, routines: [...phased.routines, { id: 'flat', prog: 'off', ex: [{ id: '0025', sets: 1, reps: 5 }] }] }, ['flat'])
+    expect(flat.phases).toBeUndefined()
+    expect('phase' in flat.entries[0]).toBe(false)
+  })
+
+  it('keeps phases through a completed workout', () => {
+    const routine = { id: 'p', name: 'Phased', phases: ['work', 'cooldown'], ex: [
+      { id: '0025', phase: 'work', sets: 1, reps: 5, weight: 60 },
+      { id: '0047', phase: 'cooldown', sets: 1, reps: 10 },
+    ] }
+    const state = { unit: 'kg', workouts: [], exWeights: {}, routines: [routine] }
+    const { entries, phases } = buildCombinedEntries(state, ['p'])
+    const active = { id: 'a', d: '2026-12-11', start: 1, routineIds: ['p'], entries: entries.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: true })) })), phases }
+    const w = buildCompletedWorkout(active)
+    expect(w.phases).toEqual(['work', 'cooldown'])
+    expect(w.entries.map(e => e.phase)).toEqual(['work', 'cooldown'])
+  })
+
   it('de-dupes a repeated id (first wins) and drops an id with no matching routine', () => {
     const { entries, routineIds } = buildCombinedEntries(st, ['r1', 'gone', 'r1', 'r2'])
     expect(routineIds).toEqual(['r1', 'r2'])

@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-11 — Session Phases (P2)
+
+### Что добавлено
+
+- Routine can opt into ordered phases of whole exercises: Mobility, Work, Accessory, Cooldown.
+  Work is mandatory; the others are optional and reorderable.
+- Routine entry `phase` is separate from the set-level `phase: warmup|work`; a flat routine keeps
+  exactly its old shape and every legacy entry reads as Work.
+- Routine editor: phase switch, phase manager with counts/add/remove/move, assignment chip on each
+  exercise; turning phases off removes the list and entry phases without losing exercises.
+- Workout: phase bar with current phase and progress, phase headers in the list, Skip/Resume for
+  the current phase; skipped work stays in history and does not mark sets done.
+- Metrics: Mobility and Cooldown are outside volume, PR/1RM, progression, muscle load and fatigue;
+  Accessory counts as full training work.
+- Plan share/import, Coach plan payload/canonical plan, print labels and the session snapshot carry
+  phases; history stores each entry's phase.
+- New phase strings translated in all 26 locale packs.
+
+### Проверка
+
+- Pure: `session-phases.test.js` (normalisation, groups, skip pointer, training flag), session
+  build/merge/finish, plan round-trip, Coach payload, metrics.
+- UI: routine phase editor, Workout phase bar/skip, History/Workout regressions.
+- Frontend: **11243 passed, 11 skipped**; API: **1177**; MCP: **173 passed, 1 skipped**.
+- Device UAT: 25069PTEBG, Android 16 — enabled phases, assigned «Бег» to Mobility, started the
+  workout, saw Mobility 0/1 and the phase bar, skipped Mobility, saw Work and the Resume control,
+  resumed, discarded the workout without sets, restored the routine to flat.
+
 ## 2026-12-11 — Routine Slot Alternatives
 
 ### Что добавлено

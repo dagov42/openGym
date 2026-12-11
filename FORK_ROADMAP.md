@@ -179,6 +179,8 @@ P0-прогон 2026-12-09: #1863 не воспроизведён; #1841, #1852,
       названий; включён по умолчанию, аварийно отключается `VITE_EXERCISE_GROUPS=0` / `?groups=0`.
 - [x] **Routine Slot Alternatives** — 1–5 альтернатив на слот, mode-aware редактор, выбор по
       требованию в тренировке, Default/swap-back; UAT на устройстве (#1548).
+- [x] **Session Phases (P2)** — фазы Mobility/Work/Accessory/Cooldown, редактор без drag,
+      phase bar, Skip/Resume, метрики, plan share/Coach/print; UAT на устройстве (#57/#610).
 
 #### v1.4.11 (2026-11-25)
 
@@ -479,7 +481,7 @@ profiles.
 
 #### 6. Session Phases (P2)
 
-**Спека:** [`2026-12-11-session-phases-design.md`](docs/superpowers/specs/2026-12-11-session-phases-design.md) — текущий форк проверен: routine-поля `phases` ещё нет, есть только set-level `phase` и guided warm-up. Решения по модели и метрикам ещё не приняты; код не начат.
+**Спека:** [`2026-12-11-session-phases-design.md`](docs/superpowers/specs/2026-12-11-session-phases-design.md). Реализовано 2026-12-11: `phases`/entry `phase`, редактор, phase bar, Skip/Resume, метрики, plan share/Coach/print; UAT на устройстве пройден.
 
 **Проблема.** #57: сейчас есть warm-up sets и work sets, но нет верхнеуровневых фаз
 mobility/work/accessory/cooldown. #1005 просит отдельный warm-up/cooldown. Это прямое продолжение

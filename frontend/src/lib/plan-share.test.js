@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPlanBundle, mergePlan, parsePlan } from './plan-share.js'
+import { buildPlanBundle, mergePlan, parsePlan, planPrintHTML } from './plan-share.js'
 
 // There was no test file for plan sharing at all, which is how a whole prescription field
 // went missing without anyone noticing.
@@ -8,6 +8,40 @@ const stateWith = ex => ({
   week: {}, customEx: [],
 })
 const roundTrip = ex => parsePlan(JSON.stringify(buildPlanBundle(stateWith(ex), 'Plan'))).routines[0].ex[0]
+
+describe('plan-share session phases', () => {
+  it('round-trips a routine phase order and entry phases, and drops unknown kinds', () => {
+    const source = {
+      unit: 'kg', week: {}, customEx: [],
+      routines: [{ id: 'r', name: 'Push', phases: ['mobility', 'work', 'accessory'], ex: [
+        { id: '0025', phase: 'work', sets: 3, reps: 5, weight: 100 },
+        { id: '0031', phase: 'mobility', sets: 1, reps: 10 },
+      ] }],
+    }
+    const parsed = parsePlan(JSON.stringify(buildPlanBundle(source, 'Plan')))
+    expect(parsed.routines[0].phases).toEqual(['mobility', 'work', 'accessory'])
+    expect(parsed.routines[0].ex.map(e => e.phase)).toEqual(['work', 'mobility'])
+    const target = { unit: 'kg', routines: [], customEx: [], week: {} }
+    mergePlan(target, parsed)
+    expect(target.routines[0].phases).toEqual(['mobility', 'work', 'accessory'])
+    expect(target.routines[0].ex.map(e => e.phase)).toEqual(['work', 'mobility'])
+  })
+
+  it('prints a phase label with the exercise', () => {
+    const source = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r', name: 'Push', phases: ['mobility', 'work'], ex: [{ id: '0025', phase: 'mobility', sets: 1, reps: 5 }] }] }
+    expect(planPrintHTML(source, 'Owner', { routineId: 'r' })).toContain('Mobility')
+  })
+
+  it('leaves a flat routine without phases and normalises a stale phase to work', () => {
+    const flat = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r', name: 'Flat', ex: [{ id: '0025', sets: 1, reps: 5 }] }] }
+    const parsed = parsePlan(JSON.stringify(buildPlanBundle(flat, 'Plan')))
+    expect('phases' in parsed.routines[0]).toBe(false)
+    expect('phase' in parsed.routines[0].ex[0]).toBe(false)
+    const stale = { ...flat, routines: [{ ...flat.routines[0], phases: ['work'], ex: [{ id: '0025', phase: 'gone', sets: 1, reps: 5 }] }] }
+    const out = parsePlan(JSON.stringify(buildPlanBundle(stale, 'Plan')))
+    expect(out.routines[0].ex[0].phase).toBeUndefined()
+  })
+})
 
 describe('plan-share units', () => {
   it('exports a unit and converts every load prescription at the import boundary', () => {

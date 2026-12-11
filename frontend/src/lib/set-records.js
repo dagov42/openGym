@@ -19,6 +19,7 @@
 import { isWarmupRow, isSideSet } from './workout-model.js'
 import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
+import { isTrainingEntry } from './session-phases.js'
 import { estimate1RM, best1RM, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
 import { historyAs } from './dumbbells.js'
 import { t, tn } from './i18n.js'
@@ -139,6 +140,7 @@ function fold(base, set, formula) {
  * taken in their order, each held against the history and the done rows above it.
  */
 export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
+  if (!isTrainingEntry(entry)) return []
   const rows = entry?.sets || []
   const out = rows.map(() => [])
   if (!base?.any) return out

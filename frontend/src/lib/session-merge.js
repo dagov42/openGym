@@ -9,6 +9,7 @@
 // Imported only by sheets.jsx and views/Workout.jsx; imports session-start.js (which pulls in
 // history.js + progression.js). Nothing in that chain imports this file, so there is no cycle.
 import { buildSessionEntries } from './session-start.js'
+import { combinePhaseLists } from './session-phases.js'
 
 /**
  * Build a session's entries from an ordered list of routine ids.
@@ -32,7 +33,8 @@ export function buildCombinedEntries(st, routineIds) {
   const entries = routines.flatMap(r =>
     buildSessionEntries(st, r).map((e, i) => ({ ...e, rid: r.id, slotAt: i }))
   )
-  return { entries, routineIds: routines.map(r => r.id), routines, startSlots: startSlotsOf(routines) }
+  const phases = combinePhaseLists(routines, entries)
+  return { entries, routineIds: routines.map(r => r.id), routines, startSlots: startSlotsOf(routines), ...(phases ? { phases } : {}) }
 }
 
 /** The routines' exercises at the start of a session, as `active.startSlots` keeps them. */
