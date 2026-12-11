@@ -8,6 +8,7 @@
 
 export const NOTES = {
   en: {
+    release: "Fixed warm-up weights, guided warm-up, goals, routine alternatives, session phases, grouped picker, Japanese and Chinese, skills, Hevy and RENPHO",
     challenges: 'Monthly challenges: one medal, themed quests, bingo and return mode',
     rir: 'RIR progression, programme weeks that wait for rest, archived routines and partial reps',
     health: 'Health recovery notes, diagnostics, L/R asymmetry and a rest hint',
@@ -28,6 +29,7 @@ export const NOTES = {
     i18nFinish: 'Weight units and What’s New in every language, finish extras',
   },
   ru: {
+    release: "Фиксированный вес разминки, пошаговая разминка, цели, альтернативы в рутине, фазы тренировки, группы в пикере, японский и китайский, навыки, Hevy и RENPHO",
     challenges: 'Месячные челленджи: одна медаль, тематические задания, бинго и режим возвращения',
     rir: 'RIR-прогрессия, недели программы с ожиданием отдыха, архив рутин и частичные повторения',
     health: 'Подсказки восстановления из Health, диагностика, асимметрия L/R и подсказка об отдыхе',
@@ -48,6 +50,7 @@ export const NOTES = {
     i18nFinish: 'Единицы веса и «Что нового» на всех языках, частые дополнения на финише',
   },
   uk: {
+    release: "Фіксована вага розминки, покрокова розминка, цілі, альтернативи в рутині, фази тренування, групи в пікері, японська та китайська, навички, Hevy і RENPHO",
     challenges: 'Щомісячні челенджі: одна медаль, тематичні завдання, бінго і режим повернення',
     rir: 'RIR-прогресія, тижні програми з очікуванням відпочинку, архів рутин і часткові повторення',
     health: 'Підказки відновлення з Health, діагностика, асиметрія L/R і підказка про відпочинок',
@@ -68,6 +71,7 @@ export const NOTES = {
     i18nFinish: 'Одиниці ваги й «Що нового» всіма мовами, часті доповнення на фініші',
   },
   de: {
+    release: "Feste Aufwärmgewichte, geführtes Aufwärmen, Ziele, Alternativen, Trainingsphasen, gruppierte Auswahl, Japanisch und Chinesisch, Skills, Hevy und RENPHO",
     challenges: 'Monatliche Challenges: eine Medaille, Themenquests, Bingo und Rückkehrmodus',
     rir: 'RIR-Progression, Programmwochen mit geplanter Pause, archivierte Routinen und Teilwiederholungen',
     health: 'Health-Erholungshinweise, Diagnose, L/R-Asymmetrie und ein Pausenhinweis',
@@ -88,6 +92,7 @@ export const NOTES = {
     i18nFinish: 'Gewichtseinheiten und What’s New in allen Sprachen, Extras am Ende',
   },
   fr: {
+    release: "Poids fixes d’échauffement, échauffement guidé, objectifs, alternatives, phases de séance, sélecteur groupé, japonais et chinois, compétences, Hevy et RENPHO",
     challenges: 'Défis mensuels : une médaille, des quêtes thématiques, un bingo et un mode retour',
     rir: 'Progression RIR, semaines de programme qui attendent le repos, routines archivées et répétitions partielles',
     health: 'Notes de récupération Health, diagnostic, asymétrie G/D et un rappel de repos',
@@ -108,6 +113,7 @@ export const NOTES = {
     i18nFinish: 'Unités de poids et What’s New dans toutes les langues, extras à la fin',
   },
   es: {
+    release: "Pesos fijos de calentamiento, calentamiento guiado, objetivos, alternativas, fases de sesión, selector agrupado, japonés y chino, habilidades, Hevy y RENPHO",
     challenges: 'Retos mensuales: una medalla, misiones temáticas, bingo y modo regreso',
     rir: 'Progresión RIR, semanas de programa que esperan descanso, rutinas archivadas y repeticiones parciales',
     health: 'Notas de recuperación de Health, diagnóstico, asimetría I/D y un aviso de descanso',
@@ -128,6 +134,7 @@ export const NOTES = {
     i18nFinish: 'Unidades de peso y What’s New en todos los idiomas, extras al final',
   },
   it: {
+    release: "Pesi fissi di riscaldamento, riscaldamento guidato, obiettivi, alternative, fasi della sessione, selettore raggruppato, giapponese e cinese, abilità, Hevy e RENPHO",
     challenges: 'Sfide mensili: una medaglia, missioni a tema, bingo e modalità ritorno',
     rir: 'Progressione RIR, settimane di programma che aspettano il riposo, routine archiviate e ripetizioni parziali',
     health: 'Note di recupero da Health, diagnostica, asimmetria S/D e un avviso di riposo',
@@ -148,6 +155,7 @@ export const NOTES = {
     i18nFinish: 'Unità di peso e What’s New in tutte le lingue, extra alla fine',
   },
   pt: {
+    release: "Pesos fixos de aquecimento, aquecimento guiado, objetivos, alternativas, fases da sessão, seletor agrupado, japonês e chinês, competências, Hevy e RENPHO",
     challenges: 'Desafios mensais: uma medalha, missões temáticas, bingo e modo regresso',
     rir: 'Progressão RIR, semanas de programa que esperam descanso, rotinas arquivadas e repetições parciais',
     health: 'Notas de recuperação do Health, diagnóstico, assimetria E/D e um aviso de descanso',
@@ -168,6 +176,7 @@ export const NOTES = {
     i18nFinish: 'Unidades de peso e What’s New em todos os idiomas, extras no fim',
   },
   'pt-BR': {
+    release: "Pesos fixos de aquecimento, aquecimento guiado, objetivos, alternativas, fases do treino, seletor agrupado, japonês e chinês, habilidades, Hevy e RENPHO",
     challenges: 'Desafios mensais: uma medalha, missões temáticas, bingo e modo retorno',
     rir: 'Progressão de RIR, semanas de programa que esperam descanso, rotinas arquivadas e repetições parciais',
     health: 'Notas de recuperação do Health, diagnóstico, assimetria E/D e um aviso de descanso',
@@ -188,6 +197,7 @@ export const NOTES = {
     i18nFinish: 'Unidades de peso e What’s New em todos os idiomas, extras no fim',
   },
   pl: {
+    release: "Stałe ciężary rozgrzewki, prowadzona rozgrzewka, cele, alternatywy, fazy sesji, grupowany wybór, japoński i chiński, umiejętności, Hevy i RENPHO",
     challenges: 'Wyzwania miesięczne: jedna odznaka, tematyczne zadania, bingo i tryb powrotu',
     rir: 'Progresja RIR, tygodnie programu czekające na odpoczynek, zarchiwizowane rutyny i częściowe powtórzenia',
     health: 'Wskazówki regeneracji z Health, diagnostyka, asymetria L/P i podpowiedź o odpoczynku',
@@ -208,6 +218,7 @@ export const NOTES = {
     i18nFinish: 'Jednostki wagi i What’s New we wszystkich językach, dodatki na finiszu',
   },
   cs: {
+    release: "Pevné váhy rozcvičky, vedená rozcvička, cíle, alternativy, fáze tréninku, seskupený výběr, japonština a čínština, dovednosti, Hevy a RENPHO",
     challenges: 'Měsíční výzvy: jedna medaile, tematické úkoly, bingo a režim návratu',
     rir: 'RIR progrese, týdny programu čekající na odpočinek, archivované rutiny a částečná opakování',
     health: 'Poznámky k regeneraci z Health, diagnostika, asymetrie L/P a připomínka odpočinku',
@@ -228,6 +239,7 @@ export const NOTES = {
     i18nFinish: 'Jednotky váhy a What’s New ve všech jazycích, doplňky na konci',
   },
   da: {
+    release: "Faste opvarmningsvægte, guidet opvarmning, mål, alternativer, træningsfaser, grupperet vælger, japansk og kinesisk, færdigheder, Hevy og RENPHO",
     challenges: 'Månedlige udfordringer: én medalje, temaudfordringer, bingo og returmode',
     rir: 'RIR-progression, programuger der venter på hvile, arkiverede rutiner og delvise gentagelser',
     health: 'Health-gendannelsesnoter, diagnostik, L/R-asymmetri og et hviletip',
@@ -248,6 +260,7 @@ export const NOTES = {
     i18nFinish: 'Vægtenheder og What’s New på alle sprog, ekstra ved afslutning',
   },
   sv: {
+    release: "Fasta uppvärmningsvikter, guidad uppvärmning, mål, alternativ, passfaser, grupperad väljare, japanska och kinesiska, färdigheter, Hevy och RENPHO",
     challenges: 'Månatliga utmaningar: en medalj, temauppdrag, bingo och returläge',
     rir: 'RIR-progression, programveckor som väntar på vila, arkiverade rutiner och delrep',
     health: 'Health-återhämtningsnotiser, diagnostik, L/R-asymmetri och ett vilotips',
@@ -268,6 +281,7 @@ export const NOTES = {
     i18nFinish: 'Viktenheter och What’s New på alla språk, extra vid avslut',
   },
   tr: {
+    release: "Sabit ısınma ağırlıkları, rehberli ısınma, hedefler, alternatifler, seans aşamaları, gruplu seçici, Japonca ve Çince, beceriler, Hevy ve RENPHO",
     challenges: 'Aylık görevler: tek madalya, temalı görevler, bingo ve dönüş modu',
     rir: 'RIR ilerlemesi, dinlenmeyi bekleyen program haftaları, arşivlenmiş rutinler ve kısmi tekrarlar',
     health: 'Health toparlanma notları, tanılama, L/R asimetrisi ve dinlenme ipucu',
@@ -288,6 +302,7 @@ export const NOTES = {
     i18nFinish: 'Tüm dillerde ağırlık birimleri ve What’s New, bitişte ekstralar',
   },
   ar: {
+    release: "أوزان إحماء ثابتة، إحماء موجه، أهداف، بدائل، مراحل الجلسة، منتقي مجمّع، اليابانية والصينية، مهارات، Hevy وRENPHO",
     challenges: 'تحديات شهرية: ميدالية واحدة ومهام بطابع خاص وبينغو ووضع العودة',
     rir: 'تقدم RIR، أسابيع البرنامج التي تنتظر الراحة، الروتينات المؤرشفة والتكرارات الجزئية',
     health: 'ملاحظات التعافي من Health والتشخيص وعدم تماثل اليسار/اليمين وتلميح الراحة',
@@ -308,6 +323,7 @@ export const NOTES = {
     i18nFinish: 'وحدات الوزن وWhat’s New بكل اللغات، وإضافات في النهاية',
   },
   fa: {
+    release: "وزن‌های ثابت گرم‌کردن، گرم‌کردن هدایت‌شده، اهداف، جایگزین‌ها، مراحل جلسه، انتخاب‌گر گروهی، ژاپنی و چینی، مهارت‌ها، Hevy و RENPHO",
     challenges: 'چالش‌های ماهانه: یک مدال، مأموریت‌های موضوعی، بینگو و حالت بازگشت',
     rir: 'پیشرفت RIR، هفته‌های برنامه که منتظر استراحت‌اند، روال‌های بایگانی‌شده و تکرارهای جزئی',
     health: 'یادداشت‌های بازیابی Health، عیب‌یابی، عدم تقارن چپ/راست و راهنمای استراحت',
@@ -328,6 +344,7 @@ export const NOTES = {
     i18nFinish: 'واحدهای وزن وWhat’s New در همه زبان‌ها، افزودنی‌های پایان',
   },
   hi: {
+    release: "फिक्स्ड वार्म-अप वज़न, गाइडेड वार्म-अप, लक्ष्य, विकल्प, सत्र चरण, समूहित चयन, जापानी और चीनी, कौशल, Hevy और RENPHO",
     challenges: 'मासिक चुनौतियाँ: एक मेडल, थीम वाले क्वेस्ट, बिंगो और वापसी मोड',
     rir: 'RIR प्रगति, आराम का इंतज़ार करने वाले प्रोग्राम सप्ताह, संग्रहीत रूटीन और आंशिक रेप्स',
     health: 'Health रिकवरी नोट्स, डायग्नोस्टिक्स, बाएँ/दाएँ असमानता और आराम का संकेत',
@@ -348,6 +365,7 @@ export const NOTES = {
     i18nFinish: 'सभी भाषाओं में वज़न इकाइयाँ और What’s New, अंत में अतिरिक्त',
   },
   bn: {
+    release: "নির্দিষ্ট ওয়ার্ম-আপ ওজন, গাইডেড ওয়ার্ম-আপ, লক্ষ্য, বিকল্প, সেশন ধাপ, গ্রুপড পিকার, জাপানি ও চীনা, দক্ষতা, Hevy ও RENPHO",
     challenges: 'মাসিক চ্যালেঞ্জ: একটি পদক, থিমযুক্ত কাজ, বিঙ্গো এবং ফেরার মোড',
     rir: 'RIR অগ্রগতি, বিশ্রামের অপেক্ষায় থাকা প্রোগ্রাম সপ্তাহ, সংরক্ষিত রুটিন এবং আংশিক রেপ',
     health: 'Health রিকভারি নোট, ডায়াগনস্টিকস, বাম/ডান অসমতা এবং বিশ্রামের ইঙ্গিত',
@@ -368,6 +386,7 @@ export const NOTES = {
     i18nFinish: 'সব ভাষায় ওজনের একক ও What’s New, শেষে অতিরিক্ত',
   },
   id: {
+    release: "Beban pemanasan tetap, pemanasan terpandu, tujuan, alternatif, fase sesi, pemilih berkelompok, Jepang dan Mandarin, keterampilan, Hevy dan RENPHO",
     challenges: 'Tantangan bulanan: satu medali, misi bertema, bingo, dan mode kembali',
     rir: 'Progresi RIR, minggu program yang menunggu istirahat, rutinitas diarsipkan, dan repetisi parsial',
     health: 'Catatan pemulihan Health, diagnostik, asimetri K/I, dan petunjuk istirahat',
@@ -388,6 +407,7 @@ export const NOTES = {
     i18nFinish: 'Satuan berat dan What’s New di semua bahasa, tambahan di akhir',
   },
   ko: {
+    release: "고정 워밍업 무게, 가이드 워밍업, 목표, 대체 운동, 세션 단계, 그룹 선택기, 일본어와 중국어, 기술, Hevy와 RENPHO",
     challenges: '월간 챌린지: 월 1개 메달, 테마 퀘스트, 빙고, 복귀 모드',
     rir: 'RIR 진행, 휴식을 기다리는 프로그램 주차, 보관된 루틴, 부분 반복',
     health: 'Health 회복 노트, 진단, 좌우 비대칭, 휴식 힌트',
@@ -408,6 +428,7 @@ export const NOTES = {
     i18nFinish: '모든 언어의 무게 단위와 What’s New, 마무리 추가',
   },
   zh: {
+    release: "固定热身重量、引导热身、目标、动作替代、训练阶段、分组选择器、日语和中文、技能、Hevy 和 RENPHO",
     challenges: '每月挑战：一枚奖牌、主题任务、宾果和回归模式',
     rir: 'RIR 进阶、等待休息的计划周、归档套路和部分次数',
     health: 'Health 恢复提示、诊断、左右不对称和休息提示',
@@ -428,6 +449,7 @@ export const NOTES = {
     i18nFinish: '所有语言的重量单位和 What’s New，结束时的额外选择',
   },
   'zh-TW': {
+    release: '固定熱身重量、引導熱身、目標、動作替代、訓練階段、分組選擇器、日語和中文、技能、Hevy 和 RENPHO',
     challenges: '每月挑戰：一枚獎牌、主題任務、賓果和回歸模式',
     rir: 'RIR 進階、等待休息的計畫週、封存套路和部分次數',
     health: 'Health 恢復提示、診斷、左右不對稱和休息提示',
@@ -448,6 +470,7 @@ export const NOTES = {
     i18nFinish: '所有語言的重量單位和 What’s New，結束時的額外選擇',
   },
   th: {
+    release: "น้ำหนักวอร์มอัพคงที่ วอร์มอัพแนะนำ เป้าหมาย ตัวเลือก ช่วงเซสชัน ตัวเลือกแบบกลุ่ม ญี่ปุ่นและจีน ทักษะ Hevy และ RENPHO",
     challenges: 'ชาเลนจ์รายเดือน: เหรียญเดียว เควสตามธีม บิงโก และโหมดกลับมา',
     rir: 'ความก้าวหน้า RIR สัปดาห์โปรแกรมที่รอวันพัก รู้ทีนที่เก็บถาวร และ rep บางส่วน',
     health: 'บันทึกการฟื้นตัวจาก Health การวินิจฉัย ความไม่สมมาตรซ้าย/ขวา และคำใบ้การพัก',
@@ -468,6 +491,7 @@ export const NOTES = {
     i18nFinish: 'หน่วยน้ำหนักและ What’s New ทุกภาษา, ตัวเลือกเสริมตอนจบ',
   },
   vi: {
+    release: "Tạ tạp nâng cao cố định, khởi động có hướng dẫn, mục tiêu, lựa chọn thay thế, giai đoạn buổi tập, bộ chọn nhóm, tiếng Nhật và tiếng Trung, kỹ năng, Hevy và RENPHO",
     challenges: 'Thử thách hàng tháng: một huy chương, nhiệm vụ theo chủ đề, bingo và chế độ quay lại',
     rir: 'Tiến trình RIR, tuần chương trình chờ nghỉ, thói quen lưu trữ và số lần một phần',
     health: 'Ghi chú phục hồi từ Health, chẩn đoán, bất đối xứng trái/phải và gợi ý nghỉ',
@@ -488,6 +512,7 @@ export const NOTES = {
     i18nFinish: 'Đơn vị cân nặng và What’s New mọi ngôn ngữ, gợi ý khi kết thúc',
   },
   lt: {
+    release: "Fiksuoti apšilimo svoriai, vedamas apšilimas, tikslai, alternatyvos, treniruotės fazės, grupuotas pasirinkimas, japonų ir kinų, įgūdžiai, Hevy ir RENPHO",
     challenges: 'Mėnesio iššūkiai: vienas medalis, teminiai uždaviniai, bingas ir grįžimo režimas',
     rir: 'RIR progresas, programos savaitės, laukiančios poilsio, archyvuotos rutinos ir daliniai pakartojimai',
     health: 'Health atsigavimo pastabos, diagnostika, kairės/dešinės asimetrija ir poilsio užuomina',
@@ -508,6 +533,7 @@ export const NOTES = {
     i18nFinish: 'Svorio vienetai ir What’s New visomis kalbomis, papildymai pabaigoje',
   },
   hu: {
+    release: "Rögzített bemelegítő súlyok, vezetett bemelegítés, célok, alternatívák, edzésfázisok, csoportos választó, japán és kínai, készségek, Hevy és RENPHO",
     challenges: 'Havi kihívások: egy érem, tematikus küldetések, bingó és visszatérő mód',
     rir: 'RIR-haladás, pihenésre váró programhetek, archivált rutinok és részismétlések',
     health: 'Health regenerációs jegyzetek, diagnosztika, bal/jobb aszimmetria és pihenőtipp',
@@ -528,6 +554,7 @@ export const NOTES = {
     i18nFinish: 'Súlyegységek és What’s New minden nyelven, extrák a végén',
   },
   ja: {
+    release: "固定ウォームアップ重量、ガイド付きウォームアップ、目標、代替種目、セッションのフェーズ、グループ選択、日本語と中国語、スキル、Hevy、RENPHO",
     bandsRir: 'バンドは負荷として数え、RIRは動かさず、片側のホールドは続行します',
     stretchPresets: '436個の静的ストレッチと休憩プリセット',
     planGroups: 'ワークアウトとプランに追加、スーパーセットはプランに保存',

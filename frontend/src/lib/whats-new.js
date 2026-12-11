@@ -7,6 +7,7 @@ import { NOTES } from './whats-new-i18n.js'
 export const SEEN_KEY = 'whats_new_seen'
 
 export const RELEASES = {
+  '1.4.14': ['release'],
   '1.4.13': ['bandsRir', 'stretchPresets', 'planGroups', 'i18nFinish'],
   '1.4.12': ['challenges', 'rir', 'health', 'russian'],
   '1.4.8.1': ['updates', 'fourNumber'],

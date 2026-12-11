@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-11 — Release v1.4.14
+
+### Что вошло
+
+- Guided warm-up, fixed-weight warm-up rows, exercise goals, modular screens.
+- Routine slot alternatives and session phases, including phase-aware metrics and plan sharing.
+- Japanese UI, Chinese catalogue, Hevy links, skills/ladders, RENPHO and the grouped exercise
+  picker enabled by default.
+- All interface strings translated in 26 locale packs.
+
+### Проверка
+
+- Frontend: **11243 passed, 11 skipped**; API: **1177**; MCP: **173 passed, 1 skipped**.
+- `release-check v1.4.14`: all versions agree.
+- APK signed with `opengym-release.p12`, certificate SHA-256
+  `e723f29a4766bcdfb1e9f5f9b8626b49e3caab2a1134a13b5841434322f02c0b`.
+
+### Артефакты
+
+- `openGym-1.4.14.apk` 229,861,905 bytes, versionCode 20056.
+- SHA-256 `41dde2c4fe638401bf32651c1a5b63945d8f6f97bb20a66dd2349589bdf78ff2`.
+- `.apk.sha256`, `SHA256SUMS`, `SHA256SUMS.asc`.
+
 ## 2026-12-11 — Session Phases (P2)
 
 ### Что добавлено
