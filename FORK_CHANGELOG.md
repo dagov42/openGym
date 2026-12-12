@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-12 — Android updater background download
+
+### Причина / что было сломано
+
+- `filesystem.downloadFile` writes on a thread owned by the WebView process and always targets the
+  same `opengym-update.apk` cache file. When Android freezes or kills the backgrounded app, the
+  transfer stops partway; a retry or the API fallback can then rewrite the same file, leaving an
+  APK whose bytes no longer match the release hash. The in-app progress sheet hid the symptom until
+  installation failed.
+
+### Исправление
+
+- A sideload-only `UpdateDownloadPlugin` uses Android `DownloadManager`: the system owns the
+  transfer and its notification, so it continues in the background and survives the app process.
+- One destination per release SHA-256 (`opengym-update-<hash12>.apk`), so a retry cannot interleave
+  with an earlier transfer. The native side verifies SHA-256 and InstallPlugin verifies it again
+  before opening the package installer.
+- JS single-flight per hash, API fallback retained, progress events from DownloadManager, and a
+  discard of stale update files from cache and app-specific external storage.
+- Added `<external-files-path>` for the FileProvider and external-file lookup in InstallPlugin.
+
+### Проверка
+
+- `update.install.test.js`: file naming, native download path, fallback, install, discard.
+- `UpdateNotice.install.test.jsx`: hide sheet still does not cancel the download.
+- Android `compileSideloadReleaseJavaWithJavac`: success.
+- Full frontend/API/MCP suites and a fresh build before the next release.
+
 ## 2026-12-11 — Release v1.4.14
 
 ### Что вошло

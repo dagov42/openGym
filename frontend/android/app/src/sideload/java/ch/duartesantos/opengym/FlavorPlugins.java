@@ -7,5 +7,6 @@ final class FlavorPlugins {
 
     static void register(MainActivity activity) {
         activity.registerFlavorPlugin(InstallPlugin.class);
+        activity.registerFlavorPlugin(UpdateDownloadPlugin.class);
     }
 }

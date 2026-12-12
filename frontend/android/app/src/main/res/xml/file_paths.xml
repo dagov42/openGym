@@ -7,4 +7,7 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="my_cache_images" path="." />
     <files-path name="reminder_sounds" path="reminder-sounds/" />
+    <!-- DownloadManager writes the update APK here (UpdateDownloadPlugin); InstallPlugin hands
+         exactly that file to the package installer. -->
+    <external-files-path name="updates" path="Download/" />
 </paths>

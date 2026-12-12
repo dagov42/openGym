@@ -1,6 +1,6 @@
 // The sideloaded APK's update: the download and install that Settings → About runs, and the same
 // offer made when the app is opened (lib/update-notice.js decides when).
-import { useState, forwardRef } from 'react'
+import { useRef, useState, forwardRef } from 'react'
 import { t } from '../lib/i18n.js'
 import { MOBILE, isAndroid } from '../lib/mobile.js'
 import { getChannel } from '../lib/channel.js'
@@ -16,12 +16,15 @@ import Icon from './Icon.jsx'
 export const DownloadProgress = forwardRef(function DownloadProgress({ onHide }, ref) {
   const [pct, setPct] = useState(0)
   const [text, setText] = useState(t('Starting download…'))
-  // Expose a setter the caller can invoke directly
+  const highWater = useRef(0)
+  // Expose a setter the caller can invoke directly. Progress never goes backwards: a resumed
+  // DownloadManager transfer can report its first sample a little lower than the last visible one.
   if (ref) ref(function update(received, total) {
     if (total > 0) {
       const p = Math.min(100, Math.round((received / total) * 100))
-      setPct(p)
-      setText(t('{0} %', p))
+      highWater.current = Math.max(highWater.current, p)
+      setPct(highWater.current)
+      setText(t('{0} %', highWater.current))
     } else {
       setText(t('{0} MB', (received / 1_000_000).toFixed(1)))
     }

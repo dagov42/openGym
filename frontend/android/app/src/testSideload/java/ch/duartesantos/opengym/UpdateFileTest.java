@@ -10,6 +10,7 @@ public class UpdateFileTest {
     public void onlyTheUpdatersOwnFileName() {
         assertTrue(UpdateFile.nameOk("opengym-update.apk"));
         assertTrue(UpdateFile.nameOk("opengym-update-360.apk"));
+        assertTrue(UpdateFile.nameOk("opengym-update-0123456789ab.apk"));
         assertFalse(UpdateFile.nameOk(null));
         assertFalse(UpdateFile.nameOk(""));
         assertFalse(UpdateFile.nameOk("../files/opengym-update.apk"));

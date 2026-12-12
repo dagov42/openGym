@@ -4,17 +4,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // The plugins are stand-ins; what is checked is the order of things and when the installer opens.
 const m = vi.hoisted(() => ({
   active: true, appListeners: [], calls: [],
-  installApk: null, downloadFile: null, deleteFile: null,
+  installApk: null, download: null, discard: null,
 }))
 vi.mock('./mobile.js', () => ({ MOBILE: true }))
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ installApk: a => m.installApk(a) }) }))
+vi.mock('@capacitor/core', () => ({ registerPlugin: name => name === 'Install'
+  ? { installApk: a => m.installApk(a) }
+  : { addListener: () => Promise.resolve({ remove: () => Promise.resolve() }), download: a => m.download(a), discard: () => m.discard() } }))
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
   Filesystem: {
     addListener: () => Promise.resolve({ remove: () => Promise.resolve() }),
-    downloadFile: a => m.downloadFile(a),
-    deleteFile: a => m.deleteFile(a),
+    downloadFile: () => Promise.reject(new Error('Filesystem download should not be used')),
+    deleteFile: () => Promise.resolve(),
   },
 }))
 vi.mock('@capacitor/app', () => ({
@@ -24,7 +26,7 @@ vi.mock('@capacitor/app', () => ({
   },
 }))
 
-import { downloadAndInstall, downloadUpdate, installDownloadedUpdate, whenInForeground, forgetDownloadedUpdate } from './update.js'
+import { downloadAndInstall, downloadUpdate, installDownloadedUpdate, whenInForeground, forgetDownloadedUpdate, updateFileFor } from './update.js'
 
 const HASH = 'a'.repeat(64)
 const tick = async (n = 10) => { for (let i = 0; i < n; i++) await Promise.resolve() }
@@ -38,8 +40,15 @@ beforeEach(() => {
     m.calls.push('install')
     if (!m.cached) throw new Error('APK file not found: ' + a.fileName)
   })
-  m.downloadFile = vi.fn(async () => { m.calls.push('download'); m.cached = true })
-  m.deleteFile = vi.fn(async () => {})
+  m.download = vi.fn(async () => { m.calls.push('download'); m.cached = true })
+  m.discard = vi.fn(async () => {})
+})
+
+describe('download file names', () => {
+  it('uses one file per release hash, which the native name rule accepts', () => {
+    expect(updateFileFor(HASH)).toBe('opengym-update-aaaaaaaaaaaa.apk')
+    expect(updateFileFor('AB'.repeat(32))).toBe('opengym-update-abababababab.apk')
+  })
 })
 
 describe('separate download and install', () => {
@@ -60,13 +69,13 @@ describe('separate download and install', () => {
     expect(done).toBe(false)
     comeBack()
     await run
-    expect(m.installApk).toHaveBeenCalledWith({ fileName: 'opengym-update.apk', sha256: HASH })
+    expect(m.installApk).toHaveBeenCalledWith({ fileName: 'opengym-update-aaaaaaaaaaaa.apk', sha256: HASH })
   })
 
   it('still refuses a missing checksum before doing anything', async () => {
     await expect(downloadUpdate('https://x/a.apk', null)).rejects.toThrow(/checksum/)
     await expect(installDownloadedUpdate(null)).rejects.toThrow(/checksum/)
-    expect(m.downloadFile).not.toHaveBeenCalled()
+    expect(m.download).not.toHaveBeenCalled()
     expect(m.installApk).not.toHaveBeenCalled()
   })
 })
@@ -74,7 +83,7 @@ describe('separate download and install', () => {
 describe('downloadAndInstall (Android)', () => {
   it('opens the installer only once openGym is back in front (lampi_: downloaded, never installed)', async () => {
     // The person switched apps while the APK came down: Android would block the installer.
-    m.downloadFile = vi.fn(async () => { m.calls.push('download'); m.cached = true; m.active = false })
+    m.download = vi.fn(async () => { m.calls.push('download'); m.cached = true; m.active = false })
     let done = false
     const run = downloadAndInstall('https://x/openGym-9.9.9.apk', HASH).then(() => { done = true })
     await vi.waitFor(() => expect(m.appListeners).toHaveLength(1))
@@ -84,33 +93,33 @@ describe('downloadAndInstall (Android)', () => {
     comeBack()
     await run
     expect(m.calls).toEqual(['install', 'download', 'install'])
-    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update.apk', sha256: HASH })
+    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update-aaaaaaaaaaaa.apk', sha256: HASH })
     expect(m.appListeners).toHaveLength(0)   // the listener is gone again
   })
 
   it('in front all along: downloads and opens the installer straight away', async () => {
     await downloadAndInstall('https://x/a.apk', HASH.toUpperCase())
     expect(m.calls).toEqual(['install', 'download', 'install'])
-    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update.apk', sha256: HASH })
+    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update-aaaaaaaaaaaa.apk', sha256: HASH })
   })
 
   it('an APK already downloaded and matching is installed again without a second download', async () => {
     m.installApk = vi.fn(async () => { m.calls.push('install') })
     await downloadAndInstall('https://x/a.apk', HASH)
     expect(m.calls).toEqual(['install'])
-    expect(m.downloadFile).not.toHaveBeenCalled()
+    expect(m.download).not.toHaveBeenCalled()
   })
 
   it('a failed install after the download still reaches the caller', async () => {
     m.installApk = vi.fn(async () => { throw new Error('SHA-256 mismatch') })
     await expect(downloadAndInstall('https://x/a.apk', HASH)).rejects.toThrow('SHA-256 mismatch')
-    expect(m.downloadFile).toHaveBeenCalledTimes(1)
+    expect(m.download).toHaveBeenCalledTimes(1)
   })
 
   it('never without a checksum', async () => {
     await expect(downloadAndInstall('https://x/a.apk', null)).rejects.toThrow(/checksum/)
     expect(m.installApk).not.toHaveBeenCalled()
-    expect(m.downloadFile).not.toHaveBeenCalled()
+    expect(m.download).not.toHaveBeenCalled()
   })
 })
 
@@ -142,8 +151,8 @@ describe('whenInForeground', () => {
 describe('forgetDownloadedUpdate', () => {
   it('deletes the update APK from the cache, and is quiet when there is none', async () => {
     await forgetDownloadedUpdate()
-    expect(m.deleteFile).toHaveBeenCalledWith({ path: 'opengym-update.apk', directory: 'CACHE' })
     m.deleteFile = vi.fn(async () => { throw new Error('File does not exist') })
     await expect(forgetDownloadedUpdate()).resolves.toBeUndefined()
+    expect(m.discard).toHaveBeenCalled()
   })
 })

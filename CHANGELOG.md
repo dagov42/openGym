@@ -6,6 +6,26 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
+## Unreleased
+
+### Fixed
+
+- **In-app updates no longer corrupt on a backgrounded download.** The APK now downloads through
+  Android's DownloadManager with its own progress notification, instead of an app-owned thread
+  writing one cache file. It keeps running when the progress sheet is hidden or the app is
+  backgrounded, uses one file per release hash so a retry cannot overwrite a partial transfer, and
+  verifies SHA-256 before opening the installer.
+
+### По-русски
+
+### Исправлено
+
+- **Встроенное обновление больше не портит APK при фоновой загрузке.** Файл скачивается через
+  системный DownloadManager с отдельным уведомлением о прогрессе, а не потоком приложения в один
+  cache-файл. Загрузка продолжается, если скрыть прогресс или свернуть приложение; для каждого
+  релиза используется свой файл, поэтому повтор не перезаписывает недокачанный APK, а SHA-256
+  проверяется до открытия установщика.
+
 ## v1.4.14 (2026-12-11)
 
 **Release date:** 11 December 2026

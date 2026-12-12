@@ -4,10 +4,12 @@
 // The GitHub releases API is public, so no token is needed (60 requests an hour per address,
 // and the check runs once per app session). GitHub is openGym's home since v1.4.0; the GitLab
 // mirror stopped getting releases, so a phone that asked it saw no update.
-// On Android (Capacitor) the APK is downloaded natively into the cache directory (an APK with
-// the animations is ~300 MB: read into the WebView's memory it ran phones out of it, and
-// github.com's download redirect has no CORS headers for a WebView fetch anyway), checked
-// against its SHA-256 by the native Install plugin and handed to the system installer.
+// On Android (Capacitor) the APK is downloaded by Android's DownloadManager into the app's
+// external files directory (an APK with the animations is ~300 MB: read into the WebView's memory
+// it ran phones out of it, and github.com's download redirect has no CORS headers for a WebView
+// fetch anyway). The system owns the transfer, so it survives the app being backgrounded or
+// killed; the native side checks SHA-256 and the Install plugin checks it once more before handing
+// the file to the package installer.
 
 import { logRequest } from './net-log.js'
 import { MOBILE } from './mobile.js'
@@ -184,7 +186,6 @@ export async function sha256(buffer) {
   return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
-const UPDATE_FILE = 'opengym-update.apk'
 
 /**
  * Resolves once openGym is the app in front. The package installer is an activity, and Android
@@ -212,6 +213,16 @@ const installPlugin = async () => {
   return { Install: registerPlugin('Install') }
 }
 
+const downloadPlugin = async () => {
+  const { registerPlugin } = await import('@capacitor/core')
+  return { UpdateDownload: registerPlugin('UpdateDownload') }
+}
+
+// One file per release hash. A retry after the process was frozen or killed must never
+// overwrite another download's half-written file, which is how a "resumed" APK used to arrive
+// corrupted. The suffix is allowed by UpdateFile's name rule and by InstallPlugin.
+export const updateFileFor = hash => `opengym-update-${String(hash).slice(0, 12).toLowerCase()}.apk`
+
 /**
  * Downloads the APK from `url` into the cache directory, natively and straight to disk, and
  * hands it to the Install plugin, which checks it against `expectedHash` before the installer
@@ -235,10 +246,11 @@ export async function downloadAndInstall(url, expectedHash, onProgress = null, a
   if (!/^[0-9a-f]{64}$/i.test(expectedHash || '')) throw new Error('no checksum to verify the download against')
   const sha256 = expectedHash.toLowerCase()
   const { Install } = await installPlugin()
+  const fileName = updateFileFor(sha256)
   // The Install plugin streams the file through SHA-256 natively (300 MB never enter the
   // WebView) and refuses a mismatch, or a missing file, before the installer opens.
   try {
-    await Install.installApk({ fileName: UPDATE_FILE, sha256 })
+    await Install.installApk({ fileName, sha256 })
     return
   } catch { /* nothing usable in the cache yet: download it */ }
   await downloadUpdate(url, sha256, onProgress, apiUrl)
@@ -251,9 +263,17 @@ export async function downloadAndInstall(url, expectedHash, onProgress = null, a
 }
 
 /**
- * Downloads the APK into the cache and stops there; the caller can hide its progress and ask
- * before opening the installer. `installDownloadedUpdate` verifies it and opens the installer,
+ * Downloads the APK into the app's external files directory and stops there; the caller can hide its
+ * progress and ask before opening the installer. `installDownloadedUpdate` verifies it and opens the installer,
  * once the app is back in front. Kept separate so a 300 MB download no longer blocks the app.
+ */
+const activeDownloads = new Map()
+
+/**
+ * Downloads through Android's DownloadManager: a system-owned transfer with its own progress
+ * notification. It keeps running when openGym is backgrounded, when the progress sheet is hidden
+ * and when Android freezes the app, and it writes one file per release hash so a retry can never
+ * interleave with a previous transfer.
  */
 export async function downloadUpdate(url, expectedHash, onProgress = null, apiUrl = null) {
   if (!MOBILE) {
@@ -261,22 +281,31 @@ export async function downloadUpdate(url, expectedHash, onProgress = null, apiUr
     return
   }
   if (!/^[0-9a-f]{64}$/i.test(expectedHash || '')) throw new Error('no checksum to verify the download against')
-  const { Filesystem, Directory } = await import('@capacitor/filesystem')
-  const download = async (from, headers) => {
-    const listener = onProgress
-      ? await Filesystem.addListener('progress', p => onProgress(p.bytes, p.contentLength))
-      : null
-    try {
-      logRequest(from, { via: 'native' })
-      await Filesystem.downloadFile({ url: from, path: UPDATE_FILE, directory: Directory.Cache, progress: !!onProgress, ...(headers && { headers }) })
-    } finally {
-      await listener?.remove()
+  const sha256 = expectedHash.toLowerCase()
+  const fileName = updateFileFor(sha256)
+  // One transfer per release hash: the direct link and the API fallback are the same APK.
+  const key = sha256
+  if (activeDownloads.has(key)) return activeDownloads.get(key)
+  const run = (async () => {
+    const { UpdateDownload } = await downloadPlugin()
+    const download = async (from, headers) => {
+      const listener = onProgress
+        ? await UpdateDownload.addListener('progress', p => onProgress(p.bytes, p.contentLength))
+        : null
+      try {
+        logRequest(from, { via: 'native' })
+        await UpdateDownload.download({ url: from, fileName, sha256, progress: !!onProgress, ...(headers && { headers }) })
+      } finally {
+        await listener?.remove()
+      }
     }
-  }
-  try { await download(url) } catch (e) {
-    if (!apiUrl) throw e
-    await download(apiUrl, API_ASSET)
-  }
+    try { await download(url) } catch (e) {
+      if (!apiUrl) throw e
+      await download(apiUrl, API_ASSET)
+    }
+  })()
+  activeDownloads.set(key, run)
+  try { return await run } finally { activeDownloads.delete(key) }
 }
 
 /** Hands the downloaded APK to the installer. Waits until the app is in front, as Android asks. */
@@ -286,17 +315,17 @@ export async function installDownloadedUpdate(expectedHash) {
   const sha256 = expectedHash.toLowerCase()
   const { Install } = await installPlugin()
   await whenInForeground()
-  await Install.installApk({ fileName: UPDATE_FILE, sha256 })
+  await Install.installApk({ fileName: updateFileFor(sha256), sha256 })
 }
 
 /**
- * Deletes a downloaded update once there is nothing newer to install: the APK stays in the cache
- * after the update went in (the new app keeps the old cache), 300 to 760 MB of it.
+ * Deletes a downloaded update once there is nothing newer to install: the APK stays in the app's
+ * external files directory after the update went in, 300 to 760 MB of it.
  */
 export async function forgetDownloadedUpdate() {
   if (!MOBILE) return
   try {
-    const { Filesystem, Directory } = await import('@capacitor/filesystem')
-    await Filesystem.deleteFile({ path: UPDATE_FILE, directory: Directory.Cache })
-  } catch { /* none there */ }
+    const { UpdateDownload } = await downloadPlugin()
+    await UpdateDownload.discard()
+  } catch { /* none there, or an older build without the plugin */ }
 }

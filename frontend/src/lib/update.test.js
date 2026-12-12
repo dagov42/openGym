@@ -440,10 +440,12 @@ describe('the API asset link as a fallback on the phone', () => {
   beforeEach(async () => {
     vi.resetModules()
     m.files = {}; m.calls = []
-    m.downloadFile = vi.fn(async a => { m.calls.push('download ' + a.url); m.files[a.path] = 'x' })
+    m.download = vi.fn(async a => { m.calls.push('download ' + a.url); if (!a.url.startsWith(API)) throw new Error('HTTP 504') })
     m.installApk = vi.fn(async () => { m.calls.push('install'); throw new Error('APK file not found') })
     vi.doMock('./mobile.js', () => ({ MOBILE: true }))
-    vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ installApk: a => m.installApk(a) }) }))
+    vi.doMock('@capacitor/core', () => ({ registerPlugin: name => name === 'Install'
+      ? { installApk: a => m.installApk(a) }
+      : { addListener: async () => ({ remove: async () => {} }), download: a => m.download(a), discard: async () => {} } }))
     vi.doMock('@capacitor/app', () => ({ App: { getState: async () => ({ isActive: true }), addListener: async () => ({ remove() {} }) } }))
     vi.doMock('@capacitor/filesystem', () => ({
       Directory: { Cache: 'CACHE' },
@@ -483,7 +485,7 @@ describe('the API asset link as a fallback on the phone', () => {
   })
 
   it('APK: a rejected download from github.com comes down from the API link instead', async () => {
-    m.downloadFile = vi.fn(async a => {
+    m.download = vi.fn(async a => {
       m.calls.push('download ' + a.url)
       if (!a.url.startsWith(API)) throw new Error('HTTP 504')
     })
@@ -491,26 +493,28 @@ describe('the API asset link as a fallback on the phone', () => {
     m.installApk = vi.fn(async () => { m.calls.push('install'); if (n++ === 0) throw new Error('APK file not found') })
     await mod.downloadAndInstall('https://github.com/d/a.apk', HEX, null, API + '1')
     expect(m.calls).toEqual(['install', 'download https://github.com/d/a.apk', 'download ' + API + '1', 'install'])
-    expect(m.downloadFile).toHaveBeenLastCalledWith(expect.objectContaining({ url: API + '1', headers: ACCEPT, path: 'opengym-update.apk' }))
+    expect(m.download).toHaveBeenLastCalledWith(expect.objectContaining({ url: API + '1', headers: ACCEPT }))
   })
 
   it('APK: a file the Install plugin refuses is downloaded once from the API link and installed again', async () => {
     let n = 0
+    m.download = vi.fn(async a => { m.calls.push('download ' + a.url) })
     m.installApk = vi.fn(async () => { m.calls.push('install'); if (n++ < 2) throw new Error('SHA-256 mismatch') })
     await mod.downloadAndInstall('https://github.com/d/a.apk', HEX, null, API + '1')
     expect(m.calls).toEqual(['install', 'download https://github.com/d/a.apk', 'install', 'download ' + API + '1', 'install'])
-    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update.apk', sha256: HEX })
+    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update-cccccccccccc.apk', sha256: HEX })
   })
 
   it('APK: the API copy refused too reaches the caller, and there is no third download', async () => {
+    m.download = vi.fn(async a => { m.calls.push('download ' + a.url) })
     m.installApk = vi.fn(async () => { m.calls.push('install'); throw new Error('SHA-256 mismatch') })
     await expect(mod.downloadAndInstall('https://github.com/d/a.apk', HEX, null, API + '1')).rejects.toThrow('SHA-256 mismatch')
-    expect(m.downloadFile).toHaveBeenCalledTimes(2)
+    expect(m.download).toHaveBeenCalledTimes(2)
   })
 
   it('APK: still never without a checksum', async () => {
     await expect(mod.downloadAndInstall('https://github.com/d/a.apk', null, null, API + '1')).rejects.toThrow(/checksum/)
-    expect(m.downloadFile).not.toHaveBeenCalled()
+    expect(m.download).not.toHaveBeenCalled()
   })
 })
 

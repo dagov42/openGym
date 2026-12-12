@@ -2,6 +2,7 @@ package ch.duartesantos.opengym;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Environment;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -14,7 +15,7 @@ import java.security.MessageDigest;
 
 /**
  * Minimal local Capacitor plugin that opens the Android package installer
- * for an APK file stored in the app's cache directory.
+ * for an APK file stored in the app's cache or DownloadManager's external files directory.
  *
  * Usage from JS:
  *   import { registerPlugin } from '@capacitor/core';
@@ -44,8 +45,14 @@ public class InstallPlugin extends Plugin {
 
         File file = new File(getContext().getCacheDir(), fileName);
         if (!file.exists()) {
-            call.reject("APK file not found: " + fileName);
-            return;
+            // DownloadManager writes into the app-specific external Download folder. The cache
+            // path stays first for updates downloaded by older builds.
+            File dir = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null || !new File(dir, fileName).exists()) {
+                call.reject("APK file not found: " + fileName);
+                return;
+            }
+            file = new File(dir, fileName);
         }
 
         try {
