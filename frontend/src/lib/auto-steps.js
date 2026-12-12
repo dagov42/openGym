@@ -36,15 +36,20 @@ export function autoStepsOn(cfg) {
  * work sets, and no manual pyramid, back-off, intensifier, bodyweight or assistance semantics that
  * already own the set-by-set prescription.
  */
-export function autoStepsEligible(cfg, { bodyweight = false, assisted = false } = {}) {
+export function autoStepsEligible(cfg, { assisted = false } = {}) {
   if (!autoStepsOn(cfg) || !cfg || (cfg.mode || 'reps') !== 'reps') return false
   if (isPyramid(cfg) || cfg.backoff === true || cfg.intensifier) return false
-  if (bodyweight || assisted) return false
-  if (!(Number(cfg.weight) > 0) || !(Number(cfg.sets) >= AUTO_STEPS_MIN_SETS)) return false
+  if (assisted) return false
+  if (!(Number(cfg.sets) >= AUTO_STEPS_MIN_SETS)) return false
   return true
 }
 
 /** The completed work weights from a previous session, lightest first. */
+/** The number of completed work sets in a previous session. */
+export function previousWorkSetCount(entry) {
+  return (entry?.sets || []).filter(s => s && s.done && !isWarmupRow(s)).length
+}
+
 export function previousWorkWeights(entry) {
   return (entry?.sets || [])
     .filter(s => s && s.done && !isWarmupRow(s) && Number(s.w) > 0)

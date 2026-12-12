@@ -25,9 +25,11 @@
 ### Что добавлено
 
 - Loaded rep exercises with at least two sets now open their work rows as a lightest-to-top
-  pyramid when the prescribed top weight rises above the previous session's top. The step is the
-  observed step between the previous work weights, with a progression/10% fallback for a flat
-  history; the load is rounded to the active gym's plates, dumbbells or stack.
+  pyramid on every session, including a hold. The step is the observed step between the previous
+  work weights, with a progression/10% fallback for a flat history; the load is rounded to the
+  active gym's plates, dumbbells or stack. The number of work rows follows the previous session's
+  completed work-set count, falling back to the routine's count without history; weighted
+  bodyweight exercises are included, assisted machines are not.
 - Warm-up rows stay separate and are built toward the flat top before the work steps are applied.
 - The generated steps live in `target.pyramid` / `target.pyramidWeight` only, so the routine keeps
   progressing from its normal flat target. They count as work volume; a manual pyramid, back-off,

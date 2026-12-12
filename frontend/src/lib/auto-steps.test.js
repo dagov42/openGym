@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  autoStepsOn, autoStepsEligible, previousWorkWeights, observedStep, workStepWeights, autoStepPlan,
+  autoStepsOn, autoStepsEligible, previousWorkSetCount, previousWorkWeights, observedStep, workStepWeights, autoStepPlan,
 } from './auto-steps.js'
 
 describe('automatic working steps', () => {
@@ -14,13 +14,23 @@ describe('automatic working steps', () => {
     expect(autoStepsEligible(base)).toBe(true)
     expect(autoStepsEligible({ ...base, autoSteps: false })).toBe(false)
     expect(autoStepsEligible({ ...base, mode: 'time' })).toBe(false)
-    expect(autoStepsEligible({ ...base, weight: 0 })).toBe(false)
+    expect(autoStepsEligible({ ...base, weight: 0 })).toBe(true)
     expect(autoStepsEligible({ ...base, sets: 1 })).toBe(false)
     expect(autoStepsEligible({ ...base, pyramid: [8, 5, 3] })).toBe(false)
     expect(autoStepsEligible({ ...base, backoff: true })).toBe(false)
     expect(autoStepsEligible({ ...base, intensifier: { type: 'dropset' } })).toBe(false)
-    expect(autoStepsEligible(base, { bodyweight: true })).toBe(false)
+    expect(autoStepsEligible(base, { bodyweight: true })).toBe(true)
     expect(autoStepsEligible(base, { assisted: true })).toBe(false)
+  })
+
+  it('counts completed work sets, not warm-ups', () => {
+    expect(previousWorkSetCount({ sets: [
+      { w: 40, r: 10, done: true, warmup: true },
+      { w: 80, r: 5, done: true },
+      { w: 70, r: 5, done: true },
+      { w: 90, r: 5, done: false },
+    ] })).toBe(2)
+    expect(previousWorkSetCount(null)).toBe(0)
   })
 
   it('reads completed work weights, not warm-ups', () => {

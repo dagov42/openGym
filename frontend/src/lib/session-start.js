@@ -4,7 +4,7 @@
 // Imports both history.js and progression.js (which itself imports history.js); nothing in
 // either imports this file, so there is no cycle.
 import { buildSets, applyIntensifierPlan, modeOf, barFloor, isBw, isPerSide, lastEntryFor, insertWarmupRow, bandClimbReps } from './history.js'
-import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { isWarmupRow, isSideSet, makeSideSet, syncSideAggregate } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
 import { dropGrid } from './plates.js'
 import { backoffStepOf, applyBackoff } from './backoff.js'
@@ -16,7 +16,7 @@ import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
 import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
-import { autoStepsEligible, previousWorkWeights, autoStepPlan } from './auto-steps.js'
+import { autoStepsEligible, previousWorkWeights, previousWorkSetCount, autoStepPlan } from './auto-steps.js'
 import { withSessionTarget } from './session-targets.js'
 import { phaseOf, phasesOf } from './session-phases.js'
 
@@ -170,16 +170,41 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // step; the top row keeps the prescribed target. Warm-up rows were built before this and stay
   // untouched (they ramp toward the top weight, not the first work step).
   let autoSteps = null
-  if (autoStepsEligible(cfg, { bodyweight: isBw(cfg), assisted: isAssisted(cfg) })) {
-    const workRows = sets.filter(r => !isWarmupRow(r))
-    const top = plan.weight != null && plan.weight > 0 ? plan.weight : (workRows.at(-1)?.w || 0)
-    const previous = previousWorkWeights(lastEntryFor(st, cfg.id, routine?.id))
-    const previousTop = previous.length ? Math.max(...previous) : 0
-    // Working steps are for a weight that actually went up. A hold, a deload or a first session
-    // keeps the plan's flat rows: there is no increment to spend on a ladder yet.
-    const increased = previousTop > 0 && top > previousTop + 1e-9
+  let steppedCount = null
+  if (autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
+    const last = lastEntryFor(st, cfg.id, routine?.id)
+    const previous = previousWorkWeights(last)
+    const previousCount = previousWorkSetCount(last)
     const grid = dropGrid(st, cfg)
-    const steps = increased ? autoStepPlan({
+    // Match the working set count from last time before making the ladder. A plan of 3 that
+    // last time became 5 opens 5 lighter-to-top rows; an open row is added or removed, never a
+    // logged one (this runs when the session opens).
+    let workRows = sets.filter(r => !isWarmupRow(r))
+    if (previousCount > 0 && previousCount !== workRows.length) {
+      if (previousCount > workRows.length) {
+        const seed = workRows.at(-1)
+        while (sets.filter(r => !isWarmupRow(r)).length < previousCount) {
+          const added = seed && isSideSet(seed)
+            ? makeSideSet({ ...seed, w: seed.w, r: seed.r, done: false })
+            : { ...seed, done: false }
+          sets.push(added)
+        }
+      } else {
+        let remove = workRows.length - previousCount
+        for (let i = sets.length - 1; i >= 0 && remove > 0; i--) {
+          if (isWarmupRow(sets[i]) || sets[i].done) continue
+          sets.splice(i, 1)
+          remove--
+        }
+      }
+      workRows = sets.filter(r => !isWarmupRow(r))
+      steppedCount = workRows.length
+    }
+    const top = plan.weight != null && plan.weight > 0 ? plan.weight : (workRows.at(-1)?.w || 0)
+    // Every loaded work exercise opens as a ladder, whether today's target is a raise, a hold or
+    // a repeat. The previous work weights supply the step when they have one; otherwise the
+    // progression step or 10% of the target does.
+    const steps = top > 0 ? autoStepPlan({
       rows: workRows,
       top,
       previous,
@@ -196,7 +221,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
         const sides = Object.fromEntries(['L', 'R'].map(side => [side, { ...row.sides[side], w }]))
         return syncSideAggregate({ ...row, sides })
       })
-      autoSteps = { pyramid: steps.pyramid, pyramidWeight: steps.weights }
+      autoSteps = { pyramid: steps.pyramid, pyramidWeight: steps.weights, count: steps.weights.length }
     }
   }
   // `preType` is the routine editor's memory of the slot before a routine type (lib/circuit.js), not a target.
@@ -209,11 +234,13 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
     target.mode = 'reps'
     target.pyramid = autoSteps.pyramid
     target.pyramidWeight = autoSteps.pyramidWeight
+    target.sets = autoSteps.count
   }
   if (plan.weight != null) target.weight = plan.weight
   if (plan.reps != null) target.reps = plan.reps
   if (plan.sec != null) target.sec = plan.sec
   if (plan.sets != null) target.sets = plan.sets
+  if (steppedCount != null) target.sets = steppedCount
   // Triple progression's per-set aim (progression.js readSession grades by it). Only a session
   // whose prescription set it carries one: a config that picked one up from a copied target
   // must not have a later session graded against an old day's aims.

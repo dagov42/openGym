@@ -119,6 +119,37 @@ describe('buildSessionEntries', () => {
     expect(noBar.sets.map(s => s.w)).toEqual([25, 55, 55])
   })
 
+  it('builds working steps on a hold too, not only when the weight rises', () => {
+    const cfg = { id: '0025', sets: 3, reps: 5, weight: 80, prog: 'off', autoSteps: true }
+    const st = {
+      unit: 'kg', exWeights: {}, routines: [], workouts: [{ d: '2026-01-01', routineIds: ['r'], entries: [{
+        id: '0025', target: { sets: 3, reps: 5, weight: 80 },
+        sets: [60, 70, 80].map(w => ({ w, r: 5, done: true })),
+      }] }],
+    }
+    const [entry] = buildSessionEntries(st, { id: 'r', prog: 'off', ex: [cfg] })
+    const work = entry.sets.filter(s => !isWarmupRow(s))
+    expect(work.map(s => s.w)).toEqual([60, 70, 80])
+    expect(entry.target.pyramid).toEqual([5, 5, 5])
+  })
+
+  it('matches the previous working set count, adding or dropping open rows', () => {
+    const cfg = { id: '0025', sets: 3, reps: 5, weight: 80, prog: 'off', autoSteps: true }
+    const prev = (weights, targetWeight) => ({
+      unit: 'kg', exWeights: {}, routines: [], workouts: [{ d: '2026-01-01', routineIds: ['r'], entries: [{
+        id: '0025', target: { sets: weights.length, reps: 5, weight: targetWeight },
+        sets: weights.map(w => ({ w, r: 5, done: true })),
+      }] }],
+    })
+    const [more] = buildSessionEntries(prev([50, 60, 70, 80], 80), { id: 'r', prog: 'off', ex: [cfg] })
+    expect(more.sets.filter(s => !isWarmupRow(s)).map(s => s.w)).toEqual([50, 60, 70, 80])
+    expect(more.target.sets).toBe(4)
+    expect(more.target.pyramid).toEqual([5, 5, 5, 5])
+    const [fewer] = buildSessionEntries(prev([60, 80], 80), { id: 'r', prog: 'off', ex: [cfg] })
+    expect(fewer.sets.filter(s => !isWarmupRow(s)).map(s => s.w)).toEqual([60, 80])
+    expect(fewer.target.sets).toBe(2)
+  })
+
   it('turns a flat prescription into working steps from last session by default', () => {
     const cfg = { id: '0025', sets: 3, reps: 5, weight: 80, prog: 'off', autoSteps: true }
     const st = {

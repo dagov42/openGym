@@ -10,23 +10,26 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 ### Added
 
-- **Working steps:** when progression raises a lift's weight, its work sets now open lighter and
-  climb to today's top set instead of putting that weight on every set. The step size comes from
-  the last session of the same exercise, gym and brand; a flat history falls back to the exercise's
-  progression step or 10% of the target, rounded to a load the gym can make. Warm-up rows remain a
-  separate, very light block. Working steps use the existing pyramid fields, count as work volume,
-  and are on by default; an exercise can opt out in its settings.
+- **Working steps:** a loaded exercise now opens its work sets as a lighter-to-top ladder instead
+  of putting today's target on every set, even when the weight holds. The step size comes from the
+  last session of the same exercise, gym and brand, and the number of working sets follows that
+  session's completed work sets; a flat or missing history falls back to the progression step or
+  10% of the target, rounded to a load the gym can make, with the routine's set count. Warm-up rows
+  remain a separate, very light block. Working steps use the existing pyramid fields, count as work
+  volume, and are on by default; an exercise can opt out in its settings.
 
 ### По-русски
 
 ### Добавлено
 
-- **Рабочие ступени:** когда прогрессия поднимает вес упражнения, рабочие подходы открываются
-  легче и поднимаются к сегодняшнему top set, а не ставят этот вес сразу на все подходы. Размер
-  ступени берётся из прошлой тренировки того же упражнения, зала и бренда; если история была
-  ровной, используется шаг прогрессии или 10% цели с округлением под доступные веса. Разминочные
-  подходы остаются отдельным, очень лёгким блоком. Рабочие ступени используют существующие поля
-  pyramid, входят в объём работы и включены по умолчанию; упражнение можно отключить в настройках.
+- **Рабочие ступени:** силовое упражнение с весом открывает рабочие подходы лестницей от
+  лёгкого к top set, а не ставит целевой вес сразу на все подходы, даже если вес сегодня не растёт.
+  Размер ступени берётся из прошлой тренировки того же упражнения, зала и бренда, а количество
+  рабочих подходов следует числу завершённых подходов в прошлый раз; если история ровная или её
+  нет, используются шаг прогрессии или 10% цели с округлением под доступные веса и количество
+  подходов из плана. Разминочные подходы остаются отдельным, очень лёгким блоком. Рабочие ступени
+  используют существующие поля pyramid, входят в объём работы и включены по умолчанию; упражнение
+  можно отключить в настройках.
 
 
 ### Fixed
