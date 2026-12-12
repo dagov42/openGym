@@ -2839,6 +2839,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
     const withSubs = c.alt === true
       ? withChoice(c.subs, ex.id, id => !!EXIDX[id], c.subCfg)
       : withBackups(c.subs, ex.id, id => !!EXIDX[id], c.subCfg)
+    // Automatic working steps are on by default; only an explicit off is written.
+    const withAutoSteps = c.autoSteps === false ? { autoSteps: false } : {}
     // The rest into the next exercise (D#487), only when picked: else the profile's or the work rest.
     const withNext = c.nextRestOff === true ? { nextRestOff: true } : c.nextRestSec > 0 ? { nextRestSec: Math.round(c.nextRestSec) } : {}
     const withSetRests = {
@@ -2854,11 +2856,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
     const incline = clampIncline(c.incline)
     const level = clampLevel(c.level)
     if (cardio) saveAs({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...withNote, ...withRest, ...withNext, ...withSubs })
-    else if (mode === 'distance') saveAs({ sets, mode: 'distance', m: Math.max(1, Math.round(c.m) || 20), weight: Math.max(0, c.weight || 0), ...flags, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withSubs })
+    else if (mode === 'distance') saveAs({ sets, mode: 'distance', m: Math.max(1, Math.round(c.m) || 20), weight: Math.max(0, c.weight || 0), ...flags, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withAutoSteps, ...withSubs })
     else if (mode === 'time') {
       // A climbing range keeps its bottom with its top (normalised as the rep range is); a plain hold stores its seconds as typed.
       const range = timeRanged ? normalizeSecRange(c.sec, c.secMin, c.inc > 0 ? c.inc : DEFAULT_SEC_INCREMENT) : null
-      saveAs({ sets, mode: 'time', sec: range ? range.sec : Math.max(1, Math.round(c.sec) || 45), ...(range ? { secMin: range.secMin } : {}), weight: Math.max(0, c.weight || 0), ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withSubs })
+      saveAs({ sets, mode: 'time', sec: range ? range.sec : Math.max(1, Math.round(c.sec) || 45), ...(range ? { secMin: range.secMin } : {}), weight: Math.max(0, c.weight || 0), ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withFailure, ...withAutoSteps, ...withSubs })
     }
     else {
       // A unilateral target is stored even: the split has to divide, and a typed 15 would
@@ -2897,6 +2899,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
       if (c.backoff === true && backoffOffered(out, 'reps', ex, bw) && isBackoff({ ...out, backoff: true })) out.backoff = true
       // A pyramid has its own Max set for this, so the flag is not offered (or kept) there.
       if (!list.length) Object.assign(out, withFailure)
+      Object.assign(out, withAutoSteps)
       saveAs(out)
     }
   }
@@ -3216,6 +3219,20 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         subtitle={c.lastToFailure ? t('The last set goes until nothing is left, and counts as all-out effort unless you rate it.') : t('Plan the final set as an all-out one.')}>
         <Switch checked={c.lastToFailure === true} onChange={v => setC(x => ({ ...x, lastToFailure: v || undefined }))} />
       </Row>}
+      {mode === 'reps' && !bw && <div className="sect-b" style={{ marginBottom: 8 }}>
+        <Row icon="steps" iconTint="var(--teal)" title={t('Working steps')}
+          subtitle={pyramid ? t('The manual pyramid owns each set.') : t('Lighter sets climb to the target, using the step from your last session.')}>
+          <Switch checked={!pyramid && c.backoff !== true && !c.intensifier && c.autoSteps !== false}
+            disabled={!!pyramid || c.backoff === true || !!c.intensifier}
+            aria-label={t('Working steps')}
+            onChange={v => setC(x => {
+              const next = { ...x }
+              if (v) delete next.autoSteps
+              else next.autoSteps = false
+              return next
+            })} />
+        </Row>
+      </div>}
       {mode === 'reps' && (shapes || pyramid || isPyramid({ ...seed, mode })) && <Row icon="steps" iconTint="var(--acc)" title={t('Pyramid sets')}
         subtitle={t('A different rep target for each set, e.g. 12 · 8 · 6 · Max · 12.')}>
         <Switch checked={pyramid} onChange={v => setC(x => (v

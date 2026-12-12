@@ -6556,4 +6556,7 @@ export default {
   "Resume phase": "ধাপ আবার শুরু",
   "Skip the rest of this phase?": "এই ধাপের বাকিটা এড়িয়ে যাবেন?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "লগ করা সেট থাকবে; এই সেশনে এই ধাপের বাকি ব্যায়ামগুলো এড়িয়ে যাবে।",
+  "Working steps": "ওয়ার্কিং ধাপ",
+  "Lighter sets climb to the target, using the step from your last session.": "হালকা সেটগুলো আপনার শেষ সেশনের ধাপ ব্যবহার করে লক্ষ্যের দিকে ওঠে।",
+  "The manual pyramid owns each set.": "ম্যানুয়াল পিরামিড প্রতিটি সেট নির্ধারণ করে।",
 };

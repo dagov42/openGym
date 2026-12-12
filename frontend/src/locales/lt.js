@@ -6473,4 +6473,7 @@ export default {
   "Resume phase": "Tęsti fazę",
   "Skip the rest of this phase?": "Praleisti likusią šios fazės dalį?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Užregistruoti setai lieka; likę šios fazės pratimai šioje treniruotėje praleidžiami.",
+  "Working steps": "Darbinių setų pakopos",
+  "Lighter sets climb to the target, using the step from your last session.": "Lengvesni setai kyla link tikslo pagal praėjusios treniruotės pakopą.",
+  "The manual pyramid owns each set.": "Rankinė piramidė nustato kiekvieną setą.",
 };

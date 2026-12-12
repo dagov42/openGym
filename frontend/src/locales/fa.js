@@ -6443,4 +6443,7 @@ export default {
   "Resume phase": "ادامه مرحله",
   "Skip the rest of this phase?": "بقیه این مرحله رد شود؟",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "ست‌های ثبت‌شده می‌مانند؛ بقیه حرکات این مرحله برای این جلسه رد می‌شوند.",
+  "Working steps": "ست‌های کاری پله‌ای",
+  "Lighter sets climb to the target, using the step from your last session.": "ست‌های سبک‌تر با گام جلسه قبل به هدف می‌رسند.",
+  "The manual pyramid owns each set.": "هرم دستی هر ست را تعیین می‌کند.",
 };

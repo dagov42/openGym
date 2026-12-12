@@ -16,6 +16,7 @@ import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
 import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
+import { autoStepsEligible, previousWorkWeights, autoStepPlan } from './auto-steps.js'
 import { withSessionTarget } from './session-targets.js'
 import { phaseOf, phasesOf } from './session-phases.js'
 
@@ -161,13 +162,54 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // the session's target carries it, so reading the session back judges it by that total.
   const aimed = plan.rpAim != null && cfg.intensifier ? { ...cfg, intensifier: { ...cfg.intensifier, aim: plan.rpAim } } : cfg
   const shaped = applyIntensifierPlan(rows, aimed, dropGrid(st, cfg))
-  const sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
+  let sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
     : block ? withWarmupBlock(st, cfg, shaped, { grid: dropGrid(st, cfg), floor: barFloor(st, cfg.id), unit: st.unit })
       : shaped
+  // Working steps (lib/auto-steps.js): the prescription above decided today's top weight and the
+  // flat rows. Turn those rows into a pyramid lightest-first, using the last session's observed
+  // step; the top row keeps the prescribed target. Warm-up rows were built before this and stay
+  // untouched (they ramp toward the top weight, not the first work step).
+  let autoSteps = null
+  if (autoStepsEligible(cfg, { bodyweight: isBw(cfg), assisted: isAssisted(cfg) })) {
+    const workRows = sets.filter(r => !isWarmupRow(r))
+    const top = plan.weight != null && plan.weight > 0 ? plan.weight : (workRows.at(-1)?.w || 0)
+    const previous = previousWorkWeights(lastEntryFor(st, cfg.id, routine?.id))
+    const previousTop = previous.length ? Math.max(...previous) : 0
+    // Working steps are for a weight that actually went up. A hold, a deload or a first session
+    // keeps the plan's flat rows: there is no increment to spend on a ladder yet.
+    const increased = previousTop > 0 && top > previousTop + 1e-9
+    const grid = dropGrid(st, cfg)
+    const steps = increased ? autoStepPlan({
+      rows: workRows,
+      top,
+      previous,
+      fallbackStep: step,
+      roundDown: w => (typeof grid === 'function' ? grid(w) : w),
+      floor: barFloor(st, cfg.id),
+    }) : null
+    if (steps) {
+      let k = 0
+      sets = sets.map(row => {
+        if (isWarmupRow(row)) return row
+        const w = steps.weights[k++]
+        if (!isSideSet(row)) return { ...row, w }
+        const sides = Object.fromEntries(['L', 'R'].map(side => [side, { ...row.sides[side], w }]))
+        return syncSideAggregate({ ...row, sides })
+      })
+      autoSteps = { pyramid: steps.pyramid, pyramidWeight: steps.weights }
+    }
+  }
   // `preType` is the routine editor's memory of the slot before a routine type (lib/circuit.js), not a target.
   const { preType: _preType, ...target } = aimed
   // Stamped on the session, so the meaning it was logged with stays with it (dumbbells.js).
   if (meaning !== 'as') target.dbLoad = meaning
+  // Generated working steps travel in the same pyramid fields a manually planned pyramid uses;
+  // the routine itself is not rewritten and keeps progressing from its flat target.
+  if (autoSteps) {
+    target.mode = 'reps'
+    target.pyramid = autoSteps.pyramid
+    target.pyramidWeight = autoSteps.pyramidWeight
+  }
   if (plan.weight != null) target.weight = plan.weight
   if (plan.reps != null) target.reps = plan.reps
   if (plan.sec != null) target.sec = plan.sec

@@ -6477,4 +6477,7 @@ export default {
   "Resume phase": "चरण फिर शुरू करें",
   "Skip the rest of this phase?": "इस चरण का बाकी छोड़ दें?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "दर्ज सेट रहेंगे; इस सत्र में इस चरण के बाकी व्यायाम छोड़ दिए जाएँगे।",
+  "Working steps": "वर्किंग स्टेप्स",
+  "Lighter sets climb to the target, using the step from your last session.": "हल्के सेट आपके पिछले सत्र के स्टेप से लक्ष्य तक बढ़ते हैं।",
+  "The manual pyramid owns each set.": "मैनुअल पिरामिड हर सेट तय करता है।",
 };

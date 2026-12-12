@@ -27,6 +27,11 @@ describe('plan-share session phases', () => {
     expect(target.routines[0].ex.map(e => e.phase)).toEqual(['work', 'mobility'])
   })
 
+  it('carries an explicit working-steps opt-out and leaves the default out', () => {
+    expect(roundTrip({ autoSteps: false }).autoSteps).toBe(false)
+    expect('autoSteps' in roundTrip({})).toBe(false)
+  })
+
   it('prints a phase label with the exercise', () => {
     const source = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r', name: 'Push', phases: ['mobility', 'work'], ex: [{ id: '0025', phase: 'mobility', sets: 1, reps: 5 }] }] }
     expect(planPrintHTML(source, 'Owner', { routineId: 'r' })).toContain('Mobility')

@@ -6470,4 +6470,7 @@ export default {
   "Resume phase": "繼續階段",
   "Skip the rest of this phase?": "跳過此階段的剩餘部分？",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "已記錄的組保留；本階段剩餘動作在本次訓練中跳過。",
+  "Working steps": "工作組階梯",
+  "Lighter sets climb to the target, using the step from your last session.": "較輕的組依上次訓練的步距遞增到目標。",
+  "The manual pyramid owns each set.": "手動金字塔決定每一組。",
 };

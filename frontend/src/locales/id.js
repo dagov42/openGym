@@ -6442,4 +6442,7 @@ export default {
   "Resume phase": "Lanjutkan fase",
   "Skip the rest of this phase?": "Lewati sisa fase ini?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Set yang tercatat tetap ada; sisa latihan fase ini dilewati untuk sesi ini.",
+  "Working steps": "Langkah set kerja",
+  "Lighter sets climb to the target, using the step from your last session.": "Set yang lebih ringan naik ke target memakai langkah dari sesi terakhir.",
+  "The manual pyramid owns each set.": "Piramida manual menentukan tiap set.",
 };

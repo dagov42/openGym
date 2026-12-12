@@ -6532,4 +6532,7 @@ export default {
   "Resume phase": "استئناف المرحلة",
   "Skip the rest of this phase?": "تخطي بقية هذه المرحلة؟",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "تبقى المجموعات المسجلة؛ تُتخطى بقية تمارين هذه المرحلة لهذه الجلسة.",
+  "Working steps": "خطوات العمل",
+  "Lighter sets climb to the target, using the step from your last session.": "تبدأ المجموعات الأخف وتتصاعد إلى الهدف باستخدام خطوة من جلستك السابقة.",
+  "The manual pyramid owns each set.": "الهرم اليدوي هو الذي يحدد كل مجموعة.",
 };

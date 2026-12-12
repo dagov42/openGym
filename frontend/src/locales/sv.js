@@ -6524,4 +6524,7 @@ export default {
   "Resume phase": "Återuppta pass",
   "Skip the rest of this phase?": "Hoppa över resten av passet?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Loggade set stannar; resten av passets övningar hoppas över i den här sessionen.",
+  "Working steps": "Arbetsset i steg",
+  "Lighter sets climb to the target, using the step from your last session.": "Lättare set klättrar mot målet med steget från förra passet.",
+  "The manual pyramid owns each set.": "Den manuella pyramiden bestämmer varje set.",
 };

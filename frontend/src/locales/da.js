@@ -6417,4 +6417,7 @@ export default {
   "Resume phase": "Fortsæt fase",
   "Skip the rest of this phase?": "Spring resten af denne fase over?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Loggede sæt bliver; resten af fasens øvelser springes over i denne session.",
+  "Working steps": "Arbejdstrin",
+  "Lighter sets climb to the target, using the step from your last session.": "Lettere sæt stiger mod målet med trinnet fra din sidste session.",
+  "The manual pyramid owns each set.": "Den manuelle pyramide bestemmer hvert sæt.",
 };

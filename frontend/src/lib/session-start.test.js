@@ -8,7 +8,7 @@ describe('buildSessionEntries', () => {
   const st = { unit: 'kg', workouts: [], exWeights: {}, routines: [] }
 
   it('ramps the warm-ups on the exercise’s own increment, not the unit default', () => {
-    const r = { id: 'r', prog: 'off', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60, inc: 1.25, warmupSets: 2 }] }
+    const r = { id: 'r', prog: 'off', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60, inc: 1.25, warmupSets: 2, autoSteps: false }] }
     const entries = buildSessionEntries(st, r)
     const warm = entries[0].sets.filter(isWarmupRow).map(s => s.w)
     expect(warm).toHaveLength(2)
@@ -46,7 +46,7 @@ describe('buildSessionEntries', () => {
   })
 
   it('persists the effective deload target so completing the opened rows reads as a hit', () => {
-    const cfg = { id: '0025', sets: 3, reps: 8, weight: 60, prog: 'linear' }
+    const cfg = { id: '0025', sets: 3, reps: 8, weight: 60, prog: 'linear', autoSteps: false }
     const st = {
       unit: 'kg', exWeights: {}, routines: [],
       workouts: [1, 2, 3].map((n) => ({
@@ -81,7 +81,7 @@ describe('buildSessionEntries', () => {
   // Greyskull has no hold: one failure resets it, so its miss case is a (non-Epley) deload.
   for (const [prog, kind, reps] of [['linear', 'up', [15, 15]], ['linear', 'hold', [15, 9]], ['greyskull', 'up', [15, 15]], ['greyskull', 'deload', [15, 9]]]) {
     it(`opens ${prog} ${kind} at the plan's reps, and completing the rows reads as a hit`, () => {
-      const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog }
+      const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog, autoSteps: false }
       const [entry] = buildSessionEntries(history(reps), { id: 'r', prog, ex: [cfg] })
       const work = entry.sets.filter(s => !isWarmupRow(s))
       expect(entry.plan.kind).toBe(kind)
@@ -93,7 +93,7 @@ describe('buildSessionEntries', () => {
   }
 
   it('carries last session\'s reps instead when the profile starts from the last session', () => {
-    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog: 'linear' }
+    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog: 'linear', autoSteps: false }
     const [entry] = buildSessionEntries(history([15, 15], { startFrom: 'last' }), { id: 'r', prog: 'linear', ex: [cfg] })
     expect(entry.sets.map(s => [s.w, s.r])).toEqual([[42.5, 15], [42.5, 15]])
     expect(entry.target.reps).toBe(10)
@@ -104,19 +104,37 @@ describe('buildSessionEntries', () => {
   })
 
   it('warms up at the plan\'s reps, not at last session\'s', () => {
-    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, warmupSets: 1 }
+    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, warmupSets: 1, autoSteps: false }
     const [entry] = buildSessionEntries(history([15, 15]), { id: 'r', prog: 'linear', ex: [cfg] })
     expect(entry.sets.map(s => [isWarmupRow(s) ? 'warm' : 'work', s.r])).toEqual([['warm', 10], ['work', 10], ['work', 10]])
   })
 
   it('re-ramps a progressed barbell lift\'s warm-up from the bar, not from half the weight', () => {
     const lb = { unit: 'lb', exWeights: {}, routines: [], workouts: [{ d: '2026-01-01', routineIds: ['r'], entries: [{ id: '0025', target: { sets: 2, reps: 10, weight: 50 }, sets: [10, 10].map(r => ({ w: 50, r, done: true })) }] }] }
-    const cfg = { id: '0025', sets: 2, reps: 10, weight: 50, prog: 'linear', warmupSets: 1 }
+    const cfg = { id: '0025', sets: 2, reps: 10, weight: 50, prog: 'linear', warmupSets: 1, autoSteps: false }
     const [entry] = buildSessionEntries(lb, { id: 'r', prog: 'linear', ex: [cfg] })
     expect(entry.plan.weight).toBe(55)
     expect(entry.sets.map(s => s.w)).toEqual([45, 55, 55])
     const [noBar] = buildSessionEntries({ ...lb, barWeights: { '0025': 0 } }, { id: 'r', prog: 'linear', ex: [cfg] })
     expect(noBar.sets.map(s => s.w)).toEqual([25, 55, 55])
+  })
+
+  it('turns a flat prescription into working steps from last session by default', () => {
+    const cfg = { id: '0025', sets: 3, reps: 5, weight: 80, prog: 'off', autoSteps: true }
+    const st = {
+      unit: 'kg', exWeights: {}, routines: [], workouts: [{ d: '2026-01-01', routineIds: ['r'], entries: [{
+        id: '0025', target: { sets: 3, reps: 5, weight: 70 },
+        sets: [50, 60, 70].map(w => ({ w, r: 5, done: true })),
+      }] }],
+    }
+    const [entry] = buildSessionEntries(st, { id: 'r', prog: 'off', ex: [cfg] })
+    const work = entry.sets.filter(s => !isWarmupRow(s))
+    expect(work.map(s => s.w)).toEqual([60, 70, 80])
+    expect(entry.target.pyramid).toEqual([5, 5, 5])
+    expect(entry.target.pyramidWeight).toEqual([60, 70, 80])
+    expect(readSession({ ...entry, sets: entry.sets.map(s => ({ ...s, done: true })) }, cfg).ok).toBe(true)
+    const flat = { ...cfg, autoSteps: false }
+    expect(buildSessionEntries(st, { id: 'r', prog: 'off', ex: [flat] })[0].target.pyramid).toBeUndefined()
   })
 
   it('splits the plan\'s reps evenly per side', () => {
@@ -136,7 +154,7 @@ describe('buildSessionEntries', () => {
   })
 
   it('stamps what the routine asked for on every entry, apart from the target it progressed', () => {
-    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog: 'linear' }
+    const cfg = { id: '0025', sets: 2, reps: 10, weight: 40, prog: 'linear', autoSteps: false }
     const [entry] = buildSessionEntries(history([15, 15]), { id: 'r', prog: 'linear', ex: [cfg] })
     expect(entry.planned).toEqual({ sets: 2, reps: 10, weight: 40 })
     expect(entry.target.weight).toBe(42.5)
@@ -145,7 +163,7 @@ describe('buildSessionEntries', () => {
   it('opens an edited plan at its new numbers, and completing them reads as a hit', () => {
     const st = history([15, 15])
     st.workouts[0].entries[0].planned = { sets: 2, reps: 15, weight: 40 }
-    const cfg = { id: '0025', sets: 3, reps: 10, weight: 40, prog: 'linear' }
+    const cfg = { id: '0025', sets: 3, reps: 10, weight: 40, prog: 'linear', autoSteps: false }
     const [entry] = buildSessionEntries(st, { id: 'r', prog: 'linear', ex: [cfg] })
     const work = entry.sets.filter(s => !isWarmupRow(s))
     expect(entry.plan.kind).toBe('hold')

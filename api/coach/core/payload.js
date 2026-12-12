@@ -316,6 +316,7 @@ function cleanEx(e, custom) {
   if (e.sg) o.sg = ident(e.sg);
   // A whole-exercise phase (session phases); the set-level `phase` is handled separately below.
   if (['mobility', 'work', 'accessory', 'cooldown'].includes(e.phase)) o.phase = e.phase;
+  if (e.autoSteps === false) o.autoSteps = false;
   // The plan's own note on the exercise and its backups (#1003), so a review or a revision
   // keeps what the person (or an earlier plan) wrote instead of starting it over.
   if (typeof e.note === 'string' && e.note.trim()) o.note = text(e.note.trim(), EX_NOTE_MAX);
@@ -425,7 +426,7 @@ export function canonicalPlan(S) {
           // disagreeing with the catalogue, and `bodyweight: undefined` and an exercise the
           // dataset already calls bodyweight are the same plan and must hash the same.
           bodyweight: isBw(e, exOf(e.id, custom)), side: isPerSide(e),
-          sg: e.sg || '', phase: e.phase || '',
+          sg: e.sg || '', phase: e.phase || '', autoSteps: e.autoSteps === false ? false : true,
           // A pyramid is its own prescription, so a change to its targets, rests or loads is a
           // plan change like any other. Strings, so "no pyramid" is one value rather than an
           // absent field that would hash apart from an empty list.

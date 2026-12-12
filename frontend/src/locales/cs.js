@@ -6443,4 +6443,7 @@ export default {
   "Resume phase": "Pokračovat ve fázi",
   "Skip the rest of this phase?": "Přeskočit zbytek této fáze?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Zapsané série zůstanou; zbývající cvičení této fáze se pro tuto lekci přeskočí.",
+  "Working steps": "Pracovní stupně",
+  "Lighter sets climb to the target, using the step from your last session.": "Lehčí série stoupají k cíli podle kroku z posledního tréninku.",
+  "The manual pyramid owns each set.": "Ruční pyramida určuje každou sérii.",
 };

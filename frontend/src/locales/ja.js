@@ -6401,4 +6401,7 @@ export default {
   "Resume phase": "フェーズを再開",
   "Skip the rest of this phase?": "このフェーズの残りをスキップしますか？",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "記録済みのセットは残り、このフェーズの残りの種目はこのセッションでスキップされます。",
+  "Working steps": "ワークセットのステップ",
+  "Lighter sets climb to the target, using the step from your last session.": "軽いセットから前回のステップで目標へ上がります。",
+  "The manual pyramid owns each set.": "手動ピラミッドが各セットを決めます。",
 }

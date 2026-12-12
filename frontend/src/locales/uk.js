@@ -6474,4 +6474,7 @@ export default {
   "Resume phase": "Продовжити фазу",
   "Skip the rest of this phase?": "Пропустити залишок цієї фази?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Записані підходи залишаються; решта вправ цієї фази пропускаються в цьому тренуванні.",
+  "Working steps": "Робочі сходинки",
+  "Lighter sets climb to the target, using the step from your last session.": "Легші підходи піднімаються до цілі з кроком із минулого тренування.",
+  "The manual pyramid owns each set.": "Ручна піраміда задає кожен підхід.",
 };

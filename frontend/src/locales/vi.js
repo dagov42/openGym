@@ -6443,4 +6443,7 @@ export default {
   "Resume phase": "Tiếp tục giai đoạn",
   "Skip the rest of this phase?": "Bỏ qua phần còn lại của giai đoạn này?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Các hiệp đã ghi vẫn giữ; các bài còn lại của giai đoạn này bị bỏ qua trong buổi này.",
+  "Working steps": "Bậc hiệp làm việc",
+  "Lighter sets climb to the target, using the step from your last session.": "Các hiệp nhẹ hơn tăng dần đến mục tiêu theo bước từ buổi trước.",
+  "The manual pyramid owns each set.": "Kim tự tháp thủ công quyết định từng hiệp.",
 };

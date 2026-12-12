@@ -6477,4 +6477,7 @@ export default {
   "Resume phase": "단계 재개",
   "Skip the rest of this phase?": "이 단계의 나머지를 건너뛸까요?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "기록한 세트는 남고, 이 단계의 나머지 운동은 이번 세션에서 건너뜁니다.",
+  "Working steps": "작업 세트 단계",
+  "Lighter sets climb to the target, using the step from your last session.": "가벼운 세트가 지난 세션의 단계로 목표까지 올라갑니다.",
+  "The manual pyramid owns each set.": "수동 피라미드가 각 세트를 정합니다.",
 };

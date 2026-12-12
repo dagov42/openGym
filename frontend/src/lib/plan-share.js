@@ -162,6 +162,8 @@ function cleanEx(e) {
   else if (e.restOff === true) o.restOff = true   // "No timer" for this exercise
   if (e.warmupRestSec > 0) o.warmupRestSec = e.warmupRestSec   // the ramp's own rest travels with the work rest
   // The warm-ups' "no timer" and the break between sides travel the same way, only when set.
+  // Working steps are on unless explicitly off; only the opt-out is part of the plan.
+  if (e.autoSteps === false) o.autoSteps = false
   const phase = phaseKind(e.phase)
   if (phase) o.phase = phase
   // Planned substitutes (lib/routine-backups.js): the catalogue's only, since the other end may

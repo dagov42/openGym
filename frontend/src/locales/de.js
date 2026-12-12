@@ -6497,4 +6497,7 @@ export default {
   "Resume phase": "Phase fortsetzen",
   "Skip the rest of this phase?": "Rest dieser Phase überspringen?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Erfasste Sätze bleiben; die restlichen Übungen dieser Phase werden für diese Einheit übersprungen.",
+  "Working steps": "Arbeitssätze in Stufen",
+  "Lighter sets climb to the target, using the step from your last session.": "Leichtere Sätze steigen mit dem Schritt aus deiner letzten Einheit zum Ziel.",
+  "The manual pyramid owns each set.": "Die manuelle Pyramide bestimmt jeden Satz.",
 };

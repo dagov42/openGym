@@ -115,6 +115,17 @@ describe('the routine editor\'s exercise sheet', () => {
     expect(saved.subCfg['0047'].id).toBeUndefined()
   })
 
+  it('has working steps on by default and saves an explicit opt-out', () => {
+    const onSave = vi.fn()
+    exConfigSheet(ex, { sets: 3, reps: 8, weight: 60, mode: 'reps' }, onSave, null, null, null, null, undefined, { backups: true })
+    const host = render(useUI.getState().sheets.at(-1))
+    const line = row(host, 'Working steps')
+    expect(line.querySelector('[role=switch]').getAttribute('aria-checked')).toBe('true')
+    act(() => line.querySelector('[role=switch]').click())
+    act(() => save(host))
+    expect(onSave.mock.calls[0][0].autoSteps).toBe(false)
+  })
+
   it('turns the same list into alternatives and saves the choice flag', () => {
     const onSave = vi.fn()
     exConfigSheet(ex, { sets: 3, reps: 8, weight: 60, mode: 'reps', subs: ['0047'] }, onSave, null, null, null, null, undefined, { backups: true })

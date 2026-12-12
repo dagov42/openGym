@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-12 — Working steps from previous sessions
+
+### Что добавлено
+
+- Loaded rep exercises with at least two sets now open their work rows as a lightest-to-top
+  pyramid when the prescribed top weight rises above the previous session's top. The step is the
+  observed step between the previous work weights, with a progression/10% fallback for a flat
+  history; the load is rounded to the active gym's plates, dumbbells or stack.
+- Warm-up rows stay separate and are built toward the flat top before the work steps are applied.
+- The generated steps live in `target.pyramid` / `target.pyramidWeight` only, so the routine keeps
+  progressing from its normal flat target. They count as work volume; a manual pyramid, back-off,
+  intensifier, bodyweight or assisted set keeps its existing behaviour.
+- Working steps are on by default (`autoSteps !== false`), with a per-exercise opt-out in the
+  exercise settings; plans carry the opt-out through export/import and Coach.
+- Added `lib/auto-steps.js`, session-start integration, plan/Coach fields, UI switch and 26-locale
+  strings.
+
+### Проверка
+
+- `auto-steps.test.js`, session-start default/opt-out tests, plan round-trip, UI switch test.
+- Full frontend suite and Android build before release.
+
 ## 2026-12-12 — Android updater background download
 
 ### Причина / что было сломано

@@ -6477,4 +6477,7 @@ export default {
   "Resume phase": "Reprendre la phase",
   "Skip the rest of this phase?": "Passer le reste de cette phase ?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Les séries enregistrées restent ; les exercices restants de cette phase sont ignorés pour cette séance.",
+  "Working steps": "Séries de travail progressives",
+  "Lighter sets climb to the target, using the step from your last session.": "Les séries plus légères montent vers l’objectif avec le pas de votre dernière séance.",
+  "The manual pyramid owns each set.": "La pyramide manuelle définit chaque série.",
 };

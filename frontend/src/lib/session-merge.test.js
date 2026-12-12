@@ -88,8 +88,8 @@ describe('buildCombinedEntries', () => {
 // the first, so the light block came back at the heavy block's numbers.
 describe('the same exercise in two routines of one combined day', () => {
   const work = e => e.sets.filter(s => !isWarmupRow(s))
-  const A = { id: 'A', name: 'Heavy', ex: [{ id: '0025', sets: 2, reps: 10, weight: 60 }] }
-  const B = { id: 'B', name: 'Light', ex: [{ id: '0025', sets: 2, reps: 15, weight: 40 }] }
+  const A = { id: 'A', name: 'Heavy', ex: [{ id: '0025', sets: 2, reps: 10, weight: 60, autoSteps: false }] }
+  const B = { id: 'B', name: 'Light', ex: [{ id: '0025', sets: 2, reps: 15, weight: 40, autoSteps: false }] }
 
   it('opens each routine from its own entry of the saved workout', () => {
     const state = { unit: 'kg', exWeights: {}, routines: [A, B], workouts: [] }

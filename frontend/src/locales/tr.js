@@ -6477,4 +6477,7 @@ export default {
   "Resume phase": "Aşamaya devam et",
   "Skip the rest of this phase?": "Bu aşamanın kalanı atlansın mı?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "Kaydedilen setler kalır; bu aşamanın kalan hareketleri bu seansta atlanır.",
+  "Working steps": "Çalışma kademeleri",
+  "Lighter sets climb to the target, using the step from your last session.": "Daha hafif setler son seansınızdaki adımla hedefe tırmanır.",
+  "The manual pyramid owns each set.": "Her seti manuel piramit belirler.",
 };

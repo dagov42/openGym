@@ -118,7 +118,7 @@ export function canonicalPlan(S) {
           weight: mode === 'cardio' ? 0 : (e.weight || 0),
           prog: e.prog || '', inc: e.inc || 0, repsMin: e.repsMin || 0, repsMax: e.repsMax || 0,
           bodyweight: isBw(e), side: isPerSide(e),
-          sg: e.sg || '', phase: e.phase || '',
+          sg: e.sg || '', phase: e.phase || '', autoSteps: e.autoSteps === false ? false : true,
           // A pyramid is its own prescription, so a change to its targets, rests or loads is a
           // plan change like any other. Strings, so "no pyramid" is one value rather than an
           // absent field that would hash apart from an empty list.

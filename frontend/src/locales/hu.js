@@ -6480,4 +6480,7 @@ export default {
   "Resume phase": "Fázis folytatása",
   "Skip the rest of this phase?": "Kihagyod ennek a fázisnak a hátralévő részét?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "A rögzített sorozatok megmaradnak; a fázis többi gyakorlata kimarad ebből az edzésből.",
+  "Working steps": "Munkasorozat-lépcsők",
+  "Lighter sets climb to the target, using the step from your last session.": "A könnyebb sorozatok a legutóbbi edzés lépésével emelkednek a célhoz.",
+  "The manual pyramid owns each set.": "A kézi piramis határozza meg az egyes sorozatokat.",
 };

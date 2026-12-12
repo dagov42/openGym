@@ -6488,4 +6488,7 @@ export default {
   "Resume phase": "กลับมาทำช่วงนี้",
   "Skip the rest of this phase?": "ข้ามช่วงที่เหลือนี้หรือไม่",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "เซตที่บันทึกไว้ยังอยู่ ส่วนท่าที่เหลือในช่วงนี้จะถูกข้ามในเซสชันนี้",
+  "Working steps": "ขั้นของเซตทำงาน",
+  "Lighter sets climb to the target, using the step from your last session.": "เซตที่เบากว่าจะไต่ไปถึงเป้าหมายด้วยขั้นจากเซสชันก่อน",
+  "The manual pyramid owns each set.": "พีระมิดแบบกำหนดเองเป็นตัวกำหนดแต่ละเซต",
 };

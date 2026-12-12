@@ -4782,4 +4782,7 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Skip the rest of this phase?": "Pular o resto desta fase?",
   "Logged sets stay; the remaining exercises in this phase are skipped for this session.": "As séries registradas ficam; os exercícios restantes desta fase são pulados nesta sessão.",
   "{0} of {1} done": "{0} de {1} feitas",
+  "Working steps": "Séries de trabalho progressivas",
+  "Lighter sets climb to the target, using the step from your last session.": "As séries mais leves sobem até a meta com o passo da última sessão.",
+  "The manual pyramid owns each set.": "A pirâmide manual define cada série.",
 };
