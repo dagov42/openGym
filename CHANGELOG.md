@@ -6,49 +6,98 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
-## Unreleased
+## v1.4.15 (2026-12-13)
 
-### Added
+**Release date:** 13 December 2026
+**Version:** `1.4.15`
+**Android versionCode:** `20057`
+**APK:** `openGym-1.4.15.apk` (Standard, 180 px animations built in)
+**SHA-256:** `DFB4D918246FD7D292AA1EAB3F530F64DD8E9A02B123171717AED8F518DDEE94`
 
-- **Working steps:** a loaded exercise now opens its work sets as a lighter-to-top ladder instead
-  of putting today's target on every set, even when the weight holds. The step size comes from the
-  last session of the same exercise, gym and brand, and the number of working sets follows that
-  session's completed work sets; a flat or missing history falls back to the progression step or
-  10% of the target, rounded to a load the gym can make, with the routine's set count. Warm-up rows
-  remain a separate, very light block. Working steps use the existing pyramid fields, count as work
-  volume, and are on by default; an exercise can opt out in its settings.
+This release finishes the new training flow and adds the trust tools a self-hosted profile needs:
+calibration for different machines, duplicate cleanup, a weekly plan balance, a backup preview,
+and a setup check that says what is wrong before pairing.
 
-### По-русски
+## Highlights
 
-### Добавлено
+- **Calibrate a machine:** record a pulley ratio and offset per gym and exercise, see the effective
+  load next to the pin label, and keep the calibration snapshot in old workouts.
+- **Clean up after an import:** probable duplicate workouts are grouped and can be merged, kept,
+  or deleted from History.
+- **Balance the week:** the Plan shows planned sets per muscle against the profile targets, plus
+  warnings for two heavy days in a row, no rest day, and routines outside the week.
+- **Look inside a backup:** counts, dates, last workout, media and the difference from the current
+  profile before anything is replaced.
+- **Check the setup and the data:** a Setup Doctor for HTTPS, API, passkeys and browser capability,
+  and a read-only Data Health report for broken rows, duplicate ids and orphan routine references.
+- **AI write actions:** MCP and Coach now preview every write, require a one-use confirmation, and
+  keep a local audit; plan notes and routine phases, supersets and alternatives are included.
+- **Working steps and reliable updates:** loaded exercises open a lighter-to-top ladder, and the
+  in-app APK download survives backgrounding and verifies SHA-256 before installing.
 
-- **Рабочие ступени:** силовое упражнение с весом открывает рабочие подходы лестницей от
-  лёгкого к top set, а не ставит целевой вес сразу на все подходы, даже если вес сегодня не растёт.
-  Размер ступени берётся из прошлой тренировки того же упражнения, зала и бренда, а количество
-  рабочих подходов следует числу завершённых подходов в прошлый раз; если история ровная или её
-  нет, используются шаг прогрессии или 10% цели с округлением под доступные веса и количество
-  подходов из плана. Разминочные подходы остаются отдельным, очень лёгким блоком. Рабочие ступени
-  используют существующие поля pyramid, входят в объём работы и включены по умолчанию; упражнение
-  можно отключить в настройках.
+## Training and planning
 
+- Working steps from the last session's step and completed working-set count, with warm-ups kept
+  separate; on by default and switchable per exercise.
+- Machine calibration at the stack editor: ratio, offset, basis, effective preview, save and clear.
+  Raw pin labels stay the logged number; old workouts keep their `loadCal` snapshot.
+- Weekly plan balance card with per-muscle ranges and the three plan warnings.
+- Duplicate workout review from History or after an import: merge into the earliest copy, keep both,
+  or delete the extra copy.
 
-### Fixed
+## Data and trust
 
-- **In-app updates no longer corrupt on a backgrounded download.** The APK now downloads through
-  Android's DownloadManager with its own progress notification, instead of an app-owned thread
-  writing one cache file. It keeps running when the progress sheet is hidden or the app is
-  backgrounded, uses one file per release hash so a retry cannot overwrite a partial transfer, and
-  verifies SHA-256 before opening the installer.
+- Backup preview before restore, with counts, dates, dropped broken rows and the older/newer check.
+- Data Health: read-only findings for broken rows, duplicate workout/routine/exercise ids, orphan
+  routine references and unknown exercise ids, with a copyable report.
+- Setup Doctor: HTTPS, `/api/health`, `/api/config`, `ORIGIN`, `RP_ID`, passkeys, cookies, push and
+  clock skew, each with a next step and a report without tokens or personal data.
+- MCP/Coach write actions: preview, one-use confirmation bound to the payload and revision, local
+  JSONL audit, plan notes, and routine per-side, alternatives, phases and supersets.
 
-### По-русски
+## РџРѕ-СЂСѓСЃСЃРєРё
 
-### Исправлено
+Релиз завершает новый тренировочный поток и добавляет инструменты доверия для self-hosted профиля:
+калибровку разных тренажёров, разбор дублей, недельный баланс плана, предпросмотр бэкапа и
+проверку настройки сервера.
 
-- **Встроенное обновление больше не портит APK при фоновой загрузке.** Файл скачивается через
-  системный DownloadManager с отдельным уведомлением о прогрессе, а не потоком приложения в один
-  cache-файл. Загрузка продолжается, если скрыть прогресс или свернуть приложение; для каждого
-  релиза используется свой файл, поэтому повтор не перезаписывает недокачанный APK, а SHA-256
-  проверяется до открытия установщика.
+### Р“Р»Р°РІРЅРѕРµ
+
+- **Калибровка тренажёра:** коэффициент блока и смещение для каждого зала и упражнения,
+  эффективная нагрузка рядом с числом на стеке и снимок калибровки в старых тренировках.
+- **Разбор дублей после импорта:** вероятные копии группируются, их можно объединить, оставить
+  обе или удалить из History.
+- **Недельный баланс:** Plan показывает запланированные подходы по мышцам против целей профиля и
+  предупреждает о двух тяжёлых днях подряд, отсутствии отдыха и рутинах вне недели.
+- **Просмотр бэкапа:** количество, даты, последняя тренировка, медиа и отличие от текущего профиля
+  до замены данных.
+- **Проверка настройки и данных:** Setup Doctor для HTTPS, API, passkeys и браузера, а также
+  read-only Data Health для битых строк, дублей id и ссылок на отсутствующие рутины.
+- **AI write actions:** MCP и Coach показывают preview каждой записи, требуют одноразовое
+  подтверждение и ведут локальный аудит; добавлены заметки плана, фазы, суперсеты и альтернативы.
+- **Рабочие ступени и надёжные обновления:** силовые упражнения открываются лестницей от лёгкого
+  к top set, а загрузка APK переживает сворачивание приложения и проверяет SHA-256 перед установкой.
+
+### РўСЂРµРЅРёСЂРѕРІРєРё Рё РїР»Р°РЅРёСЂРѕРІР°РЅРёРµ
+
+- Рабочие ступени по шагу и числу завершённых подходов прошлой сессии; разминка отдельно,
+  включены по умолчанию и отключаются для упражнения.
+- Калибровка в редакторе стека: коэффициент, смещение, basis, эффективный preview, сохранение и
+  сброс. Сырое число на стеке остаётся записанным весом, старые тренировки хранят `loadCal`.
+- Карточка недельного баланса с диапазонами по мышцам и тремя предупреждениями плана.
+- Разбор дублей из History или после импорта: объединить в более раннюю копию, оставить обе или
+  удалить лишнюю.
+
+### Р”Р°РЅРЅС‹Рµ Рё РґРѕРІРµСЂРёРµ
+
+- Предпросмотр бэкапа перед восстановлением: количество, даты, выброшенные битые строки и
+  сравнение возраста.
+- Data Health: read-only находки по битым строкам, дублям id тренировок/рутин/упражнений,
+  ссылкам на отсутствующие рутины и неизвестным упражнениям, с копируемым отчётом.
+- Setup Doctor: HTTPS, `/api/health`, `/api/config`, `ORIGIN`, `RP_ID`, passkeys, cookies, push и
+  расхождение часов, с следующим шагом и отчётом без токенов и личных данных.
+- MCP/Coach write actions: preview, одноразовое подтверждение, привязанное к payload и ревизии,
+  локальный JSONL аудит, заметки плана и per-side/альтернативы/фазы/суперсеты рутин.
 
 ## v1.4.14 (2026-12-11)
 
