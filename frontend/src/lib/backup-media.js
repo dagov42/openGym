@@ -141,7 +141,8 @@ export async function readBackupFile(file) {
     if (!isBackup(state)) throw notBackup()
   }
   // Rows no screen can read (a null among the workouts) stay out: lib/backup-sane.js.
-  return { state: sanitizeCustomMedia(dropBrokenRows(state).state), files, zip }
+  const sane = dropBrokenRows(state)
+  return { state: sanitizeCustomMedia(sane.state), files, zip, dropped: sane.dropped }
 }
 
 /**

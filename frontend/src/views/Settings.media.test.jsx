@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
   state.conflict = null
   state.pushState = vi.fn(async () => {})
   state.confirmSheet = vi.fn()
+  state.openSheet = vi.fn()
   state.api = vi.fn(() => Promise.resolve({ ok: true }))
   state.toast = vi.fn()
   // Stable across renders: KeptChangesRows re-asks whenever the function changes, and sets a new
@@ -45,7 +46,7 @@ vi.mock('../store/useStore.js', () => {
   return { useStore, DEF: { reminder: { time: '17:30' }, workouts: [] }, hasData: () => false }
 })
 vi.mock('../store/useUI.js', () => {
-  const snap = () => ({ toast: (...a) => mocks.toast(...a), openSheet: vi.fn() })
+  const snap = () => ({ toast: (...a) => mocks.toast(...a), openSheet: (...a) => mocks.openSheet(...a) })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
@@ -75,6 +76,11 @@ const until = async (cond, ms = 4000) => {
   const end = Date.now() + ms
   while (!(await cond()) && Date.now() < end) await act(async () => { await new Promise(r => setTimeout(r, 10)) })
 }
+const continuePreview = async () => {
+  await until(() => mocks.openSheet.mock.calls.length > 0)
+  const preview = mocks.openSheet.mock.calls[0][0](() => {})
+  await act(async () => { preview.props.onContinue() })
+}
 const row = text => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes(text))
 const stateWithPhoto = () => ({
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none', gifSize: 'full', workouts: [], routines: [], exWeights: {},
@@ -91,7 +97,7 @@ beforeEach(async () => {
   mocks.sync = { status: 'ok' }
   mocks.stashed = new Set()
   mocks.conflict = null
-  for (const f of [mocks.replaceState, mocks.importBackup, mocks.resetEverything, mocks.menuSheet, mocks.pushState, mocks.confirmSheet, mocks.api, mocks.toast]) f.mockClear()
+  for (const f of [mocks.replaceState, mocks.importBackup, mocks.resetEverything, mocks.menuSheet, mocks.pushState, mocks.confirmSheet, mocks.openSheet, mocks.api, mocks.toast]) f.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -174,6 +180,7 @@ describe('Settings — photos and videos', () => {
     const input = host.querySelector('input[type="file"][accept^=".json"]')
     Object.defineProperty(input, 'files', { value: [new File([zip], 'backup.zip')], configurable: true })
     act(() => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    await continuePreview()
     await until(() => mocks.confirmSheet.mock.calls.length > 0)
     expect(mocks.confirmSheet).toHaveBeenCalledTimes(1)
     expect(await media.has(HASH)).toBe(false)          // nothing before the confirm
@@ -193,6 +200,7 @@ describe('Settings — photos and videos', () => {
     const input = host.querySelector('input[type="file"][accept^=".json"]')
     Object.defineProperty(input, 'files', { value: [new File([JSON.stringify(S)], 'backup.json')], configurable: true })
     act(() => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    await continuePreview()
     await until(() => mocks.menuSheet.mock.calls.length > 0)
     expect(mocks.confirmSheet).not.toHaveBeenCalled()
     const sheet = mocks.menuSheet.mock.calls[0][0]

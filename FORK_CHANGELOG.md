@@ -1,3 +1,21 @@
+## 2026-12-13 — Backup preview before restore
+
+### Что добавлено
+
+- `lib/backup-preview.js`: counts, date range, last workout, recent workouts, custom exercises,
+  measurements, media files, dropped broken rows, comparison with the current profile and `_ts`
+  age.
+- `readBackupFile` now returns the number of broken rows dropped by `dropBrokenRows`.
+- `BackupPreview` opens before `confirmBackupImport` writes anything: the existing conflict /
+  replace confirmation follows only after Continue.
+- The preview says when the backup is older or smaller than the current profile and that Import
+  and replace replaces all current data.
+- 26-locale strings and tests (`backup-preview.test.js`, `BackupPreview.test.jsx`).
+
+### Проверка
+
+- Full frontend suite, build, locale/source-string checks.
+
 ## 2026-12-13 — Duplicate review and weekly plan balance
 
 ### Разбор дублей после импорта

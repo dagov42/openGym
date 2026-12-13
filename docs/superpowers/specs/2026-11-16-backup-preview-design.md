@@ -1,7 +1,6 @@
 # Backup preview and data health
 
-Status: candidate, designed 2026-11-16. Open questions at the end must be answered before an implementation
-plan. Nothing implemented.
+Status: backup preview implemented 2026-12-13 (`lib/backup-preview.js`, `BackupPreview`); admin Data health remains a candidate.
 
 ## Why
 

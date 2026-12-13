@@ -8,9 +8,18 @@ import { t } from '../lib/i18n.js'
 import { menuSheet, confirmSheet } from '../sheets.jsx'
 import { syncMedia } from '../lib/media-sync.js'
 import { limitsFrom } from '../lib/media-limits.js'
+import { createElement } from 'react'
+import BackupPreview from './BackupPreview.jsx'
 
 /** `read`: what lib/backup-media.js readBackupFile answered. `onDone` after the import. */
-export async function confirmBackupImport(read, { onDone } = {}) {
+export function confirmBackupImport(read, { onDone } = {}) {
+  const current = useStore.getState().S
+  useUI.getState().openSheet(close => createElement(BackupPreview, {
+    read, current, close, onContinue: () => { close(); applyBackupImport(read, { onDone }) },
+  }))
+}
+
+async function applyBackupImport(read, { onDone } = {}) {
   const toast = m => useUI.getState().toast(m)
   const { importConflict, importBackup } = useStore.getState()
   const apply = async mergeWith => {
