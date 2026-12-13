@@ -146,6 +146,11 @@ public class UpdateDownloadPlugin extends Plugin {
 
     private void watch(PluginCall call, DownloadManager dm, long id, File file, String fileName, String expected) {
         try {
+            // DownloadManager may report -1/0 for the total after it already knew it, and a resumed
+            // transfer may briefly report fewer bytes. Keep a known total and a high-water mark so
+            // the page never sees the percentage go backwards or switch back to a bare MB line.
+            long lastBytes = 0;
+            long lastTotal = 0;
             while (true) {
                 DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
                 try (Cursor c = dm.query(query)) {
@@ -156,6 +161,10 @@ public class UpdateDownloadPlugin extends Plugin {
                     int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
                     long bytes = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                     long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                    if (total > 0) lastTotal = total;
+                    long done = Math.max(lastBytes, Math.max(0, bytes));
+                    if (lastTotal > 0) done = Math.min(done, lastTotal);
+                    lastBytes = done;
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         activeId = -1;
                         String got = sha256(file);
@@ -165,7 +174,7 @@ public class UpdateDownloadPlugin extends Plugin {
                             return;
                         }
                         JSObject out = fileResult(file, fileName);
-                        out.put("bytes", bytes);
+                        out.put("bytes", done);
                         getActivity().runOnUiThread(() -> call.resolve(out));
                         return;
                     }
@@ -177,8 +186,8 @@ public class UpdateDownloadPlugin extends Plugin {
                         return;
                     }
                     JSObject p = new JSObject();
-                    p.put("bytes", bytes);
-                    p.put("contentLength", total > 0 ? total : 0);
+                    p.put("bytes", done);
+                    p.put("contentLength", lastTotal);
                     getActivity().runOnUiThread(() -> notifyListeners("progress", p));
                 }
                 Thread.sleep(500);

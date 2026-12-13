@@ -16,17 +16,23 @@ import Icon from './Icon.jsx'
 export const DownloadProgress = forwardRef(function DownloadProgress({ onHide }, ref) {
   const [pct, setPct] = useState(0)
   const [text, setText] = useState(t('Starting download…'))
-  const highWater = useRef(0)
-  // Expose a setter the caller can invoke directly. Progress never goes backwards: a resumed
-  // DownloadManager transfer can report its first sample a little lower than the last visible one.
+  // Percent is derived from a byte high-water mark, not from each sample: DownloadManager can
+  // report a smaller byte count after a resume, and its total can be 0 after it was known. A
+  // total once seen is kept, so the line never falls back from "42 %" to a bare MB figure.
+  const highWater = useRef({ bytes: 0, total: 0 })
   if (ref) ref(function update(received, total) {
-    if (total > 0) {
-      const p = Math.min(100, Math.round((received / total) * 100))
-      highWater.current = Math.max(highWater.current, p)
-      setPct(highWater.current)
-      setText(t('{0} %', highWater.current))
+    const r = Math.max(0, Number(received) || 0)
+    const givenTotal = Math.max(0, Number(total) || 0)
+    const h = highWater.current
+    if (givenTotal > 0) h.total = Math.max(h.total, givenTotal)
+    h.bytes = Math.max(h.bytes, h.total > 0 ? Math.min(r, h.total) : r)
+    if (h.total > 0) {
+      // 100 is reached only by the successful completion, never by a rounded sample.
+      const p = Math.min(99, Math.floor((h.bytes / h.total) * 100))
+      setPct(p)
+      setText(t('{0} %', p))
     } else {
-      setText(t('{0} MB', (received / 1_000_000).toFixed(1)))
+      setText(t('{0} MB', (h.bytes / 1_000_000).toFixed(1)))
     }
   })
   return (

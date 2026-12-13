@@ -6,6 +6,36 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
+## v1.4.16 (2026-12-13)
+
+**Release date:** 13 December 2026
+**Version:** `1.4.16`
+**Android versionCode:** `20058`
+**APK:** `openGym-1.4.16.apk` (Standard, 180 px animations built in)
+**SHA-256:** `670eadb71a0cea04d1a93e3eb7bb2b6e8c56f8349c0deff6897f3957310cc1cb`
+
+A small patch for the update progress line. The download itself was already reliable; the line
+could jump backwards or switch from a percentage to a bare MB figure while DownloadManager was
+briefly reporting no total.
+
+## Fixed
+
+- **Stable update progress:** the monitor remembers the first known total and the highest byte
+  count, so a resumed transfer cannot make the percentage fall, and a later zero total cannot
+  switch the line back from `42 %` to MB. 100 % appears only when the download is complete.
+- The native DownloadManager watcher applies the same high-water rule before sending progress and
+  keeps the known total across a brief `TOTAL_SIZE_BYTES=0`.
+
+## РџРѕ-СЂСѓСЃСЃРєРё
+
+### РСЃРїСЂР°РІР»РµРЅРѕ
+
+- **Стабильный прогресс обновления:** монитор запоминает первый известный общий размер и
+  максимальное число байт, поэтому при возобновлении процент не падает, а временный нулевой
+  total не переключает строку с `42 %` обратно на MB. 100 % показывается только после завершения.
+- Нативный наблюдатель DownloadManager применяет то же правило до отправки прогресса и сохраняет
+  известный total при кратком `TOTAL_SIZE_BYTES=0`.
+
 ## v1.4.15 (2026-12-13)
 
 **Release date:** 13 December 2026
