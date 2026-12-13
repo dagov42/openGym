@@ -1,3 +1,21 @@
+## 2026-12-13 — Classification invariants and catalogue audit
+
+### Что добавлено
+
+- Полные регрессионные инварианты каталога для cardio и assisted: точный набор 11 assisted
+  упражнений, отсутствие пересечения assisted/cardio, классификация всех 101 cardio-записей,
+  намеренные cardio-дриллы без kind и запрет считать кардио assistance-машиной.
+- `scripts/catalogue/audit.mjs`: CSV-очередь семантических расхождений имя ↔ мышцы/оборудование,
+  кардио-классификация, нормализованные дубликаты, опечатки и капитализация по локали.
+- `audit-baseline.json` хранит 1 411 известных расхождений; CI падает только на новом
+  fingerprint, печатает очередь и загружает её артефактом `catalogue-audit`.
+
+### Проверка
+
+- `node --test scripts/catalogue/audit.test.mjs` — 8 tests.
+- `node scripts/catalogue/audit.mjs --check` — 6 554 entries, 1 411 issues, 0 new.
+- `node scripts/catalogue/validate.mjs`, `build.mjs --check`, полный frontend suite.
+
 # Журнал фиксов форка openGym
 
 Этот файл ведётся только в форке [dagov42/openGym](https://github.com/dagov42/openGym).
