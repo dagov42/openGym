@@ -583,7 +583,10 @@ export function StatsIndex({ sections }) {
 export default function Stats() {
   const nav = useNavigate()
   // Exercises kept out of progression are kept out of the statistics too (lib/counted-log.js).
-  const S = countedS(useStore(s => s.S))
+  // Exercise metrics skip progression-excluded entries, but the attendance streak must not:
+  // a finished workout is a week trained even when its exercises were kept out (#1627).
+  const rawS = useStore(s => s.S)
+  const S = countedS(rawS)
   const photoUser = useStore(s => s.user)
   const photoConfig = useStore(s => s.config)
   const [range, setRange] = useState(90)
@@ -624,7 +627,7 @@ export default function Stats() {
   const totals = useMemo(() => lifetimeTotals(S), [S.workouts]) // eslint-disable-line react-hooks/exhaustive-deps
   const likeness = likenessOf(S.unit === 'lb' ? lifetime * LB_KG : lifetime)
   // The streak with its best run, freezes and badges (lib/streak.js).
-  const streak = streakInfo(S)
+  const streak = streakInfo(rawS)
 
   // Dumbbell weights are read in each exercise's current meaning (lib/dumbbells.js), so the
   // chart and its best compare like with like across a switch between per bell and total.
@@ -956,7 +959,7 @@ export default function Stats() {
         {likeness && <div className="small lifetime-like">{likeness}</div>}
       </div>}
     </div> },
-      { id: 'streak', node: workouts.length > 0 && partOn(S, 'motivation', 'streak') && <StreakCard info={streak} onHelp={() => calendarSheet(undefined, { help: true })} /> },
+      { id: 'streak', node: rawS.workouts.length > 0 && partOn(S, 'motivation', 'streak') && <StreakCard info={streak} onHelp={() => calendarSheet(undefined, { help: true })} /> },
       // The month's challenges and the trophy shelf (lib/challenges.js), folded to one line.
       { id: 'challenges', node: workouts.length > 0 && partOn(S, 'motivation', 'challenges') && <ChallengesStatsCard S={S} /> },
       // Daily form (v1.4.5): vitals from the phone's health store and what the check-ins say.

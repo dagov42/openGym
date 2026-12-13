@@ -31,6 +31,25 @@ function mount() {
 }
 const index = () => [...host.querySelectorAll('.stats-index .seg button')]
 
+describe('Stats attendance streak (#1627)', () => {
+  it('counts a finished workout kept out of progression', () => {
+    const isoAgo = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10)
+    const workouts = Array.from({ length: 6 }, (_, i) => ({
+      id: 'w' + i, d: isoAgo((5 - i) * 7), start: Date.now() - (5 - i) * 7 * 86400000, end: Date.now(),
+      entries: [{ id: '0025', rid: 'rehab', noProg: true, sets: [{ w: 40, r: 5, done: true }] }],
+    }))
+    mocks.S = {
+      body: 'male', effort: 'none', unit: 'kg', targetW: null, bodyweight: [], exWeights: {},
+      routines: [{ id: 'rehab', name: 'Rehab', excludeFromProgression: true, ex: [] }],
+      workouts,
+    }
+    host = document.createElement('div'); document.body.appendChild(host)
+    root = createRoot(host)
+    act(() => root.render(<Stats />))
+    expect(host.querySelector('[data-streak-card] .streak-num').textContent).toContain('6')
+  })
+})
+
 describe('Stats sections (P5)', () => {
   it('groups the cards into parts with headings, the tour anchors inside them', () => {
     mount()
