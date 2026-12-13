@@ -1,3 +1,25 @@
+## 2026-12-13 — Setup Doctor and Data Health
+
+### Setup Doctor
+
+- `lib/setup-doctor.js`: HTTPS/localhost, `/api/health`, `/api/config`, page origin vs `ORIGIN`,
+  hostname vs WebAuthn `RP_ID`, passkeys, cookies, push and clock skew, each with a next step.
+- Settings → Account → Check server setup, with a copyable report that contains no tokens or
+  profile data.
+- `/api/config` now publishes `origin` and `rp_id`; `/api/health` carries `time`.
+
+### Data Health
+
+- `lib/data-health.js`: broken workout/routine rows, duplicate ids, orphan routine references in
+  workouts/plans/rotation, unknown exercise ids. Read-only; no repair.
+- Settings → Data health → Check data, with counts, findings and a copyable report.
+- Settings search knows both new rows in all appearances.
+
+### Проверка
+
+- Frontend: 11 319 passed, 11 skipped; API: 1 177 passed; build and locale/source checks green;
+  CI will confirm.
+
 ## 2026-12-13 — Gym calibration first slice
 
 ### Что добавлено

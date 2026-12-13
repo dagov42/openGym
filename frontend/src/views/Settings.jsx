@@ -81,6 +81,8 @@ import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../compone
 import AppIconRow from '../components/AppIconRow.jsx'
 import { AnimationQualityRow } from '../components/Animations.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
+import { setupDoctorSheet } from '../components/SetupDoctor.jsx'
+import { dataHealthSheet } from '../components/DataHealth.jsx'
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem, PairSheet } from '../components/Passkeys.jsx'
 import { OidcRow } from '../components/OidcAccount.jsx'
@@ -1329,6 +1331,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           subtitle={t('Pull your history with a Hevy Pro API key')}
           accessory="chevron" onClick={importFromHevy} />}
       </Section>
+      <Section title={t('Data health')} footer={t('A read-only check for broken rows, duplicate ids and references to missing routines. Nothing is repaired automatically.')}>
+        <Row icon="shield" iconTint="var(--teal)" title={t('Check data')} accessory="chevron" onClick={dataHealthSheet} />
+      </Section>
       {hasMedia && <Section><MediaRow /></Section>}
       <Section>
         {/* The log only (components/DeleteWorkouts.jsx): routines, settings and body data stay. */}
@@ -1446,6 +1451,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           {pageVisible('trainer', ctx) && showsDashboard(config) && <Row icon="clipboard" iconTint="var(--orange)" title={t('Trainer dashboard')} subtitle={t('The people you train, and how they are doing')} accessory="chevron" onClick={() => nav('/trainer')} />}
           {/* A code to sign in on a computer (#551), behind the same proof as in a browser. */}
           <DeviceLinkRow state={passkeys.st} />
+          <Row icon="wrench" iconTint="var(--teal)" title={t('Check server setup')} subtitle={t('HTTPS, API, passkeys and this browser')} accessory="chevron" onClick={setupDoctorSheet} />
           <AccountIdRow id={user.id} />
           <Row icon="signOut" iconTint="var(--red)" title={t('Disconnect')} danger onClick={disconnect} />
         </>}
@@ -1455,6 +1461,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       {/* A local-only phone has no account to hand another device a code for (#551). */}
       {!(MOBILE && user) && <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}
         footer={MOBILE ? (offline ? t('This is openGym Offline: Android doesn’t even let it on the internet. Want sync? The normal openGym app can do that, next to this one.') : t('Signing in on your computer too needs your own server. Connect this phone to it, and Add another device then gives the computer a code.')) : null}>
+        <Row icon="wrench" iconTint="var(--teal)" title={t('Check server setup')} subtitle={t('HTTPS, API, passkeys and this browser')} accessory="chevron" onClick={setupDoctorSheet} />
         {MOBILE ? <>
           <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
           {/* openGym Offline cannot reach a server at all (lib/build-caps.js). */}

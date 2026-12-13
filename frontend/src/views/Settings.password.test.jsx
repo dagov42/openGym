@@ -97,14 +97,14 @@ describe('Settings with password sign-in', () => {
     mocks.webauthn = false
     const page = mount(<Settings page="account" />)
     const account = section(page, 'Account')
-    expect(titles(account)).toEqual(['Create new profile', 'Sign in with password'])
+    expect(titles(account)).toEqual(['Check server setup', 'Create new profile', 'Sign in with password'])
     act(() => rowByTitle(account, 'Sign in with password').click())
     const sheet = mount(mocks.sheets.at(-1).render(() => {}))
     expect(sheet.querySelector('h3').textContent).toBe('Sign in with password')
 
     mocks.config = null
     const off = mount(<Settings page="account" />)
-    expect(titles(section(off, 'Account'))).toEqual(['Passkeys not supported in this browser.'])
+    expect(titles(section(off, 'Account'))).toEqual(['Check server setup', 'Passkeys not supported in this browser.'])
   })
 
   // A guest who chose "Continue without account" in a browser that can make passkeys only had
@@ -114,7 +114,7 @@ describe('Settings with password sign-in', () => {
     mocks.sync = null
     const page = mount(<Settings page="account" />)
     const account = section(page, 'Account')
-    expect(titles(account)).toEqual(['Create passkey profile', 'Sign in with passkey', 'Create profile with a password', 'Sign in with password', 'Use a code from your other device'])
+    expect(titles(account)).toEqual(['Check server setup', 'Create passkey profile', 'Sign in with passkey', 'Create profile with a password', 'Sign in with password', 'Use a code from your other device'])
     act(() => rowByTitle(account, 'Create profile with a password').click())
     const sheet = mount(mocks.sheets.at(-1).render(() => {}))
     expect(sheet.querySelector('h3').textContent).toBe('Create your profile')
@@ -125,7 +125,7 @@ describe('Settings with password sign-in', () => {
 
     mocks.config = null
     const off = mount(<Settings page="account" />)
-    expect(titles(section(off, 'Account'))).toEqual(['Create passkey profile', 'Sign in with passkey', 'Use a code from your other device'])
+    expect(titles(section(off, 'Account'))).toEqual(['Check server setup', 'Create passkey profile', 'Sign in with passkey', 'Use a code from your other device'])
   })
 
   it('"Sign in" after the server ended the session asks which way; the passkey is one tap on it', async () => {

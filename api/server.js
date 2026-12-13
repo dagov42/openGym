@@ -2666,7 +2666,7 @@ const routes = {
   // what "unhealthy" is for. The 200 keeps the shape it had, plus the flag it is now asserting.
   'GET /api/health': async (req, res) => {
     if (!dataWritable()) return json(res, 503, { ok: false, writable: false });
-    json(res, 200, { ok: true, users: db.users.length, writable: true });
+    json(res, 200, { ok: true, users: db.users.length, writable: true, time: Date.now() });
   },
 
   // Public config the login screen needs before anyone is signed in. `coach` is absent unless
@@ -2690,6 +2690,10 @@ const routes = {
     // that has no Coach. The key's absence is that answer.
     json(res, 200, {
       invite_only: INVITE_ONLY, allow_guest: ALLOW_GUEST,
+      // Public deployment facts the Setup Doctor compares with the page's own URL: the passkey
+      // relying party and the origin the server expects. Neither is a secret; both are needed
+      // before a passkey can work, and neither is a profile detail.
+      origin: ORIGIN, rp_id: RP_ID,
       // Whether this request came with a session GET /api/me would accept (the same check). The
       // cookie is HttpOnly, so the app cannot look for itself: a guest's every start asked
       // /api/me only to be told 401, which browsers print in the console as an error. With a

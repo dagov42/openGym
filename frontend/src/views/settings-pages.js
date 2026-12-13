@@ -324,6 +324,8 @@ export const SEARCH = [
   { page: 'data', title: 'Import from another app', icon: 'download', tint: 'var(--teal)', kw: 'strong hevy fitnotes gymmane apple health csv import' },
   { page: 'data', title: 'Import from Hevy', net: true, icon: 'key', tint: 'var(--teal)', kw: 'hevy api import' },
   { page: 'data', title: 'Photos & videos', icon: 'image', tint: 'var(--teal)', kw: 'media storage photos videos upload', when: c => c.hasMedia },
+  { page: 'data', title: 'Check data', icon: 'shield', tint: 'var(--teal)', kw: 'health doctor broken duplicate orphan data report integrity' },
+  { page: 'account', title: 'Check server setup', icon: 'wrench', tint: 'var(--teal)', kw: 'doctor server https passkey rp_id origin health config proxy setup' },
   { page: 'data', title: 'Delete workouts only', icon: 'trash', tint: 'var(--orange)', kw: 'delete workouts history log clear fresh start keep routines' },
   { page: 'data', title: 'Reset everything', icon: 'trash', tint: 'var(--red)', kw: 'delete wipe reset erase' },
   // Integrations: the cards (lib/integrations.js cardState says where each shows)

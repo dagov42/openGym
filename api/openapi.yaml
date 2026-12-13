@@ -281,6 +281,12 @@ paths:
                   gzip_body:
                     type: boolean
                     description: "True when `PUT /api/data` takes a gzipped body (`Content-Encoding: gzip`). Absent on an older server, where the app sends the body plain."
+                  origin:
+                    type: string
+                    description: The public origin the server expects (ORIGIN). The Setup Doctor compares it with the page's origin and suggests the env change when they differ.
+                  rp_id:
+                    type: string
+                    description: The WebAuthn relying party ID (RP_ID). The Setup Doctor checks that it covers the page's hostname.
                   coach:
                     description: Present for a signed-in caller and absent otherwise; `null` when this instance has no Coach enabled and connected. Every Coach entry point in the client hangs off the block being there.
                     type:
