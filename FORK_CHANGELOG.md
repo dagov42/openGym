@@ -11,14 +11,15 @@
   writable under `plans: apply` in `api/tokens.js`.
 - Coach: per-change `before` stale checks, a compact `coach.sessionUndo` for the changed entries,
   an Undo action after applying session changes, the `note` adapt change type and plan notes.
-- Routine writes accept per-side and up to five alternatives; the alternative ids are validated
-  against the catalogue and the primary exercise, and never become a self-backup.
+- Routine writes accept per-side, up to five alternatives, session phases and contiguous
+  same-phase supersets; alternative ids are validated against the catalogue and the primary
+  exercise, and never become a self-backup.
 - `mcp/README.md` documents the confirmation flow, the audit and the three new tools.
 
 ### Осталось
 
-- Extended routine schema still missing phases, supersets and per-alternative plans; routine
-  writes now cover per-side and alternatives.
+- Extended routine schema still does not write per-alternative plans or circuit metadata; routine
+  writes now cover per-side, alternatives, phases and supersets.
 - Durable server-side confirmation store/audit for all transports; MCP currently keeps the
   confirmation in-process and audits locally (`OPENGYM_AUDIT`/`OPENGYM_DATA`).
 

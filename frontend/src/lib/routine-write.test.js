@@ -45,6 +45,22 @@ describe('createRoutine', () => {
     expect(createRoutine(base(), { name: 'S', exercises: [{ exercise: 'squat', alternatives: ['0043'] }] }).problems[0].problem).toMatch(/primary/)
   })
 
+  test('plans phases and a contiguous superset in one phase', () => {
+    const r = createRoutine(base(), { name: 'Phased', phases: ['mobility', 'work'], exercises: [
+      { exercise: 'squat', phase: 'work', superset: 'legs', superset_name: 'Leg pair', superset_rest: 90, superset_gap: 15 },
+      { exercise: 'bench press', phase: 'work', superset: 'legs', superset_name: 'Leg pair', superset_rest: 90, superset_gap: 15 },
+    ] })
+    expect(r.problems).toBeUndefined()
+    expect(r.routine.phases).toEqual(['mobility', 'work'])
+    expect(r.routine.ex.map(e => [e.phase, e.sg, e.sgName, e.sgRest, e.sgGap])).toEqual([
+      ['work', 'legs', 'Leg pair', 90, 15], ['work', 'legs', 'Leg pair', 90, 15],
+    ])
+    expect(createRoutine(base(), { name: 'Bad', exercises: [{ exercise: 'squat', phase: 'work' }] }).problems[0].field).toBe('phases')
+    expect(createRoutine(base(), { name: 'Gap', exercises: [
+      { exercise: 'squat', superset: 'a' }, { exercise: 'bench press' }, { exercise: 'dumbbell curl', superset: 'a' },
+    ] }).problems.some(p => /adjacent/.test(p.problem))).toBe(true)
+  })
+
   test('cardio takes no reps or seconds', () => {
     expect(createRoutine(base(), { name: 'C', exercises: [{ exercise: 'treadmill', reps: 10 }] }).problems[0].problem).toMatch(/minutes/)
     expect(createRoutine(base(), { name: 'C', exercises: [{ exercise: 'treadmill' }] }).routine.ex[0]).toMatchObject({ id: '3666', min: 20 })

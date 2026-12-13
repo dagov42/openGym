@@ -13,6 +13,7 @@ import { resolveExercise } from './log-workout.js'
 import { pickedExerciseConfig, cleanupSg } from './history.js'
 import { deleteRoutine } from './routines.js'
 import { isCardio, EXIDX } from './exercises.js'
+import { normalizePhases, phaseKind, phasesOf, withoutEntryPhases } from './session-phases.js'
 
 const LB_TO_KG = 0.45359237
 export const ROUTINE_LIMITS = { maxExercises: 40, maxSets: 20, maxReps: 100, maxSec: 3600, maxRestSec: 900, maxKg: 2000, maxName: 80, maxNote: 280 }
@@ -75,6 +76,21 @@ function slotOf(S, ex, base, unit, at, problems) {
     }
   }
   if (ex?.per_side != null) { if (ex.per_side) slot.side = true; else delete slot.side }
+  if (ex?.phase != null) {
+    const phase = phaseKind(ex.phase)
+    if (!phase) { problems.push({ field: at + '.phase', problem: `phase must be one of mobility, work, accessory, cooldown` }); return null }
+    slot.phase = phase
+  }
+  if (ex?.superset != null) {
+    const sg = typeof ex.superset === 'string' ? ex.superset.trim().slice(0, 40) : ''
+    if (!sg) { delete slot.sg; delete slot.sgName; delete slot.sgRest; delete slot.sgGap }
+    else {
+      slot.sg = sg
+      if (ex.superset_name != null) slot.sgName = clean(ex.superset_name, 40) || undefined
+      if (ex.superset_rest != null) { const n = Number(ex.superset_rest); if (!Number.isFinite(n) || n < 0 || n > ROUTINE_LIMITS.maxRestSec) { problems.push({ field: at + '.superset_rest', problem: 'rest must be 0-900 seconds' }); return null } if (n > 0) slot.sgRest = Math.round(n); else delete slot.sgRest }
+      if (ex.superset_gap != null) { const n = Number(ex.superset_gap); if (!Number.isFinite(n) || n < 0 || n > 300) { problems.push({ field: at + '.superset_gap', problem: 'gap must be 0-300 seconds' }); return null } if (n > 0) slot.sgGap = Math.round(n); else delete slot.sgGap }
+    }
+  }
   if (ex?.alternatives != null) {
     if (!Array.isArray(ex.alternatives) || ex.alternatives.length > 5) { problems.push({ field: at + '.alternatives', problem: 'alternatives must be 0-5 exercise ids' }); return null }
     const ids = []
@@ -108,6 +124,20 @@ function slotsOf(S, list, old, unit, field, problems) {
   }).filter(Boolean)
 }
 
+// Supersets are contiguous members of one phase, with at least two members. The app's cleanupSg
+// only drops a singleton; a non-contiguous or cross-phase group is refused here instead of
+// silently splitting into two sessions.
+function checkSupersets(slots, at, problems) {
+  const groups = new Map()
+  slots.forEach((slot, i) => { if (slot?.sg) { const list = groups.get(slot.sg) || []; list.push(i); groups.set(slot.sg, list) } })
+  for (const [sg, list] of groups) {
+    if (list.length < 2) { problems.push({ field: `${at}.superset`, problem: `superset ${JSON.stringify(sg)} needs at least two exercises` }); continue }
+    const contiguous = list.every((i, k) => k === 0 || i === list[k - 1] + 1)
+    if (!contiguous) { problems.push({ field: `${at}.superset`, problem: `superset ${JSON.stringify(sg)} members must be adjacent` }); continue }
+    if (new Set(list.map(i => slots[i].phase || 'work')).size > 1) problems.push({ field: `${at}.superset`, problem: `superset ${JSON.stringify(sg)} members must be in one phase` })
+  }
+}
+
 function placeOnWeekdays(S, id, days) {
   S.week = S.week && typeof S.week === 'object' ? S.week : {}
   for (let d = 0; d < 7; d++) {
@@ -133,10 +163,15 @@ export function createRoutine(S, input, { id } = {}) {
   }
   const unit = input?.unit === 'lb' || input?.unit === 'kg' ? input.unit : S.unit === 'lb' ? 'lb' : 'kg'
   const ex = slotsOf(S, input?.exercises, null, unit, 'exercises', problems)
+  const phases = input?.phases == null ? null : normalizePhases(input.phases)
+  if (input?.phases != null && !phases) problems.push({ field: 'phases', problem: 'phases must list mobility/work/accessory/cooldown' })
+  if (ex.some(e => e.phase) && !phases) problems.push({ field: 'phases', problem: 'an exercise phase needs the routine phases list' })
+  if (phases) for (const e of ex) if (!e.phase) e.phase = 'work'
+  checkSupersets(ex, 'exercises', problems)
   const days = input?.weekdays == null ? { days: null } : weekdaysOf(input.weekdays)
   if (days.problem) problems.push({ field: 'weekdays', problem: days.problem })
   if (problems.length) return { problems }
-  const routine = { id: id || 'mr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: 'figureStrength', ex }
+  const routine = { id: id || 'mr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: 'figureStrength', ...(phases ? { phases } : {}), ex }
   cleanupSg(routine.ex)
   S.routines = [...(S.routines || []), routine]
   if (days.days) placeOnWeekdays(S, routine.id, days.days)
@@ -163,7 +198,15 @@ export function updateRoutine(S, routineId, patch) {
   const oldEx = Array.isArray(old.ex) ? old.ex : []
   if (patch?.exercises != null) next.ex = slotsOf(S, patch.exercises, oldEx, unit, 'exercises', problems)
   if (patch?.add_exercises != null) next.ex = [...(next.ex || oldEx), ...slotsOf(S, patch.add_exercises, null, unit, 'add_exercises', problems)]
+  if (patch?.phases !== undefined) {
+    const phases = patch.phases == null ? null : normalizePhases(patch.phases)
+    if (patch.phases != null && !phases) problems.push({ field: 'phases', problem: 'phases must list mobility/work/accessory/cooldown' })
+    if (phases) { next.phases = phases; for (const e of next.ex || oldEx) if (!e.phase) e.phase = 'work' }
+    else { delete next.phases; next.ex = withoutEntryPhases((next.ex || oldEx)) }
+  }
   if ((next.ex || []).length > ROUTINE_LIMITS.maxExercises) problems.push({ field: 'exercises', problem: `at most ${ROUTINE_LIMITS.maxExercises}` })
+  if ((next.ex || []).some(e => e.phase) && !next.phases) problems.push({ field: 'phases', problem: 'an exercise phase needs the routine phases list' })
+  checkSupersets(next.ex || [], 'exercises', problems)
   const days = patch?.weekdays == null ? { days: null } : weekdaysOf(patch.weekdays)
   if (days.problem) problems.push({ field: 'weekdays', problem: days.problem })
   if (problems.length) return { problems }

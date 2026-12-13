@@ -1,7 +1,7 @@
 # MCP write actions — design
 
 Date: 2026-12-11  
-Status: decisions recorded 2026-12-11; implemented 2026-12-13: confirmation/audit for every existing write, set_note, update_workout, update_equipment. Routine writes now cover per-side and alternatives; phases, supersets, per-alternative plans and plan undo remain a follow-up.
+Status: decisions recorded 2026-12-11; implemented 2026-12-13: confirmation/audit for every existing write, set_note, update_workout, update_equipment. Routine writes cover per-side, alternatives, phases and supersets; per-alternative plans, circuit metadata and plan undo remain a follow-up.
 Related: [shared write contract](2026-12-11-write-actions-contract.md), [Coach write actions](2026-12-11-coach-write-actions-design.md),
 upstream #116, #1585, #1257, #1363, #960/#310 (existing routine writes), and `docs/MCP_REMOTE.md`.
 

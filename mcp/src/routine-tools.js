@@ -85,6 +85,11 @@ const exerciseSchema = z.object({
   note: z.string().max(ROUTINE_LIMITS.maxNote).optional().describe('A note shown with this exercise in the workout.'),
   per_side: z.boolean().optional().describe('Plan the exercise per side (not for cardio).'),
   alternatives: z.array(z.string().min(1).max(40)).max(5).optional().describe('Up to five exercise ids the user can swap this slot to; never the primary.'),
+  phase: z.enum(['mobility', 'work', 'accessory', 'cooldown']).optional().describe('The session phase; the routine needs a phases list when any slot uses one.'),
+  superset: z.string().min(1).max(40).optional().describe('A group key shared by two or more adjacent, same-phase exercises.'),
+  superset_name: z.string().max(40).optional(),
+  superset_rest: z.number().int().min(0).max(ROUTINE_LIMITS.maxRestSec).optional().describe('Rest between rounds of the group, seconds.'),
+  superset_gap: z.number().int().min(0).max(300).optional().describe('Gap between members, seconds.'),
 })
 const weekdaysSchema = z.array(z.enum(WEEKDAYS)).max(7)
 
@@ -100,6 +105,7 @@ export const createRoutineTool = {
     name: z.string().min(1).max(ROUTINE_LIMITS.maxName),
     exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises),
     weekdays: weekdaysSchema.optional().describe('The weekdays to plan it on.'),
+    phases: z.array(z.enum(['mobility', 'work', 'accessory', 'cooldown'])).max(4).optional().describe('Turn on session phases for the routine, in this order.'),
     unit: z.enum(['kg', 'lb']).optional().describe('The unit weights are given in; defaults to the profile\'s.'),
     dry_run: z.boolean().optional(),
     preview: z.boolean().optional().describe('Return the diff and a single-use confirmation id; nothing is saved.'),
@@ -125,6 +131,7 @@ export const updateRoutineTool = {
     exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises).optional(),
     add_exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises).optional(),
     weekdays: weekdaysSchema.optional(),
+    phases: z.array(z.enum(['mobility', 'work', 'accessory', 'cooldown'])).max(4).nullable().optional().describe('The complete phase list; null removes phases and their entry phases.'),
     unit: z.enum(['kg', 'lb']).optional(),
     expected_revision: z.number().int().min(0).optional(),
     dry_run: z.boolean().optional(),
@@ -132,8 +139,8 @@ export const updateRoutineTool = {
     confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
   },
   handler: async (p, { env = process.env, fetchImpl } = {}) => {
-    if (p.name == null && p.exercises == null && p.add_exercises == null && p.weekdays == null) {
-      return { saved: false, problems: [{ field: 'routine', problem: 'nothing to change: pass name, exercises, add_exercises or weekdays' }] }
+    if (p.name == null && p.exercises == null && p.add_exercises == null && p.weekdays == null && p.phases === undefined) {
+      return { saved: false, problems: [{ field: 'routine', problem: 'nothing to change: pass name, exercises, add_exercises, weekdays or phases' }] }
     }
     return writePlan({
       env, fetchImpl, dryRun: p.dry_run === true, exact: p.expected_revision ?? null,
