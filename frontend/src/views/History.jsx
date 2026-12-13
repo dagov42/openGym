@@ -13,6 +13,8 @@ import { reportSheet } from '../components/ReportSheet.jsx'
 import { recoverySheet, RecoveryRow } from '../components/RecoverySheet.jsx'
 import { ActivityRow } from '../components/ActivitySheet.jsx'
 import { quickLogSheet } from '../components/QuickLogSheet.jsx'
+import { duplicateReviewSheet } from '../components/DuplicateReview.jsx'
+import { duplicateGroups } from '../lib/duplicates.js'
 
 export { historyRows }
 
@@ -52,6 +54,7 @@ export default function History() {
   )
   const listRows = filtered ? filtered.map(e => e.row) : rows
   const months = useMemo(() => monthsOf(rows), [rows])
+  const duplicateCount = useMemo(() => duplicateGroups(S).length, [S])
   const more = listRows.length > shown
 
   // A filter change starts the filtered list at one page and returns to the top. Clearing it puts
@@ -90,6 +93,7 @@ export default function History() {
     <div className="hdr"><button className="iconbtn" data-back="/stats" data-tour="history-back" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('History')}</h1><div className="sub">{tn('{0} workout', '{0} workouts', S.workouts.length)}</div></div>
       {/* A sauna, an ice bath (components/RecoverySheet.jsx): logged from here, listed below with the workouts. */}
+      {duplicateCount > 0 && <button className="iconbtn" onClick={duplicateReviewSheet} aria-label={t('Review duplicates')} title={t('Review duplicates')} style={{ marginInlineEnd: 8 }}><Icon name="copy" /></button>}
       {rows.length > 0 && <button className="iconbtn" onClick={() => recoverySheet()} aria-label={t('Log recovery')} title={t('Log recovery')} style={{ marginInlineEnd: 8 }}><Icon name="sparkles" /></button>}
       {S.workouts.length > 0 && <button className="iconbtn" onClick={reportSheet} aria-label={t('Performance report')} title={t('Performance report')}><Icon name="note" /></button>}</div>
 

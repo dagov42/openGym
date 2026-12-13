@@ -1,3 +1,24 @@
+## 2026-12-13 — Duplicate review and weekly plan balance
+
+### Разбор дублей после импорта
+
+- `lib/duplicates.js`: группы по дате + рутине + пересечению упражнений, точные и вероятные копии.
+- Действия: merge в более раннюю копию (уникальные подходы и metadata), keep both, delete copy.
+- `DuplicateReview` открывается после импорта и из History; счётчик дублей показывает кнопку.
+- Тесты: `duplicates.test.js`, `DuplicateReview.test.jsx`.
+
+### Недельный баланс плана
+
+- `lib/weekly-plan.js`: запланированные подходы по мышцам против `muscle-targets.js`, две тяжёлые
+  сессии подряд (`>= 12` подходов), отсутствие дня отдыха, рутины вне недели/цикла.
+- `PlanBalance` в Plan: диапазоны, предупреждения и переход к выполненному недельному объёму.
+- Тесты: `weekly-plan.test.js`, `PlanBalance.test.jsx`.
+
+### Проверка
+
+- Full frontend suite, build, 26 locale packs, source strings.
+- Новые строки переведены на 26 языков; plural-формы ru/uk/pl/lt добавлены.
+
 ## 2026-12-13 — MCP/Coach write actions, first v1 layer
 
 ### Что добавлено

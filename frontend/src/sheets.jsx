@@ -36,6 +36,8 @@ import { workoutSetVideos } from './lib/set-videos.js'
 import { mediaOf, normalizeMediaRef, cleanUrl, workoutMediaOf } from './lib/media-refs.js'
 import { syncMedia } from './lib/media-sync.js'
 import LineChart from './components/LineChart.jsx'
+import { duplicateReviewSheet } from './components/DuplicateReview.jsx'
+import { duplicateGroups } from './lib/duplicates.js'
 import Stepper from './components/Stepper.jsx'
 import DateField from './components/DateField.jsx'
 import { durationSheet } from './components/DurationWheel.jsx'
@@ -512,6 +514,7 @@ function ImportSummary({ parsed: initial, text, close }) {
       rememberPicks(s, choices.picks)
     })
     close()
+    const duplicateCount = duplicateGroups(useStore.getState().S).length
     const measured = res.measurements ? tn('{0} measurement check-in imported', '{0} measurement check-ins imported', res.measurements) : ''
     const routinesLine = planRes?.added ? tn('{0} routine imported', '{0} routines imported', planRes.added) : ''
     // Runs and matches (lib/activities.js): the export's workouts, or sessions that were only sport.
@@ -519,6 +522,7 @@ function ImportSummary({ parsed: initial, text, close }) {
     toast(isBW
       ? [res.added || (!measured && !sportLine) ? tn('{0} weigh-in imported', '{0} weigh-ins imported', res.added) : '', measured, sportLine].filter(Boolean).join(' · ')
       : [res.added || (!routinesLine && !sportLine) ? tn('{0} workout imported', '{0} workouts imported', res.added) : '', routinesLine, sportLine].filter(Boolean).join(' · '))
+    if (duplicateCount) duplicateReviewSheet()
   }
 
   return <>
