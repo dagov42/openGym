@@ -16,6 +16,14 @@ describe('buildSessionEntries', () => {
     expect(entries[0].sets.filter(s => !isWarmupRow(s)).every(s => s.w === 60)).toBe(true)
   })
 
+  it('stamps the machine calibration snapshot on a calibrated stack', () => {
+    const calSt = { ...st, stackWeights: { '1046': { unit: 'kg', weights: [20, 30, 40], cal: { ratio: 2, offset: 0, basis: 'stack' }, _ts: 1 } } }
+    const r = { id: 'r', prog: 'off', ex: [{ id: '1046', sets: 2, reps: 10, weight: 30, inc: 5 }] }
+    const entry = buildSessionEntries(calSt, r)[0]
+    expect(entry.loadCal).toEqual({ ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 })
+    expect(buildSessionEntries(st, r)[0].loadCal).toBeUndefined()
+  })
+
   it('an assistance machine warms up with more help than its work sets, not less', () => {
     // 0017 assisted pull-up: 1.5 × 25 = 37.5, rounded up to the 5 kg step; then halfway down
     const r = { id: 'r', prog: 'off', ex: [{ id: '0017', sets: 3, reps: 10, weight: 25, inc: 5, warmupSets: 2 }] }

@@ -141,6 +141,9 @@ export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snap
       // What the routine asked for when the session was built (session-start.js), next to the
       // target the prescription moved — how the next session tells an edited plan (#275).
       ...(entry.planned ? { planned: entry.planned } : {}),
+      // The machine calibration this entry was logged with (lib/machine-calibration.js): a
+      // snapshot by value, so a later recalibration never rewrites what the set meant.
+      ...(entry.loadCal && typeof entry.loadCal === 'object' && !Array.isArray(entry.loadCal) ? { loadCal: { ...entry.loadCal } } : {}),
       // The superset the exercise was done in, so the history can show the pairing. Without it
       // the workout forgot at finish what it had been all session.
       ...(entry.sg ? { sg: entry.sg } : {}),

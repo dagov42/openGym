@@ -469,7 +469,7 @@ reverse proxy, passkey, часы, cookie, порт. #329 — 21 коммента
 
 #### 5. Gym Contexts / Calibration (P1)
 
-**Спека:** [`2026-12-11-gym-contexts-calibration-design.md`](docs/superpowers/specs/2026-12-11-gym-contexts-calibration-design.md). В форке уже есть gym-профили, инвентарь на зал, `active.gym`, per-gym split/brand и `stackWeights`; не хватает pulley ratio, калибровки, effective load, PR-политики и переноса в export/Coach/MCP. Решения ещё не приняты; код не начат.
+**Спека:** [`2026-12-11-gym-contexts-calibration-design.md`](docs/superpowers/specs/2026-12-11-gym-contexts-calibration-design.md). В форке уже есть gym-профили, инвентарь на зал, `active.gym`, per-gym split/brand и `stackWeights`. Реализован первый слой 2026-12-13: ratio/offset/basis на `stackWeights[exId].cal`, effective load, `entry.loadCal`, редактор калибровки, summary и предупреждение о старой калибровке. PR по basis, графики и Coach/MCP-контекст ещё не сделаны.
 
 **Проблема.** #1945: 1:1, 2:1 и 4:1 pulley дают разную нагрузку на рукоятке; один и тот же вес
 на стеке — разный effort. #602 — разные залы и бренды, #988 — per-gym tracking, #923 — equipment

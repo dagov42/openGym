@@ -1,8 +1,7 @@
 # Gym Contexts / Calibration — design
 
 Date: 2026-12-11  
-Status: proposal for product/engineering review. No implementation until the decisions in section 12
-are answered.  
+Status: first slice implemented 2026-12-13 (`lib/machine-calibration.js`, `CalibrationSheet`, `entry.loadCal`); PR/trend basis and Coach/MCP context remain.  
 Related: upstream #1945 (pulley ratios), #602 (different gyms/brands), #988 (per-gym numbers),
 #923 (equipment profiles), and the existing `gym-split`, `gym-inventory` and `stackWeights` code.
 

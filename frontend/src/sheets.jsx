@@ -12,7 +12,9 @@ import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipme
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, BW_V, bodyWeightOf, kitOf, knownKit } from './lib/equipment.js'
 import { MACHINE_EQ, profileMachines, machinesOf, machineFields, machinesSummary } from './lib/machine-kinds.js'
 import { machinePickerSheet, NotHereButton } from './components/MachinePicker.jsx'
-import { activeGym, gymsOf, gymLabel, copyInventory, gymHasStack, workoutGymLabel } from './lib/gym-inventory.js'
+import { activeGym, gymsOf, gymLabel, copyInventory, gymHasStack, workoutGymLabel, gymView } from './lib/gym-inventory.js'
+import { calibrationSheet } from './components/CalibrationSheet.jsx'
+import { calOf, calLine, ratioLabel, entryCalLine, calChangedSince } from './lib/machine-calibration.js'
 import { autoGymHere } from './lib/gym-auto.js'
 import { withDayApart } from './lib/day-sessions.js'
 import { isoRun } from './lib/bidi.js'
@@ -914,6 +916,9 @@ function GymSplitRow({ ex }) {
             onChange={e => setBrand(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
         </span>
       </div>}
+      {calOf(st, ex.id) && <div className="small dim" style={{ padding: '5px 0' }}>
+        {t('Calibration: {0}', calLine(calOf(st, ex.id), stackOf(st, ex.id)[0] ?? 0, st.unit))}
+      </div>}
     </div>
     <div className="small dim" style={{ marginBottom: 18 }}>
       {on ? t('Same brand at another gym? It shares these numbers. Records and Stats still count every gym.')
@@ -1149,11 +1154,30 @@ function StackEditor({ ex }) {
       </div>
     </>
     {list.length > 0 && <Button variant="danger" onClick={() => save([])} style={{ marginBottom: 8 }}>{t('Clear the list')}</Button>}
+    {list.length > 0 && <CalibrationRow ex={ex} unit={unit} />}
     <div style={{ height: 10 }} />
   </>
 }
 
 // Mid-workout sheet behind the ⋯ menu's "Plate loading" — same values, same editor.
+// Machine calibration beside the stack: a compact summary and the editor sheet. The pin labels
+// stay the logged numbers; the effective load is a display, never a rewritten set.
+function CalibrationRow({ ex, unit }) {
+  const st = useStore(s => s.S)
+  const cal = calOf(st, ex.id)
+  const list = stackOf(st, ex.id)
+  const line = cal ? calLine(cal, list[0] ?? 0, unit) : null
+  return <div className="sect" style={{ marginBottom: 8 }}>
+    <div className="sect-b">
+      <div className="row between" style={{ gap: 8 }}>
+        <div className="grow"><div className="tt">{t('Machine calibration')}</div>
+          <div className="small dim">{line || t('Not calibrated: the pin label is the load.')}</div></div>
+        <Button size="sm" variant="tinted" onClick={() => calibrationSheet(ex)}>{cal ? ratioLabel(cal.ratio) : t('Calibrate')}</Button>
+      </div>
+    </div>
+  </div>
+}
+
 function BarWeightSheet({ exId, cfg, close }) {
   const ex = exOr(exId)
   return <>
@@ -4024,6 +4048,7 @@ function WorkoutDetail({ w, close }) {
     <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : []), ...(workoutGymLabel(st, w) ? [workoutGymLabel(st, w)] : []), ...(kcal ? [t('≈ {0} kcal', kcal)] : [])].join(' · ')}</div>
     {/* Ended by itself (lib/forgotten-workout.js): said so, with Reopen for 24 hours. */}
     <AutoEndedNote w={w} close={close} />
+    {(() => { const gv = w.gym?.id ? gymView(st, w.gym.id) : st; const changed = (w.entries || []).filter(e => calChangedSince(e, calOf(gv, e.id))); return changed.length ? <div className="small" style={{ color: 'var(--gold-ink)', marginBottom: 10 }}>{t('Some exercises were logged with an older calibration. Their historical values are kept.')}</div> : null })()}
     {/* Circuits, AMRAPs, EMOMs and intervals: the score and the round times (lib/circuit.js). */}
     <CircuitResults w={w} />
     {grouped ? groups.map(g => {
@@ -4203,7 +4228,8 @@ export function WorkoutRow({ w, onClick, tour }) {
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(sessionVolume(w, st), st.unit)].join(' · ')}</div>
       {/* Where it was done, with two gyms or more (lib/gym-inventory.js workoutGymLabel). */}
-      {workoutGymLabel(st, w) && <div className="ss" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="mapPin" style={{ fontSize: 'var(--fs-caption)' }} />{workoutGymLabel(st, w)}</div>}</div>
+      {workoutGymLabel(st, w) && <div className="ss" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="mapPin" style={{ fontSize: 'var(--fs-caption)' }} />{workoutGymLabel(st, w)}</div>}
+      {w.entries?.find(e => e.loadCal) && <div className="ss dim">{entryCalLine(w.entries.find(e => e.loadCal), st.unit)}</div>}</div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />

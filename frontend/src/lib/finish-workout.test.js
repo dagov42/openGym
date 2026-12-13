@@ -22,6 +22,16 @@ describe('completed workout boundary', () => {
   // planSec is live-session bookkeeping — the plan a hold displaced before it finished put aside
   // (Workout.startTimed). A finished session keeps only what was logged, so an unfinished row goes
   // back to recording its plan and the key never reaches S.workouts.
+  it('keeps the calibration snapshot by value', () => {
+    const active = {
+      id: 'a', d: '2026-08-08', start: 1000, routineIds: ['r'], name: 'Push',
+      entries: [{ id: '1046', sets: [{ done: true, w: 30, r: 10 }], topW: 30, loadCal: { ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 } }],
+    }
+    const completed = buildCompletedWorkout(active, { end: 2000 })
+    expect(completed.entries[0].loadCal).toEqual({ ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 })
+    expect(completed.entries[0].sets[0].w).toBe(30)
+  })
+
   it('never stores planSec: an unfinished row goes back to recording its plan', () => {
     const active = {
       id: 'a', d: '2026-09-18', start: 1000,

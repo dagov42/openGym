@@ -14,6 +14,7 @@ import { sessionHistory } from './backfill.js'
 import { programmeSlot, pctWeight, programmeStatus } from './programmes.js'
 import { isDeloadDay, deloadSets } from './deload-cycle.js'
 import { todayISO } from './format.js'
+import { loadCalFor } from './machine-calibration.js'
 import { exConverted, exView, viewTarget, storedTarget, storedRow } from './ex-unit.js'
 import { warmupSource, warmupModeOf, withWarmupBlock } from './warmup-ramp.js'
 import { autoStepsEligible, previousWorkWeights, previousWorkSetCount, autoStepPlan } from './auto-steps.js'
@@ -357,8 +358,11 @@ export const builtOutOfProgression = (entry, routine) => entry?.noProg === true 
 export function buildSessionEntry(st, id, cfg, routine, slot) {
   const full = { ...cfg, id }
   const past = sessionHistory(st)
-  if (routine) return buildPlannedEntry(past, full, routine, { noProg: builtOutOfProgression(slot, routine) })
-  return inExUnit(st, full, v => freestyleEntry(v, id, viewTarget(st, id, cfg)))
+  const built = routine
+    ? buildPlannedEntry(past, full, routine, { noProg: builtOutOfProgression(slot, routine) })
+    : inExUnit(st, full, v => freestyleEntry(v, id, viewTarget(st, id, cfg)))
+  const loadCal = loadCalFor(st, id)
+  return loadCal ? { ...built, loadCal } : built
 }
 
 function freestyleEntry(st, id, cfg) {
@@ -386,8 +390,9 @@ export function buildSessionEntries(st, r) {
   const phased = phasesOf(r) !== null
   const entries = (r ? r.ex : []).map(cfg => {
     const { deload, ...built } = buildPlannedEntry(st, cfg, r, { noProg })
+    const loadCal = loadCalFor(st, cfg.id)
     // A programme's deload week stays out of progression, as a deload routine does.
-    return { id: cfg.id, sg: cfg.sg, ...(phased ? { phase: phaseOf(cfg) } : {}), ...built, ...(noProg || deload ? { noProg: true } : {}) }
+    return { id: cfg.id, sg: cfg.sg, ...(phased ? { phase: phaseOf(cfg) } : {}), ...built, ...(loadCal ? { loadCal } : {}), ...(noProg || deload ? { noProg: true } : {}) }
   })
   // The rows a coach or planner set for this routine on this day (#972, lib/session-targets.js),
   // in place of the prescription's; the routine and its targets stay what they built.

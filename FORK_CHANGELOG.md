@@ -1,3 +1,24 @@
+## 2026-12-13 — Gym calibration first slice
+
+### Что добавлено
+
+- `lib/machine-calibration.js`: user-entered ratio/offset/basis on `stackWeights[exId].cal`,
+  effective load, fingerprint/basis key, snapshots, recalibration comparison.
+- `CalibrationSheet` from the stack editor: 1:1 / 2:1 / 4:1 presets, custom ratio, offset, basis,
+  note, effective preview and clear.
+- Session entries keep `loadCal`; finished workouts keep it by value, so changing a machine later
+  never rewrites old sets. Raw pin labels stay the logged number.
+- Workout rows show an effective hint when calibrated; workout detail warns when an entry was
+  logged under an older calibration; the exercise's Per gym section shows the calibration.
+- Additive only: no new gym model; assisted/cardio have no calibration; backups carry `cal` and
+  `loadCal` through the existing state.
+
+### Осталось
+
+- PR/e1RM/chart series by calibration basis and the all-time per-place chooser.
+- Coach/MCP read-only calibration context; print/watch suffix.
+- Full UAT with two gyms and a real recalibration.
+
 ## 2026-12-13 — Backup preview before restore
 
 ### Что добавлено
