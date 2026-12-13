@@ -329,6 +329,19 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Validate the catalogue
         run: node scripts/catalogue/validate.mjs
+      # Semantic queue: names against muscles/equipment, cardio filing, near-duplicates and
+      # localized casing. The baseline holds the known debt; only a new fingerprint fails.
+      - name: Semantic catalogue audit
+        run: node scripts/catalogue/audit.mjs --check --out "$RUNNER_TEMP/catalogue-audit.csv"
+      - name: Catalogue audit tests
+        run: node --test scripts/catalogue/audit.test.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: catalogue-audit
+          path: ${{ runner.temp }}/catalogue-audit.csv
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Generated files are up to date
         run: node scripts/catalogue/build.mjs --check
       - name: Media stay within 180 px (licence)
