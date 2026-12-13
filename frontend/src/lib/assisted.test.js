@@ -2,7 +2,7 @@
 // harder set, the record, and what progression should aim for. The reporter's case: 30 kg of
 // assistance, then 20 kg — the 20 is the new best, and the next session should ask for less.
 import { describe, it, expect } from 'vitest'
-import { isAssisted, betterWeight, beatsWeight, EXIDX } from './exercises.js'
+import { isAssisted, betterWeight, beatsWeight, isCardio, EXDB, EXIDX } from './exercises.js'
 import { bestWeightFor, bestWeightForEntry } from './history.js'
 import { readSession, nextPrescription } from './progression.js'
 import { bestSetOf, e1rmSeries, is1RMRecord } from './onerm.js'
@@ -38,6 +38,37 @@ describe('which exercises count as assisted', () => {
     expect(beatsWeight(ASSISTED, 40, 30)).toBe(false)
     expect(beatsWeight(ASSISTED, 30, 0)).toBe(true)   // nothing logged yet
     expect(beatsWeight(ASSISTED, 0, 30)).toBe(false)  // no load logged is not a record
+  })
+})
+
+describe('catalogue assisted invariants', () => {
+  // The generated catalog has 11 assisted entries today. The exact set is the regression: a new
+  // one is a deliberate catalogue change, and an accidental machine/name match must not slip in.
+  const ASSISTED_IDS = new Set([
+    '0009', '0015', '0017', '0019', '0572', '1027', '1431', '1432', '2364', '2749', '3235',
+  ])
+
+  it('marks exactly the assisted entries, and no ordinary lever machine', () => {
+    const actual = EXDB.filter(e => isAssisted(e.id)).map(e => e.id).sort()
+    expect(actual).toEqual([...ASSISTED_IDS].sort())
+    for (const e of EXDB) expect(isAssisted(e.id), e.id).toBe(ASSISTED_IDS.has(e.id))
+  })
+
+  it('keeps assistance and cardio disjoint, and assistance on a machine', () => {
+    for (const id of ASSISTED_IDS) {
+      const ex = EXIDX[id]
+      expect(ex, id).toBeTruthy()
+      expect(isCardio(id), id).toBe(false)
+      expect(['leverage machine', 'cable'], id).toContain(ex.eq)
+      expect(ex.n, id).toMatch(/assist/i)
+    }
+    for (const e of EXDB) if (isCardio(e.id)) expect(isAssisted(e.id), e.id).toBe(false)
+  })
+
+  it('does not infer assistance from the word alone', () => {
+    const named = EXDB.filter(e => /assist/i.test(e.n) && !ASSISTED_IDS.has(e.id))
+    expect(named.length).toBeGreaterThan(0)
+    for (const e of named) expect(isAssisted(e.id), e.id).toBe(false)
   })
 })
 

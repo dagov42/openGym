@@ -2,11 +2,42 @@
 // cardio slot now starts at a pace that fits what it is; running stays where it was.
 import { describe, it, expect } from 'vitest'
 import { cardioStartSpeed, kindOfName } from './cardio-kind.js'
+import { isAssisted, isCardio } from './exercises.js'
 import { defaultConfig, pickedExerciseConfig } from './history.js'
 import { toSpeed } from './speed.js'
 import { EXDB } from './exercises-data.js'
 
 const byName = n => EXDB.find(e => e.n === n)
+
+describe('cardio catalogue invariants', () => {
+  const KINDS = new Set(['run', 'ride', 'swim', 'walk', 'hike', 'row', 'elliptical', 'stairs', 'rope', 'ski', null])
+  const cardio = EXDB.filter(e => isCardio(e.id))
+
+  it('classifies every catalogue cardio entry, and nothing else, as cardio', () => {
+    expect(cardio.length).toBe(101)
+    for (const e of cardio) {
+      expect(e.bp, e.id).toBe('cardio')
+      const cfg = defaultConfig(e.id)
+      // Cardio configs predate the explicit mode, so an absent mode plus min/speed is cardio.
+      if (cfg.mode !== 'distance') {
+        expect(cfg.min, e.id).toBe(20)
+        expect(cfg.speed, e.id).toBeGreaterThan(0)
+      }
+    }
+    for (const e of EXDB) if (e.bp !== 'cardio') expect(isCardio(e.id), e.id).toBe(false)
+  })
+
+  it('gives every cardio entry a known kind or an intentional no-kind drill', () => {
+    for (const e of cardio) {
+      expect(KINDS.has(kindOfName(e.n, e.eq)), `${e.id} ${e.n}`).toBe(true)
+    }
+    expect(cardio.filter(e => kindOfName(e.n, e.eq) == null)).toHaveLength(61)
+  })
+
+  it('never treats cardio as an assistance machine', () => {
+    for (const e of cardio) expect(isAssisted(e.id), e.id).toBe(false)
+  })
+})
 
 describe('the pace a new cardio exercise starts at', () => {
   it('walking walks: treadmill, incline treadmill, backwards, plain', () => {
