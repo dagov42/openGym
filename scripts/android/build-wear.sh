@@ -6,7 +6,8 @@
 # Same applicationId and the same key as the phone app: the Wearable Data Layer only links a
 # watch app to a phone app with both, and Play wants it in the phone app's listing. The watch has
 # no exercise media at all (text and numbers only), so nothing here is licensed material.
-# Version: the phone's versionName, and the phone's versionCode + 10000 (wear/build.gradle).
+# Version: the phone's versionName, and the phone's versionCode minus 10000 (wear/build.gradle).
+# The watch stays below the phone so installing the Wear APK on a phone cannot replace it (#1359/#1687).
 #
 # Usage: scripts/android/build-wear.sh <keystore> <password-file> <alias-file> [out-dir]
 set -euo pipefail
