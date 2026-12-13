@@ -75,9 +75,15 @@ export function restAfterSet({ unitDone, lastUnit }) {
  *
  * So: fill a gap, never disturb a rest that is already counting down. A timer that is running
  * belongs to the set you finished most recently, which is a better answer than restarting it.
+ *
+ * `roundDone` is for a superset: a re-check in the middle of a round is not the round's end,
+ * even though this one exercise's unitDone flag can be false. The superman still owes its set,
+ * so its rest must wait for that set (#1623). Null is an ordinary exercise and keeps the old rule.
  */
-export function restOnRecheck({ timerRunning, unitDone, lastUnit }) {
-  return !timerRunning && restAfterSet({ unitDone, lastUnit })
+export function restOnRecheck({ timerRunning, unitDone, lastUnit, roundDone = null }) {
+  if (timerRunning) return false
+  if (roundDone === false && !unitDone) return false
+  return restAfterSet({ unitDone, lastUnit })
 }
 
 /**

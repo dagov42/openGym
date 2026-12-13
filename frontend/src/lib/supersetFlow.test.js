@@ -89,6 +89,12 @@ describe('active workout unit ordering', () => {
 // this covers "after the first set, sometimes a break doesn't appear" — the uncheck/re-check
 // that the high-water rule swallows.
 describe('rest on a re-check', () => {
+  it('does not start a superset rest in the middle of a round (#1623)', () => {
+    expect(restOnRecheck({ timerRunning: false, unitDone: false, lastUnit: false, roundDone: false })).toBe(false)
+    expect(restOnRecheck({ timerRunning: false, unitDone: false, lastUnit: false, roundDone: true })).toBe(true)
+    expect(restOnRecheck({ timerRunning: false, unitDone: true, lastUnit: false, roundDone: false })).toBe(true)
+  })
+
   it('starts the rest a swallowed re-check would otherwise cost you', () => {
     expect(restOnRecheck({ timerRunning: false, unitDone: false, lastUnit: false })).toBe(true)
   })
