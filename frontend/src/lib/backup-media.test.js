@@ -94,6 +94,18 @@ describe('import', () => {
     expect(read.state.customEx[1].media.mime).toBe('image/jpeg')
   })
 
+  it('round-trips a machine calibration and its workout snapshot', async () => {
+    const S = {
+      _ts: 1,
+      workouts: [{ id: 'w1', d: '2026-11-01', entries: [{ id: '1046', sets: [{ w: 30, r: 10, done: true }], loadCal: { ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 } }] }],
+      routines: [],
+      stackWeights: { '1046': { unit: 'kg', weights: [20, 30, 40], cal: { ratio: 2, offset: 0, basis: 'stack' }, _ts: 1 } },
+    }
+    const read = await readBackupFile(new File([JSON.stringify(S)], 'b.json', { type: 'application/json' }))
+    expect(read.state.stackWeights['1046'].cal).toEqual({ ratio: 2, offset: 0, basis: 'stack' })
+    expect(read.state.workouts[0].entries[0].loadCal).toEqual({ ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 })
+  })
+
   it('refuses what is not an openGym backup, zipped or not', async () => {
     await expect(readBackupFile(new File(['{"hello":1}'], 'x.json'))).rejects.toThrow()
     const zip = await zipStore([{ name: 'something.txt', blob: new Blob(['x']) }])
