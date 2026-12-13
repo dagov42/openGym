@@ -1,3 +1,34 @@
+## 2026-12-13 — Post-port bugs 22a–22f
+
+### Что исправлено
+
+- **22a (#1651):** Android rest-over chime is silent while the app is in front. The native
+  alarm now checks `RestAlertPlugin.appInFront()` before claiming the end, so the page plays the
+  tone and the alarm only rings when the app is away. Source regression in
+  `rest-alert-early.test.js`; Android Java compile passed.
+- **22b (#1627):** Stats now reads the attendance streak from the full workout log, while
+  exercise metrics keep using `countedS`. A finished workout excluded from progression counts
+  for the week streak and the calendar. Regression in `Stats.sections.test.jsx`.
+- **22c (#1623):** a re-check inside a superset round passes `roundDone` to `restOnRecheck`; no
+  round rest starts while another member still owes a set. Regression in
+  `supersetFlow.test.js`.
+- **22d (#1618):** unknown Hevy muscle groups no longer invent `upper legs`; the custom exercise
+  keeps `bp: ''`, like the CSV importer. Regression in `import-hevy.hostile.test.js`.
+- **22e (#1688):** not reproduced on the current code. Sheets focus themselves with
+  `preventScroll`, and route entry goes to the top in the same pass; covered by
+  `Modals.focus.test.jsx`, `App.scroll.test.jsx` and `Modals.test.jsx`. No code change; recheck
+  on a device if it returns.
+- **22f (#1687):** already fixed in the fork: the Wear `versionCode` is the phone's minus 10000.
+  Added `wear-version.test.js` and corrected the stale `+ 10000` comment in
+  `scripts/android/build-wear.sh`.
+
+### Проверка
+
+- Full frontend suite: 11 266 passed, 11 skipped.
+- Targeted 22a–22d/22f tests: 134 passed.
+- Android `compileSideloadReleaseJavaWithJavac`: BUILD SUCCESSFUL.
+- Web build and locale/source-string checks green.
+
 ## 2026-12-13 — Classification invariants and catalogue audit
 
 ### Что добавлено

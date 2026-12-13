@@ -10,6 +10,8 @@ The ported changes may already fix some of these. Each item is checked, then clo
 
 Upstream: #1651.
 
+**Verified 2026-12-13: fixed.** The native alarm now checks `appInFront()` before `claim(at)`, so the page keeps the ring and the alarm cannot swallow it. Regression: `rest-alert-early.test.js`.
+
 - Repro: start a rest, keep openGym on screen, let the rest end with sound on.
 - Also check: app in foreground, background, screen off, silent mode, "Vibrate when silent".
 - Expected: one chime at the end, no duplicate from the native and page paths.
@@ -19,6 +21,8 @@ Upstream: #1651.
 ## 22b. Stats streak disagrees with "How streaks work" for progression-excluded workouts
 
 Upstream: #1627.
+
+**Verified 2026-12-13: fixed.** Stats keeps the attendance streak on the full workout log; only exercise metrics use `countedS`. Regression: `Stats.sections.test.jsx`.
 
 - Repro: a workout excluded from progression (daily form/no-prog) on a planned day, then compare
   Home streak, Stats streak and the explanation.
@@ -31,6 +35,8 @@ Upstream: #1627.
 
 Upstream: #1623.
 
+**Verified 2026-12-13: fixed.** A re-check in a superset passes its round state; no rest starts until the round is actually done. Regression: `supersetFlow.test.js`.
+
 - Repro: superset round in progress, tick a set, untick and tick it again; repeat with a paused
   rest and with a set that already has a rest.
 - Expected: no new rest starts for a repeated tick; existing rest is not shortened or replaced.
@@ -41,6 +47,8 @@ Upstream: #1623.
 ## 22d. Imported exercises get `upper legs` and no muscles
 
 Upstream: #1618.
+
+**Verified 2026-12-13: fixed for Hevy and CSV.** Unknown groups/names keep `bp: ''`; no invented `upper legs`. Regression: `import-hevy.hostile.test.js` and `import-csv.test.js`.
 
 - Repro: import a Hevy/Strong/CSV exercise unknown to the catalogue.
 - Expected: no arbitrary body part; an explicit "unknown" state, or the importer's documented
@@ -53,6 +61,8 @@ Upstream: #1618.
 
 Upstream: #1688 (Chinese UI report).
 
+**Verified 2026-12-13: not reproduced on the current code.** The sheet focuses itself with `preventScroll`, and route entry goes to the top in the same pass; covered by `Modals.focus.test.jsx`, `App.scroll.test.jsx` and `Modals.test.jsx`. No code change.
+
 - Repro: Settings → Language; Plan → add exercise; exercise detail. Test with keyboard open and
   closed, long lists, large text, Android and web.
 - Expected: opens at the top/focused row; can scroll up.
@@ -62,6 +72,8 @@ Upstream: #1688 (Chinese UI report).
 ## 22f. Watch APK overrides the phone install
 
 Upstream: #1687.
+
+**Verified 2026-12-13: already fixed in the fork.** The Wear `versionCode` is the phone's minus 10000, so installing it on a phone cannot replace the phone app. Regression: `wear-version.test.js`; `scripts/android/build-wear.sh` corrected.
 
 - Repro: install the watch APK on the phone instead of the watch; check package/versionCode.
 - Expected: it cannot replace the phone app, or the package is clearly separate.
