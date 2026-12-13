@@ -1,7 +1,7 @@
 # Write actions contract — MCP and Coach
 
 Date: 2026-12-11  
-Status: decisions recorded 2026-12-11; ready for implementation planning. No code yet.
+Status: decisions recorded 2026-12-11; first implementation layer 2026-12-13: shared contract, preview/confirmation and MCP audit; operation extensions continue incrementally.
 Related: [MCP write actions](2026-12-11-mcp-write-actions-design.md), [Coach write actions](2026-12-11-coach-write-actions-design.md),
 upstream #116, #1585, #1257, #1363, #1930, and the existing MCP write tools.
 

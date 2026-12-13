@@ -392,7 +392,7 @@ Liquid Glass-серии, #191 (БД), #1186 (nutrition), #857 (Firestore), #974 
 | **Gym Contexts / Calibration** | Разные залы и pulley ratios не должны ломать прогресс | #1945, #602, #988, #923 | M–L | Как считать effective load, PR и миграцию данных |
 | **Session Phases** | Mobility/work/accessory/cooldown как структура | #57, #1005, #610 | M–L | Что входит в объём, PR и Coach; модель данных фаз |
 | **Health Connect / Activities** | Android-паритет и активности вне зала | #1846, #1845, #214, #917 | M | Импорт treadmill/ride, дубли, какие типы считать активностью |
-| **MCP/Coach write actions** | Локальный AI меняет не только лог, но и план | #116, #1585, #1257, #1363 | M | Права, preview/confirm, audit, scoped tokens |
+| **MCP/Coach write actions** | Локальный AI меняет не только лог, но и план | #116, #1585, #1257, #1363 | M | Права, preview/confirm, audit, scoped tokens. **2026-12-13:** shared contract, MCP confirmation/audit, set_note/update_workout/update_equipment; Coach session note/undo. Extended routine schema, plan notes and server-side confirmation store still open |
 | **Planning depth** | Mesocycle, недельные цели, несколько расписаний | #1387, #1544, #1549, #1844 | L | Совместимость с rotation/прогрессией; не сломать текущий план |
 | **Distribution / devices** | F-Droid, Huawei/HarmonyOS, часы | #325, #1051, #987, #1946 | L | Лицензия медиа, reproducible build, updater, реальный спрос |
 

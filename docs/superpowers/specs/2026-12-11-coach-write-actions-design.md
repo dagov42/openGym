@@ -1,7 +1,7 @@
 # Coach write actions — design
 
 Date: 2026-12-11  
-Status: decisions recorded 2026-12-11; ready for implementation planning. No code yet.
+Status: decisions recorded 2026-12-11; implemented 2026-12-13: per-change stale checks, bounded session undo, session notes and the existing plan diff/snapshots. Plan notes and equipment proposals remain deferred.
 Related: [shared write contract](2026-12-11-write-actions-contract.md), [MCP write actions](2026-12-11-mcp-write-actions-design.md),
 upstream #1930, #116, #1585, #1257, #1363, and the existing Coach proposal/apply code.
 

@@ -1,3 +1,24 @@
+## 2026-12-13 — MCP/Coach write actions, first v1 layer
+
+### Что добавлено
+
+- Общий контракт `frontend/src/lib/ai-write.js`: operation/target/payload binding, stable hashes,
+  one-use preview envelope, active-session fingerprint, note bounds and scope mapping.
+- MCP: every existing write now goes preview → confirmation → apply; the confirmation is bound to
+  operation, target, payload, revision, profile and live-session fingerprint, expires in five
+  minutes and is single-use. A local JSONL audit records operation/target/revision/hashes only.
+- Новые MCP tools: `set_note`, `update_workout`, `update_equipment`; equipment profiles are now
+  writable under `plans: apply` in `api/tokens.js`.
+- Coach: per-change `before` stale checks, a compact `coach.sessionUndo` for the changed entries,
+  an Undo action after applying session changes, and the `note` adapt change type.
+- `mcp/README.md` documents the confirmation flow, the audit and the three new tools.
+
+### Осталось
+
+- Extended routine schema (phases, supersets, alternatives, per-side) and plan notes in Coach.
+- Durable server-side confirmation store/audit for all transports; MCP currently keeps the
+  confirmation in-process and audits locally (`OPENGYM_AUDIT`/`OPENGYM_DATA`).
+
 ## 2026-12-13 — Post-port bugs 22a–22f
 
 ### Что исправлено
