@@ -19,6 +19,10 @@ describe('an early rest alarm on Android (#995)', () => {
     expect((java.match(/bookedAt = at;/g) || []).length).toBe(3)
     expect(java).toMatch(/public static void cancel\(Context ctx, int id\) \{[\s\S]*?bookedAt = 0;/)
   })
+  it('lets the page own the ring when it is in front (#1651)', () => {
+    expect(fire.indexOf('RestAlertPlugin.appInFront()')).toBeGreaterThan(-1)
+    expect(fire.indexOf('RestAlertPlugin.appInFront()')).toBeLessThan(fire.indexOf('claim(at)'))
+  })
   it('lets the card\'s own clock through as the current rest', () => {
     expect(java).toMatch(/static void fireFromCountdown[\s\S]*?putExtra\("fromCountdown", true\)/)
   })

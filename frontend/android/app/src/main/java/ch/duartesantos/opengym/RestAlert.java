@@ -343,6 +343,14 @@ public final class RestAlert {
             rebook(ctx, intent, at);
             return;
         }
+        // The page is in front and will play this end itself (#1651). Check that before
+        // claiming: claiming here made the page's own tone see an already-rung end and stay
+        // silent, while this alarm then returned because the app was in front. With the check
+        // first, the page owns the ring and the native path only rings when the app is away.
+        if (RestAlertPlugin.appInFront()) {
+            stopCountdown(ctx);
+            return;
+        }
         if (!claim(at)) {
             // The page rang this end on screen: the card is the only thing left to take down.
             if (pageRang(at)) stopCountdown(ctx);
@@ -370,10 +378,6 @@ public final class RestAlert {
             // its bar says Ready. A tone and a banner on top would say it twice. Asking the page
             // to hush this alarm instead raced it: the page's last tick and this alarm land in
             // the same few milliseconds, and whichever came first decided.
-            if (RestAlertPlugin.appInFront()) {
-                stopCountdown(ctx);
-                return;
-            }
             pokeScreen(ctx);
             boolean vibrate = intent.getBooleanExtra("vibrate", true);
             boolean alarmBuzz = vibrate && intent.getBooleanExtra("alarmBuzz", false);
