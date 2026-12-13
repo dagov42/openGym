@@ -962,9 +962,9 @@ export function validateDebrief(data) {
 // What the Coach may do to the unfinished part of today's session (the `adapt` job). Its own
 // closed list, applied by frontend/src/lib/coach-adapt.js one handler per type. None of them can
 // reach a set already logged, the routine behind the session, or anything outside it.
-export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest'];
+export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note'];
 export const MAX_ADAPT_CHANGES = 6;
-const ADAPT_ON_ENTRY = ['swap', 'sets', 'reps', 'weight', 'skip', 'move', 'rest'];
+const ADAPT_ON_ENTRY = ['swap', 'sets', 'reps', 'weight', 'skip', 'move', 'rest', 'note'];
 
 const isWarmRow = s => s && s.warmup === true;
 const openWork = en => (en?.sets || []).filter(s => !isWarmRow(s) && !s.done);
@@ -1066,6 +1066,11 @@ export function validateAdapt(data, today, ctx = {}) {
       case 'rest':
         if (!isInt(c.rest, 0, 600)) { errors.push(`${where}.rest must be the rest in seconds, 0-600`); return; }
         out.rest = c.rest;
+        break;
+      case 'note':
+        if (!isStr(c.text)) { errors.push(`${where}.text must be the note text`); return; }
+        if (c.text.length > 300) { errors.push(`${where}.text is longer than 300 characters`); return; }
+        out.text = clampText(c.text, 300);
         break;
     }
     changes.push(out);

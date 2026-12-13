@@ -2,7 +2,7 @@
 // session, applied to S.active (lib/coach-adapt.js), and what a review may now do to a plan
 // (warm-ups, programmes) applied and undone with the ordinary engine (lib/coach.js).
 import { describe, it, expect } from 'vitest'
-import { applyAdapt, markAdaptStale, resolveEntry, adaptFor, adaptLogEntry } from './coach-adapt.js'
+import { applyAdapt, markAdaptStale, resolveEntry, adaptFor, adaptLogEntry, revertAdaptUndo } from './coach-adapt.js'
 import { applyChangeSet, markStale, revertLast, changeMeaning, changeValues, changeTitle } from './coach.js'
 import { isWarmupRow } from './workout-model.js'
 import { programmeById, programmesOf } from './programmes.js'
@@ -109,6 +109,39 @@ describe('applying the Coach’s changes to the workout in progress', () => {
     expect(markAdaptStale(S, p).map(c => c.stale)).toEqual([false, true])
     expect(applyAdapt(S, p, ids(p)).applied).toEqual(['a0'])
     expect(S.active.entries[1].sets.every(r => r.done && r.r === 5)).toBe(true)
+  })
+
+  it('keeps a compact undo of the changed entries and restores them', () => {
+    const S = session()
+    const p = proposal([{ type: 'reps', entry: 1, exId: CURL, reps: 6 }, { type: 'rest', entry: 2, exId: SQUAT, rest: 180 }])
+    applyAdapt(S, p, ids(p))
+    expect(S.coach.sessionUndo.entries).toHaveLength(2)
+    expect(S.coach.sessionUndo.order).toEqual([BENCH, CURL, SQUAT])
+    expect(S.active.entries[1].sets[0].r).toBe(6)
+    expect(revertAdaptUndo(S)).toBe(true)
+    expect(S.active.entries[1].sets.map(r => r.r)).toEqual([10, 10, 10])
+    expect(S.active.entries[2].target.restSec).toBeUndefined()
+    expect(S.coach.sessionUndo).toBeUndefined()
+    expect(revertAdaptUndo(S)).toBe(false)
+  })
+
+  it('marks a change stale when its before value moved since the proposal', () => {
+    const S = session()
+    const p = proposal([{ type: 'sets', entry: 1, exId: CURL, sets: 2, before: 3 }])
+    S.active.entries[1].sets.pop()
+    expect(markAdaptStale(S, p)[0].stale).toBe(true)
+    expect(applyAdapt(S, p, ids(p)).applied).toEqual([])
+  })
+
+  it('writes a bounded note on an exercise, even after its sets are logged', () => {
+    const S = session()
+    S.active.entries[1].sets.forEach(r => { r.done = true })
+    const p = proposal([{ type: 'note', entry: 1, exId: CURL, text: 'Elbow felt fine' }])
+    expect(markAdaptStale(S, p)[0].stale).toBe(false)
+    expect(applyAdapt(S, p, ids(p)).applied).toEqual(['a0'])
+    expect(S.active.entries[1].note).toBe('Elbow felt fine')
+    expect(revertAdaptUndo(S)).toBe(true)
+    expect(S.active.entries[1].note).toBeUndefined()
   })
 
   it('only what was ticked', () => {

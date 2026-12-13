@@ -12,7 +12,7 @@ import { t, tn } from '../lib/i18n.js'
 import { fmtRest } from '../lib/duration.js'
 import { exTitle, appendLog } from '../lib/coach.js'
 import { useCoachStatus, requestAdapt, resolvePending, jobErrorText, isDeclined } from '../lib/coach-api.js'
-import { adaptFor, markAdaptStale, applyAdapt, adaptLogEntry } from '../lib/coach-adapt.js'
+import { adaptFor, markAdaptStale, applyAdapt, adaptLogEntry, revertAdaptUndo } from '../lib/coach-adapt.js'
 import Icon from './Icon.jsx'
 import { Button, Check, TextField } from './ui.jsx'
 import '../coach.css'
@@ -39,6 +39,7 @@ export function adaptTitle(c) {
     case 'skip': return t('Skip the rest of {0}', ex)
     case 'move': return c.place === 'next' ? t('Do {0} next', ex) : t('Do {0} last', ex)
     case 'rest': return c.rest > 0 ? t('{0}: rest {1}', ex, fmtRest(c.rest)) : t('{0}: no rest timer', ex)
+    case 'note': return t('{0}: note', ex)
     default: return c.type
   }
 }
@@ -72,7 +73,12 @@ export function AdaptProposal({ p, onDone }) {
       if (at >= 0 && useUI.getState().timer) useUI.setState({ timer: { ...useUI.getState().timer, forIdx: at } })
     }
     resolvePending({ id: p.id, accepted: applied, rejected: marked.filter(c => !applied.includes(c.id)).map(c => c.id) }).catch(() => {})
-    toast(applied.length ? tn('{0} change made to this workout', '{0} changes made to this workout', applied.length) : t('Nothing could be applied any more.'))
+    if (applied.length) {
+      toast(tn('{0} change made to this workout', '{0} changes made to this workout', applied.length), {
+        action: t('Undo'),
+        onAction: () => update(s => { revertAdaptUndo(s) }),
+      })
+    } else toast(t('Nothing could be applied any more.'))
     finish()
   }
   const dismiss = () => {

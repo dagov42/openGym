@@ -25,7 +25,7 @@ import { exView, inEntryUnit } from './ex-unit.js'
 import { isAssisted, EXIDX } from './exercises.js'
 import { joinSessionNoProg } from './session-noprog.js'
 
-export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest']
+export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note']
 
 const openWorkIdx = entry => (entry?.sets || []).map((s, i) => (!isWarmupRow(s) && !hasCompletedWork(s) ? i : -1)).filter(i => i >= 0)
 const hasLogged = entry => (entry?.sets || []).some(s => hasCompletedWork(s))
@@ -58,11 +58,22 @@ export function markAdaptStale(S, p) {
     const at = resolveEntry(S.active, c)
     if (at < 0) return { ...c, stale: true }
     const entry = S.active.entries[at]
-    if (!openWorkIdx(entry).length) return { ...c, stale: true }
+    if (c.type !== 'note' && !openWorkIdx(entry).length) return { ...c, stale: true }
+    if (c.before != null && beforeValue(entry, c) !== c.before) return { ...c, stale: true }
     if (c.type === 'move' && (hasLogged(entry) || entry.sg)) return { ...c, stale: true }
     if (c.type === 'swap' && !EXIDX[c.to]) return { ...c, stale: true }
     return { ...c, stale: false }
   })
+}
+
+const beforeValue = (entry, c) => {
+  if (!entry) return undefined
+  const open = openWorkIdx(entry)
+  if (c.type === 'sets') return open.length
+  if (c.type === 'reps') return open.length ? entry.sets[open[0]]?.r : undefined
+  if (c.type === 'weight') return open.length ? entry.sets[open[0]]?.w : undefined
+  if (c.type === 'rest') return entry.target?.restOff === true ? 0 : (entry.target?.restSec ?? null)
+  return undefined
 }
 
 const routineOf = (s, entry) => (entry?.rid ? (s.routines || []).find(r => r.id === entry.rid) : null) || null
@@ -159,6 +170,38 @@ const HANDLERS = {
     const { restSec: _sec, restOff: _off, ...target } = entry.target || {}
     entry.target = c.rest > 0 ? { ...target, restSec: c.rest } : { ...target, restOff: true }
   },
+  note(_s, entry, c) {
+    if (c.text) entry.note = String(c.text).slice(0, 300)
+    else delete entry.note
+  },
+}
+
+/**
+ * A compact undo for the changed entries: their clones, the entry order and the current marker,
+ * inside the existing bounded `coach` namespace. It never snapshots the whole session.
+ */
+export function captureAdaptUndo(s, changes) {
+  const active = s?.active
+  if (!active) return null
+  const indices = [...new Set((changes || []).map(c => c.type === 'add' ? -1 : resolveEntry(active, c)).filter(i => i >= 0))]
+  return {
+    activeId: active.id || null,
+    cur: Number.isInteger(active.cur) ? active.cur : 0,
+    order: active.entries.map(e => e.id),
+    entries: indices.map(index => ({ index, entry: structuredClone(active.entries[index]) })),
+  }
+}
+
+/** Undo the last Coach session change, if the same session is still running. */
+export function revertAdaptUndo(s) {
+  const undo = s?.coach?.sessionUndo
+  if (!undo || !s.active || s.active.id !== undo.activeId) return false
+  const byId = new Map(s.active.entries.map(e => [e.id, e]))
+  for (const { entry } of undo.entries) byId.set(entry.id, structuredClone(entry))
+  s.active.entries = undo.order.map(id => byId.get(id)).filter(Boolean)
+  s.active.cur = Math.max(0, Math.min(undo.cur, s.active.entries.length - 1))
+  delete s.coach.sessionUndo
+  return true
 }
 
 /**
@@ -175,6 +218,7 @@ export function applyAdapt(s, p, acceptedIds) {
     .map(c => ({ c, entry: c.type === 'add' && !Number.isInteger(c.entry) ? null : s.active.entries[c.type === 'add' ? c.entry : resolveEntry(s.active, c)] || null }))
   const wasIdx = Number.isInteger(s.active.cur) ? s.active.cur : 0
   const was = s.active.entries[wasIdx] || null
+  const undo = jobs.length ? captureAdaptUndo(s, jobs.map(j => j.c)) : null
   const applied = []
   for (const { c, entry } of jobs) {
     const run = HANDLERS[c.type]
@@ -186,7 +230,11 @@ export function applyAdapt(s, p, acceptedIds) {
   // where it was; skipped, the marker stays at that place, on whatever comes next.
   const at = was ? s.active.entries.indexOf(was) : -1
   s.active.cur = at >= 0 ? at : Math.max(0, Math.min(wasIdx, s.active.entries.length - 1))
-  return { applied }
+  if (applied.length && undo) {
+    s.coach = s.coach && typeof s.coach === 'object' ? s.coach : {}
+    s.coach.sessionUndo = undo
+  }
+  return { applied, ...(undo ? { undo } : {}) }
 }
 
 /** The log line an applied (or dismissed) workout proposal leaves in the Coach's history. */
