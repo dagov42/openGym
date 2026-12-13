@@ -10,12 +10,15 @@
 - Новые MCP tools: `set_note`, `update_workout`, `update_equipment`; equipment profiles are now
   writable under `plans: apply` in `api/tokens.js`.
 - Coach: per-change `before` stale checks, a compact `coach.sessionUndo` for the changed entries,
-  an Undo action after applying session changes, and the `note` adapt change type.
+  an Undo action after applying session changes, the `note` adapt change type and plan notes.
+- Routine writes accept per-side and up to five alternatives; the alternative ids are validated
+  against the catalogue and the primary exercise, and never become a self-backup.
 - `mcp/README.md` documents the confirmation flow, the audit and the three new tools.
 
 ### Осталось
 
-- Extended routine schema (phases, supersets, alternatives, per-side) and plan notes in Coach.
+- Extended routine schema still missing phases, supersets and per-alternative plans; routine
+  writes now cover per-side and alternatives.
 - Durable server-side confirmation store/audit for all transports; MCP currently keeps the
   confirmation in-process and audits locally (`OPENGYM_AUDIT`/`OPENGYM_DATA`).
 

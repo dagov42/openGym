@@ -83,6 +83,8 @@ const exerciseSchema = z.object({
   weight: z.number().min(0).optional().describe('Planned load in `unit`; omit or 0 to start from what the user lifted last time.'),
   rest_sec: z.number().int().min(0).max(ROUTINE_LIMITS.maxRestSec).optional().describe('Rest after each set, seconds. 0 or omitted: the global rest timer.'),
   note: z.string().max(ROUTINE_LIMITS.maxNote).optional().describe('A note shown with this exercise in the workout.'),
+  per_side: z.boolean().optional().describe('Plan the exercise per side (not for cardio).'),
+  alternatives: z.array(z.string().min(1).max(40)).max(5).optional().describe('Up to five exercise ids the user can swap this slot to; never the primary.'),
 })
 const weekdaysSchema = z.array(z.enum(WEEKDAYS)).max(7)
 

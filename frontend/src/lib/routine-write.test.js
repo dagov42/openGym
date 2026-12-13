@@ -37,6 +37,14 @@ describe('createRoutine', () => {
     expect(r.problems[1].candidates.length).toBeGreaterThan(1)
     expect(JSON.stringify(S)).toBe(before)
   })
+  test('plans per-side and alternatives without inventing a self-backup', () => {
+    const r = createRoutine(base(), { name: 'Legs', exercises: [{ exercise: 'squat', per_side: true, alternatives: ['0025', '0294'] }] })
+    expect(r.problems).toBeUndefined()
+    expect(r.routine.ex[0]).toMatchObject({ id: '0043', side: true, subs: ['0025', '0294'] })
+    expect(createRoutine(base(), { name: 'C', exercises: [{ exercise: 'treadmill', per_side: true }] }).problems[0].problem).toMatch(/per side/)
+    expect(createRoutine(base(), { name: 'S', exercises: [{ exercise: 'squat', alternatives: ['0043'] }] }).problems[0].problem).toMatch(/primary/)
+  })
+
   test('cardio takes no reps or seconds', () => {
     expect(createRoutine(base(), { name: 'C', exercises: [{ exercise: 'treadmill', reps: 10 }] }).problems[0].problem).toMatch(/minutes/)
     expect(createRoutine(base(), { name: 'C', exercises: [{ exercise: 'treadmill' }] }).routine.ex[0]).toMatchObject({ id: '3666', min: 20 })

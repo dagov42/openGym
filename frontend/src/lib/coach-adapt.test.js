@@ -165,6 +165,21 @@ describe('a review that sets warm-ups or writes a programme', () => {
   const S0 = () => ({ ...session(), active: null, week: { 1: ['push'] } })
   const review = changes => ({ id: 'r1', kind: 'review', summary: 's', changes: changes.map((c, i) => ({ id: 'c' + i, why: 'w', ...c })) })
 
+  it('writes and reverts a bounded note on a routine and an exercise slot', () => {
+    const S = S0()
+    const p = markStale(review([
+      { type: 'note', target: { routineId: 'push' }, before: null, after: 'Heavy day' },
+      { type: 'note', target: { routineId: 'push', exId: CURL }, before: null, after: 'Elbow cue' },
+    ]), S)
+    expect(p.changes.every(c => c.status !== 'stale')).toBe(true)
+    applyChangeSet(S, p, ['c0', 'c1'])
+    expect(S.routines[0].note).toBe('Heavy day')
+    expect(S.routines[0].ex[1].note).toBe('Elbow cue')
+    expect(revertLast(S)).toBe(true)
+    expect(S.routines[0].note).toBeUndefined()
+    expect(S.routines[0].ex[1].note).toBeUndefined()
+  })
+
   it('warm-ups: auto, own rows or none, the older count gone, undone by a revert', () => {
     const S = S0()
     S.routines[0].ex[1].warmupSets = 2

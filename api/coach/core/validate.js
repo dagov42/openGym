@@ -39,7 +39,9 @@ export const CHANGE_TYPES = [
   'add-routine', 'remove-routine', 'rename-routine',
   'week',
   // v1.4.5: how an exercise warms up, and a multi-week programme (frontend lib/programmes.js).
-  'warmup', 'programme'
+  'warmup', 'programme',
+  // A bounded note on a routine or an exercise slot; session notes use validateAdapt.
+  'note'
 ];
 export const WARMUP_MODES = ['auto', 'own', 'none'];
 const MAX_PROGRAMME_WEEKS = 16;
@@ -679,6 +681,10 @@ export function validateReview(data, plan, ctx = {}) {
         if (!isStr(c.after)) { errors.push(`${where}.after must be the new routine name`); return; }
         out.after = clampStr(c.after, 40);
         break;
+      case 'note':
+        if (!isStr(c.after)) { errors.push(`${where}.after must be the note text`); return; }
+        out.after = clampText(c.after, NOTE_TIP_MAX);
+        break;
       case 'warmup': {
         // How this exercise warms up: Auto (the app ramps by load), a block of its own (shares of
         // the work weight, the bare bar or the body alone), or none. The app does the rounding.
@@ -771,7 +777,7 @@ export function validateReview(data, plan, ctx = {}) {
   // Everything above validates one change against the ORIGINAL plan. These are the things that
   // are only wrong in company — each one validates alone, and together they are incoherent or
   // destructive. The user approves a screen, not a change, so the screen has to be coherent.
-  const SCALAR = ['sets', 'reps', 'repsMin', 'repsMax', 'sec', 'inc', 'routine-prog', 'exercise-prog', 'rename-routine', 'week'];
+  const SCALAR = ['sets', 'reps', 'repsMin', 'repsMax', 'sec', 'inc', 'routine-prog', 'exercise-prog', 'rename-routine', 'week', 'note'];
   const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   const byRoutine = new Map();
   const weekdays = new Set();
@@ -896,6 +902,7 @@ function currentOf(type, routine, planned, plan, target) {
     case 'rename-routine': return routine?.name ?? null;
     case 'week': return plan?.week?.[target?.weekday] ?? null;
     case 'warmup': return planned?.warmup ?? null;
+    case 'note': return (planned || routine)?.note ?? null;
     default: return null;
   }
 }

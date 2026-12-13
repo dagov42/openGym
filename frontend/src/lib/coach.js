@@ -569,6 +569,11 @@ const CHANGE_APPLY = {
   inc: (s, c) => { need(findExIn(s, c)).inc = c.after },
   'exercise-prog': (s, c) => { need(findExIn(s, c)).prog = c.after },
   'routine-prog': (s, c) => { need(findRoutine(s, c.target.routineId)).prog = c.after },
+  note: (s, c) => {
+    const target = c.target?.exId ? findExIn(s, c) : need(findRoutine(s, c.target.routineId))
+    if (c.after) target.note = String(c.after).slice(0, 300)
+    else delete target.note
+  },
   reorder: (s, c) => {
     const r = need(findRoutine(s, c.target.routineId))
     const by = new Map(r.ex.map(e => [e.id, e]))
@@ -779,6 +784,7 @@ export function changeTitle(c, S) {
     case 'rename-routine': return t('Rename routine to “{0}”', c.after)
     case 'week': return Number.isInteger(c.target?.weekday) ? t('{0}: what’s planned', t(DAYN[c.target.weekday])) : t('Change what’s planned on one day')
     case 'warmup': return t('{0}: warm-ups', ex)
+    case 'note': return ex ? t('{0}: note', ex) : t('Routine note')
     case 'programme': return c.target?.programmeId ? t('Revise programme “{0}”', c.after?.name || '') : t('New programme “{0}”', c.after?.name || '')
     default: return c.type
   }
@@ -807,6 +813,7 @@ export function changeValues(c, S) {
     return { before: c.before ? tn('{0} week', '{0} weeks', c.before.weeks || 0) : '–', after: tn('{0} week', '{0} weeks', weeks.length) + (weeks.some(w => w.deload) ? ' · ' + t('deload included') : '') }
   }
   // The title already names both exercises; the raw { link, with } value means nothing to a lifter.
+  if (c.type === 'note') return { before: c.before || '–', after: c.after || '–' }
   if (['add-exercise', 'add-routine', 'reorder', 'superset'].includes(c.type)) return null
   if (['remove-exercise', 'remove-routine'].includes(c.type)) return null
   return { before: fmt(c.before), after: fmt(c.after) }

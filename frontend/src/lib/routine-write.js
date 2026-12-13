@@ -12,7 +12,7 @@
 import { resolveExercise } from './log-workout.js'
 import { pickedExerciseConfig, cleanupSg } from './history.js'
 import { deleteRoutine } from './routines.js'
-import { isCardio } from './exercises.js'
+import { isCardio, EXIDX } from './exercises.js'
 
 const LB_TO_KG = 0.45359237
 export const ROUTINE_LIMITS = { maxExercises: 40, maxSets: 20, maxReps: 100, maxSec: 3600, maxRestSec: 900, maxKg: 2000, maxName: 80, maxNote: 280 }
@@ -47,6 +47,7 @@ function slotOf(S, ex, base, unit, at, problems) {
   const timed = ex?.seconds != null
   if (timed && ex?.reps != null) { problems.push({ field: at, problem: 'give reps or seconds, not both' }); return null }
   if (isCardio(hit.id) && (ex?.reps != null || timed)) { problems.push({ field: at, problem: 'a cardio exercise is planned in minutes in the app; leave reps and seconds out' }); return null }
+  if (ex?.per_side === true && isCardio(hit.id)) { problems.push({ field: at + '.per_side', problem: 'cardio cannot be per side' }); return null }
   const slot = base && base.id === hit.id ? { ...base } : { id: hit.id, ...pickedExerciseConfig(hit.id, timed ? 'time' : undefined, S) }
   if (timed && slot.mode !== 'time') { slot.mode = 'time'; delete slot.reps; delete slot.repsMin }
   if (ex?.reps != null && slot.mode === 'time') { slot.mode = 'reps'; delete slot.sec }
@@ -72,6 +73,18 @@ function slotOf(S, ex, base, unit, at, problems) {
       const profileUnit = S.unit === 'lb' ? 'lb' : 'kg'
       slot.weight = unit === profileUnit ? w : Math.round((unit === 'lb' ? w * LB_TO_KG : w / LB_TO_KG) * 10) / 10
     }
+  }
+  if (ex?.per_side != null) { if (ex.per_side) slot.side = true; else delete slot.side }
+  if (ex?.alternatives != null) {
+    if (!Array.isArray(ex.alternatives) || ex.alternatives.length > 5) { problems.push({ field: at + '.alternatives', problem: 'alternatives must be 0-5 exercise ids' }); return null }
+    const ids = []
+    for (const raw of ex.alternatives) {
+      const id = String(raw || '')
+      if (!EXIDX[id]) { problems.push({ field: at + '.alternatives', problem: `unknown exercise id ${JSON.stringify(raw)}` }); return null }
+      if (id === hit.id) { problems.push({ field: at + '.alternatives', problem: 'an alternative cannot be the primary exercise' }); return null }
+      if (!ids.includes(id)) ids.push(id)
+    }
+    if (ids.length) slot.subs = ids; else delete slot.subs
   }
   if (ex?.note != null) { const n = clean(ex.note, ROUTINE_LIMITS.maxNote); if (n) slot.note = n; else delete slot.note }
   return slot
