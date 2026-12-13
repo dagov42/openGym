@@ -166,7 +166,7 @@ const HEVY_BP = Object.assign(Object.create(null), {
   abdominals: 'waist', abs: 'waist', obliques: 'waist',
   quadriceps: 'upper legs', hamstrings: 'upper legs', glutes: 'upper legs',
   abductors: 'upper legs', adductors: 'upper legs', calves: 'lower legs',
-  cardio: 'cardio', full_body: 'upper legs', other: 'upper legs', neck: 'neck',
+  cardio: 'cardio', full_body: '', other: '', neck: 'neck',
 })
 
 /**
@@ -215,7 +215,9 @@ export function localWhen(iso) {
 
 function bpOfTemplate(t) {
   const g = String(t?.primary_muscle_group || '').toLowerCase()
-  return HEVY_BP[g] || 'upper legs'
+  // An unknown or non-specific group gets no body part. Guessing 'upper legs' put a wall slide
+  // or a dead hang into the leg muscle map (#1618); an empty field stays visibly unknown.
+  return HEVY_BP[g] || ''
 }
 
 // Hevy's muscle groups → the muscles the body map draws (lib/muscles.js). "shoulders" is the
@@ -323,8 +325,7 @@ function makeResolver(templates, customEx, matches) {
       const name = (t?.title || fallbackTitle || 'exercise').toLowerCase()
       c = {
         id: importId('im', 'Hevy|' + key), n: name, custom: true, eq: 'custom', tg: '', desc: '',
-        bp: bpOfTemplate(t) || (t?.type === 'distance_duration' || t?.type === 'duration' ? 'cardio' : null)
-          || 'upper legs',
+        bp: bpOfTemplate(t) || (t?.type === 'distance_duration' || t?.type === 'duration' ? 'cardio' : ''),
       }
       // Its muscles and equipment, as Hevy has them.
       if (t) fromHevyTemplate(c, t)
