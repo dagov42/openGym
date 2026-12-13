@@ -23,7 +23,7 @@ const fail = (code, message) => Object.assign(new Error(message), { code })
  * Reads the profile, applies `change(S)` (→ { problems } | { result }), and writes it back.
  * `exact`: a revision the write must land on, no retry. → the tool's answer.
  */
-async function writePlan({ change, exact = null, dryRun = false, env, fetchImpl, view }) {
+export async function writePlan({ change, exact = null, dryRun = false, env, fetchImpl, view }) {
   const cfg = apiConfig(env)
   const opts = fetchImpl ? { fetchImpl } : {}
   const paths = profilePaths(cfg)
@@ -100,6 +100,8 @@ export const createRoutineTool = {
     weekdays: weekdaysSchema.optional().describe('The weekdays to plan it on.'),
     unit: z.enum(['kg', 'lb']).optional().describe('The unit weights are given in; defaults to the profile\'s.'),
     dry_run: z.boolean().optional(),
+    preview: z.boolean().optional().describe('Return the diff and a single-use confirmation id; nothing is saved.'),
+    confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
   },
   handler: async (p, { env = process.env, fetchImpl } = {}) => writePlan({
     env, fetchImpl, dryRun: p.dry_run === true,
@@ -124,6 +126,8 @@ export const updateRoutineTool = {
     unit: z.enum(['kg', 'lb']).optional(),
     expected_revision: z.number().int().min(0).optional(),
     dry_run: z.boolean().optional(),
+    preview: z.boolean().optional().describe('Return the diff and a single-use confirmation id; nothing is saved.'),
+    confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
   },
   handler: async (p, { env = process.env, fetchImpl } = {}) => {
     if (p.name == null && p.exercises == null && p.add_exercises == null && p.weekdays == null) {
@@ -145,6 +149,8 @@ export const deleteRoutineTool = {
     confirm: z.literal(true).describe('The user agreed to delete this routine.'),
     expected_revision: z.number().int().min(0),
     dry_run: z.boolean().optional(),
+    preview: z.boolean().optional().describe('Return the diff and a single-use confirmation id; nothing is saved.'),
+    confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
   },
   handler: async (p, { env = process.env, fetchImpl } = {}) => {
     if (p.confirm !== true) return { saved: false, problems: [{ field: 'confirm', problem: 'ask the user first, then pass confirm: true' }] }

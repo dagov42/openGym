@@ -151,6 +151,8 @@ export const logWorkout = {
       sets: z.array(setSchema).min(1).max(LOG_LIMITS.maxSets),
     })).min(1).max(LOG_LIMITS.maxExercises),
     dry_run: z.boolean().optional().describe('Build and return the preview without saving anything.'),
+    preview: z.boolean().optional().describe('Alias of dry_run: return the diff and a single-use confirmation id.'),
+    confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
     allow_duplicate: z.boolean().optional().describe('Log it even though the same sets are already logged that day (a genuine second session). Give it a different start or name too.'),
   },
   handler: async (params, { env = process.env, fetchImpl } = {}) => {

@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Eleven read-only tools, and four that write:
+Eleven read-only tools, and seven that write:
 
 | Tool | What it answers |
 |---|---|
@@ -88,6 +88,13 @@ Eleven read-only tools, and four that write:
 | `create_routine` | *Writes.* "Squat 5 × 5 at 100 kg, plank 3 × 60 s, Tuesdays and Fridays" → a routine in your plan. |
 | `update_routine` | *Writes.* Rename, replace or append exercises, move to other weekdays; every slot keeps the settings you did not mention. `expected_revision` makes it all-or-nothing against what you saw. |
 | `delete_routine` | *Writes.* Only with `confirm: true` and the `expected_revision` from `get_routine`. |
+| `set_note` | *Writes.* One bounded note on a routine, an exercise slot or a workout. It never creates the target; a day note is not available in v1. |
+| `update_workout` | *Writes.* Name, date or note of an existing workout. Sets, PRs and records are immutable; delete is not offered. |
+| `update_equipment` | *Writes.* Change the active equipment profile's name or available equipment. A shrinking list requires the exact revision and warns which planned slots may need another setup. |
+
+Every write is preview → confirmation → apply. Call it with `preview: true` (or the older `dry_run: true`), show the user the returned `before`/`after` and warnings, and repeat the same call with the returned `confirmation` id. The id is single-use, expires in five minutes, and is bound to the operation, target, payload, revision, profile and (for a live session) the entry fingerprint. A changed plan or session refuses with `conflict`/`needs_confirmation`; it never retries a write the user did not see.
+
+MCP appends one local JSONL audit line per applied or refused write (operation, target, source, revision, hashes, short summary; never note text, prompts or tokens) to `OPENGYM_AUDIT`, or `OPENGYM_DATA/audit-<profile>.jsonl` when a data directory is configured. Without either it reports the line on stderr. The API still rechecks the token's scope on every write.
 
 `get_routine` and `preview_session` answer two different questions, and confusing them is the
 easiest way for a coach to give wrong advice. `get_routine` reports what the routine *stores*.

@@ -30,6 +30,7 @@ const DOC = name => ({
   week: { 1: ['r1'] },
   workouts: [{ id: 'w-old', d: '2026-10-13', start: 1760371200000, end: 1760374800000, routineIds: ['r1'], routineId: 'r1', name: name + ' day', prs: [], entries: [{ id: '0025', sets: [{ w: 100, r: 5, done: true }], topW: 100, target: null }] }],
   exWeights: {}, customEx: [], bodyweight: [{ d: '2026-10-13', w: 80, t: 1000 }],
+  equipProfiles: [{ id: 'g1', name: 'Gym', equipment: ['barbell', 'bench'] }], activeEquipId: 'g1', equipFilterOn: true,
   coach: { chat: [{ text: 'private' }] }, _rev: 5, _wid: 'w-seed', _ts: 1000,
 })
 
@@ -48,6 +49,13 @@ const call = async (client, name, args = {}) => {
   const r = await client.callTool({ name, arguments: args })
   const text = r.content[0].text
   return r.isError ? { error: text } : JSON.parse(text)
+}
+// The confirmation contract: every write is previewed first, then applied with the returned
+// single-use id. This is the same flow a client gets over stdio or HTTP.
+const writeCall = async (client, name, args = {}) => {
+  const preview = await call(client, name, { ...args, preview: true })
+  if (!preview?.confirmation) return preview
+  return call(client, name, { ...args, confirmation: preview.confirmation })
 }
 const post = (headers, body = { jsonrpc: '2.0', id: 1, method: 'tools/list' }) =>
   fetch(mcpUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify(body) })
@@ -133,7 +141,7 @@ describe.skipIf(!HAVE_API)('MCP over HTTP with scoped tokens', () => {
     expect(names).toEqual(expect.arrayContaining(['create_routine', 'update_routine', 'delete_routine', 'list_routines']))
     expect(names).not.toContain('log_workout')
 
-    const made = await call(client, 'create_routine', { name: 'Legs', exercises: [{ exercise: 'squat', sets: 5, reps: 5, weight: 100 }, { exercise: 'plank', seconds: 60 }], weekdays: ['thursday'] })
+    const made = await writeCall(client, 'create_routine', { name: 'Legs', exercises: [{ exercise: 'squat', sets: 5, reps: 5, weight: 100 }, { exercise: 'plank', seconds: 60 }], weekdays: ['thursday'] })
     expect(made.saved).toBe(true)
     const id = made.routine.id
     expect(made.routine.weekdays).toEqual(['thursday'])
@@ -148,15 +156,15 @@ describe.skipIf(!HAVE_API)('MCP over HTTP with scoped tokens', () => {
     // Something else writes in between: the confirmed edit is refused, not retried.
     const put = await fetch(apiBase + '/api/data', { method: 'PUT', headers: { Cookie: cookie(A), 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' }, body: JSON.stringify({ state: { ...S, restSec: 90 }, baseRev: S._rev }) })
     expect(put.status).toBe(200)
-    const stale = await call(client, 'update_routine', { routine_id: 'r1', exercises: [{ exercise: '0025', sets: 5 }], expected_revision: got.revision })
+    const stale = await writeCall(client, 'update_routine', { routine_id: 'r1', exercises: [{ exercise: '0025', sets: 5 }], expected_revision: got.revision })
     expect(stale).toMatchObject({ saved: false, conflict: true })
     expect(stored(A).routines[0].ex[0].sets).toBe(3)
     const fresh = await call(client, 'get_routine', { routine_id: 'r1' })
-    const ok = await call(client, 'update_routine', { routine_id: 'r1', exercises: [{ exercise: '0025', sets: 5 }], expected_revision: fresh.revision })
+    const ok = await writeCall(client, 'update_routine', { routine_id: 'r1', exercises: [{ exercise: '0025', sets: 5 }], expected_revision: fresh.revision })
     expect(ok.saved).toBe(true)
     expect(stored(A).routines[0].ex[0]).toMatchObject({ id: '0025', sets: 5, reps: 5, weight: 100, restSec: 180 })
 
-    const del = await call(client, 'delete_routine', { routine_id: id, confirm: true, expected_revision: ok.revision })
+    const del = await writeCall(client, 'delete_routine', { routine_id: id, confirm: true, expected_revision: ok.revision })
     expect(del.saved).toBe(true)
     S = stored(A)
     expect(S.routines.map(r => r.id)).toEqual(['r1'])
@@ -166,10 +174,28 @@ describe.skipIf(!HAVE_API)('MCP over HTTP with scoped tokens', () => {
     await client.close()
   })
 
+  test('content writes: note, workout metadata and equipment use the same confirmation', async () => {
+    const { token } = await makeToken(A, { plans: 'apply', workouts: 'apply' })
+    const client = await connect(token)
+    const note = await writeCall(client, 'set_note', { target: { kind: 'routine', id: 'r1' }, text: 'Heavy day' })
+    expect(note.saved).toBe(true)
+    expect(stored(A).routines[0].note).toBe('Heavy day')
+
+    const workout = await writeCall(client, 'update_workout', { workout_id: 'w-old', name: 'Renamed day' })
+    expect(workout.saved).toBe(true)
+    expect(stored(A).workouts[0].name).toBe('Renamed day')
+
+    const fresh = await call(client, 'get_routine', { routine_id: 'r1' })
+    const equipment = await writeCall(client, 'update_equipment', { profile_id: 'g1', equipment: ['barbell'], expected_revision: fresh.revision })
+    expect(equipment.saved).toBe(true)
+    expect(stored(A).equipProfiles[0].equipment).toEqual(['barbell'])
+    await client.close()
+  })
+
   test('workouts at apply: log_workout goes through the token route', async () => {
     const { token } = await makeToken(B, { workouts: 'apply' })
     const client = await connect(token)
-    const r = await call(client, 'log_workout', { date: '2026-10-20', exercises: [{ exercise: 'dumbbell curl', sets: [{ reps: 12, weight: 12 }] }] })
+    const r = await writeCall(client, 'log_workout', { date: '2026-10-20', exercises: [{ exercise: 'dumbbell curl', sets: [{ reps: 12, weight: 12 }] }] })
     expect(r.logged).toBe(true)
     const S = stored(B)
     expect(S.workouts).toHaveLength(2)

@@ -7,9 +7,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { TOOLS } from './tools.js'
 import { WRITE_TOOLS } from './write-tools.js'
 import { ROUTINE_TOOLS } from './routine-tools.js'
+import { confirmedWrite } from './write-actions.js'
+import { CONTENT_TOOLS } from './content-tools.js'
+import { scopeAllows } from '../../frontend/src/lib/ai-write.js'
 
 export const VERSION = '0.2.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS]
+export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...CONTENT_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).
 export const TOOL_NEEDS = {
@@ -21,9 +24,11 @@ export const TOOL_NEEDS = {
   search_exercises: [['workouts', 'view'], ['plans', 'view']],
   log_workout: ['workouts', 'apply'],
   create_routine: ['plans', 'apply'], update_routine: ['plans', 'apply'], delete_routine: ['plans', 'apply'],
+  set_note: [['plans', 'apply'], ['workouts', 'apply']], update_workout: ['workouts', 'apply'], update_equipment: ['plans', 'apply'],
 }
 const RANK = { off: 0, view: 1, apply: 2 }
-const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine'])
+const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'set_note', 'update_workout', 'update_equipment'])
+const WRITE_OP = { log_workout: 'log_workout', create_routine: 'create_routine', update_routine: 'update_routine', delete_routine: 'delete_routine', set_note: 'set_note', update_workout: 'update_workout', update_equipment: 'update_equipment' }
 
 /** Whether a token holding `scopes` can use tool `name`. No scopes (the data folder, a paired
  *  session): every tool. A tool not in TOOL_NEEDS is never offered to a scoped token. */
@@ -58,7 +63,16 @@ export function buildServer({ scopes = null, around = fn => fn() } = {}) {
       : { readOnlyHint: true, openWorldHint: false }
     server.tool(t.name, t.description, t.schema, annotations, async params => {
       try {
-        const result = await around(() => t.handler(params || {}))
+        const run = () => around(() => t.handler(params || {}))
+        let result
+        if (WRITE_OP[t.name]) {
+          if (t.name === 'set_note' && scopes && !scopeAllows('set_note', scopes, params?.target?.kind)) {
+            const err = new Error('this token may not write that kind of note: a workout note needs workouts: apply, a routine or exercise note needs plans: apply. Nothing was saved.')
+            err.code = 'ESCOPE'
+            throw err
+          }
+          result = await around(() => confirmedWrite(WRITE_OP[t.name], params || {}, p => t.handler(p), { source: 'mcp', tool: t.name }))
+        } else result = await run()
         return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] }
       } catch (err) {
         return { isError: true, content: [{ type: 'text', text: `${err.code || 'ERROR'}: ${err.message}` }] }
