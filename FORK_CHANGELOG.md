@@ -1,3 +1,14 @@
+## 2026-12-15 — Upstream port: routine drift
+
+- Ported upstream 1.4.7 `routine-update` engine (`frontend/src/lib/routine-update.ts`) and its 30
+  tests: add/remove/swap/order/sets/reps/weight changes, offer base guard, per-change apply and
+  superset tidy-up.
+- Finish summary now offers **Different from “routine”**, with per-change checkboxes, Keep N
+  changes, Not now, stale-routine refusal and Undo. Additions remain separate when no other change
+  exists.
+- Added the missing translations for the new finish-summary strings and the type-only module
+  imports; `slotFromEntry` uses the same copied slot as Save as routine.
+
 ## 2026-12-15 — Upstream port: training max
 
 - Added `frontend/src/lib/training-max.js` with 5/3/1 (four-week cycle, AMRAP, deload, TM step)

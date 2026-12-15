@@ -14,6 +14,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.
 - **Training max rules:** 5/3/1 and accumulation/intensification are exercise rules. They stamp the training max, 5/3/1 week or phase, and each row’s weight on the session, and the next session is read from those stamps. The exercise settings expose the TM, rounding step, percentages and intensification shape.
+- **Routine drift:** the finish summary lists what a session changed in its routine: added, removed, swapped or reordered exercises, changed sets, reps or weights. Each change can be kept or unticked; the workout itself is never rewritten.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 
@@ -24,6 +25,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   который сообщает, сколько подходов не поместилось. Подписи совпадают с деталями тренировки.
 
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
+- **Отличие от рутины:** итог тренировки показывает, что сессия изменила в рутине: добавленные, удалённые, заменённые или переставленные упражнения, изменённые подходы, повторы или вес. Каждое изменение можно оставить или снять; сама тренировка не переписывается.
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 
 ## v1.4.16 (2026-12-13)

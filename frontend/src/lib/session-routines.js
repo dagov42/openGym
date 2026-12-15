@@ -199,6 +199,10 @@ export function saveSessionAsRoutine(state, session, name) {
 // One group per routine (a combined day can add to two), only exercises the routine does not
 // have yet and that had a completed set: a skipped one was not part of the workout. A swap keeps
 // its slot and is not an addition.
+// An exercise added in a session, set up as a routine slot: Save as routine and Update routine
+// use the same copy (copiedEntry), so a plan never gets two different shapes for one action.
+export const slotFromEntry = copiedEntry
+
 export function routineAdditions(active, routines = []) {
   const groups = new Map()
   for (const entry of sessionEntries(active)) {

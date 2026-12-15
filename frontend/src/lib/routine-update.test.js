@@ -1,289 +1,282 @@
 import { describe, expect, it } from 'vitest'
-import { sessionRoutinePlans, rewriteRoutine, rewritesRoutine, applyRoutineUpdate, swapOwnPlan } from './routine-update.js'
-import { buildCombinedEntries, startSlotsOf } from './session-merge.js'
-import { swapActiveExercise } from './active-exercise-swap.js'
+import { routineOffers, updatedRoutineEx, applyRoutineOffer, offersMoreThanAdditions, routineBase } from './routine-update.ts'
 
-// "Update routine from this workout": what a finished session did to its routine, and the
-// routine rewritten to match. Exercises: 0198 cable pulldown, 0652 pull-up (bodyweight),
-// 0027 barbell row, 0861 cable seated row, 0313 dumbbell hammer curl, 0025 barbell bench,
-// 0314 dumbbell incline bench, 0201 cable pushdown, 0334 dumbbell lateral raise.
-const clone = v => JSON.parse(JSON.stringify(v))
-const DEF = { unit: 'kg', workouts: [], routines: [], exWeights: {} }
-const ticked = (n = 2, w = 40) => Array.from({ length: n }, () => ({ w, r: 10, done: true }))
-const open = (n = 2, w = 40) => Array.from({ length: n }, () => ({ w, r: 10 }))
+// #1705: what a finished session changes in the routine it was started from.
+const clone = v => structuredClone(v)
+const row = (w, r, extra = {}) => ({ w, r, done: true, ...extra })
+const prog = { policy: 'linear', kind: 'up' }
+const off = { policy: 'off', kind: 'off' }
+const entry = (id, sets, extra = {}) => ({ id, rid: 'r1', target: { sets: 3, reps: 8 }, planned: { sets: 3, reps: 8 }, plan: prog, sets, ...extra })
+const three = (w = 60, r = 8) => [row(w, r), row(w, r), row(w, r)]
+const routine = (ex, extra = {}) => ({ id: 'r1', name: 'Push A', ex, ...extra })
+const slot = (id, extra = {}) => ({ id, sets: 3, reps: 8, weight: 60, ...extra })
+const session = (entries, extra = {}) => ({ routineIds: ['r1'], entries, ...extra })
+const addedSlot = e => ({ id: e.id, sets: e.sets.length, reps: 12, ...(e.sg ? { sg: e.sg } : {}) })
+const swapSlot = (s, id) => ({ ...s, id, weight: 0 })
+const kinds = offer => offer.changes.map(c => c.kind)
+const offerFor = (r, entries, ctx = {}, extra) => routineOffers(session(entries, extra), [r], { addedSlot, ...ctx })[0]
 
-const pull = () => ({
-  id: 'r1', name: 'Pull A', ex: [
-    { id: '0198', sets: 4, reps: 12, repsMin: 8, weight: 50, restSec: 90, note: 'Pause at the chest', prog: 'double' },
-    { id: '0027', sets: 3, reps: 8, weight: 60 },
-    { id: '0313', sets: 3, reps: 12, weight: 14 },
-  ],
-})
-
-// A session as the app starts one: the stamps buildCombinedEntries puts on each entry.
-function sessionOf(routines, rids = ['r1']) {
-  const st = { ...clone(DEF), routines }
-  const { entries, startSlots } = buildCombinedEntries(st, rids)
-  return { st, active: { id: 'a', routineIds: rids, entries: entries.map(e => ({ ...e, sets: ticked() })), startSlots } }
-}
-const entry = (id, slotAt, extra = {}) => ({ id, rid: 'r1', slotAt, target: { sets: 2, reps: 10, weight: 40 }, sets: ticked(), ...extra })
-const plain = routine => ({ id: 'a', routineIds: [routine.id], startSlots: startSlotsOf([routine]) })
-const ids = ex => ex.map(x => x.id)
-const planFor = (active, routines) => sessionRoutinePlans(active, routines)[0]
-
-describe('the session start stamps what an update reads', () => {
-  it('stamps every entry with its slot and keeps the routine as it was', () => {
-    const { active } = sessionOf([pull()])
-    expect(active.entries.map(e => e.slotAt)).toEqual([0, 1, 2])
-    expect(active.startSlots).toEqual({ r1: ['0198', '0027', '0313'] })
+describe('routineOffers: what changed', () => {
+  it('offers nothing when the session followed the routine', () => {
+    const r = routine([slot('0025'), slot('0334')])
+    expect(routineOffers(session([entry('0025', three()), entry('0334', three())]), [r], { addedSlot })).toEqual([])
   })
 
-  it('a swap keeps the slot on the replacement, in place or inserted beside logged sets', () => {
-    const a = { entries: [entry('0198', 0, { sets: open() }), entry('0027', 1)] }
-    swapActiveExercise(a, 0, { id: '0652', target: {}, sets: open() })
-    expect(a.entries[0]).toMatchObject({ id: '0652', slotAt: 0, rid: 'r1' })
-    swapActiveExercise(a, 1, { id: '0861', target: {}, sets: open() }, { loggedConfirmed: true })
-    expect(a.entries.map(e => [e.id, e.slotAt])).toEqual([['0652', 0], ['0027', 1], ['0861', 1]])
+  it('an exercise taken out of the session is removed; one left unticked is a workout finished early', () => {
+    const r = routine([slot('0025'), slot('0334'), slot('0291')])
+    const left = { ...entry('0291', three()), sets: three().map(s => ({ ...s, done: false })) }
+    const offer = offerFor(r, [entry('0025', three()), left])
+    expect(offer.changes).toEqual([{ key: 'remove:1', kind: 'remove', at: 1, id: '0334' }])
   })
 
-  it('a plan of its own does not outlive the exercise it was set for', () => {
-    const a = { entries: [entry('0198', 0, { sets: open(), swapPlan: { sets: 5, reps: 5 } })] }
-    swapActiveExercise(a, 0, { id: '0652', target: {}, sets: open() })
-    expect(a.entries[0].swapPlan).toBeUndefined()
-  })
-})
-
-describe('sessionRoutinePlans', () => {
-  it('reads nothing from a session without the stamps (the watch, an older session)', () => {
-    expect(sessionRoutinePlans({ entries: [entry('0198', 0)] }, [pull()])).toEqual([])
-    expect(sessionRoutinePlans(null, [pull()])).toEqual([])
+  it('reads an in-place swap as the slot changing exercise, and only once something was done', () => {
+    const r = routine([slot('0025'), slot('0334')])
+    const swapped = entry('0291', three(), { swapFrom: ['0334'] })
+    expect(offerFor(r, [entry('0025', three()), swapped]).changes).toEqual([{ key: 'swap:1', kind: 'swap', at: 1, from: '0334', to: '0291' }])
+    const idle = { ...swapped, sets: three().map(s => ({ ...s, done: false })) }
+    expect(offerFor(r, [entry('0025', three()), idle])).toBeUndefined()
   })
 
-  it('leaves out a routine of a combined day that was not trained at all, and one deleted since', () => {
-    const push = { id: 'r2', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 5, weight: 80 }] }
-    const { active } = sessionOf([pull(), push], ['r1', 'r2'])
-    active.entries.forEach(e => { if (e.rid === 'r2') e.sets = open() })
-    expect(sessionRoutinePlans(active, [pull(), push]).map(p => p.routineId)).toEqual(['r1'])
-    expect(sessionRoutinePlans(active, [push])).toEqual([])
+  it('notices the order', () => {
+    const r = routine([slot('0025'), slot('0334'), slot('0291')])
+    expect(kinds(offerFor(r, [entry('0334', three()), entry('0025', three()), entry('0291', three())]))).toEqual(['order'])
   })
 
-  it('a slot swapped after some sets were logged became what was done last', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0198', 0), entry('0652', 0), entry('0027', 1), entry('0313', 2)] }
-    expect(planFor(active, [routine]).slots[0]).toMatchObject({ from: '0198', to: '0652', pos: 1 })
-    // The replacement never ticked: the slot stayed what it was.
-    active.entries[1].sets = open()
-    expect(planFor(active, [routine]).slots[0]).toMatchObject({ from: '0198', to: '0198', pos: 0 })
-  })
-})
-
-describe('rewriteRoutine', () => {
-  it('changes nothing when the session went as planned', () => {
-    const routine = pull()
-    const { st, active } = sessionOf([routine])
-    expect(rewriteRoutine(routine, planFor(active, [routine]), st)).toBeNull()
+  it('lists an added exercise; one from Add exercise alone is left to "New in this workout"', () => {
+    const r = routine([slot('0025')])
+    const flagged = offerFor(r, [entry('0025', three()), entry('0334', three(), { addedInSession: true })])
+    expect(flagged.changes).toMatchObject([{ kind: 'add', id: '0334', pos: 1, flagged: true }])
+    expect(offersMoreThanAdditions(flagged)).toBe(false)
+    // A replacement put in beside logged sets of the old exercise has no marker: it is an addition here.
+    const beside = offerFor(r, [entry('0025', three()), entry('0291', three())])
+    expect(beside.changes).toMatchObject([{ kind: 'add', id: '0291', flagged: false }])
+    expect(offersMoreThanAdditions(beside)).toBe(true)
   })
 
-  it('a swap takes over the slot: rest, note, progression, sets and range', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0861', 0), entry('0027', 1), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'swap', from: '0198', to: '0861' }])
-    expect(out.ex[0]).toMatchObject({ id: '0861', sets: 4, reps: 12, repsMin: 8, restSec: 90, note: 'Pause at the chest', prog: 'double' })
-    expect(ids(out.ex)).toEqual(['0861', '0027', '0313'])
-    expect(rewritesRoutine(out)).toBe(true)
+  it('a custom exercise is added like any other', () => {
+    const r = routine([slot('0025')])
+    expect(offerFor(r, [entry('0025', three()), entry('cx-sled-1', three())]).changes).toMatchObject([{ kind: 'add', id: 'cx-sled-1' }])
   })
 
-  it('a swap to bodyweight work does not carry the load', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0652', 0), entry('0027', 1), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex[0]).toMatchObject({ id: '0652', sets: 4, weight: 0 })
+  it('reads twins by their place among twins', () => {
+    const r = routine([slot('0025'), slot('0334'), slot('0025', { reps: 5 })])
+    const offer = offerFor(r, [entry('0025', three()), entry('0334', three())])
+    expect(offer.changes).toEqual([{ key: 'remove:2', kind: 'remove', at: 2, id: '0025' }])
   })
 
-  it('a swap that set its own sets and reps keeps them', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0861', 0, { swapPlan: { sets: 5, reps: 6 } }), entry('0027', 1), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex[0]).toMatchObject({ id: '0861', sets: 5, reps: 6, restSec: 90, prog: 'double' })
-    // A plan with no range has no bottom to keep.
-    expect(out.ex[0].repsMin).toBeUndefined()
+  it('a set added on the card goes on top of the plan, even under progression', () => {
+    const r = routine([slot('0025')])
+    const offer = offerFor(r, [entry('0025', [...three(), row(60, 8)], { target: { sets: 3, reps: 8 } })])
+    expect(offer.changes).toEqual([{ key: 'sets:0', kind: 'sets', at: 0, id: '0025', from: 3, to: 4 }])
   })
 
-  it('a planned backup takes the slot and the old exercise becomes its first backup', () => {
-    const routine = pull()
-    routine.ex[0].subs = ['0652', '0861']
-    const active = { ...plain(routine), entries: [entry('0861', 0), entry('0027', 1), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex[0]).toMatchObject({ id: '0861', sets: 4, reps: 12, restSec: 90 })
-    expect(out.ex[0].subs).toEqual(['0198', '0652'])
+  it('a deload week or triple progression changing the set count is the prescription, not the plan', () => {
+    const r = routine([slot('0025')])
+    const deload = entry('0025', [row(60, 8), row(60, 8)], { target: { sets: 2, reps: 8 }, planned: { sets: 3, reps: 8 }, noProg: true })
+    expect(offerFor(r, [deload])).toBeUndefined()
+    const triple = entry('0025', [...three(), row(60, 8)], { target: { sets: 4, reps: 8 }, planned: { sets: 3, reps: 8 } })
+    expect(offerFor(r, [triple])).toBeUndefined()
   })
 
-  it('removes an exercise taken out of the session, and one skipped with no set done', () => {
-    const routine = pull()
-    // Hammer curl removed from the session: no entry is left for its slot.
-    let active = { ...plain(routine), entries: [entry('0198', 0), entry('0027', 1)] }
-    let out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'remove', id: '0313' }])
-    expect(ids(out.ex)).toEqual(['0198', '0027'])
-    // Rows left unticked: skipped, the same as removed.
-    active = { ...plain(routine), entries: [entry('0198', 0), entry('0027', 1, { sets: open() }), entry('0313', 2)] }
-    out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'remove', id: '0027' }])
-    expect(ids(out.ex)).toEqual(['0198', '0313'])
-    // The untouched slots are the routine's own, settings and all.
-    expect(out.ex[0]).toEqual(routine.ex[0])
+  it('a per-side timed hold counts its pairs as one set each', () => {
+    const r = routine([{ id: '0464', mode: 'time', side: true, sets: 2, sec: 30 }])
+    const hold = s => ({ sec: 30, done: true, side: s })
+    const e = { id: '0464', rid: 'r1', target: { mode: 'time', side: true, sets: 2, sec: 30 }, planned: { sets: 2, sec: 30 }, plan: prog, sets: [hold('L'), hold('R'), hold('L'), hold('R')] }
+    expect(offerFor(r, [e])).toBeUndefined()
   })
 
-  it('follows the order of the session', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0027', 1), entry('0198', 0), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'order' }])
-    expect(ids(out.ex)).toEqual(['0027', '0198', '0313'])
-    expect(rewritesRoutine(out)).toBe(true)
+  it('reps changed on the settings sheet are offered under any rule, with the range', () => {
+    const r = routine([slot('0025', { reps: 12, repsMin: 8 })])
+    const e = entry('0025', three(), { planned: { sets: 3, reps: 10, repsMin: 6 } })
+    expect(offerFor(r, [e]).changes).toEqual([{ key: 'reps:0', kind: 'reps', at: 0, id: '0025', from: { reps: 12, repsMin: 8 }, to: { reps: 10, repsMin: 6 } }])
   })
 
-  it('puts an exercise added in the session where it was done, set up as it was done', () => {
-    const routine = pull()
-    const raise = { id: '0334', rid: 'r1', addedInSession: true, target: { sets: 2, reps: 15, weight: 8 }, sets: ticked(2, 8) }
-    const active = { ...plain(routine), entries: [entry('0198', 0), clone(raise), entry('0027', 1), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'add', id: '0334' }])
-    expect(ids(out.ex)).toEqual(['0198', '0334', '0027', '0313'])
-    expect(out.ex[1]).toMatchObject({ id: '0334', sets: 2, weight: 8 })
-    expect(out.ex[1].addedInSession).toBeUndefined()
-    expect(out.ex[1].rid).toBeUndefined()
-    // Additions alone are what the summary's "New in this workout" already offers.
-    expect(rewritesRoutine(out)).toBe(false)
-    // One added and never ticked was not part of the workout.
-    const skipped = { ...plain(routine), entries: [entry('0198', 0), { ...clone(raise), sets: open() }, entry('0027', 1), entry('0313', 2)] }
-    expect(rewriteRoutine(routine, planFor(skipped, [routine]), clone(DEF))).toBeNull()
+  it('reps typed into the rows count only where the routine fixes them', () => {
+    const r = routine([slot('0025')])
+    expect(offerFor(r, [entry('0025', three(60, 10), { plan: off })]).changes).toMatchObject([{ kind: 'reps', from: { reps: 8 }, to: { reps: 10 } }])
+    // Under progression that is a good day, not a new plan.
+    expect(offerFor(r, [entry('0025', three(60, 10))])).toBeUndefined()
+    // Starting from the last session, the rows were last time's.
+    expect(offerFor(r, [entry('0025', three(60, 10), { plan: off })], { fromLast: true })).toBeUndefined()
+    // Sets that did not agree: a hard last set.
+    expect(offerFor(r, [entry('0025', [row(60, 8), row(60, 8), row(60, 6)], { plan: off })])).toBeUndefined()
   })
 
-  it('lists swaps, removals, additions and the order together', () => {
-    const routine = pull()
-    const raise = { id: '0334', rid: 'r1', addedInSession: true, target: { sets: 2, reps: 15, weight: 8 }, sets: ticked(2, 8) }
-    const active = { ...plain(routine), entries: [entry('0027', 1), entry('0652', 0), clone(raise)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([
-      { kind: 'swap', from: '0198', to: '0652' },
-      { kind: 'remove', id: '0313' },
-      { kind: 'add', id: '0334' },
-      { kind: 'order' },
-    ])
-    expect(ids(out.ex)).toEqual(['0027', '0652', '0334'])
+  it('a weight typed in is offered only for a fixed plan, and only when every set agrees', () => {
+    const r = routine([slot('0025')])
+    const typed = [row(70, 8, { weightOrigin: 'manual' }), row(70, 8), row(70, 8)]
+    expect(offerFor(r, [entry('0025', typed, { plan: off })]).changes).toEqual([{ key: 'weight:0', kind: 'weight', at: 0, id: '0025', from: 60, to: 70 }])
+    expect(offerFor(r, [entry('0025', typed)])).toBeUndefined()
+    expect(offerFor(r, [entry('0025', typed, { plan: { policy: 'off', kind: 'programme' } })])).toBeUndefined()
+    // A deload or rehab routine keeps its own numbers even when sessions start from the last one.
+    expect(offerFor(routine([slot('0025')], { excludeFromProgression: true }), [entry('0025', typed, { plan: off })], { fromLast: true }).changes).toMatchObject([{ kind: 'weight', to: 70 }])
+    // Not typed: the rack rounded it.
+    expect(offerFor(r, [entry('0025', three(57.5), { plan: off })])).toBeUndefined()
+    expect(offerFor(r, [entry('0025', [row(70, 8, { weightOrigin: 'manual' }), row(60, 8), row(60, 8)], { plan: off })])).toBeUndefined()
   })
 
-  it('a swap inside a superset keeps the group, and a partner left alone loses its tag', () => {
-    const routine = pull()
-    routine.ex[1].sg = 'g1'
-    routine.ex[2].sg = 'g1'
-    routine.ex[1].sgName = 'Arms and back'
-    let active = { ...plain(routine), entries: [entry('0198', 0), entry('0861', 1, { sg: 'g1' }), entry('0313', 2, { sg: 'g1' })] }
-    let out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex.map(x => [x.id, x.sg])).toEqual([['0198', undefined], ['0861', 'g1'], ['0313', 'g1']])
-    expect(out.ex[1].sgName).toBe('Arms and back')
-    // The curl dropped: the row is no superset of one.
-    active = { ...plain(routine), entries: [entry('0198', 0), entry('0027', 1, { sg: 'g1' })] }
-    out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex.map(x => [x.id, x.sg])).toEqual([['0198', undefined], ['0027', undefined]])
+  it('a weight in the exercise’s own unit that came back unchanged is no change', () => {
+    const r = routine([slot('0025', { weight: 45.36 })])
+    const rows = [row(45.359237, 8, { weightOrigin: 'manual' }), row(45.359237, 8), row(45.359237, 8)]
+    expect(offerFor(r, [entry('0025', rows, { plan: off })])).toBeUndefined()
   })
 
-  it('a superset moved as a whole stays one, and one split by the new order comes apart', () => {
-    const routine = pull()
-    routine.ex[0].sg = 'g1'
-    routine.ex[1].sg = 'g1'
-    let active = { ...plain(routine), entries: [entry('0313', 2), entry('0198', 0, { sg: 'g1' }), entry('0027', 1, { sg: 'g1' })] }
-    let out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex.map(x => [x.id, x.sg])).toEqual([['0313', undefined], ['0198', 'g1'], ['0027', 'g1']])
-    active = { ...plain(routine), entries: [entry('0198', 0), entry('0313', 2), entry('0027', 1)] }
-    out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex.every(x => x.sg === undefined)).toBe(true)
+  it('leaves alone cardio, pyramids, circuits and a coach’s rows for the day', () => {
+    const plus = [...three(), row(60, 8)]
+    expect(offerFor(routine([slot('0025', { pyramid: [10, 8, 6] })]), [entry('0025', plus, { target: { sets: 3 } })])).toBeUndefined()
+    expect(offerFor(routine([slot('0025', { sg: 'a', sgCircuit: { mode: 'amrap' } })]), [entry('0025', plus, { target: { sets: 3 } })])).toBeUndefined()
+    expect(offerFor(routine([slot('0025')]), [entry('0025', plus, { target: { sets: 3 }, sessionTarget: { id: 't1' } })])).toBeUndefined()
   })
 
-  it('an exercise added into a superset in the session joins it; two of the same tag apart become two groups', () => {
-    const routine = pull()
-    routine.ex[0].sg = 'g1'
-    routine.ex[1].sg = 'g1'
-    const raise = { id: '0334', rid: 'r1', addedInSession: true, sg: 'g1', target: { sets: 2, reps: 15, weight: 8 }, sets: ticked(2, 8) }
-    const active = { ...plain(routine), entries: [entry('0198', 0, { sg: 'g1' }), entry('0027', 1, { sg: 'g1' }), clone(raise), entry('0313', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.ex.slice(0, 3).map(x => x.sg)).toEqual(['g1', 'g1', 'g1'])
-    // The tags of a routine that already had a second group are kept apart.
-    const two = pull()
-    two.ex = [{ ...two.ex[0], sg: 'g1' }, { ...two.ex[1], sg: 'g1' }, { id: '0025', sets: 3, reps: 5, weight: 80 }, { ...two.ex[2], sg: 'g2' }, { id: '0201', sets: 3, reps: 12, weight: 20, sg: 'g2' }]
-    const s2 = { id: 'a', routineIds: ['r1'], startSlots: startSlotsOf([two]), entries: [entry('0198', 0), entry('0027', 1), entry('0313', 3), entry('0201', 4), entry('0025', 2)] }
-    const o2 = rewriteRoutine(two, planFor(s2, [two]), clone(DEF))
-    expect(o2.ex.map(x => [x.id, x.sg])).toEqual([['0198', 'g1'], ['0027', 'g1'], ['0313', 'g2'], ['0201', 'g2'], ['0025', undefined]])
+  it('only offers the routines the session was started from, and only ones trained today', () => {
+    const r = routine([slot('0025'), slot('0334')])
+    const other = { id: 'r2', name: 'Legs', ex: [slot('0043'), slot('0044')] }
+    // A leftover from Legs rides in with its own routine's id; Legs was not today's plan.
+    const leftover = { ...entry('0043', three()), rid: 'r2' }
+    expect(routineOffers(session([entry('0025', three()), entry('0334', three()), leftover]), [r, other], { addedSlot })).toEqual([])
+    // A combined day: Legs was planned but nothing of it was done.
+    const idle = { ...entry('0043', three()), rid: 'r2', sets: three().map(s => ({ ...s, done: false })) }
+    expect(routineOffers(session([entry('0025', three()), entry('0334', three()), idle], { routineIds: ['r1', 'r2'] }), [r, other], { addedSlot })).toEqual([])
   })
 
-  it('keeps the edits made to the routine while the session ran', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0861', 0), entry('0027', 1)] }
-    const plan = planFor(active, [routine])
-    // Meanwhile, in the routine editor: a new note on the row, a pushdown added after it, and
-    // the hammer curl (removed in the session too) already gone.
-    const edited = clone(routine)
-    edited.ex[1].note = 'Strict, no swing'
-    edited.ex.splice(2, 1, { id: '0201', sets: 3, reps: 12, weight: 20 })
-    const out = rewriteRoutine(edited, plan, clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'swap', from: '0198', to: '0861' }])
-    expect(ids(out.ex)).toEqual(['0861', '0027', '0201'])
-    expect(out.ex[1].note).toBe('Strict, no swing')
-  })
-
-  it('does not bring back a slot the routine replaced while the session ran', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0861', 0), entry('0027', 1), entry('0313', 2)] }
-    const plan = planFor(active, [routine])
-    const edited = clone(routine)
-    edited.ex[0] = { ...edited.ex[0], id: '0818' }
-    expect(rewriteRoutine(edited, plan, clone(DEF))).toBeNull()
-  })
-
-  it('reads the same exercise twice as two slots, by its place among its twins', () => {
-    const routine = { id: 'r1', name: 'Arms', ex: [{ id: '0313', sets: 3, reps: 12, weight: 14 }, { id: '0201', sets: 3, reps: 12, weight: 20 }, { id: '0313', sets: 2, reps: 20, weight: 8 }] }
-    const active = { ...plain(routine), entries: [entry('0313', 0), entry('0201', 1), entry('0334', 2)] }
-    const out = rewriteRoutine(routine, planFor(active, [routine]), clone(DEF))
-    expect(out.changes).toEqual([{ kind: 'swap', from: '0313', to: '0334' }])
-    expect(out.ex.map(x => [x.id, x.sets])).toEqual([['0313', 3], ['0201', 3], ['0334', 2]])
-  })
-
-  it('never empties a routine', () => {
-    const routine = { id: 'r1', name: 'Solo', ex: [{ id: '0198', sets: 3, reps: 10, weight: 40 }, { id: '0027', sets: 3, reps: 8, weight: 60 }] }
-    const active = { ...plain(routine), entries: [entry('0198', 0)] }
-    const plan = planFor(active, [routine])
-    const edited = clone(routine)
-    edited.ex.splice(0, 1)
-    expect(rewriteRoutine(edited, plan, clone(DEF))).toBeNull()
+  it('an empty session offers nothing, and neither does one that would empty the routine', () => {
+    const r = routine([slot('0025')])
+    expect(routineOffers(session([]), [r], { addedSlot })).toEqual([])
+    expect(routineOffers(session([{ ...entry('0025', three()), sets: [] }]), [r], { addedSlot })).toEqual([])
+    expect(routineOffers(null, [r])).toEqual([])
+    expect(routineOffers(session([entry('0025', three())]), [], { addedSlot })).toEqual([])
   })
 })
 
-describe('applyRoutineUpdate', () => {
-  it('writes only the exercises of the routine and leaves the session alone', () => {
-    const routine = pull()
-    const active = { ...plain(routine), entries: [entry('0027', 1), entry('0652', 0)] }
-    const before = clone(active)
-    const plan = planFor(active, [routine])
-    const draft = clone(routine)
-    const changes = applyRoutineUpdate(draft, plan, clone(DEF))
-    expect(changes.map(c => c.kind)).toEqual(['swap', 'remove', 'order'])
-    expect(ids(draft.ex)).toEqual(['0027', '0652'])
-    expect(draft.name).toBe('Pull A')
-    expect(active).toEqual(before)
-    // Applied once, the routine matches: the same plan has nothing left to do.
-    expect(applyRoutineUpdate(draft, plan, clone(DEF))).toBeNull()
+describe('updatedRoutineEx: writing what was kept', () => {
+  const base = () => routine([
+    slot('0025', { restSec: 120, note: 'Pause at the chest', warmup: 'own', warmupRows: [{ pct: 50, r: 8 }], intensifier: { type: 'dropset', count: 2, pct: 20, on: 'last' } }),
+    slot('0334', { sg: 'g1', side: true }),
+    slot('0291', { sg: 'g1' }),
+    slot('0043'),
+  ])
+  const entries = () => [
+    entry('0043', three()),
+    entry('0025', [...three(), row(60, 8)], { target: { sets: 3, reps: 8 } }),
+    entry('0334', three()),
+    entry('0700', three()),
+  ]
+
+  it('applies everything ticked and keeps what each slot had', () => {
+    const r = base()
+    const offer = offerFor(r, entries())
+    expect(kinds(offer)).toEqual(['remove', 'add', 'order', 'sets'])
+    const ex = updatedRoutineEx(r, offer, offer.changes.map(c => c.key), { swapSlot })
+    expect(ex.map(x => x.id)).toEqual(['0043', '0025', '0334', '0700'])
+    // Sets changed, and nothing else about the bench: rest, note, warm-ups, drop-set.
+    expect(ex[1]).toEqual({ ...base().ex[0], sets: 4 })
+    // Per side kept; its superset partner is gone, so the tag goes too.
+    expect(ex[2].side).toBe(true)
+    expect(ex[2].sg).toBeUndefined()
+    // Only the result: the routine itself is untouched until applied.
+    expect(r).toEqual(base())
+  })
+
+  it('applies only the parts left ticked', () => {
+    const r = base()
+    const offer = offerFor(r, entries())
+    const ex = updatedRoutineEx(r, offer, ['sets:0'], { swapSlot })
+    expect(ex.map(x => x.id)).toEqual(['0025', '0334', '0291', '0043'])
+    expect(ex[0].sets).toBe(4)
+    expect(ex[1].sg).toBe('g1')
+    // The order without the removal: the slot the session never had stays after the one it followed.
+    const ordered = updatedRoutineEx(r, offer, ['order'], { swapSlot })
+    expect(ordered.map(x => x.id)).toEqual(['0043', '0025', '0334', '0291'])
+    expect(ordered[2].sg).toBe('g1')
+    expect(ordered[3].sg).toBe('g1')
+    expect(updatedRoutineEx(r, offer, [], { swapSlot })).toBeNull()
+  })
+
+  it('puts an added exercise after the one it was done after, in the routine’s order too', () => {
+    const r = routine([slot('0025'), slot('0334')])
+    const offer = offerFor(r, [entry('0025', three()), entry('0700', three()), entry('0334', three())])
+    expect(updatedRoutineEx(r, offer, ['add:0700'], { swapSlot }).map(x => x.id)).toEqual(['0025', '0700', '0334'])
+  })
+
+  it('an addition done inside a superset joins it; a tag split by the order becomes two groups', () => {
+    const r = routine([slot('0025', { sg: 'g1' }), slot('0334', { sg: 'g1' })])
+    const offer = offerFor(r, [entry('0025', three(), { sg: 'g1' }), entry('0700', three(), { sg: 'g1' }), entry('0334', three(), { sg: 'g1' })])
+    const ex = updatedRoutineEx(r, offer, ['add:0700'], { swapSlot })
+    expect(ex.map(x => x.sg)).toEqual(['g1', 'g1', 'g1'])
+    const r2 = routine([slot('0025', { sg: 'g1' }), slot('0334', { sg: 'g1' }), slot('0291', { sg: 'g2' }), slot('0043', { sg: 'g2' })])
+    const moved = offerFor(r2, [entry('0025', three()), entry('0291', three()), entry('0043', three()), entry('0334', three())])
+    const split = updatedRoutineEx(r2, moved, ['order'], { swapSlot })
+    expect(split.map(x => x.id)).toEqual(['0025', '0291', '0043', '0334'])
+    expect(split[0].sg).toBeUndefined()
+    expect(split[3].sg).toBeUndefined()
+    expect(split[1].sg).toBe('g2')
+  })
+
+  it('a swap sets up the slot through the given helper', () => {
+    const r = routine([slot('0025', { note: 'n' }), slot('0334')])
+    const offer = offerFor(r, [entry('0025', three()), entry('0291', three(), { swapFrom: ['0334'] })])
+    expect(updatedRoutineEx(r, offer, ['swap:1'], { swapSlot })[1]).toEqual({ id: '0291', sets: 3, reps: 8, weight: 0 })
+  })
+
+  it('a range change writes the new range, and a plain count drops the old bottom', () => {
+    const r = routine([slot('0025', { reps: 12, repsMin: 8 })])
+    const offer = offerFor(r, [entry('0025', three(), { planned: { sets: 3, reps: 10 } })])
+    const ex = updatedRoutineEx(r, offer, ['reps:0'], { swapSlot })
+    expect(ex[0].reps).toBe(10)
+    expect('repsMin' in ex[0]).toBe(false)
+  })
+
+  it('refuses a routine edited since the offer was read, or deleted', () => {
+    const r = routine([slot('0025')])
+    const offer = offerFor(r, [entry('0025', [...three(), row(60, 8)], { target: { sets: 3, reps: 8 } })])
+    expect(offer.base).toBe(routineBase(r))
+    const edited = clone(r)
+    edited.ex[0].note = 'from the tablet'
+    expect(updatedRoutineEx(edited, offer, ['sets:0'], { swapSlot })).toBeNull()
+    expect(applyRoutineOffer(null, offer, ['sets:0'], { swapSlot })).toBeNull()
+    expect(applyRoutineOffer(edited, offer, ['sets:0'], { swapSlot })).toBeNull()
+    expect(edited.ex[0].sets).toBe(3)
+  })
+
+  it('applyRoutineOffer writes the routine and says what it applied; twice is a no-op', () => {
+    const r = routine([slot('0025')])
+    const offer = offerFor(r, [entry('0025', [...three(), row(60, 8)], { target: { sets: 3, reps: 8 } })])
+    expect(applyRoutineOffer(r, offer, ['sets:0'], { swapSlot })).toMatchObject([{ kind: 'sets', to: 4 }])
+    expect(r.ex[0].sets).toBe(4)
+    expect(applyRoutineOffer(r, offer, ['sets:0'], { swapSlot })).toBeNull()
   })
 })
 
-describe('swapOwnPlan', () => {
-  const slot = { id: '0861', sets: 4, reps: 12, repsMin: 8, weight: 50 }
-  it('is null for a plan the swap was offered: the slot carried over, or the defaults', () => {
-    expect(swapOwnPlan({ ...slot, weight: 30 }, [slot])).toBeNull()
-    expect(swapOwnPlan({ id: '0861', sets: 3, reps: 10, weight: 0 }, [slot, { id: '0861', sets: 3, reps: 10 }])).toBeNull()
+describe('routineOffers: a routine edited after the session started', () => {
+  it('offers nothing, so a slot added mid-workout is never offered as "Remove"', () => {
+    const r = routine([slot('0025'), slot('0334'), slot('0188')], { _f: { ex: 2000 } })
+    expect(routineOffers(session([entry('0025', three()), entry('0334', three())], { start: 1000 }), [r], { addedSlot })).toEqual([])
   })
-  it('is the plan without its weight when the swap set its own', () => {
-    expect(swapOwnPlan({ id: '0861', sets: 5, reps: 5, weight: 70 }, [slot, { id: '0861', sets: 3, reps: 10 }])).toEqual({ sets: 5, reps: 5 })
+  it('still offers when the edit was before the session', () => {
+    const r = routine([slot('0025'), slot('0334'), slot('0188')], { _f: { ex: 500 } })
+    expect(kinds(routineOffers(session([entry('0025', three()), entry('0334', three())], { start: 1000 }), [r], { addedSlot })[0])).toContain('remove')
+  })
+})
+
+// QA 1.4.7 (build 86): switched to rest-pause in the workout, the summary offered "3 → 1 sets", and
+// keeping it wrote sets: 1 without the rest-pause. Rest-pause trains one work set by design.
+describe('routineOffers: rest-pause', () => {
+  const rp = { type: 'restpause', totalReps: 10, restSec: 15 }
+  const rpRow = row(60, 20, { type: 'restpause', act: true, clusters: [5, 3, 2].map(r => ({ r, restSec: 15 })) })
+  it('a switch to rest-pause in the workout offers no change of sets', () => {
+    const r = routine([slot('0025')])
+    const e = entry('0025', [rpRow], { target: { sets: 3, reps: 10, intensifier: rp }, planned: { sets: 3, reps: 10 } })
+    const offer = offerFor(r, [e])
+    expect(offer?.changes.filter(c => c.kind === 'sets') ?? []).toEqual([])
+  })
+  it('nor does a routine that plans rest-pause', () => {
+    const r = routine([slot('0025', { reps: 10, intensifier: rp })])
+    const e = entry('0025', [rpRow], { target: { sets: 3, reps: 10, intensifier: rp }, planned: { sets: 3, reps: 10 } })
+    expect(offerFor(r, [e])).toBeUndefined()
+  })
+  it('a set count changed in the settings sheet is still offered', () => {
+    const r = routine([slot('0025')])
+    const e = entry('0025', [rpRow], { target: { sets: 2, reps: 8, intensifier: rp }, planned: { sets: 2, reps: 8 } })
+    expect(offerFor(r, [e]).changes).toContainEqual({ key: 'sets:0', kind: 'sets', at: 0, id: '0025', from: 3, to: 2 })
   })
 })
