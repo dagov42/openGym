@@ -10,6 +10,7 @@ import { hasIncline, inclineFrom, hasLevel, levelFrom } from './incline.js'
 import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, betterWeight, exerciseOf } from './exercises.js'
 import { barWeightFor } from './bar.js'
 import { isTrainingEntry } from './session-phases.js'
+import { repHoldOf } from './rep-hold.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, WEIGHT_ORIGIN_PLANNED, dropsOf, clustersOf } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { restPausePlan, restPauseAim, restPauseRow } from './rest-pause.js'
@@ -188,6 +189,8 @@ function setLabelText(id, s, cfg, speedUnit) {
   // A set taken to failure carries its "F" behind the numbers, the mark lifting logs use for it;
   // the history, the text export and the set menu all read it from here.
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
+  const hold = mode === 'reps' && !isWarmupRow(s) ? repHoldOf(c, s) : 0
+  const holdTail = hold ? ' · ' + t('hold {0} s', hold) : ''
   if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   // A carry or a sled (Reddit, #1011): the distance, then the load, "40 m · 32".
   if (mode === 'distance') return fmtMetres(s.m) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
@@ -235,20 +238,20 @@ function setLabelText(id, s, cfg, speedUnit) {
     return ['L', 'R'].map(key => {
       const side = s.sides[key]
       return `${t(key)} ${partial && !side.done ? '–' : oneSide(side) + effortTail(side)}`
-    }).join(' · ') + fail
+    }).join(' · ') + fail + holdTail
   }
   // Bands (lib/bands.js, Reddit): "15 × Red + Yellow", or "20×15 + Red" with a weight as well.
   const bands = setBandsOf(s)
   if (bands.length && !isSideSet(s)) {
     const names = bandText(bands)
-    return (Number(s.w) > 0 && !bw ? `${load(s.w, repsOf(s))} + ${names}` : `${repsOf(s)} × ${names}`) + fail + effortTail(s)
+    return (Number(s.w) > 0 && !bw ? `${load(s.w, repsOf(s))} + ${names}` : `${repsOf(s)} × ${names}`) + fail + effortTail(s) + holdTail
   }
   // Bodyweight reads as what you did — "12", or "+10 × 12" once there is a belt involved —
   // rather than "0×12", which says a set was performed with no weight and means nothing.
   // Lengthened partials (#866) are shown beside the full reps and never counted as reps in a
   // record: the set's `r` stays the full reps, `partial` is only the extra qualifier.
   const partialTail = Number(s.partial) > 0 ? ' + ' + tn('{0} partial rep', '{0} partial reps', Number(s.partial)) : ''
-  return oneSide(s) + fail + effortTail(s) + partialTail
+  return oneSide(s) + fail + effortTail(s) + partialTail + holdTail
 }
 // Default config for a freshly added exercise. A catalogue hold starts timed; `modeOf` itself is
 // left alone, so an entry saved without a mode (a plank logged as reps) still reads as it did.
@@ -359,7 +362,8 @@ function exLineText(cfg, unit, speedUnit) {
   if (mode === 'time' || mode === 'distance') return `${setsRepsOf(cfg)}${load}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
   // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
   const split = isPerSide(cfg) ? ' · ' + t('{0}/side', repsOf(cfg, v => fmtNum(sideReps(v)))) : ''
-  return `${setsRepsOf(cfg)}${load}${split}`
+  const hold = mode === 'reps' ? repHoldOf(cfg) : 0
+  return `${setsRepsOf(cfg)}${load}${split}${hold ? ' · ' + t('hold {0} s', hold) : ''}`
 }
 
 // Drop superset ids that no longer have an adjacent partner (after unlink/reorder/remove).

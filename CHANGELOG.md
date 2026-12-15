@@ -17,6 +17,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Routine drift:** the finish summary lists what a session changed in its routine: added, removed, swapped or reordered exercises, changed sets, reps or weights. Each change can be kept or unticked; the workout itself is never rewritten.
 - **Training max in the plan:** a 5/3/1 or accumulation slot shows its TM in the plan line, and plan files carry the TM, its rounding step, percentages and intensification numbers with unit conversion.
 - **Training max through MCP:** routine write tools accept the exercise policy, training max, rounding step and accumulation/intensification numbers; `get_routine` reads them back.
+- **Hold each rep:** a rehab/control option on rep exercises, with a guide that counts hold, get set and each rep; the hold travels with the slot, the plan and the set label.
+- **Routine note:** the routine editor has a note under the name, and its workouts show it read-only at the top, folded to three lines; it travels through plan files and the printed plan.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 
@@ -28,6 +30,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 - **Отличие от рутины:** итог тренировки показывает, что сессия изменила в рутине: добавленные, удалённые, заменённые или переставленные упражнения, изменённые подходы, повторы или вес. Каждое изменение можно оставить или снять; сама тренировка не переписывается.
+- **Удержание в каждом повторе:** опция для реабилитации и контроля на упражнениях в повторах, с подсказкой, считающей удержание, подготовку и каждый повтор; удержание хранится в слоте, плане и подписи подхода.
+- **Заметка программы:** в редакторе программы появилось поле под названием, а на тренировке она показывается сверху для чтения и сворачивается до трёх строк; переносится в файлы плана и печать.
 - **Тренировочный максимум в плане:** слот 5/3/1 или накопления показывает TM в строке плана, а файлы плана переносят TM, шаг округления, проценты и параметры интенсификации с конвертацией единиц.
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 

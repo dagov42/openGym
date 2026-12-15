@@ -81,6 +81,7 @@ const exerciseSchema = z.object({
   reps: z.number().int().min(1).max(ROUTINE_LIMITS.maxReps).optional().describe('Reps per set, for a rep exercise.'),
   reps_min: z.number().int().min(1).max(ROUTINE_LIMITS.maxReps).optional().describe('Bottom of a rep range; must be below reps.'),
   policy: z.enum(['default', 'off', 'linear', 'greyskull', 'double', 'steady', 'triple', 'undulating', 'density', 'ladder', 'rir', 'time', 'timeDouble', 'wendler', 'accumulation']).optional().describe('This exercise\'s own progression rule. wendler and accumulation are exercise-only and need training_max.'),
+  hold_sec: z.number().int().min(0).max(120).optional().describe('Hold each rep for this many seconds; 0 takes it away.'),
   training_max: z.number().positive().max(ROUTINE_LIMITS.maxKg).optional().describe('Training max for wendler or accumulation, in the plan unit.'),
   training_max_increment: z.number().positive().max(ROUTINE_LIMITS.maxKg).optional().describe('How much the training max grows after a cycle, in the plan unit.'),
   accumulation_percent: z.number().min(30).max(100).optional().describe('Accumulation load as a percentage of the training max.'),

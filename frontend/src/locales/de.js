@@ -6623,4 +6623,12 @@ export default {
   "“{0}” is up to date": "„{0}“ ist auf dem neuesten Stand",
   "Different from “{0}”": "Anders als „{0}“",
   "TM {0}": "TM {0}",
+  "How to run this routine. Shown at the top of the workout.": "Wie diese Routine läuft. Steht oben im Training.",
+  "hold {0} s": "hold {0} s",
+  "Hold {0} s": "Hold {0} s",
+  "Hold {0} s each rep": "Hold {0} s each rep",
+  "Hold {0} s each rep, start the guide": "Hold {0} s each rep, start the guide",
+  "Hold each rep (s)": "Hold each rep (s)",
+  "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.",
+  "For rehab and control work: stop in the position on every rep. 0 is off.": "For rehab and control work: stop in the position on every rep. 0 is off.",
 };

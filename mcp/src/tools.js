@@ -204,6 +204,7 @@ export const getRoutine = {
           sets: cfg.sets || 1,
           reps: mode === 'reps' ? (cfg.reps || 0) : undefined,
           reps_min: mode === 'reps' && cfg.repsMin != null ? cfg.repsMin : undefined,
+          hold_sec: mode === 'reps' && Number(cfg.repHold) > 0 ? cfg.repHold : undefined,
           training_max: mode === 'reps' && Number(cfg.tm) > 0 ? cfg.tm : undefined,
           training_max_unit: mode === 'reps' && Number(cfg.tm) > 0 ? (cfg.tmU || S.unit || 'kg') : undefined,
           training_max_increment: mode === 'reps' && Number(cfg.tmInc) > 0 ? cfg.tmInc : undefined,

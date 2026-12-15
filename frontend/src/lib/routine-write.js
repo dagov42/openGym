@@ -13,6 +13,7 @@ import { resolveExercise } from './log-workout.js'
 import { pickedExerciseConfig, cleanupSg, modeOf } from './history.js'
 import { POLICIES_FOR, policyFor, profileRule } from './progression.js'
 import { isTmPolicy } from './training-max.js'
+import { cleanRepHold, REP_HOLD_MAX } from './rep-hold.js'
 import { deleteRoutine } from './routines.js'
 import { isCardio, EXIDX } from './exercises.js'
 import { normalizePhases, phaseKind, phasesOf, withoutEntryPhases } from './session-phases.js'
@@ -54,6 +55,7 @@ function slotOf(S, ex, base, unit, at, problems) {
   const slot = base && base.id === hit.id ? { ...base } : { id: hit.id, ...pickedExerciseConfig(hit.id, timed ? 'time' : undefined, S) }
   if (timed && slot.mode !== 'time') { slot.mode = 'time'; delete slot.reps; delete slot.repsMin }
   if (ex?.reps != null && slot.mode === 'time') { slot.mode = 'reps'; delete slot.sec }
+  const mode = modeOf(slot)
   const check = (k, v, lo, hi) => {
     if (v == null) return undefined
     const n = num(v)
@@ -68,6 +70,13 @@ function slotOf(S, ex, base, unit, at, problems) {
   if (sec != null) slot.sec = Math.round(sec)
   const rest = check('rest_sec', ex?.rest_sec, 0, ROUTINE_LIMITS.maxRestSec)
   if (rest != null) { if (rest > 0) slot.restSec = Math.round(rest); else delete slot.restSec }
+  // Hold each rep (lib/rep-hold.js), the exercise sheet's stepper: seconds, 0 takes it away.
+  const hold = check('hold_sec', ex?.hold_sec, 0, REP_HOLD_MAX)
+  if (hold != null) {
+    if (hold > 0 && mode !== 'reps') problems.push({ field: `${at}.hold_sec`, problem: 'a hold on every rep is for an exercise done in reps' })
+    else if (cleanRepHold(hold)) slot.repHold = cleanRepHold(hold)
+    else delete slot.repHold
+  }
   if (ex?.weight != null) {
     const w = num(ex.weight)
     const kg = w == null ? null : unit === 'lb' ? w * LB_TO_KG : w
@@ -77,7 +86,6 @@ function slotOf(S, ex, base, unit, at, problems) {
       slot.weight = unit === profileUnit ? w : Math.round((unit === 'lb' ? w * LB_TO_KG : w / LB_TO_KG) * 10) / 10
     }
   }
-  const mode = modeOf(slot)
   if (ex?.per_side != null) { if (ex.per_side) slot.side = true; else delete slot.side }
   if (ex?.policy != null) {
     const policy = String(ex.policy)

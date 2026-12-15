@@ -19,6 +19,8 @@ import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history.js'
 import { deriveSessionName } from './session-merge.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight } from './pyramid.js'
 import { isBackoff } from './backoff.js'
+import { routineNoteOf } from './routine-note.js'
+import { cleanRepHold } from './rep-hold.js'
 import { tmIn, tmParams } from './training-max.js'
 import { dbLoadOf } from './dumbbells.js'
 import { MAX_TRIPLE_SETS } from './progression.js'
@@ -210,6 +212,8 @@ function cleanEx(e, unit) {
   if (e.note) o.note = e.note
   // The lifting tempo (#572) is how the exercise is prescribed too; reps work only.
   if (mode === 'reps' && normalizeTempo(e.tempo)) o.tempo = normalizeTempo(e.tempo)
+  // Hold each rep (lib/rep-hold.js): a rehab plan without its holds is a different plan.
+  if (mode === 'reps' && cleanRepHold(e.repHold)) o.repHold = cleanRepHold(e.repHold)
   const warm = cleanWarmupSets(e.warmupSets)
   if (warm) o.warmupSets = warm
   // The warm-up choice and a block of your own (lib/warmup-ramp.js) travel with the routine: a
@@ -321,6 +325,7 @@ export function buildPlanBundle(S, name) {
     ...(normalizePhases(r.phases) ? { phases: normalizePhases(r.phases) } : {}),
     ...(r.prog ? { prog: r.prog } : {}),
     ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
+    ...(routineNoteOf(r) ? { note: routineNoteOf(r) } : {}),
     ...warmupFields(r),
     ex: (r.ex || []).map(e => cleanEx(e, unit))
   }))
@@ -410,9 +415,9 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const pyramidWeight = pyramid.length ? normalizePyramidWeight(e.pyramidWeight, pyramid.length) : []
       const warmChoice = cleanWarmupChoice(e)
       const engine = cleanTmFields(e, modeOf(e), sourceUnit || destination)
-      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, tm: _tm, tmU: _tmU, tmInc: _tmInc, accPct: _accPct, intSets: _intSets, intReps: _intReps, intPct: _intPct, intWins: _intWins, ...passthrough } = e
+      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, repHold: _repHold, tm: _tm, tmU: _tmU, tmInc: _tmInc, accPct: _accPct, intSets: _intSets, intReps: _intReps, intPct: _intPct, intWins: _intWins, ...passthrough } = e
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
-      return convertedExercise({ ...passthrough, ...engine, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
+      return convertedExercise({ ...passthrough, ...engine, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}), ...(modeOf(e) === 'reps' && cleanRepHold(_repHold) ? { repHold: cleanRepHold(_repHold) } : {}) }, sourceUnit || destination, destination)
     })
   }))
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
@@ -594,6 +599,9 @@ function exerciseHTML(stored, n, profile, { speedUnit, ticks, state }) {
 }
 
 // A routine as a run of blocks that each stay whole on a page: one per exercise, one per superset.
+// The routine's own note (#1742), under its heading, as written.
+const noteHTML = r => (routineNoteOf(r) ? `<div class="r-note">${esc(routineNoteOf(r))}</div>` : '')
+
 // The routine's heading (and, for the first routine, the section heading above it) travels inside
 // the first block, so it can never be stranded at the bottom of a page with its exercises overleaf.
 // The routine itself may run over a page: holding all of it together left whole pages blank.
@@ -601,7 +609,7 @@ function routineHTML(r, unit, { bare = false, speedUnit, ticks = false, lead = '
   let n = 0
   const warmup = normalizeWarmup(r.warmup)
   const preparation = warmup?.enabled ? warmup.steps : []
-  const heading = id => lead + (bare ? '' : `${m.h(id)}<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${esc(exCount(r.ex.length))}</span></div>`)
+  const heading = id => lead + (bare ? '' : `${m.h(id)}<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${esc(exCount(r.ex.length))}</span></div>`) + noteHTML(r)
   const warmupBlocks = preparation.map((step, i) => {
     const id = `${key}-w${i}`
     const { name, en, cls } = printedName(EXIDX[step.id])
@@ -622,7 +630,7 @@ function routineHTML(r, unit, { bare = false, speedUnit, ticks = false, lead = '
     const head = bi === 0 && !warmupBlocks.length ? heading(id) : ''
     return `<div class="keep">${m.s(id)}${head}${body}${m.e(id)}</div>`
   })
-  if (!blocks.length) blocks.push(`<div class="keep">${warmupBlocks.length ? '' : lead + (bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2></div>`)}<div class="none">${esc(t('No exercises yet.'))}</div></div>`)
+  if (!blocks.length) blocks.push(`<div class="keep">${warmupBlocks.length ? '' : lead + (bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2></div>`)}${noteHTML(r)}<div class="none">${esc(t('No exercises yet.'))}</div></div>`)
   const prep = warmupBlocks.length ? `<div class="warmup">${warmupBlocks.join('')}</div>` : ''
   return `<section class="routine">${prep}${blocks.join('')}</section>`
 }
@@ -645,6 +653,7 @@ const PLAN_CSS = `
   .r-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10pt; margin: 14pt 0 2pt; padding-bottom: 4pt; border-bottom: 1.5px solid var(--ink); }
   .r-head h2 { font-size: 13pt; letter-spacing: -.01em; margin: 0; overflow-wrap: anywhere; }
   .r-count { font-size: 8pt; color: var(--muted); white-space: nowrap; }
+  .r-note { white-space: pre-wrap; font-size: 9pt; color: var(--muted); margin: 4pt 0 6pt; overflow-wrap: anywhere; }
 
   .warmup { margin-bottom: 8pt; }
   .warmup-title { margin: 8pt 0 0; font-size: 9pt; color: var(--muted); }
@@ -731,11 +740,11 @@ function routineGridHTML(r, unit, { bare = false, speedUnit, ticks = false, lead
   const html = blocks.map((body, bi) => {
     const id = `${key}-${bi}`
     const head = bi === 0
-      ? lead + (bare ? '' : `${m.h(id)}<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${esc(exCount(r.ex.length))}</span></div>`)
+      ? lead + (bare ? '' : `${m.h(id)}<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${esc(exCount(r.ex.length))}</span></div>`) + noteHTML(r)
       : ''
     return `<div class="keep">${m.s(id)}${head}${body}${m.e(id)}</div>`
   })
-  if (!html.length) html.push(`<div class="keep">${lead}${bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2></div>`}<div class="none">${esc(t('No exercises yet.'))}</div></div>`)
+  if (!html.length) html.push(`<div class="keep">${lead}${bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2></div>`}${noteHTML(r)}<div class="none">${esc(t('No exercises yet.'))}</div></div>`)
   return `<section class="routine grid">${html.join('')}</section>`
 }
 

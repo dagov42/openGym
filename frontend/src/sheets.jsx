@@ -3,6 +3,7 @@ import { useCircuit } from './store/useCircuit.js'
 import { useCardioClock } from './store/useCardioClock.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
 import { normalizeTempo, repSec } from './lib/tempo.js'
+import { cleanRepHold, REP_HOLD_MAX } from './lib/rep-hold.js'
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight } from './lib/ex-unit.js'
@@ -2927,6 +2928,9 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
       const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...flags, ...(perSide ? { side: true } : {}), ...prog, ...withNote, ...withWarmups, ...withRest, ...withSetRests, ...withMeant, ...withSubs, ...(planBands.length ? { bands: planBands } : {}) }
       const tempo = normalizeTempo(c.tempo)
       if (tempo) out.tempo = tempo
+      // Hold each rep (lib/rep-hold.js): written only when set.
+      const repHold = cleanRepHold(c.repHold)
+      if (repHold) out.repHold = repHold
       // The list is the prescription; sets and reps follow it, so everything that reads the
       // flat target (a config sheet reopened with the toggle off, older builds) still makes sense.
       const list = pyramid ? normalizePyramid(c.pyramid, stride) : []
@@ -3294,6 +3298,19 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         subtitle={normalizeTempo(c.tempo) ? t('{0} s per rep, a guide in the workout counts it for you.', repSec(c.tempo)) : t('Like 3-1-1-0: three seconds down, one at the bottom, one up.')}
         value={normalizeTempo(c.tempo) || t('None')} accessory="chevron"
         onClick={() => tempoSheet({ value: normalizeTempo(c.tempo), onDone: v => setC(x => ({ ...x, tempo: v || undefined })) })} />}
+    {/* Hold each rep (lib/rep-hold.js, rehab feedback): seconds every rep stops in the position
+        before going back to rest. 0 is off and writes nothing, so a slot without keeps its shape. */}
+    {!cardio && mode === 'reps' && <>
+      <div className="row cfgrow" style={{ marginBottom: 8 }} data-rep-hold>
+        <Stepper label={t('Hold each rep (s)')} value={cleanRepHold(c.repHold)} step={1} min={0} max={REP_HOLD_MAX} decimal={false}
+          onChange={v => setC(x => ({ ...x, repHold: cleanRepHold(v) || undefined }))} />
+      </div>
+      <div className="small dim" style={{ marginBottom: 18 }}>
+        {cleanRepHold(c.repHold)
+          ? t('Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.', cleanRepHold(c.repHold))
+          : t('For rehab and control work: stop in the position on every rep. 0 is off.')}
+      </div>
+    </>}
     </div>}
     {/* A stepper is too wide to sit in a list row next to a label — it squeezes the text to
         one word per line — so added weight gets the same full-width treatment as sets and

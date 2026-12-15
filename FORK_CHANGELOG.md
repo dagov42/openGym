@@ -1,3 +1,12 @@
+## 2026-12-15 — Routine notes and hold each rep
+
+- Routines carry an optional note (`routine-note.js`), shown read-only at the top of a workout,
+  folded to three lines, and carried through plan export/import and print.
+- Rep exercises carry `repHold` seconds (1-120), shown in plan and set labels, with a hold guide
+  in the workout and focus view; the exercise sheet adds a stepper, plan files and routine writes
+  carry it.
+- Tests: routine-note pure/UI, plan round trip, hold pure/UI.
+
 ## 2026-12-15 — Training max in MCP writes
 
 - `routine-write` accepts exercise policy, reps_min, training max and increment, and the

@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { sessionRoutineNotes } from '../lib/routine-note.js'
 import SwipeCards from '../components/SwipeCards.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -102,7 +103,8 @@ import { setNoteOf } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
 import { isOn } from '../lib/modules.js'
 import CardioEffortChip from '../components/CardioEffortChip.jsx'
-import { tempoSheet, tempoGuideSheet, TempoTag } from '../components/Tempo.jsx'
+import { tempoSheet, tempoGuideSheet, repHoldGuideSheet, TempoTag, RepHoldTag } from '../components/Tempo.jsx'
+import { repHoldOf } from '../lib/rep-hold.js'
 import { tempoOf, normalizeTempo, guideReps } from '../lib/tempo.js'
 import { usesBands, setBandsOf, toggleSetBand } from '../lib/bands.js'
 import { BandChips } from '../components/Bands.jsx'
@@ -460,6 +462,13 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const openTempoGuide = () => {
     const row = entry.sets[tempoIdx]
     tempoGuideSheet({ tempo: tempoNow, reps: guideReps(row, entry.target), name: exerciseNameText(ex),
+      onTick: !editing && row && !row.done && !isSideSet(row) ? () => onToggle(tempoIdx) : null })
+  }
+  // Hold each rep (lib/rep-hold.js): the set up next's, and the same guide counting the holds.
+  const holdNow = mode === 'reps' && tempoIdx >= 0 ? repHoldOf(entry.target, entry.sets[tempoIdx]) : 0
+  const openHoldGuide = () => {
+    const row = entry.sets[tempoIdx]
+    repHoldGuideSheet({ hold: holdNow, reps: guideReps(row, entry.target), name: exerciseNameText(ex),
       onTick: !editing && row && !row.done && !isSideSet(row) ? () => onToggle(tempoIdx) : null })
   }
   const bw = !cardio && isBw(cfg)
@@ -1032,6 +1041,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       {!cardio && isPerSide(cfg) && <span className="tag acc nocap"><Icon name="sides" />{t('Per side')}</span>}
       {/* Tempo (#572): the next set's, which is the exercise's unless that set has its own. */}
       {tempoNow && <TempoTag tempo={tempoNow} onClick={openTempoGuide} />}
+      {holdNow > 0 && <RepHoldTag hold={holdNow} onClick={openHoldGuide} />}
       {(ex.tg || ex.bp) && <span className="tag nocap">{sentenceCase(t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp))}</span>}
       {ex.eq && <span className="tag nocap">{sentenceCase(t(ex.eq))}</span>}
       {best > 0 && <span className="tag nocap">{t('Best:')} {fmtWeight(best, S.unit)}</span>}
@@ -3170,6 +3180,9 @@ function ActiveWorkout() {
     {/* A note pinned at this gym for every workout here (journal → Pin at a gym): the locker code, "squat rack 3 wobbles". */}
     {sessionPin && <div className="exnote gym-pin wk-gym-pin" role="note"><Icon name="mapPin" style={{ fontSize: 'var(--fs-footnote)', marginInlineEnd: 5, verticalAlign: '-2px' }} />
       <b>{sessionPin.gym.name || t('My gym')}:</b> {sessionPin.text}</div>}
+    {/* The note of each routine this session holds (#1742, lib/routine-note.js), read only, above
+        whichever exercise is on screen. Not while editing a saved workout: that is the log. */}
+    {!editing && sessionRoutineNotes(S, A).map(n => <RoutineNoteCard key={n.id} name={n.name} note={n.note} />)}
 
     {A.entries.length ? (listMode ? (
       <div className="workout-list" data-testid="workout-list" ref={listRef}>
@@ -3331,6 +3344,32 @@ function ActiveWorkout() {
 }
 
 // Workouts whose circuit player already opened by itself (ActiveWorkout), so closing it sticks.
+// A routine's own note (#1742), read only: its name, then three lines of the note. A note that
+// runs longer is a button that opens it whole and folds it again; a short one is a plain card.
+function RoutineNoteCard({ name, note }) {
+  const body = useRef(null)
+  const [long, setLong] = useState(false)
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
+    const el = body.current
+    if (!el || open) return
+    const measure = () => setLong(el.scrollHeight > el.clientHeight + 1)
+    measure()
+    const frame = window.requestAnimationFrame?.(measure)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(el)
+    return () => { if (frame) window.cancelAnimationFrame(frame); ro?.disconnect() }
+  }, [note, open, long])
+  const inner = <>
+    <span className="wk-rnote-h"><Icon name="note" /><span className="wk-rnote-n">{name}</span>
+      {long && <Icon name={open ? 'chevronUp' : 'chevronDown'} className="wk-rnote-c" />}</span>
+    <span ref={body} className={'wk-rnote-b' + (open ? ' open' : '')}>{note}</span>
+  </>
+  return long
+    ? <button type="button" className="exnote wk-rnote" data-routine-note aria-expanded={open} onClick={() => setOpen(o => !o)}>{inner}</button>
+    : <div className="exnote wk-rnote" data-routine-note role="note">{inner}</div>
+}
+
 const circuitAutoOpened = new Set()
 
 // The swipe hint's quiet moment (see the hint in the screen below): the last touch anywhere.

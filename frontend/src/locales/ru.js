@@ -6600,4 +6600,12 @@ export default {
   "“{0}” is up to date": "«{0}» в актуальном виде",
   "Different from “{0}”": "Не так, как в «{0}»",
   "TM {0}": "TM {0}",
+  "How to run this routine. Shown at the top of the workout.": "Как выполнять эту программу. Видно вверху тренировки.",
+  "hold {0} s": "удержание {0} с",
+  "Hold {0} s": "Удержание {0} с",
+  "Hold {0} s each rep": "Удерживай {0} с в каждом повторе",
+  "Hold {0} s each rep, start the guide": "Удерживай {0} с в каждом повторе, запустить подсказку",
+  "Hold each rep (s)": "Удержание в каждом повторе (с)",
+  "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Каждый повтор: в позицию, удерживай {0} с, назад в покой. На тренировке подсказка считает за тебя.",
+  "For rehab and control work: stop in the position on every rep. 0 is off.": "Для реабилитации и контролируемой работы: замирай в позиции на каждом повторе. 0 = выкл.",
 };
