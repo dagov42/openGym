@@ -6610,4 +6610,10 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Для реабилитации и контролируемой работы: замирай в позиции на каждом повторе. 0 = выкл.",
   "Back-off % of top set": "Back-off % от топ-сета",
   "Back-off reps": "Повторы back-off",
+  "Choose sets": "Выбрать подходы",
+  "Choose sets to failure.": "Выберите подходы до отказа.",
+  "Every set goes until nothing is left, and counts as all-out effort unless you rate it.": "Каждый подход идёт, пока не останется сил, и считается максимальным усилием, если вы не оцените его сами.",
+  "Every set leaves a little in the tank.": "Каждый подход оставляет немного в запасе.",
+  "Last set": "Последний подход",
+  "Sets to failure": "Подходы до отказа",
 };

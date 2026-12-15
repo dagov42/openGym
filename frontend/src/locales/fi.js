@@ -6536,4 +6536,10 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Kuntoutukseen ja hallittuun liikkeeseen: pysähdy asentoon joka toistossa. 0 on pois.",
   "Back-off % of top set": "Back-off % of top set",
   "Back-off reps": "Back-off reps",
+  "Choose sets": "Choose sets",
+  "Choose sets to failure.": "Choose sets to failure.",
+  "Every set goes until nothing is left, and counts as all-out effort unless you rate it.": "Every set goes until nothing is left, and counts as all-out effort unless you rate it.",
+  "Every set leaves a little in the tank.": "Every set leaves a little in the tank.",
+  "Last set": "Last set",
+  "Sets to failure": "Sets to failure",
 };

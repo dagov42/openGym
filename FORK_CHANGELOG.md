@@ -1,3 +1,9 @@
+## 2026-12-15 — Failure-set picker UI
+
+- The exercise sheet now offers None / Last set / All sets / Choose sets, with per-set chips;
+  saves through `failureFieldsOf`.
+- Tests: failure-set picker and module-parts regression tests.
+
 ## 2026-12-15 — Percent back-off and failure sets
 
 - Added `failure-selection.js` (all / last / selected work sets) and wired it into the build plan.

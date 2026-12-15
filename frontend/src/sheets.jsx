@@ -4,6 +4,7 @@ import { useCardioClock } from './store/useCardioClock.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
 import { normalizeTempo, repSec } from './lib/tempo.js'
 import { cleanRepHold, REP_HOLD_MAX } from './lib/rep-hold.js'
+import { failureSetsOf, failureFieldsOf } from './lib/failure-selection.js'
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { exView, exUnitPin, exUnitOf, exUnitTag, withExUnit, profileUnit, viewTarget, storedTarget, storedBar, viewEntry, viewRow, shownWeight } from './lib/ex-unit.js'
@@ -63,7 +64,7 @@ import { SeasonDeco } from './components/Seasonal.jsx'
 import { useNfcSupported, nfcExerciseSheet } from './components/Nfc.jsx'
 import { usesBands, withBandEx, setBandsOf, toggleSetBand, bandText } from './lib/bands.js'
 import { BandChips } from './components/Bands.jsx'
-import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow, Check } from './components/ui.jsx'
+import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow, Check, openSelectSheet } from './components/ui.jsx'
 import WeightInput from './components/WeightInput.jsx'
 import { bwTooHeavy } from './components/weightLimits.js'
 export { goalSheet } from './components/GoalSheet.jsx'
@@ -2789,6 +2790,27 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
   // Both default from the dataset and are then whatever the config says — see isBw.
   const bw = !cardio && isBw({ ...c, id: ex.id })
   const perSide = isPerSide(c)
+  // Sets to failure: none, last, all, or chosen 1-based work-set numbers.
+  const failureSel = failureSetsOf(c)
+  const [failurePick, setFailurePick] = useState(() => Array.isArray(failureSel) && failureSel.length > 0)
+  const failureChoice = typeof failureSel === 'string' ? failureSel : (failurePick || failureSel.length ? 'pick' : 'none')
+  const failureCount = Math.min(PLAN_MAX_SETS, Math.max(1, Math.round(c.sets) || 1))
+  const setFailure = v => {
+    setFailurePick(v === 'pick')
+    setC(x => {
+      const { lastToFailure: _last, failureSets: was, ...rest } = x
+      if (v === 'last') return { ...rest, lastToFailure: true }
+      if (v === 'all') return { ...rest, failureSets: 'all' }
+      if (v === 'pick') return { ...rest, failureSets: Array.isArray(was) && was.length ? was : [Math.min(PLAN_MAX_SETS, Math.max(1, Math.round(x.sets) || 1))] }
+      return rest
+    })
+  }
+  const toggleFailureSet = k => setC(x => {
+    const { lastToFailure: _last, ...rest } = x
+    const cur = failureSetsOf(x)
+    const list = Array.isArray(cur) ? cur : []
+    return { ...rest, failureSets: list.includes(k) ? list.filter(n => n !== k) : [...list, k].sort((a, b) => a - b) }
+  })
   // Bands per set (lib/bands.js): the exercise's own say lives in S.bandEx, for every slot of it.
   const bandsByEq = usesBands({}, ex.id)
   const bandsOn = mode === 'reps' && usesBands(live, ex.id)
@@ -2888,7 +2910,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
     const dbLoad = isBellEx(ex) && !bw ? dbLoadOf(c.dbLoad) : null
     const withMeant = dbLoad ? { dbLoad } : {}
     // "Last set to failure": written only when on, so a plan that never asked keeps its shape.
-    const withFailure = c.lastToFailure === true ? { lastToFailure: true } : {}
+    const withFailure = failureFieldsOf(failureSetsOf(c), sets)
     // The warm-ups' own rest and the break between sides (Discord "set-specific rest timers"):
     // optional fields, written only when chosen, so a config that never touched them keeps its
     // exact shape and rests as it always did (lib/supersetFlow.js warmupRestSecFor, sideRestFor).
@@ -3276,10 +3298,33 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
       {/* The last work set of every session is marked as taken to failure, like Greyskull's
           final AMRAP set (workout-model isFailureSet, history.js applyFailurePlan). A pyramid
           already has its Max set for that. */}
-      {!pyramid && (shapes || c.lastToFailure === true || seed.lastToFailure === true) && <Row icon="gauge" iconTint="var(--purple)" title={t('Last set to failure')}
-        subtitle={c.lastToFailure ? t('The last set goes until nothing is left, and counts as all-out effort unless you rate it.') : t('Plan the final set as an all-out one.')}>
-        <Switch checked={c.lastToFailure === true} onChange={v => setC(x => ({ ...x, lastToFailure: v || undefined }))} />
-      </Row>}
+      {!pyramid && (shapes || c.lastToFailure === true || seed.lastToFailure === true || c.failureSets != null || seed.failureSets != null || c.failureSets != null) && (() => {
+        const options = [
+          { value: 'none', label: t('None') },
+          { value: 'last', label: t('Last set') },
+          { value: 'all', label: t('All sets') },
+          { value: 'pick', label: t('Choose sets') },
+        ]
+        const subtitle = {
+          none: t('Every set leaves a little in the tank.'),
+          last: t('The last set goes until nothing is left, and counts as all-out effort unless you rate it.'),
+          all: t('Every set goes until nothing is left, and counts as all-out effort unless you rate it.'),
+          pick: t('Choose sets to failure.'),
+        }[failureChoice]
+        return <>
+          <Row icon="gauge" iconTint="var(--purple)" title={t('Sets to failure')} subtitle={subtitle} accessory="chevron"
+            value={options.find(o => o.value === failureChoice).label}
+            onClick={() => openSelectSheet({ title: t('Sets to failure'), value: failureChoice, options, onChange: setFailure })} />
+          {failureChoice === 'pick' && <div className="chips failure-chips" role="group" aria-label={t('Sets to failure')}
+            style={{ flexWrap: 'wrap', overflow: 'visible', touchAction: 'auto', padding: '4px 12px 12px' }}>
+            {Array.from({ length: failureCount }, (_, i) => i + 1).map(k => {
+              const on = Array.isArray(failureSel) && failureSel.includes(k)
+              return <button key={k} type="button" className={'chip nocap' + (on ? ' on' : '')} aria-pressed={on}
+                aria-label={t('Set {0}', k)} onClick={() => toggleFailureSet(k)}>{k}</button>
+            })}
+          </div>}
+        </>
+      })()}
       {mode === 'reps' && !bw && <div className="sect-b" style={{ marginBottom: 8 }}>
         <Row icon="steps" iconTint="var(--teal)" title={t('Working steps')}
           subtitle={pyramid ? t('The manual pyramid owns each set.') : t('Lighter sets climb to the target, using the step from your last session.')}>

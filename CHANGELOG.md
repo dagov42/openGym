@@ -15,6 +15,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Несколько программ на одну дату:** лист дня теперь переключает каждую программу, как дни недели, поэтому на дату можно поставить Push и пробежку; старые версии по-прежнему видят первую программу.
 - **Several routines on one date:** the day sheet now toggles each routine like a weekday, so a date can hold a Push day and a run; older apps keep reading the first pick.
 - **Percent back-off and selected failure sets:** plan files and training plans can carry a back-off share and reps and failure sets beyond the last set; the settings expose the share and reps.
+- **Выбор подходов до отказа:** в настройках упражнения можно выбрать «нет», последний подход, все подходы или конкретные номера.
+- **Sets to failure picker:** choose none, the last set, all sets or specific set numbers in the exercise sheet.
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.

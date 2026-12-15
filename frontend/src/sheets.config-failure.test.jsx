@@ -26,6 +26,11 @@ const open = (cfg, onSave) => {
 }
 const rowNamed = (host, title) => [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === title)
 const save = host => act(() => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Save').click())
+const chooseFailure = (host, label) => {
+  act(() => rowNamed(host, 'Sets to failure').click())
+  const picker = render(useUI.getState().sheets.at(-1))
+  act(() => [...picker.querySelectorAll('button.lrow')].find(el => el.querySelector('.lrow-t')?.textContent === label).click())
+}
 
 describe('exercise settings: last set to failure', () => {
   beforeEach(() => {
@@ -40,7 +45,7 @@ describe('exercise settings: last set to failure', () => {
   it('is off by default and saves nothing then', () => {
     const onSave = vi.fn()
     const host = open({}, onSave)
-    expect(rowNamed(host, 'Last set to failure').querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('false')
+    expect(rowNamed(host, 'Sets to failure').textContent).toContain('None')
     save(host)
     expect('lastToFailure' in onSave.mock.calls[0][0]).toBe(false)
   })
@@ -48,7 +53,7 @@ describe('exercise settings: last set to failure', () => {
   it('switched on, it saves the flag and says what it does', () => {
     const onSave = vi.fn()
     const host = open({}, onSave)
-    act(() => rowNamed(host, 'Last set to failure').querySelector('[role="switch"]').click())
+    chooseFailure(host, 'Last set')
     expect(host.textContent).toContain('counts as all-out effort unless you rate it')
     save(host)
     expect(onSave.mock.calls[0][0].lastToFailure).toBe(true)
@@ -60,14 +65,27 @@ describe('exercise settings: last set to failure', () => {
     act(() => rowNamed(host, 'Rule').click())
     const picker = render(useUI.getState().sheets.at(-1))
     act(() => [...picker.querySelectorAll('button.lrow')].find(el => el.querySelector('.lrow-t')?.textContent === 'Greyskull LP').click())
-    expect(rowNamed(host, 'Last set to failure').querySelector('[role="switch"]').getAttribute('aria-checked')).toBe('true')
+    expect(rowNamed(host, 'Sets to failure').textContent).toContain('Last set')
     save(host)
     expect(onSave.mock.calls[0][0]).toMatchObject({ prog: 'greyskull', lastToFailure: true })
   })
 
+  it('chooses all sets or picked set numbers and saves them', () => {
+    const onSave = vi.fn()
+    const host = open({}, onSave)
+    chooseFailure(host, 'All sets')
+    save(host)
+    expect(onSave.mock.calls[0][0].failureSets).toBe('all')
+    const pick = open({}, vi.fn())
+    chooseFailure(pick, 'Choose sets')
+    expect(pick.querySelector('[aria-label="Set 1"]')).toBeTruthy()
+    act(() => pick.querySelector('[aria-label="Set 1"]').click())
+    expect(pick.querySelector('[aria-label="Set 1"]').getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('is not offered on a pyramid, which has its own Max set', () => {
     const host = open({ pyramid: [12, 8, 0] })
-    expect(rowNamed(host, 'Last set to failure')).toBeUndefined()
+    expect(rowNamed(host, 'Sets to failure')).toBeUndefined()
   })
 
   it('the finish summary line marks a failure set', () => {
