@@ -101,7 +101,7 @@ export function routineSnapshot(S, id) {
   Object.keys(S.dayPlan || {}).forEach(iso => { const list = dayPickList(S, iso); if (list && list.includes(id)) dayPlanIds[iso] = list })
   const seqAt = Array.isArray(S.rotation?.sequence) ? S.rotation.sequence.indexOf(id) : -1
   const queueAt = Array.isArray(S.queue?.ids) ? S.queue.ids.indexOf(id) : -1
-  return { routine: structuredClone(S.routines[index]), index, week, dayPlan, dayPlanIds, seqAt, queueAt }
+  return { routine: structuredClone(S.routines[index]), index, week, dayPlan, ...(Object.keys(dayPlanIds).length ? { dayPlanIds } : {}), seqAt, queueAt }
 }
 
 const putBack = (list, at, id) => {
