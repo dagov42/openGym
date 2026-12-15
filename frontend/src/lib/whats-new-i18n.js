@@ -570,3 +570,8 @@ NOTES.ja = { ...NOTES.en,
   planGroups: 'ワークアウトとプランに追加、スーパーセットはプランに保存',
   i18nFinish: '全言語の重量単位とWhat’s New、終了時の追加',
 }
+
+// Newer packs inherit the English notes until their own release notes are translated.
+NOTES.he = { ...NOTES.en }
+NOTES.fi = { ...NOTES.en }
+NOTES.ca = { ...NOTES.en }
