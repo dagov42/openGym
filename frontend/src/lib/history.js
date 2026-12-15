@@ -12,6 +12,7 @@ import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, 
 import { barWeightFor } from './bar.js'
 import { isTrainingEntry } from './session-phases.js'
 import { repHoldOf } from './rep-hold.js'
+import { failureSetsOf, failureSetSelected } from './failure-selection.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, WEIGHT_ORIGIN_PLANNED, dropsOf, clustersOf } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { restPausePlan, restPauseAim, restPauseRow } from './rest-pause.js'
@@ -955,15 +956,20 @@ export function applyIntensifierPlan(sets, cfg, grid) {
  * the step every way of building an exercise's rows ends with, so none of them can forget it.
  */
 export function applyFailurePlan(sets, cfg) {
-  if (!cfg || cfg.lastToFailure !== true || modeOf(cfg) === 'cardio') return sets
-  let last = -1
-  sets.forEach((s, i) => { if (!isWarmupRow(s)) last = i })
-  // A timed per-side hold is an L row and an R row that read as one set: both halves are the set.
-  const from = last > 0 && sets[last]?.side === 'R' && sets[last - 1]?.side === 'L' ? last - 1 : last
-  if (last < 0) return sets
-  return sets.map((s, i) => (i >= from && i <= last && !s.done ? { ...s, failure: true } : s))
+  if (!cfg || modeOf(cfg) === 'cardio') return sets
+  const selection = failureSetsOf(cfg)
+  if (typeof selection !== 'string' && !selection.length) return sets
+  // A set is a work row, or a timed per-side hold's L row and R row together: both halves are the set.
+  const groups = []
+  for (let i = 0; i < sets.length; i++) {
+    if (isWarmupRow(sets[i])) continue
+    const pair = sets[i]?.side === 'L' && sets[i + 1]?.side === 'R' && !isWarmupRow(sets[i + 1])
+    if (pair) { groups.push([i, i + 1]); i++ } else groups.push([i])
+  }
+  const marked = new Set(groups.filter((_, n) => failureSetSelected(cfg, n, groups.length)).flat())
+  if (!marked.size) return sets
+  return sets.map((s, i) => (marked.has(i) && !s.done ? { ...s, failure: true } : s))
 }
-
 function shapeRows(sets, cfg, grid) {
   const kind = cfg && cfg.intensifier && cfg.intensifier.type
   if (kind !== 'dropset' && kind !== 'restpause' && kind !== 'cluster') return sets

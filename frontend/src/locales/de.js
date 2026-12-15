@@ -6631,4 +6631,6 @@ export default {
   "Hold each rep (s)": "Hold each rep (s)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "For rehab and control work: stop in the position on every rep. 0 is off.",
+  "Back-off % of top set": "Back-off in % des Top-Satzes",
+  "Back-off reps": "Back-off-Wiederholungen",
 };

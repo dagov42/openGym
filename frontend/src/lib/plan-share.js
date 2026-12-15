@@ -18,9 +18,10 @@ import { cleanUrl } from './media-refs.js'
 import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history.js'
 import { deriveSessionName } from './session-merge.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight } from './pyramid.js'
-import { isBackoff } from './backoff.js'
+import { isBackoff, backoffPctOf, backoffRepsOf } from './backoff.js'
 import { routineNoteOf } from './routine-note.js'
 import { cleanRepHold } from './rep-hold.js'
+import { failureSetsOf } from './failure-selection.js'
 import { tmIn, tmParams } from './training-max.js'
 import { dbLoadOf } from './dumbbells.js'
 import { MAX_TRIPLE_SETS } from './progression.js'
@@ -111,6 +112,19 @@ function cleanTmFields(e, mode, unit) {
   return o
 }
 
+// % back-off and sets to failure (engine v2): a plan's prescription, not a logging detail.
+function cleanEngineFields(e, mode) {
+  if (mode !== 'reps') return {}
+  const o = {}
+  if (backoffPctOf(e)) { o.backoff = true; o.backoffPct = backoffPctOf(e) }
+  if (backoffRepsOf(e)) o.backoffReps = backoffRepsOf(e)
+  const sel = failureSetsOf(e)
+  if (sel === 'last') o.lastToFailure = true
+  else if (sel === 'all') o.failureSets = 'all'
+  else if (sel.length) o.failureSets = sel
+  return o
+}
+
 // Keep only the meaningful config fields, so the file stays small and readable.
 function cleanEx(e, unit) {
   const o = { id: e.id, sets: e.sets }
@@ -163,6 +177,7 @@ function cleanEx(e, unit) {
   // "Last set to failure" is how the exercise is prescribed too; only when on, never on cardio.
   if (e.lastToFailure === true && mode !== 'cardio') o.lastToFailure = true
   Object.assign(o, cleanTmFields(e, mode, unit))
+  Object.assign(o, cleanEngineFields(e, mode))
   // Epley deload factor is a per-occurrence progression setting. Omit the default so older
   // exports remain compact and importing them preserves the default 90% behaviour.
   if (e.deloadFactor != null && Number(e.deloadFactor) !== 0.9) o.deloadFactor = e.deloadFactor
@@ -414,8 +429,8 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const pyramidRest = pyramid.length ? normalizePyramidRest(e.pyramidRest, pyramid.length) : []
       const pyramidWeight = pyramid.length ? normalizePyramidWeight(e.pyramidWeight, pyramid.length) : []
       const warmChoice = cleanWarmupChoice(e)
-      const engine = cleanTmFields(e, modeOf(e), sourceUnit || destination)
-      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, repHold: _repHold, tm: _tm, tmU: _tmU, tmInc: _tmInc, accPct: _accPct, intSets: _intSets, intReps: _intReps, intPct: _intPct, intWins: _intWins, ...passthrough } = e
+      const engine = { ...cleanTmFields(e, modeOf(e), sourceUnit || destination), ...cleanEngineFields(e, modeOf(e)) }
+      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, repHold: _repHold, backoff: _backoff, backoffPct: _backoffPct, backoffReps: _backoffReps, failureSets: _failureSets, lastToFailure: _lastToFailure, tm: _tm, tmU: _tmU, tmInc: _tmInc, accPct: _accPct, intSets: _intSets, intReps: _intReps, intPct: _intPct, intWins: _intWins, ...passthrough } = e
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
       return convertedExercise({ ...passthrough, ...engine, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}), ...(modeOf(e) === 'reps' && cleanRepHold(_repHold) ? { repHold: cleanRepHold(_repHold) } : {}) }, sourceUnit || destination, destination)
     })

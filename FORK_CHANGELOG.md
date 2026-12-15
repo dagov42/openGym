@@ -1,3 +1,10 @@
+## 2026-12-15 — Percent back-off and failure sets
+
+- Added `failure-selection.js` (all / last / selected work sets) and wired it into the build plan.
+- Back-off plans carry `backoffPct` and `backoffReps`, apply them to built rows and plan files.
+- Exercise sheet exposes the back-off percentage and reps; plan files round-trip these fields.
+- Tests: backoff/failure pure tests and plan round trip.
+
 ## 2026-12-15 — Several routines on one date
 
 - Added `day-pick.js`: `S.dayPlan[iso]` keeps the first routine for older apps and

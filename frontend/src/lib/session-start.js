@@ -7,7 +7,7 @@ import { buildSets, applyIntensifierPlan, modeOf, barFloor, isBw, isPerSide, las
 import { isWarmupRow, isSideSet, makeSideSet, syncSideAggregate } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf, deloadTo, DELOAD_FACTOR, sessionsFor } from './progression.js'
 import { dropGrid } from './plates.js'
-import { backoffStepOf, applyBackoff } from './backoff.js'
+import { backoffStepOf, backoffPctOf, backoffRepsOf, applyBackoff, applyBackoffReps } from './backoff.js'
 import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
@@ -158,7 +158,10 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   const climbReps = plan.reps != null ? bandClimbReps(st, rowCfg, buildOpts) : 0
   if (climbReps) plan = { ...plan, reps: climbReps, rowReps: undefined, why: undefined }
   const built = applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg))
-  const rows = backoffStep ? applyBackoff(built, backoffStep) : built
+  const backoffPct = backoffPctOf(cfg)
+  const backoffReps = backoffRepsOf(cfg)
+  const rows0 = backoffStep ? applyBackoff(built, backoffStep, backoffPct, dropGrid(st, cfg)) : built
+  const rows = backoffReps ? applyBackoffReps(rows0, backoffReps) : rows0
   // A rest-pause prescription aims at a total (lib/rest-pause.js): the row is built for it, and
   // the session's target carries it, so reading the session back judges it by that total.
   const aimed = plan.rpAim != null && cfg.intensifier ? { ...cfg, intensifier: { ...cfg.intensifier, aim: plan.rpAim } } : cfg

@@ -2635,6 +2635,12 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
           <Switch checked={backoff} onChange={v => setC(x => ({ ...x, backoff: v || undefined }))} />
         </Row>
       </div>
+      {backoff && <div className="row cfgrow" style={{ marginBottom: 18 }}>
+        <Stepper label={t('Back-off % of top set')} value={c.backoffPct ?? ''} step={5} min={30} max={99} decimal={false}
+          onChange={v => setC(x => ({ ...x, backoffPct: v || undefined }))} />
+        <Stepper label={t('Back-off reps')} value={c.backoffReps ?? ''} step={1} min={1} max={100} decimal={false}
+          onChange={v => setC(x => ({ ...x, backoffReps: v || undefined }))} />
+      </div>}
       <div className="small dim" style={{ marginBottom: 18 }}>
         {backoff
           ? (preview ? t('Sets open at {0}. The first set goes up when every set reaches its reps, and the rest follow it.', preview) : t('The first set goes up when every set reaches its reps, and the rest follow it.'))
