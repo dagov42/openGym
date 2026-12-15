@@ -10,6 +10,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 ### Added
 
+- **Hebrew, Finnish and Catalan:** the app now ships these three language packs, with Hebrew laid out right to left.
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.
@@ -19,6 +20,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Training max through MCP:** routine write tools accept the exercise policy, training max, rounding step and accumulation/intensification numbers; `get_routine` reads them back.
 - **Hold each rep:** a rehab/control option on rep exercises, with a guide that counts hold, get set and each rep; the hold travels with the slot, the plan and the set label.
 - **Routine note:** the routine editor has a note under the name, and its workouts show it read-only at the top, folded to three lines; it travels through plan files and the printed plan.
+- **Иврит, финский и каталанский:** добавлены три языковых пакета; иврит отображается справа налево.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 

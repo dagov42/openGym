@@ -1,3 +1,8 @@
+## 2026-12-15 — Hebrew, Finnish and Catalan
+
+- Added `he`, `fi` and `ca` locale packs (29 total), registered in `i18n-core` with RTL for Hebrew.
+- New packs carry the fork's current key set; missing fork-only strings use English values.
+
 ## 2026-12-15 — Routine notes and hold each rep
 
 - Routines carry an optional note (`routine-note.js`), shown read-only at the top of a workout,
