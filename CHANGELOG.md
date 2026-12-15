@@ -1,3 +1,11 @@
+# Changelog
+
+Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the release notes on
+GitHub and GitLab are that section, word for word. New work goes under a new section until the
+tag. Write it for the people using the app: what changed for them, short, no em dashes.
+Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
+`docs/RELEASE_NOTES_TEMPLATE.md`.
+
 ## Unreleased
 
 ### Added
@@ -5,6 +13,7 @@
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.
+- **Training max rules:** 5/3/1 and accumulation/intensification are exercise rules. They stamp the training max, 5/3/1 week or phase, and each row’s weight on the session, and the next session is read from those stamps. The exercise settings expose the TM, rounding step, percentages and intensification shape.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 
@@ -14,13 +23,8 @@
   завершёнными подходами, с суперсетами, дополнительными разминками, трофеями рекордов и лимитом,
   который сообщает, сколько подходов не поместилось. Подписи совпадают с деталями тренировки.
 
-# Changelog
-
-Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the release notes on
-GitHub and GitLab are that section, word for word. New work goes under a new section until the
-tag. Write it for the people using the app: what changed for them, short, no em dashes.
-Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
-`docs/RELEASE_NOTES_TEMPLATE.md`.
+- **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
+- **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 
 ## v1.4.16 (2026-12-13)
 

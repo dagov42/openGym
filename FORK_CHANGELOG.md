@@ -1,3 +1,14 @@
+## 2026-12-15 — Upstream port: training max
+
+- Added `frontend/src/lib/training-max.js` with 5/3/1 (four-week cycle, AMRAP, deload, TM step)
+  and accumulation / intensification rules, plus 15 pure tests.
+- Registered `wendler` and `accumulation` as exercise-only progression policies; added
+  `ROUTINE_POLICIES`, a training-max branch in `nextPrescription`, per-row weights in
+  `readSession`/`applyPrescription`, and TM/week/phase/row stamps in `session-start`.
+- Exercise settings expose training max, rounding step, accumulation/intensification percentages,
+  sets, reps and good-session target.
+- Tests: 3 progression/session integration tests; full frontend suite green.
+
 ## 2026-12-15 — Upstream port: All sets share image
 
 - Ported upstream 1.4.7 `share-full` logic and the `full` share-card layout into the fork.

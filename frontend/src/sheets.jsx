@@ -2563,6 +2563,26 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit, perSide, bw, fall
     {/* Double progression on a weighted exercise fills this row with four steppers; `cfgrow-4`
         lets it wrap into two pairs on phones, where four abreast left the inputs a few px wide. */}
     {weightless && active !== 'off' && <div className="small dim" style={{ marginBottom: 12 }}>{t('Nothing to add in weight here: it goes up in reps, then sets.')}</div>}
+    {(active === 'wendler' || active === 'accumulation') && <>
+      <div className="row cfgrow" style={{ marginBottom: 18 }}>
+        <Stepper label={t('Training max ({0})', unit)} value={c.tm ?? ''} step={inc} decimal
+          onChange={v => setC(x => ({ ...x, tm: v, tmU: unit }))} />
+        <Stepper label={t('Round TM by ({0})', unit)} value={c.tmInc ?? ''} step={2.5} decimal
+          onChange={v => setC(x => ({ ...x, tmInc: v, tmU: unit }))} />
+      </div>
+      {active === 'accumulation' && <div className="row cfgrow" style={{ marginBottom: 18 }}>
+        <Stepper label={t('Accumulation %')} value={c.accPct ?? 65} step={5} min={30} max={100} decimal={false}
+          onChange={v => setC(x => ({ ...x, accPct: v }))} />
+        <Stepper label={t('Intensification %')} value={c.intPct ?? 80} step={5} min={30} max={100} decimal={false}
+          onChange={v => setC(x => ({ ...x, intPct: v }))} />
+        <Stepper label={t('Intensification sets')} value={c.intSets ?? 3} step={1} min={1} max={10} decimal={false}
+          onChange={v => setC(x => ({ ...x, intSets: v }))} />
+        <Stepper label={t('Intensification reps')} value={c.intReps ?? 4} step={1} min={1} max={30} decimal={false}
+          onChange={v => setC(x => ({ ...x, intReps: v }))} />
+        <Stepper label={t('Good sessions to progress')} value={c.intWins ?? 4} step={1} min={1} max={20} decimal={false}
+          onChange={v => setC(x => ({ ...x, intWins: v }))} />
+      </div>}
+    </>}
     {(active !== 'off' || backoff) && (!weightless || climbsRange(active) || active === 'triple') && <div className={'row cfgrow' + ((active === 'double' && epleyEligible) || active === 'triple' ? ' cfgrow-4' : '')} style={{ marginBottom: 18 }}>
       {!weightless && <Stepper label={mode === 'time' ? t('Step (seconds)') : t('Step ({0})', unit)} value={inc}
         step={mode === 'time' ? 5 : 1.25} decimal={mode !== 'time'} invalid={invalid} className={invalid ? 'invalid' : ''}

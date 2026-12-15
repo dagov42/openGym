@@ -247,6 +247,18 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // must not have a later session graded against an old day's aims.
   if (Array.isArray(plan.rowReps)) target.rowReps = plan.rowReps
   else delete target.rowReps
+  // Training-max rules (lib/training-max.js): the TM this session was built on, the 5/3/1 week or
+  // accumulation/intensification phase, and the weight of every row, so the next session can be
+  // read off this one and a lighter row is not mistaken for the row done.
+  if (plan.tm > 0) { target.tm = plan.tm; target.tmU = st.unit === 'lb' ? 'lb' : 'kg' } else { delete target.tm; delete target.tmU }
+  if (Number.isInteger(plan.wk)) target.wk = plan.wk
+  else delete target.wk
+  if (plan.ph === 'acc' || plan.ph === 'int') target.ph = plan.ph
+  else delete target.ph
+  if (Array.isArray(plan.rowWeights)) target.rowWeights = plan.rowWeights
+  else delete target.rowWeights
+  if (Array.isArray(plan.rowAmrap) && plan.rowAmrap.some(Boolean)) target.rowAmrap = plan.rowAmrap
+  else delete target.rowAmrap
   // The step the back-off sets were built with, kept on the session so reading it back
   // (progression.js readSession) holds each set to its own weight even after the plan changes.
   if (backoffStep) target.backoffStep = backoffStep
