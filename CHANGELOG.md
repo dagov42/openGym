@@ -6,50 +6,62 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
-## Unreleased
+## v1.4.17 (2026-12-15)
+
+**Release date:** 15 December 2026
+**Version:** `1.4.17`
+**Android versionCode:** `20059`
+
+This release brings the remaining 1.4.7 planning features to the fork: training-max plans,
+routine catch-up, notes and rehab holds, several routines on one date, the All sets picture,
+better failure/back-off controls and the new languages.
 
 ### Added
 
-- **Hebrew, Finnish and Catalan:** the app now ships these three language packs, with Hebrew laid out right to left.
-- **Процентный back-off и выборочные отказные подходы:** планы и файлы планов могут хранить процент и повторы back-off, а также отказные подходы не только последнего сета; в настройках есть процент и повторы.
-- **Несколько программ на одну дату:** лист дня теперь переключает каждую программу, как дни недели, поэтому на дату можно поставить Push и пробежку; старые версии по-прежнему видят первую программу.
-- **Several routines on one date:** the day sheet now toggles each routine like a weekday, so a date can hold a Push day and a run; older apps keep reading the first pick.
-- **Percent back-off and selected failure sets:** plan files and training plans can carry a back-off share and reps and failure sets beyond the last set; the settings expose the share and reps.
-- **Выбор подходов до отказа:** в настройках упражнения можно выбрать «нет», последний подход, все подходы или конкретные номера.
-- **Заметки программ в MCP и удержание в CSV:** MCP-инструменты программ читают и пишут заметку, а CSV тренировок экспортирует и импортирует `rep_hold_sec`.
-- **Sets to failure picker:** choose none, the last set, all sets or specific set numbers in the exercise sheet.
-- **Routine notes in MCP and hold each rep in CSV:** MCP routine tools read/write the routine note, and workout CSV export/import carries `rep_hold_sec`.
-- **Несколько программ на дату во всех частях приложения:** напоминания, календарь, проекции тренера и удаление/Undo рутин теперь читают общий список даты, а не только первую программу.
-- **Several routines on a date across the app:** reminders, calendar feeds, trainer projections and routine deletion/Undo now read the combined date list, not only the first routine.
-- **Тренировочный максимум в итоге:** следующая сессия сравнивает топ-сет с топ-сетом, показывает AMRAP у 5/3/1 и читает разгрузочную неделю или выросший TM как шаг. Строки плана показывают веса процентного back-off и отметки отказа.
-- **Training max in the finish summary:** the next session compares top set with top set, shows 5/3/1 AMRAP marks, and reads a deload week or a raised TM as the step it is. Plan lines show percent back-off weights and failure marks.
-- **Названия и инструкции упражнений на каталанском и финском:** новые языки получили тексты каталога там, где они есть в upstream, а финские названия сохраняют собственный регистр.
-- **Catalan and Finnish exercise names and instructions:** the new languages now carry the catalogue text where upstream has it, and Finnish names keep their own casing.
-- **All sets share image:** the share sheet has a fifth template, a long picture with every
-  finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
-  many sets did not fit. Portable labels match the workout detail sheet.
-- **Training max rules:** 5/3/1 and accumulation/intensification are exercise rules. They stamp the training max, 5/3/1 week or phase, and each row’s weight on the session, and the next session is read from those stamps. The exercise settings expose the TM, rounding step, percentages and intensification shape.
-- **Routine drift:** the finish summary lists what a session changed in its routine: added, removed, swapped or reordered exercises, changed sets, reps or weights. Each change can be kept or unticked; the workout itself is never rewritten.
-- **Training max in the plan:** a 5/3/1 or accumulation slot shows its TM in the plan line, and plan files carry the TM, its rounding step, percentages and intensification numbers with unit conversion.
-- **Training max through MCP:** routine write tools accept the exercise policy, training max, rounding step and accumulation/intensification numbers; `get_routine` reads them back.
-- **Hold each rep:** a rehab/control option on rep exercises, with a guide that counts hold, get set and each rep; the hold travels with the slot, the plan and the set label.
-- **Routine note:** the routine editor has a note under the name, and its workouts show it read-only at the top, folded to three lines; it travels through plan files and the printed plan.
-- **Иврит, финский и каталанский:** добавлены три языковых пакета; иврит отображается справа налево.
+- **All sets share image:** a long picture with every finished set, grouped by superset, optional
+  warm-ups, record trophies and a cap that says how many sets did not fit.
+- **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
+  week or phase and per-row weights stamped on the session; the plan line, plan files, Coach and
+  MCP all understand them.
+- **Routine drift:** the finish summary lists added, removed, swapped, reordered and numeric
+  changes from the routine; each change can be kept or unticked and the workout is never rewritten.
+- **Routine notes:** an optional note for a routine, shown at the top of its workouts, carried
+  through plans, print and MCP.
+- **Hold each rep:** a rehab/control option for rep exercises, with a hold guide in the workout and
+  `rep_hold_sec` in workout CSV.
+- **Percent back-off and sets to failure:** a share of the top set with optional back-off reps and
+  a picker for none, the last set, all sets or chosen set numbers.
+- **Several routines on one date:** the day sheet toggles multiple routines, and reminders,
+  calendar, projections, routine delete/Undo and sync keep the whole pick.
+- **Training max in the finish summary:** the next session compares top set with top set, shows
+  the 5/3/1 AMRAP mark and reads deloads and raised TMs correctly.
+- **Hebrew, Finnish and Catalan:** three new language packs, RTL for Hebrew, and Catalan/Finnish
+  exercise names and instructions where the catalogue provides them.
 
-### РџРѕ-СЂСѓСЃСЃРєРё
+### По-русски
 
-### Р”РѕР±Р°РІР»РµРЅРѕ
+### Добавлено
 
-- **Картинка «Все подходы»:** в шите Share появился пятый шаблон: длинная картинка со всеми
-  завершёнными подходами, с суперсетами, дополнительными разминками, трофеями рекордов и лимитом,
-  который сообщает, сколько подходов не поместилось. Подписи совпадают с деталями тренировки.
-
-- **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
-- **Отличие от рутины:** итог тренировки показывает, что сессия изменила в рутине: добавленные, удалённые, заменённые или переставленные упражнения, изменённые подходы, повторы или вес. Каждое изменение можно оставить или снять; сама тренировка не переписывается.
-- **Удержание в каждом повторе:** опция для реабилитации и контроля на упражнениях в повторах, с подсказкой, считающей удержание, подготовку и каждый повтор; удержание хранится в слоте, плане и подписи подхода.
-- **Заметка программы:** в редакторе программы появилось поле под названием, а на тренировке она показывается сверху для чтения и сворачивается до трёх строк; переносится в файлы плана и печать.
-- **Тренировочный максимум в плане:** слот 5/3/1 или накопления показывает TM в строке плана, а файлы плана переносят TM, шаг округления, проценты и параметры интенсификации с конвертацией единиц.
-- **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
+- **Картинка «Все подходы»:** длинная картинка со всеми завершёнными подходами, суперсетами,
+  разминками по желанию, трофеями рекордов и лимитом высоты.
+- **Планы на тренировочном максимуме:** 5/3/1 и накопление/интенсификация как правила упражнения;
+  TM, неделя или фаза и веса строк записываются в тренировку, а строка плана, файлы плана, Coach и
+  MCP их понимают.
+- **Отличие от рутины:** итог тренировки перечисляет добавленные, удалённые, заменённые,
+  переставленные и числовые изменения; каждое можно оставить или снять, сама тренировка не
+  переписывается.
+- **Заметки рутины:** необязательная заметка, видимая сверху тренировки и переносимая в планы,
+  печать и MCP.
+- **Удержание в каждом повторе:** опция для реабилитации и контроля, подсказка в тренировке и
+  `rep_hold_sec` в CSV.
+- **Процентный back-off и подходы до отказа:** доля топ-сета с необязательными повторами и выбор
+  «нет / последний / все / выбранные номера».
+- **Несколько рутин на дату:** лист дня переключает несколько рутин, а напоминания, календарь,
+  проекции, удаление/Undo и синхронизация хранят весь выбор.
+- **Тренировочный максимум в итоге:** следующая сессия сравнивает топ-сет с топ-сетом, показывает
+  AMRAP у 5/3/1 и правильно читает разгрузку и выросший TM.
+- **Иврит, финский и каталанский:** три новых языковых пакета, RTL для иврита и названия с
+  инструкциями упражнений на каталанском и финском там, где они есть в каталоге.
 
 ## v1.4.16 (2026-12-13)
 
