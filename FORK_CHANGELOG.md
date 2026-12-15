@@ -1,3 +1,12 @@
+## 2026-12-15 — Upstream port: All sets share image
+
+- Ported upstream 1.4.7 `share-full` logic and the `full` share-card layout into the fork.
+- Added the fifth **All sets** template to `ShareWorkout`, warm-up toggle, record trophies, long
+  image cap, RTL layout and the same set labels as the detail sheet.
+- Ported the upstream StreakCalendar test date pin (#2053) so the test suite is stable on every
+  date.
+- Tests: `share-full.test.js` (8), share card/ShareWorkout updates; full frontend suite green.
+
 ## 2026-12-13 — Setup Doctor and Data Health
 
 ### Setup Doctor

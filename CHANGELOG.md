@@ -1,3 +1,19 @@
+## Unreleased
+
+### Added
+
+- **All sets share image:** the share sheet has a fifth template, a long picture with every
+  finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
+  many sets did not fit. Portable labels match the workout detail sheet.
+
+### РџРѕ-СЂСѓСЃСЃРєРё
+
+### Р”РѕР±Р°РІР»РµРЅРѕ
+
+- **Картинка «Все подходы»:** в шите Share появился пятый шаблон: длинная картинка со всеми
+  завершёнными подходами, с суперсетами, дополнительными разминками, трофеями рекордов и лимитом,
+  который сообщает, сколько подходов не поместилось. Подписи совпадают с деталями тренировки.
+
 # Changelog
 
 Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the release notes on

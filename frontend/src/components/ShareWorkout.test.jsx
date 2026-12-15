@@ -35,7 +35,7 @@ const button = (el, text) => [...el.querySelectorAll('button')].find(b => b.text
 describe('ShareWorkout', () => {
   it('offers the four templates and remembers the one picked', () => {
     const el = render()
-    for (const name of ['Classic', 'Photo', 'Lifts', 'Sticker']) expect(button(el, name)).toBeTruthy()
+    for (const name of ['Classic', 'Photo', 'Lifts', 'Sticker', 'All sets']) expect(button(el, name)).toBeTruthy()
     act(() => button(el, 'Sticker').click())
     expect(readSharePref().template).toBe('sticker')
     // A sticker has no size and no page: those controls go.

@@ -6573,4 +6573,6 @@ export default {
   "Duplicate exercise ids": "Duplicate exercise ids",
   "References to missing routines": "References to missing routines",
   "Exercises not in the catalogue": "Exercises not in the catalogue",
+  "All sets": "All sets",
+  "One long picture with every set. The bigger the workout, the longer it gets.": "One long picture with every set. The bigger the workout, the longer it gets.",
 };

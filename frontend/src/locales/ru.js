@@ -6574,4 +6574,6 @@ export default {
   "Duplicate exercise ids": "Дубликаты id упражнений",
   "References to missing routines": "Ссылки на отсутствующие рутины",
   "Exercises not in the catalogue": "Упражнения вне каталога",
+  "All sets": "Все подходы",
+  "One long picture with every set. The bigger the workout, the longer it gets.": "Одна длинная картинка со всеми подходами. Чем больше тренировка, тем длиннее картинка.",
 };
