@@ -1,3 +1,12 @@
+## 2026-12-15 — Several routines on one date
+
+- Added `day-pick.js`: `S.dayPlan[iso]` keeps the first routine for older apps and
+  `S.dayPlanIds[iso]` carries the whole list; a stale list is ignored when its first id no longer
+  matches.
+- `effectiveRoutineIds` and the Day sheet support multi-pick; the sheet toggles rows and has Done.
+- `dayPlanIds` syncs per date and is in the plans token category.
+- Tests: day-pick model and day-sheet multi-pick UI.
+
 ## 2026-12-15 — Hebrew, Finnish and Catalan
 
 - Added `he`, `fi` and `ca` locale packs (29 total), registered in `i18n-core` with RTL for Hebrew.

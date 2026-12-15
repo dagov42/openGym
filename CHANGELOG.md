@@ -11,6 +11,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 ### Added
 
 - **Hebrew, Finnish and Catalan:** the app now ships these three language packs, with Hebrew laid out right to left.
+- **Несколько программ на одну дату:** лист дня теперь переключает каждую программу, как дни недели, поэтому на дату можно поставить Push и пробежку; старые версии по-прежнему видят первую программу.
+- **Several routines on one date:** the day sheet now toggles each routine like a weekday, so a date can hold a Push day and a run; older apps keep reading the first pick.
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.

@@ -43,7 +43,7 @@ const rank = lv => Math.max(0, TOKEN_LEVELS.indexOf(lv));
 export const KEY_CATEGORY = {
   workouts: ['workouts'], exWeights: ['workouts'], sessionTargets: ['plans'],
   customEx: ['workouts', 'plans'],
-  routines: ['plans'], week: ['plans'], dayPlan: ['plans'], queue: ['plans'], rotation: ['plans'],
+  routines: ['plans'], week: ['plans'], dayPlan: ['plans'], dayPlanIds: ['plans'], queue: ['plans'], rotation: ['plans'],
   // The equipment profile decides which exercises a plan can use, so it belongs to plans.
   equipProfiles: ['plans'], activeEquipId: ['plans'], equipFilterOn: ['plans'],
   scheduleMode: ['plans'], programmes: ['plans'], programme: ['plans'], planPauses: ['plans'],

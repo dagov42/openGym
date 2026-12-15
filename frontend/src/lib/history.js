@@ -2,6 +2,7 @@
 import { syncSupersetMeta } from './superset-meta.js'
 import { isOn } from './modules.js'
 import { todayISO, isoOf, weekKey, weekStartOf, fmtNum, unitText } from './format.js'
+import { dayPickList } from './day-pick.js'
 import { fmtSpeed, speedUnitOf } from './speed.js'
 import { cardioStartSpeed } from './cardio-kind.js'
 import { fmtDist, fmtPace } from './distance.js'
@@ -674,6 +675,11 @@ export function bestWeightFor(S, exId, as) {
 export function effectiveRoutineIds(S, iso, today = todayISO()) {
   const ov = S.dayPlan[iso]
   if (ov === 'rest') return []
+  const list = dayPickList(S, iso)
+  if (list) {
+    const left = list.filter(id => S.routines.some(r => r.id === id) && pinState(S, id, today, iso) !== 'done')
+    if (left.length) return left
+  }
   const pin = pinState(S, ov, today, iso)
   if (!pin && ov && S.routines.some(r => r.id === ov)) return [ov]
   const wd = new Date(iso + 'T12:00:00').getDay()
@@ -683,6 +689,14 @@ export function effectiveRoutineIds(S, iso, today = todayISO()) {
   // it (every remaining one pinned to another day): those sessions have their days.
   const own = q || queueLiveOn(S, iso, today) ? weekday.filter(id => !S.queue.ids.includes(id)) : weekday
   return q ? [q, ...own] : own
+}
+/** Whether a date has its own pick in force (the day's changed mark). */
+export function dayOverridden(S, iso, today = todayISO()) {
+  const ov = S.dayPlan?.[iso]
+  if (ov === undefined) return false
+  if (ov === 'rest') return true
+  const held = dayPickList(S, iso) || (typeof ov === 'string' && ov && ov !== 'rest' ? [ov] : [])
+  return held.some(id => S.routines.some(r => r.id === id) && pinState(S, id, today, iso) !== 'done')
 }
 export function effectiveRoutines(S, iso) {
   return effectiveRoutineIds(S, iso).map(id => S.routines.find(r => r.id === id)).filter(Boolean)
