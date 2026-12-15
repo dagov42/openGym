@@ -1,3 +1,10 @@
+## 2026-12-15 — Training max surfaces: plan line and plan file
+
+- Plan line for `wendler` / `accumulation` shows `TM {value} {unit}` instead of the flat load.
+- Plan export/import carries TM, TM unit, TM step and accumulation/intensification parameters;
+  unit conversion handles TM and TM step.
+- Tests: `plan-share.tm.test.js`; full history/plan-share tests.
+
 ## 2026-12-15 — Upstream port: routine drift
 
 - Ported upstream 1.4.7 `routine-update` engine (`frontend/src/lib/routine-update.ts`) and its 30

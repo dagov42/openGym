@@ -6599,4 +6599,5 @@ export default {
   "“{0}” changed on another device meanwhile, so it stays as it is.": "«{0}» тем временем изменили на другом устройстве, поэтому она остаётся как есть.",
   "“{0}” is up to date": "«{0}» в актуальном виде",
   "Different from “{0}”": "Не так, как в «{0}»",
+  "TM {0}": "TM {0}",
 };

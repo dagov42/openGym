@@ -346,9 +346,13 @@ function exLineText(cfg, unit, speedUnit) {
   // Back-off sets read as the sequence they open at: "3 × 6 · 26 → 24 → 22 kg".
   const backoff = mode === 'reps' && cfg.weight > 0 ? backoffStepOf(cfg, unit) : 0
   const loadUnit = unitText(unit)
-  const load = !cfg.weight ? ''
+  // A training-max rule works every set out of its TM, so the line has room for the TM rather
+  // than the flat load: "3 × 5+ · TM 100 kg".
+  const tm = mode === 'reps' && (cfg.prog === 'wendler' || cfg.prog === 'accumulation') && Number(cfg.tm) > 0
+    ? ' · ' + ltrRun(t('TM {0}', fmtNum(cfg.tm) + ' ' + (cfg.tmU === 'kg' || cfg.tmU === 'lb' ? cfg.tmU : unit))) : ''
+  const load = tm || (!cfg.weight ? ''
     : backoff ? ' · ' + ltrRun((isBw(cfg) ? '+' : '') + backoffWeights(cfg.weight, n, backoff).map(fmtNum).join(' → ') + ' ' + loadUnit)
-      : ' · ' + ltrRun((isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + loadUnit)
+      : ' · ' + ltrRun((isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + loadUnit))
   if (mode === 'cardio') return `${n} × ${t('{0} min', cfg.min || 20)} @ ${fmtSpeed(cfg.speed || 8, speedUnit)}` + (hasIncline(cfg) ? ' · ' + t('{0}% incline', fmtNum(Number(cfg.incline))) : '') + (hasLevel(cfg) ? ' · ' + t('Level {0}', fmtNum(Number(cfg.level))) : '')
   // A timed hold has no rep count to spell a split out of ("8/side" below) — "per side" says it
   // happens twice, once each side (buildWorkSets), rather than trying to divide a duration.

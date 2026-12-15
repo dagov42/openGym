@@ -15,6 +15,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
   many sets did not fit. Portable labels match the workout detail sheet.
 - **Training max rules:** 5/3/1 and accumulation/intensification are exercise rules. They stamp the training max, 5/3/1 week or phase, and each row’s weight on the session, and the next session is read from those stamps. The exercise settings expose the TM, rounding step, percentages and intensification shape.
 - **Routine drift:** the finish summary lists what a session changed in its routine: added, removed, swapped or reordered exercises, changed sets, reps or weights. Each change can be kept or unticked; the workout itself is never rewritten.
+- **Training max in the plan:** a 5/3/1 or accumulation slot shows its TM in the plan line, and plan files carry the TM, its rounding step, percentages and intensification numbers with unit conversion.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 
@@ -26,6 +27,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 - **Отличие от рутины:** итог тренировки показывает, что сессия изменила в рутине: добавленные, удалённые, заменённые или переставленные упражнения, изменённые подходы, повторы или вес. Каждое изменение можно оставить или снять; сама тренировка не переписывается.
+- **Тренировочный максимум в плане:** слот 5/3/1 или накопления показывает TM в строке плана, а файлы плана переносят TM, шаг округления, проценты и параметры интенсификации с конвертацией единиц.
 - **Правила тренировочного максимума:** 5/3/1 и накопление/интенсификация как правила упражнения. Они записывают тренировочный максимум, неделю 5/3/1 или фазу и вес каждого подхода в тренировку, а следующая тренировка читается из этих отметок. В настройках упражнения есть TM, шаг округления, проценты и параметры интенсификации.
 
 ## v1.4.16 (2026-12-13)

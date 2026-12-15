@@ -4912,4 +4912,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "“{0}” changed on another device meanwhile, so it stays as it is.": "“{0}” changed on another device meanwhile, so it stays as it is.",
   "“{0}” is up to date": "“{0}” is up to date",
   "Different from “{0}”": "Different from “{0}”",
+  "TM {0}": "TM {0}",
 };

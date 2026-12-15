@@ -6622,4 +6622,5 @@ export default {
   "“{0}” changed on another device meanwhile, so it stays as it is.": "„{0}“ wurde inzwischen auf einem anderen Gerät geändert und bleibt deshalb, wie sie ist.",
   "“{0}” is up to date": "„{0}“ ist auf dem neuesten Stand",
   "Different from “{0}”": "Anders als „{0}“",
+  "TM {0}": "TM {0}",
 };

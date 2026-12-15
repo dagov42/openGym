@@ -19,6 +19,7 @@ import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history.js'
 import { deriveSessionName } from './session-merge.js'
 import { isPyramid, normalizePyramid, normalizePyramidRest, normalizePyramidWeight } from './pyramid.js'
 import { isBackoff } from './backoff.js'
+import { tmIn, tmParams } from './training-max.js'
 import { dbLoadOf } from './dumbbells.js'
 import { MAX_TRIPLE_SETS } from './progression.js'
 import { RP_BURSTS_MAX } from './rest-pause.js'
@@ -68,6 +69,8 @@ function convertedExercise(e, sourceUnit, destinationUnit) {
   // A timed increment is seconds, not a load. Rep-mode increments are load overrides.
   if (modeOf(out) === 'reps' && out.inc > 0) out.inc = convertStep(out.inc, sourceUnit, destinationUnit, 2)
   if (Array.isArray(out.pyramidWeight)) out.pyramidWeight = out.pyramidWeight.map(w => (w > 0 ? convertWeight(w, sourceUnit, destinationUnit) : w))
+  if (out.tm > 0) { out.tm = convertWeight(out.tm, sourceUnit, destinationUnit); out.tmU = destinationUnit }
+  if (out.tmInc > 0) out.tmInc = convertStep(out.tmInc, sourceUnit, destinationUnit, 2)
   if (Array.isArray(out.warmupRows)) out.warmupRows = out.warmupRows.map(r => (r && fixedWeight(r.wf) > 0 ? { ...r, wf: convertWeight(r.wf, sourceUnit, destinationUnit) } : r))
   return out
 }
@@ -92,8 +95,22 @@ function warmupFields(r) {
   return warmup ? { warmup } : {}
 }
 
+// Training-max numbers travel only for rep work; a TM is written in the file's unit.
+const roundTm = v => Math.round(v * 1000) / 1000
+function cleanTmFields(e, mode, unit) {
+  if (mode !== 'reps') return {}
+  const o = {}
+  const tm = tmIn(e.tm, e.tmU, unit)
+  if (tm > 0) { o.tm = roundTm(tm); o.tmU = unit }
+  const tmInc = Number(e.tmInc)
+  if (Number.isFinite(tmInc) && tmInc > 0) o.tmInc = (e.tmU === 'kg' || e.tmU === 'lb') && e.tmU !== unit ? convertStep(tmInc, e.tmU, unit, 2) : tmInc
+  const params = tmParams(e)
+  for (const key of ['accPct', 'intSets', 'intReps', 'intPct', 'intWins']) if (e[key] != null && Number(e[key]) === params[key]) o[key] = params[key]
+  return o
+}
+
 // Keep only the meaningful config fields, so the file stays small and readable.
-function cleanEx(e) {
+function cleanEx(e, unit) {
   const o = { id: e.id, sets: e.sets }
   const mode = modeOf(e)
   if (mode === 'cardio') {
@@ -143,6 +160,7 @@ function cleanEx(e) {
   if (isBackoff(e)) o.backoff = true
   // "Last set to failure" is how the exercise is prescribed too; only when on, never on cardio.
   if (e.lastToFailure === true && mode !== 'cardio') o.lastToFailure = true
+  Object.assign(o, cleanTmFields(e, mode, unit))
   // Epley deload factor is a per-occurrence progression setting. Omit the default so older
   // exports remain compact and importing them preserves the default 90% behaviour.
   if (e.deloadFactor != null && Number(e.deloadFactor) !== 0.9) o.deloadFactor = e.deloadFactor
@@ -304,7 +322,7 @@ export function buildPlanBundle(S, name) {
     ...(r.prog ? { prog: r.prog } : {}),
     ...(r.excludeFromProgression === true ? { excludeFromProgression: true } : {}),
     ...warmupFields(r),
-    ex: (r.ex || []).map(cleanEx)
+    ex: (r.ex || []).map(e => cleanEx(e, unit))
   }))
   const usedIds = new Set(routines.flatMap(r => r.ex.map(e => e.id)))
   const customEx = (S.customEx || [])
@@ -391,9 +409,10 @@ export function parsePlan(raw, destinationUnit = 'kg') {
       const pyramidRest = pyramid.length ? normalizePyramidRest(e.pyramidRest, pyramid.length) : []
       const pyramidWeight = pyramid.length ? normalizePyramidWeight(e.pyramidWeight, pyramid.length) : []
       const warmChoice = cleanWarmupChoice(e)
-      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, ...passthrough } = e
+      const engine = cleanTmFields(e, modeOf(e), sourceUnit || destination)
+      const { warmupSets, warmup: _warmup, warmupRows: _warmupRows, intensifier, restSec, restOff: _restOff, warmupRestSec, warmupRestOff: _warmOff, sideRestSec: _sideRest, sideRestOff: _sideOff, subs: _subs, subCfg: _subCfg, alt: _alt, altPrimary: _altPrimary, phase: _phase, pyramid: _pyramid, pyramidRest: _pyramidRest, pyramidWeight: _pyramidWeight, sgName: _sgName, sgRest: _sgRest, sgGap: _sgGap, sgCircuit: _sgCircuit, incline: _incline, level: _level, tempo: _tempo, tm: _tm, tmU: _tmU, tmInc: _tmInc, accPct: _accPct, intSets: _intSets, intReps: _intReps, intPct: _intPct, intWins: _intWins, ...passthrough } = e
       if (!known.has(passthrough.id)) passthrough.id = canonicalExId(passthrough.id)
-      return convertedExercise({ ...passthrough, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
+      return convertedExercise({ ...passthrough, ...engine, ...(pyramid.length ? { pyramid } : {}), ...(pyramidRest.length ? { pyramidRest } : {}), ...(pyramidWeight.length ? { pyramidWeight } : {}), ...(warm ? { warmupSets: warm } : {}), ...warmChoice, ...(intens ? { intensifier: intens } : {}), ...(rest ? { restSec: rest } : restOff ? { restOff: true } : {}), ...(warmOff ? { warmupRestOff: true } : warmRest ? { warmupRestSec: warmRest } : {}), ...(sideOff ? { sideRestOff: true } : sideRest ? { sideRestSec: sideRest } : {}), ...(subs.length ? { subs } : {}), ...alt, ...(phaseKind(e.phase) ? { phase: phaseKind(e.phase) } : {}), ...(sgName ? { sgName } : {}), ...(sgRest ? { sgRest } : {}), ...(sgGap ? { sgGap } : {}), ...(sgCircuit ? { sgCircuit } : {}), ...(incline > 0 ? { incline } : {}), ...(level > 0 ? { level } : {}), ...(normalizeTempo(_tempo) ? { tempo: normalizeTempo(_tempo) } : {}) }, sourceUnit || destination, destination)
     })
   }))
   // Exercise units (#657): only kg or lb, and only for exercises the plan still holds.
