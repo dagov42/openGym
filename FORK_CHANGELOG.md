@@ -1,3 +1,10 @@
+## 2026-12-15 — Catalan/Finnish catalogue text and What's New fallbacks
+
+- Added Catalan/Finnish exercise-name and instruction assets from upstream; Finnish name casing is
+  preserved, and `catalogue-langs` lists the new packs.
+- What's New falls back to English for the new locales until translated.
+- Tests: i18n-core and locale checks.
+
 ## 2026-12-15 — TM in finish summary and plan lines
 
 - `finishCompare` uses the TM plan's top set, shows the AMRAP `+`, and classifies deload/TM-up
