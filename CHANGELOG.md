@@ -16,6 +16,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Training max rules:** 5/3/1 and accumulation/intensification are exercise rules. They stamp the training max, 5/3/1 week or phase, and each row’s weight on the session, and the next session is read from those stamps. The exercise settings expose the TM, rounding step, percentages and intensification shape.
 - **Routine drift:** the finish summary lists what a session changed in its routine: added, removed, swapped or reordered exercises, changed sets, reps or weights. Each change can be kept or unticked; the workout itself is never rewritten.
 - **Training max in the plan:** a 5/3/1 or accumulation slot shows its TM in the plan line, and plan files carry the TM, its rounding step, percentages and intensification numbers with unit conversion.
+- **Training max through MCP:** routine write tools accept the exercise policy, training max, rounding step and accumulation/intensification numbers; `get_routine` reads them back.
 
 ### РџРѕ-СЂСѓСЃСЃРєРё
 

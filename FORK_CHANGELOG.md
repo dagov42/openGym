@@ -1,3 +1,11 @@
+## 2026-12-15 — Training max in MCP writes
+
+- `routine-write` accepts exercise policy, reps_min, training max and increment, and the
+  accumulation/intensification numbers; TM fields convert from the plan unit and are stored with
+  `tmU`.
+- MCP `create_routine`/`update_routine` schemas accept these fields and `get_routine` returns them.
+- Tests: routine-write training-max cases; MCP suite green.
+
 ## 2026-12-15 — Training max: plan line, plan files and Coach
 
 - Plan line shows TM for 5/3/1 and accumulation slots.

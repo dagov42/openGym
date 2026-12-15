@@ -45,7 +45,17 @@ describe('createRoutine', () => {
     expect(createRoutine(base(), { name: 'S', exercises: [{ exercise: 'squat', alternatives: ['0043'] }] }).problems[0].problem).toMatch(/primary/)
   })
 
-  test('plans phases and a contiguous superset in one phase', () => {
+  test('plans training-max policies with TM, step and intensification numbers', () => {
+  const r = createRoutine(base(), { name: '531', exercises: [{ exercise: 'squat', policy: 'wendler', training_max: 100, training_max_increment: 2.5 }] })
+  expect(r.problems).toBeUndefined()
+  expect(r.routine.ex[0]).toMatchObject({ id: '0043', prog: 'wendler', tm: 100, tmU: 'kg', tmInc: 2.5 })
+  const a = createRoutine(base(), { name: 'A', exercises: [{ exercise: 'squat', policy: 'accumulation', reps_min: 8, reps: 12, training_max: 100, accumulation_percent: 70, intensification_sets: 4, intensification_reps: 3, intensification_percent: 85, intensification_sessions: 5 }] })
+  expect(a.routine.ex[0]).toMatchObject({ prog: 'accumulation', repsMin: 8, tm: 100, accPct: 70, intSets: 4, intReps: 3, intPct: 85, intWins: 5 })
+  expect(createRoutine(base(), { name: 'Bad', exercises: [{ exercise: 'squat', training_max: 100 }] }).problems[0].field).toBe('exercises[0].training_max')
+  expect(createRoutine(base(), { name: 'Bad', exercises: [{ exercise: 'squat', policy: 'wendler', reps_min: 14 }] }).problems.some(p => p.field === 'exercises[0].reps_min')).toBe(true)
+})
+
+test('plans phases and a contiguous superset in one phase', () => {
     const r = createRoutine(base(), { name: 'Phased', phases: ['mobility', 'work'], exercises: [
       { exercise: 'squat', phase: 'work', superset: 'legs', superset_name: 'Leg pair', superset_rest: 90, superset_gap: 15 },
       { exercise: 'bench press', phase: 'work', superset: 'legs', superset_name: 'Leg pair', superset_rest: 90, superset_gap: 15 },

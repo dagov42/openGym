@@ -10,7 +10,9 @@
 // Names resolve like log_workout's (resolveExercise): a name the library spells twice, or one it
 // does not have, comes back as a problem with candidates instead of a guess.
 import { resolveExercise } from './log-workout.js'
-import { pickedExerciseConfig, cleanupSg } from './history.js'
+import { pickedExerciseConfig, cleanupSg, modeOf } from './history.js'
+import { POLICIES_FOR, policyFor, profileRule } from './progression.js'
+import { isTmPolicy } from './training-max.js'
 import { deleteRoutine } from './routines.js'
 import { isCardio, EXIDX } from './exercises.js'
 import { normalizePhases, phaseKind, phasesOf, withoutEntryPhases } from './session-phases.js'
@@ -75,7 +77,58 @@ function slotOf(S, ex, base, unit, at, problems) {
       slot.weight = unit === profileUnit ? w : Math.round((unit === 'lb' ? w * LB_TO_KG : w / LB_TO_KG) * 10) / 10
     }
   }
+  const mode = modeOf(slot)
   if (ex?.per_side != null) { if (ex.per_side) slot.side = true; else delete slot.side }
+  if (ex?.policy != null) {
+    const policy = String(ex.policy)
+    if (policy === 'default' || policy === '') delete slot.prog
+    else if (!POLICIES_FOR[mode]?.includes(policy)) problems.push({ field: at + '.policy', problem: `policy ${JSON.stringify(policy)} does not fit this exercise's mode` })
+    else if (isTmPolicy(policy) && mode !== 'reps') problems.push({ field: at + '.policy', problem: 'wendler and accumulation are for rep exercises' })
+    else slot.prog = policy
+  }
+  if (ex?.reps_min != null) {
+    const low = check('reps_min', ex.reps_min, 1, ROUTINE_LIMITS.maxReps)
+    if (low != null) {
+      if (slot.mode === 'time' || slot.mode === 'cardio' || slot.mode === 'distance') problems.push({ field: at + '.reps_min', problem: 'a rep range is for an exercise done in reps' })
+      else if (!(Number(slot.reps) > low)) problems.push({ field: at + '.reps_min', problem: 'must be below reps' })
+      else slot.repsMin = Math.round(low)
+    }
+  }
+  const tmPolicy = isTmPolicy(slot.prog)
+  const profileUnit = S.unit === 'lb' ? 'lb' : 'kg'
+  if (ex?.training_max != null) {
+    const v = num(ex.training_max)
+    if (!tmPolicy) problems.push({ field: at + '.training_max', problem: 'pass policy wendler or accumulation on this exercise first' })
+    else if (v == null || v <= 0 || (unit === 'lb' ? v * LB_TO_KG : v) > ROUTINE_LIMITS.maxKg) problems.push({ field: at + '.training_max', problem: `more than 0 and at most ${ROUTINE_LIMITS.maxKg} kg` })
+    else {
+      const own = unit === profileUnit ? v : Math.round((unit === 'lb' ? v * LB_TO_KG : v / LB_TO_KG) * 10) / 10
+      slot.tm = own
+      slot.tmU = profileUnit
+    }
+  }
+  if (ex?.training_max_increment != null) {
+    const v = num(ex.training_max_increment)
+    if (!tmPolicy) problems.push({ field: at + '.training_max_increment', problem: 'pass policy wendler or accumulation on this exercise first' })
+    else if (v == null || v <= 0 || (unit === 'lb' ? v * LB_TO_KG : v) > ROUTINE_LIMITS.maxKg) problems.push({ field: at + '.training_max_increment', problem: `more than 0 and at most ${ROUTINE_LIMITS.maxKg} kg` })
+    else {
+      const own = unit === profileUnit ? v : Math.round((unit === 'lb' ? v * LB_TO_KG : v / LB_TO_KG) * 100) / 100
+      slot.tmInc = own
+      slot.tmU = profileUnit
+    }
+  }
+  for (const [key, field, lo, hi, whole] of [
+    ['accumulation_percent', 'accPct', 30, 100, false],
+    ['intensification_sets', 'intSets', 1, 10, true],
+    ['intensification_reps', 'intReps', 1, 30, true],
+    ['intensification_percent', 'intPct', 30, 100, false],
+    ['intensification_sessions', 'intWins', 1, 20, true],
+  ]) {
+    if (ex?.[key] == null) continue
+    const v = num(ex[key])
+    if (slot.prog !== 'accumulation') problems.push({ field: at + '.' + key, problem: 'only for accumulation / intensification' })
+    else if (v == null || v < lo || v > hi || (whole && !Number.isInteger(v))) problems.push({ field: at + '.' + key, problem: `${whole ? 'whole numbers, ' : ''}${lo} to ${hi}` })
+    else slot[field] = v
+  }
   if (ex?.phase != null) {
     const phase = phaseKind(ex.phase)
     if (!phase) { problems.push({ field: at + '.phase', problem: `phase must be one of mobility, work, accessory, cooldown` }); return null }
