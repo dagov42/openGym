@@ -1,4 +1,5 @@
 import { uid } from './format.js'
+import { dayPickList, setDayPick } from './day-pick.js'
 import { defaultConfig, isBw, modeOf, MAX_PLANNED_WARMUPS, NOTE_MAX } from './history.js'
 import { isAssisted, isBodyweightEq, isCardio } from './exercises.js'
 import { sessionsFor } from './progression.js'
@@ -68,7 +69,12 @@ export function deleteRoutine(s, id) {
   })
   const dropped = {}
   Object.keys(s.dayPlan || {}).forEach(iso => {
-    if (s.dayPlan[iso] === id) { dropped[iso] = id; delete s.dayPlan[iso] }
+    const list = dayPickList(s, iso)
+    if (list && list.includes(id)) {
+      dropped[iso] = id
+      const next = list.filter(x => x !== id)
+      setDayPick(s, iso, next.length ? next : null)
+    } else if (s.dayPlan[iso] === id) { dropped[iso] = id; delete s.dayPlan[iso]; if (s.dayPlanIds?.[iso]) delete s.dayPlanIds[iso] }
   })
   return dropped
 }
@@ -90,10 +96,12 @@ export function routineSnapshot(S, id) {
     if (at >= 0) week[d] = at
   })
   const dayPlan = {}
+  const dayPlanIds = {}
   Object.keys(S.dayPlan || {}).forEach(iso => { if (S.dayPlan[iso] === id) dayPlan[iso] = id })
+  Object.keys(S.dayPlan || {}).forEach(iso => { const list = dayPickList(S, iso); if (list && list.includes(id)) dayPlanIds[iso] = list })
   const seqAt = Array.isArray(S.rotation?.sequence) ? S.rotation.sequence.indexOf(id) : -1
   const queueAt = Array.isArray(S.queue?.ids) ? S.queue.ids.indexOf(id) : -1
-  return { routine: structuredClone(S.routines[index]), index, week, dayPlan, seqAt, queueAt }
+  return { routine: structuredClone(S.routines[index]), index, week, dayPlan, dayPlanIds, seqAt, queueAt }
 }
 
 const putBack = (list, at, id) => {
@@ -120,6 +128,7 @@ export function restoreRoutine(s, snap) {
   })
   if (Object.keys(snap.dayPlan).length) s.dayPlan = s.dayPlan || {}
   Object.keys(snap.dayPlan).forEach(iso => { if (s.dayPlan[iso] == null) s.dayPlan[iso] = id })
+  Object.entries(snap.dayPlanIds || {}).forEach(([iso, list]) => setDayPick(s, iso, list))
   if (snap.seqAt >= 0 && Array.isArray(s.rotation?.sequence)) {
     s.rotation = { ...s.rotation, sequence: putBack(s.rotation.sequence, snap.seqAt, id) }
   }

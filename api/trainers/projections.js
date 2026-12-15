@@ -244,8 +244,10 @@ export function project(S, levels, { today, before = null, limit = 20, nutrition
     const horizon = addDays(today, 28);
     const dayPlan = {};
     for (const [d, v] of Object.entries(S.dayPlan && typeof S.dayPlan === 'object' ? S.dayPlan : {})) if (isISO(d) && d >= addDays(today, -7) && d <= horizon) dayPlan[d] = v;
+    const dayPlanIds = {};
+    for (const [d, v] of Object.entries(S.dayPlanIds && typeof S.dayPlanIds === 'object' ? S.dayPlanIds : {})) if (isISO(d) && d >= addDays(today, -7) && d <= horizon) dayPlanIds[d] = v;
     out.plans = {
-      routines, week: S.week && typeof S.week === 'object' ? S.week : {}, dayPlan,
+      routines, week: S.week && typeof S.week === 'object' ? S.week : {}, dayPlan, ...(Object.keys(dayPlanIds).length ? { dayPlanIds } : {}),
       ...(S.queue ? { queue: S.queue } : {}), ...(S.rotation ? { rotation: S.rotation } : {}),
       ...(S.schedule ? { schedule: S.schedule } : {}), weekStart: weekStartOf(S),
     };

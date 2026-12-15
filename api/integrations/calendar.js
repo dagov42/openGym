@@ -16,6 +16,7 @@
  *
  * Pure, so the tests can feed it documents. docs/CALENDAR.md is the reference. */
 import { effectiveRoutineId, queueLiveOn } from '../queue.js';
+import { dayPickList } from '../day-pick.js';
 import { libraryName } from '../coach/core/library.js';
 import { workoutTime } from './events.js';
 
@@ -90,6 +91,11 @@ export function dayRoutines(S, iso, today) {
   const known = new Set(routines.map(r => r.id));
   const ov = S?.dayPlan?.[iso];
   if (ov === 'rest') return [];
+  const combined = dayPickList(S, iso);
+  if (combined) {
+    const left = combined.filter(id => known.has(id));
+    if (left.length) return left;
+  }
   // A floating session is "today's" on every future day; it has no day of its own there.
   if (iso > today && queueLiveOn(S, iso) && !ov) {
     const wd = new Date(iso + 'T12:00:00').getDay();

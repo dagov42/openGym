@@ -1,3 +1,11 @@
+## 2026-12-15 — Multi-routine dates across API and undo
+
+- `api/day-pick.js` mirrors the first-id rule; queue pins, reminders, calendar feed and trainer
+  projections read the combined list.
+- Routine delete removes one routine from a combined date; snapshot/restore and Plan undo put the
+  whole pick back.
+- Tests: API queue/calendar multi-date and routine delete/restore.
+
 ## 2026-12-15 — Routine note in MCP, hold each rep in CSV
 
 - `create_routine`/`update_routine` accept and `get_routine` returns the routine note;

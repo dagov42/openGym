@@ -1,3 +1,4 @@
+import { dayPick, dayPickList, dayPicks } from './day-pick.js';
 // Floating coach week — the "what's next" rule for web-push reminders. Hand-copied (not
 // imported) from frontend/src/lib/queue.js / lib/history.js: the same rules on both sides, kept
 // as a tiny standalone module here (rather than inline in server.js) so it can be unit-tested
@@ -133,7 +134,7 @@ function queueNext(S, iso) {
   const done = doneIds(S, q, iso);
   const remaining = q.ids.filter(id => !done.has(id));
   const open = new Set(remaining);
-  const pins = Object.entries(S.dayPlan || {}).filter(([d, id]) => d >= iso && open.has(id));
+  const pins = dayPicks(S).flatMap(([d, ids]) => ids.map(id => [d, id])).filter(([d, id]) => d >= iso && open.has(id));
   const here = pins.find(([d]) => d === iso);
   if (here) return here[1];
   const pinned = new Set(pins.map(([, id]) => id));
@@ -180,6 +181,11 @@ function weekStartOn(iso, ws) {
 export function effectiveRoutineId(S, iso, today = dayIn(Date.now(), S.reminder?.tz)) {
   const ov = S.dayPlan?.[iso];
   if (ov === 'rest') return null;
+  const combined = dayPickList(S, iso);
+  if (combined) {
+    const left = combined.filter(id => S.routines?.some(r => r?.id === id) && pinState(S, id, today, iso) !== 'done');
+    if (left.length) return left[0];
+  }
   const pin = pinState(S, ov, today, iso);
   if (pin === 'open') return ov;
   if (!pin && ov && S.routines?.some(r => r?.id === ov)) return ov;

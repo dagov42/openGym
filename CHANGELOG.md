@@ -19,6 +19,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Заметки программ в MCP и удержание в CSV:** MCP-инструменты программ читают и пишут заметку, а CSV тренировок экспортирует и импортирует `rep_hold_sec`.
 - **Sets to failure picker:** choose none, the last set, all sets or specific set numbers in the exercise sheet.
 - **Routine notes in MCP and hold each rep in CSV:** MCP routine tools read/write the routine note, and workout CSV export/import carries `rep_hold_sec`.
+- **Несколько программ на дату во всех частях приложения:** напоминания, календарь, проекции тренера и удаление/Undo рутин теперь читают общий список даты, а не только первую программу.
+- **Several routines on a date across the app:** reminders, calendar feeds, trainer projections and routine deletion/Undo now read the combined date list, not only the first routine.
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.
