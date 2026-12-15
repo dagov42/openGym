@@ -186,6 +186,7 @@ export const getRoutine = {
       id: r.id,
       name: r.name,
       emoji: r.emoji || null,
+      note: typeof r.note === 'string' ? r.note : null,
       policy: policyFor(null, r, 'reps', profileRule(S)),
       policy_name: policyName(policyFor(null, r, 'reps', profileRule(S))),
       exclude_from_progression: r.excludeFromProgression === true,

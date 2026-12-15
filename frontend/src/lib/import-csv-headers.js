@@ -71,6 +71,8 @@ const COLUMNS = [
   ['note', ['comment', 'comments', 'notes', 'note', 'exercise notes']],
   // The lifting tempo of a set, "3-1-1-0" (ours writes it, #572).
   ['tempo', ['tempo']],
+  // Hold each rep, in seconds (ours writes it).
+  ['repHold', ['rep hold sec']],
   // The bands of a set, by name (ours writes it, lib/bands.js).
   ['bands', ['bands']],
   // A set's own note and its colour tag (ours writes them: lib/set-notes.js, lib/set-tags.js).

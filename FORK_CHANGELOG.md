@@ -1,3 +1,10 @@
+## 2026-12-15 — Routine note in MCP, hold each rep in CSV
+
+- `create_routine`/`update_routine` accept and `get_routine` returns the routine note;
+  clearing the note with an empty string works.
+- Workout CSV exports `rep_hold_sec` and imports it onto each set (the row's own hold wins).
+- Tests: routine-write note, CSV round trip, MCP suite.
+
 ## 2026-12-15 — Failure-set picker UI
 
 - The exercise sheet now offers None / Last set / All sets / Choose sets, with per-set chips;

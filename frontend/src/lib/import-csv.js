@@ -22,6 +22,7 @@
 // building a DOM.
 
 import { normalizeTempo } from './tempo.js'
+import { cleanRepHold } from './rep-hold.js'
 import { delimiterOf, mapHeader, detectSource } from './import-csv-headers.js'
 export { detectSource }
 import { cleanBands, bandsFromCell } from './bands.js'
@@ -492,6 +493,9 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
     if (partialReps > 0) set.partial = partialReps
     const tempo = !timed && !isCardio ? normalizeTempo(cell(r, 'tempo')) : null
     if (tempo) set.tempo = tempo
+    // Hold each rep: on the set itself, because an imported entry has no plan to carry it.
+    const repHold = own && !timed && !isCardio && !warmup ? cleanRepHold(num(cell(r, 'repHold'))) : 0
+    if (repHold) set.repHold = repHold
     if (own && !timed && !isCardio && map.bands !== undefined && cell(r, 'bands')) {
       const b = bandsFromCell(cell(r, 'bands'), bandList, 1_700_000_000_000 + addedBands.length * 100)
       if (b.ids.length) set.bands = b.ids
@@ -569,6 +573,7 @@ export function parseWorkoutRows(rows, map, source, { unit = 'kg', customEx = []
       const row = { done: true, u: rowUnit, sides: { L: { w: 0, r: 0, done: false }, R: { w: 0, r: 0, done: false } }, _no: setNo, _sides: [side] }
       row.sides[side] = half
       if (set.tempo) row.tempo = set.tempo
+      if (set.repHold) row.repHold = set.repHold
       if (set.phase) row.phase = set.phase
       if (set.failure) row.failure = true
       if (set.tag) row.tag = set.tag

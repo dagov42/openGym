@@ -45,7 +45,15 @@ describe('createRoutine', () => {
     expect(createRoutine(base(), { name: 'S', exercises: [{ exercise: 'squat', alternatives: ['0043'] }] }).problems[0].problem).toMatch(/primary/)
   })
 
-  test('plans training-max policies with TM, step and intensification numbers', () => {
+  test('writes and clears a routine note', () => {
+  const S = { ...base(), routines: [] }
+  const made = createRoutine(S, { name: 'Noted', note: 'Strict rests', exercises: [{ exercise: 'squat' }] })
+  expect(made.routine.note).toBe('Strict rests')
+  expect(updateRoutine(S, made.routine.id, { note: 'Drop the last set' }).routine.note).toBe('Drop the last set')
+  expect(updateRoutine(S, made.routine.id, { note: '   ' }).routine).not.toHaveProperty('note')
+})
+
+test('plans training-max policies with TM, step and intensification numbers', () => {
   const r = createRoutine(base(), { name: '531', exercises: [{ exercise: 'squat', policy: 'wendler', training_max: 100, training_max_increment: 2.5 }] })
   expect(r.problems).toBeUndefined()
   expect(r.routine.ex[0]).toMatchObject({ id: '0043', prog: 'wendler', tm: 100, tmU: 'kg', tmInc: 2.5 })

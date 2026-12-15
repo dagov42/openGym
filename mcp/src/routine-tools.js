@@ -15,6 +15,7 @@ import { localUid, invalidate, withProfile, currentProfile } from './state.js'
 import { apiConfig, apiFetch, profilePaths } from './api-client.js'
 import { savesOf, WRITE_LIMIT } from './write-tools.js'
 import { createRoutine, updateRoutine, removeRoutine, routineWeekdays, ROUTINE_LIMITS, WEEKDAYS } from '../../frontend/src/lib/routine-write.js'
+import { ROUTINE_NOTE_MAX } from '../../frontend/src/lib/routine-note.js'
 
 const MAX_ATTEMPTS = 3
 const fail = (code, message) => Object.assign(new Error(message), { code })
@@ -113,6 +114,7 @@ export const createRoutineTool = {
   ].join(' '),
   schema: {
     name: z.string().min(1).max(ROUTINE_LIMITS.maxName),
+    note: z.string().max(ROUTINE_NOTE_MAX).optional().describe('Optional note shown at the top of the routine\'s workouts.'),
     exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises),
     weekdays: weekdaysSchema.optional().describe('The weekdays to plan it on.'),
     phases: z.array(z.enum(['mobility', 'work', 'accessory', 'cooldown'])).max(4).optional().describe('Turn on session phases for the routine, in this order.'),
@@ -131,13 +133,14 @@ export const createRoutineTool = {
 export const updateRoutineTool = {
   name: 'update_routine',
   description: [
-    'Change a routine: rename it, replace its exercise list, append exercises, or move it to other weekdays. Use routine_id from list_routines.',
+    'Change a routine: rename it, set its note, replace its exercise list, append exercises, or move it to other weekdays. Use routine_id from list_routines.',
     '`exercises` is the whole new list in order; an exercise named again keeps everything its slot had (rest, warm-ups, progression, notes) except what you pass. `add_exercises` appends. `weekdays` is every day it should be on (it leaves the others); omit it to leave the schedule alone.',
     'Pass expected_revision (from get_routine) when the user confirmed a change against what they saw: if the profile moved since, nothing is saved and you get a conflict to read again.',
   ].join(' '),
   schema: {
     routine_id: z.string().min(1),
     name: z.string().min(1).max(ROUTINE_LIMITS.maxName).optional(),
+    note: z.string().max(ROUTINE_NOTE_MAX).optional().describe('New routine note; an empty string clears it.'),
     exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises).optional(),
     add_exercises: z.array(exerciseSchema).min(1).max(ROUTINE_LIMITS.maxExercises).optional(),
     weekdays: weekdaysSchema.optional(),
@@ -149,8 +152,8 @@ export const updateRoutineTool = {
     confirmation: z.string().optional().describe('The id returned by a preview. Required to apply a previewed write.'),
   },
   handler: async (p, { env = process.env, fetchImpl } = {}) => {
-    if (p.name == null && p.exercises == null && p.add_exercises == null && p.weekdays == null && p.phases === undefined) {
-      return { saved: false, problems: [{ field: 'routine', problem: 'nothing to change: pass name, exercises, add_exercises, weekdays or phases' }] }
+    if (p.name == null && p.note == null && p.exercises == null && p.add_exercises == null && p.weekdays == null && p.phases === undefined) {
+      return { saved: false, problems: [{ field: 'routine', problem: 'nothing to change: pass name, note, exercises, add_exercises, weekdays or phases' }] }
     }
     return writePlan({
       env, fetchImpl, dryRun: p.dry_run === true, exact: p.expected_revision ?? null,

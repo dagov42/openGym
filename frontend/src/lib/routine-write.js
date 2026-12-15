@@ -14,6 +14,7 @@ import { pickedExerciseConfig, cleanupSg, modeOf } from './history.js'
 import { POLICIES_FOR, policyFor, profileRule } from './progression.js'
 import { isTmPolicy } from './training-max.js'
 import { cleanRepHold, REP_HOLD_MAX } from './rep-hold.js'
+import { cleanRoutineNote, ROUTINE_NOTE_MAX } from './routine-note.js'
 import { deleteRoutine } from './routines.js'
 import { isCardio, EXIDX } from './exercises.js'
 import { normalizePhases, phaseKind, phasesOf, withoutEntryPhases } from './session-phases.js'
@@ -232,7 +233,8 @@ export function createRoutine(S, input, { id } = {}) {
   const days = input?.weekdays == null ? { days: null } : weekdaysOf(input.weekdays)
   if (days.problem) problems.push({ field: 'weekdays', problem: days.problem })
   if (problems.length) return { problems }
-  const routine = { id: id || 'mr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: 'figureStrength', ...(phases ? { phases } : {}), ex }
+  const note = cleanRoutineNote(input?.note)
+  const routine = { id: id || 'mr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: 'figureStrength', ...(phases ? { phases } : {}), ...(note ? { note } : {}), ex }
   cleanupSg(routine.ex)
   S.routines = [...(S.routines || []), routine]
   if (days.days) placeOnWeekdays(S, routine.id, days.days)
@@ -259,6 +261,11 @@ export function updateRoutine(S, routineId, patch) {
   const oldEx = Array.isArray(old.ex) ? old.ex : []
   if (patch?.exercises != null) next.ex = slotsOf(S, patch.exercises, oldEx, unit, 'exercises', problems)
   if (patch?.add_exercises != null) next.ex = [...(next.ex || oldEx), ...slotsOf(S, patch.add_exercises, null, unit, 'add_exercises', problems)]
+  if (patch?.note !== undefined) {
+    const note = cleanRoutineNote(patch.note)
+    if (note) next.note = note
+    else delete next.note
+  }
   if (patch?.phases !== undefined) {
     const phases = patch.phases == null ? null : normalizePhases(patch.phases)
     if (patch.phases != null && !phases) problems.push({ field: 'phases', problem: 'phases must list mobility/work/accessory/cooldown' })
