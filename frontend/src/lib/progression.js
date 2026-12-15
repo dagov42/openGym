@@ -1255,7 +1255,17 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
         : { ...out[i], w }
     }
   }
+  // A training-max AMRAP row (5/3/1's top set) is taken to failure, like Greyskull's last set.
+  let finalRows = out
+  if (Array.isArray(p.rowAmrap)) {
+    let k = -1
+    finalRows = out.map(row => {
+      if (isWarmupRow(row)) return row
+      k++
+      return p.rowAmrap[k] && !row.done && !row.failure ? { ...row, failure: true } : row
+    })
+  }
   // Last, because the work rows now carry their final weight: the warm-up block ramps toward
   // what you are actually about to lift, not toward what you lifted last time.
-  return rerampWarmups(out, step, floor, assisted)
+  return rerampWarmups(finalRows, step, floor, assisted)
 }

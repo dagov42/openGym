@@ -1,3 +1,10 @@
+## 2026-12-15 — TM in finish summary and plan lines
+
+- `finishCompare` uses the TM plan's top set, shows the AMRAP `+`, and classifies deload/TM-up
+  correctly.
+- `exLine` shows percent back-off weights, failure suffixes and AMRAP top rows are marked failure.
+- Tests: finish-compare TM scenarios; existing plan-line/history tests.
+
 ## 2026-12-15 — Multi-routine dates across API and undo
 
 - `api/day-pick.js` mirrors the first-id rule; queue pins, reminders, calendar feed and trainer

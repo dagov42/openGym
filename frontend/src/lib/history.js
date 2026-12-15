@@ -12,9 +12,9 @@ import { isCardio, isHold, isDistanceEx, isOneLimb, isBodyweightEq, isAssisted, 
 import { barWeightFor } from './bar.js'
 import { isTrainingEntry } from './session-phases.js'
 import { repHoldOf } from './rep-hold.js'
-import { failureSetsOf, failureSetSelected } from './failure-selection.js'
+import { failureSetsOf, failureSetSelected, failureSuffix } from './failure-selection.js'
 import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, splitClusterReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, WEIGHT_ORIGIN_PLANNED, dropsOf, clustersOf } from './workout-model.js'
-import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
+import { backoffAt, backoffStepOf, backoffWeights, backoffPctOf, backoffPctAt, backoffRepsOf } from './backoff.js'
 import { restPausePlan, restPauseAim, restPauseRow } from './rest-pause.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
 import { isRungRow, isFixedRow, rungWeight } from './warmup-snap.js'
@@ -350,13 +350,17 @@ function exLineText(cfg, unit, speedUnit) {
   // Added weight reads as added: "+10 kg" on a dip belt, "60 kg" on a barbell.
   // Back-off sets read as the sequence they open at: "3 × 6 · 26 → 24 → 22 kg".
   const backoff = mode === 'reps' && cfg.weight > 0 ? backoffStepOf(cfg, unit) : 0
+  const backoffPct = backoff ? backoffPctOf(cfg) : 0
+  const backoffLoads = !backoff ? [] : backoffPct
+    ? Array.from({ length: n }, (_, k) => (k === 0 ? cfg.weight : backoffPctAt(cfg.weight, backoffPct, backoff)))
+    : backoffWeights(cfg.weight, n, backoff)
   const loadUnit = unitText(unit)
   // A training-max rule works every set out of its TM, so the line has room for the TM rather
   // than the flat load: "3 × 5+ · TM 100 kg".
   const tm = mode === 'reps' && (cfg.prog === 'wendler' || cfg.prog === 'accumulation') && Number(cfg.tm) > 0
     ? ' · ' + ltrRun(t('TM {0}', fmtNum(cfg.tm) + ' ' + (cfg.tmU === 'kg' || cfg.tmU === 'lb' ? cfg.tmU : unit))) : ''
   const load = tm || (!cfg.weight ? ''
-    : backoff ? ' · ' + ltrRun((isBw(cfg) ? '+' : '') + backoffWeights(cfg.weight, n, backoff).map(fmtNum).join(' → ') + ' ' + loadUnit)
+    : backoff ? ' · ' + ltrRun((isBw(cfg) ? '+' : '') + backoffLoads.map(fmtNum).join(' → ') + ' ' + loadUnit)
       : ' · ' + ltrRun((isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + loadUnit))
   if (mode === 'cardio') return `${n} × ${t('{0} min', cfg.min || 20)} @ ${fmtSpeed(cfg.speed || 8, speedUnit)}` + (hasIncline(cfg) ? ' · ' + t('{0}% incline', fmtNum(Number(cfg.incline))) : '') + (hasLevel(cfg) ? ' · ' + t('Level {0}', fmtNum(Number(cfg.level))) : '')
   // A timed hold has no rep count to spell a split out of ("8/side" below) — "per side" says it
@@ -365,7 +369,8 @@ function exLineText(cfg, unit, speedUnit) {
   // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
   const split = isPerSide(cfg) ? ' · ' + t('{0}/side', repsOf(cfg, v => fmtNum(sideReps(v)))) : ''
   const hold = mode === 'reps' ? repHoldOf(cfg) : 0
-  return `${setsRepsOf(cfg)}${load}${split}${hold ? ' · ' + t('hold {0} s', hold) : ''}`
+  const failCount = isPyramid(cfg) ? (cfg.pyramid || []).length : Math.max(n, cfg.setsMax || 0)
+  return `${setsRepsOf(cfg)}${failureSuffix(cfg, failCount)}${load}${split}${hold ? ' · ' + t('hold {0} s', hold) : ''}`
 }
 
 // Drop superset ids that no longer have an adjacent partner (after unlink/reorder/remove).

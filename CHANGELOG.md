@@ -21,6 +21,8 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 - **Routine notes in MCP and hold each rep in CSV:** MCP routine tools read/write the routine note, and workout CSV export/import carries `rep_hold_sec`.
 - **Несколько программ на дату во всех частях приложения:** напоминания, календарь, проекции тренера и удаление/Undo рутин теперь читают общий список даты, а не только первую программу.
 - **Several routines on a date across the app:** reminders, calendar feeds, trainer projections and routine deletion/Undo now read the combined date list, not only the first routine.
+- **Тренировочный максимум в итоге:** следующая сессия сравнивает топ-сет с топ-сетом, показывает AMRAP у 5/3/1 и читает разгрузочную неделю или выросший TM как шаг. Строки плана показывают веса процентного back-off и отметки отказа.
+- **Training max in the finish summary:** the next session compares top set with top set, shows 5/3/1 AMRAP marks, and reads a deload week or a raised TM as the step it is. Plan lines show percent back-off weights and failure marks.
 - **All sets share image:** the share sheet has a fifth template, a long picture with every
   finished set, grouped by superset, optional warm-ups, record trophies and a cap that says how
   many sets did not fit. Portable labels match the workout detail sheet.
