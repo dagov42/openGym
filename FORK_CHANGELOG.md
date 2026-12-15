@@ -1,3 +1,11 @@
+## 2026-12-15 — Training max: plan line, plan files and Coach
+
+- Plan line shows TM for 5/3/1 and accumulation slots.
+- Plan files carry TM, TM step and accumulation/intensification parameters with unit conversion.
+- Coach validation/payload know `wendler` and `accumulation` as exercise rules; a routine or
+  routine-prog still accepts only the routine policies.
+- Tests: plan-line/plan-file round trip and Coach training-max validation.
+
 ## 2026-12-15 — Training max surfaces: plan line and plan file
 
 - Plan line for `wendler` / `accumulation` shows `TM {value} {unit}` instead of the flat load.
