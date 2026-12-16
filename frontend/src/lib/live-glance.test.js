@@ -132,7 +132,7 @@ describe('each kind and moment, on every surface', () => {
     strength: { phase: 'work', big: /^80 kg × 8$/ },
     rest: { phase: 'rest', big: /^80 kg × 8$/, next: 'Up next' },
     switch: { phase: 'switch', big: /^60 kg × 10$/, next: 'Next exercise', title: /Row/ },
-    hold: { phase: 'hold', big: /^45 s$/, heading: 'Hold' },
+    hold: { phase: 'hold', big: /^45 s$/, heading: 'Hold time' },
     cardio: { phase: 'work', big: /20 min/ },
     carry: { phase: 'work', big: /^40 m · 24 kg$/ },
     band: { phase: 'work', big: /^15 × Red$/ },
