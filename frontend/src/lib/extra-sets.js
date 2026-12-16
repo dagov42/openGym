@@ -169,7 +169,7 @@ export function extraWorkout(log, S = null) {
 }
 
 /** The transient workout forms of every extra block, for the recovery model. Never stored. */
-export const extraWorkoutsOf = S => extraLogsOf(S).map(log => extraWorkout(log, S))
+export const extraWorkoutsOf = S => (S?.activityRecovery === false ? [] : extraLogsOf(S).map(log => extraWorkout(log, S)))
 
 /**
  * S.extraLogs with `id` set to `log`, stamped `now`. Null (or an unusable one) clears it with a

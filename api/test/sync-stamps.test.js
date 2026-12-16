@@ -163,6 +163,14 @@ test('routine warm-up preparation survives an older writer and has its own edit 
   assert.deepEqual(saved.ex, cur.routines[0].ex);
 });
 
+test('extraLogs survives an older app\'s push, so a new client does not strip it', () => {
+  const cur = stored(); cur.extraLogs = { x: { d: '2026-10-01', exId: '0025', sets: [{ w: 60, r: 8 }], _ts: NOW - 100 } };
+  const next = clone(cur); delete next.extraLogs;   // an app that has never heard of extra sets
+  next.restSec = 120;
+  stampPut(cur, next, { overRead: true, stamped: false, now: NOW });
+  assert.deepEqual(next.extraLogs, cur.extraLogs);
+});
+
 test('an older app keeps the fields it does not know everywhere: settings, entries, sets', () => {
   const cur = stored();
   cur.accentCustom = '#ff00aa'; cur.showRir = true;

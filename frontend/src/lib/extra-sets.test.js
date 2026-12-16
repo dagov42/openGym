@@ -96,6 +96,7 @@ describe('extra sets: recovery and isolation', () => {
     expect(extraWorkoutsOf(S)).toHaveLength(1)
     expect(extraWorkoutsOf(S)[0].entries[0].sets.every(s => s.done === true)).toBe(true)
     expect(Object.values(fatigueOf([], now, { extraLogs: extraWorkoutsOf(S) })).some(v => v > 0)).toBe(true)
+    expect(extraWorkoutsOf({ ...S, activityRecovery: false })).toEqual([])
     expect(Object.values(fatigueOf([], now)).every(v => v === 0)).toBe(true)
   })
   it('is searchable by exercise and note, and filters as its own kind', () => {

@@ -100,7 +100,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     if (saving.current || S.active) return
     if (!exId) { setError(t('Choose exercise')); return }
     if (!kind.allowed) { setError(t('Cardio belongs in Log activity')); return }
-    if (!(d && d <= todayISO())) { setError(t('Pick a date up to today')); return }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d)) || d > todayISO()) { setError(t('Pick a date up to today')); return }
     if (!sets.length || sets.some(s => !readExtraSet(s, mode))) { setError(t('Enter a valid set')); return }
     let at
     if (time) {
@@ -173,7 +173,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
       placeholder={t('Note (optional)')} onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} />
     {error && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{error}</div>}
     <div style={{ height: 16 }} />
-    <Button variant="primary" icon="check" onClick={save} disabled={saving.current || !!S.active || !exId || !sets.length || d > todayISO()}>{t('Save')}</Button>
+    <Button variant="primary" icon="check" onClick={save} disabled={saving.current || !!S.active || !exId || !kind.allowed || !sets.length || d > todayISO()}>{t('Save')}</Button>
     {had && <><div style={{ height: 8 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove')}</Button></>}
   </>
 }

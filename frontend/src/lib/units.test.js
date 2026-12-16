@@ -164,3 +164,18 @@ describe('convertStateUnit: plate inventories', () => {
     expect(back.plates.kg).toMatchObject({ 20: 1, _ts: 60 })
   })
 })
+describe('convertStateUnit: extra sets', () => {
+  it('converts loads and per-side rows without adding a done flag, and keeps tombstones', () => {
+    const S = { unit: 'kg', extraLogs: {
+      x: { d: '2026-11-02', exId: '0025', sets: [{ w: 80, r: 5 }, { w: 22, r: 10, sides: { L: { w: 20, r: 5 }, R: { w: 22, r: 5 } } }], _ts: 1 },
+      gone: { _ts: 2 },
+    } }
+    const lb = convertStateUnit(S, 'lb')
+    expect(lb.extraLogs.x.sets[0].w).toBe(176.5)
+    expect(lb.extraLogs.x.sets[1].sides.L.w).toBeGreaterThan(20)
+    expect(lb.extraLogs.x.sets[1].w).toBe(Math.max(lb.extraLogs.x.sets[1].sides.L.w, lb.extraLogs.x.sets[1].sides.R.w))
+    expect('done' in lb.extraLogs.x.sets[1]).toBe(false)
+    expect(lb.extraLogs.gone).toEqual({ _ts: 2 })
+    expect(convertStateUnit(lb, 'kg').extraLogs.x.sets[0].w).toBeCloseTo(80, 1)
+  })
+})
