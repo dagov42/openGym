@@ -273,6 +273,12 @@ function setupOf(entry, slot, floor, grid) {
     restSec: restOf(target),
     note: String(target.note || '').trim().slice(0, NOTE_MAX),
   }
+  // Rest values set on individual rows in a session; null is "the exercise's rest". The routine
+  // keeps them as an array so a custom rest survives the next workout. Only written when at least
+  // one set has one, so every plan without per-set rests keeps its shape.
+  const workRows = (entry.sets || []).filter(r => !isWarmupRow(r))
+  const setRests = workRows.map(r => (Number.isFinite(Number(r.restSec)) && r.restSec !== '' && r.restSec != null ? Math.max(0, Math.round(Number(r.restSec))) : null))
+  if (setRests.some(v => v != null)) out.setRests = setRests
   if (modeOf({ ...target, id: entry.id }) !== 'cardio' && target.intensifier?.type !== 'restpause') {
     // A slot that chose its warm-ups, or a session whose warm-ups were generated (lib/warmup-ramp.js),
     // keeps them as a block of rows; only the older ramp-set slots count them.
@@ -325,6 +331,9 @@ export function routineChangesFromEntry(routine, entries, idx, floor = 0, grid) 
   const now = setupOf(entries[idx], slot, floor, grid)
   const changes = []
   if (now.warmupRows) changes.push({ key: 'warmupRows', from: warmupModeOf(slot) === 'own' ? ownRowsOf(slot) : null, to: now.warmupRows })
+  const wasRests = Array.isArray(slot.setRests) ? slot.setRests : null
+  const nextRests = now.setRests || null
+  if (JSON.stringify(wasRests) !== JSON.stringify(nextRests)) changes.push({ key: 'setRests', from: wasRests, to: nextRests })
   for (const key of ['warmupSets', 'restSec', 'note']) {
     if (now[key] === undefined) continue
     const from = key === 'note' ? String(slot.note || '').trim() : key === 'restSec' ? restOf(slot) : Math.max(0, Math.round(Number(slot[key])) || 0)
@@ -345,6 +354,7 @@ export function updateRoutineFromEntry(routine, entries, idx, floor = 0, grid) {
   for (const { key, to } of found.changes) {
     // A block of your own replaces whatever the slot warmed up with before.
     if (key === 'warmupRows') { keepOwnWarmups(slot, to); continue }
+    if (key === 'setRests') { if (to) slot.setRests = to; else delete slot.setRests; continue }
     // "No timer" is stored as restOff, never as a negative rest an older app would misread.
     if (key === 'restSec') delete slot.restOff
     if (key === 'restSec' && to < 0) { delete slot.restSec; slot.restOff = true }

@@ -1,3 +1,12 @@
+## 2026-12-16 — First bug batch: #2057, #2070, #2072/#2073
+
+- Cancel workout is available from the header menu while no set is logged, with confirmation.
+- Per-set rests are kept by Update routine (`setRests`), rebuilt on the next session and carried
+  through plan files.
+- The auto-hold chain now selects the next set from the completed owner; switch rests start the
+  other side of the same timed exercise. Tests cover multi-set auto chains, switch rests and
+  manual per-set rests.
+
 ## 2026-12-15 — Catalan/Finnish catalogue text and What's New fallbacks
 
 - Added Catalan/Finnish exercise-name and instruction assets from upstream; Finnish name casing is

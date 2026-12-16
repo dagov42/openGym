@@ -18,6 +18,9 @@ better failure/back-off controls and the new languages.
 
 ### Added
 
+- **Cancel workout from the menu:** while no set is logged, the header menu offers Cancel workout with a confirmation; once a set is logged it disappears.
+- **Per-set rests survive into the routine:** rests chosen on individual sets are offered by Update routine, saved with the slot, restored at the next session and carried through plan files.
+- **Timed hold chain uses the completed set:** automatic holds choose the next set from the hold or rest that just ended, and a switch rest starts the other side of that exercise instead of another exercise.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
@@ -42,6 +45,9 @@ better failure/back-off controls and the new languages.
 
 ### Добавлено
 
+- **Отмена тренировки из меню:** пока не отмечено ни одного подхода, меню в шапке предлагает «Отменить тренировку» с подтверждением; после первого подхода пункт исчезает.
+- **Отдых по подходам сохраняется в программе:** отдых, выбранный для отдельных подходов, предлагается в «Обновить программу», сохраняется в слоте, восстанавливается в следующей тренировке и переносится в файлы плана.
+- **Цепочка удержаний идёт от завершённого подхода:** автоматические удержания выбирают следующий подход от только что завершённого удержания или отдыха, а пауза между сторонами запускает другую сторону этого упражнения, а не другое упражнение.
 - **Картинка «Все подходы»:** длинная картинка со всеми завершёнными подходами, суперсетами,
   разминками по желанию, трофеями рекордов и лимитом высоты.
 - **Планы на тренировочном максимуме:** 5/3/1 и накопление/интенсификация как правила упражнения;

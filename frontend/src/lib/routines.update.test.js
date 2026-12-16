@@ -73,6 +73,22 @@ describe('routineChangesFromEntry', () => {
     expect(routineChangesFromEntry(routineWith({}), entries, 0).changes[0].to).toBe(MAX_PLANNED_WARMUPS)
   })
 
+  it('offers and saves rest values chosen per set', () => {
+    const entries = [entry(BENCH, [
+      { w: 60, r: 5, done: false, restSec: 90 },
+      { w: 60, r: 5, done: false },
+      { w: 60, r: 5, done: false, restSec: 0 },
+    ])]
+    const routine = routineWith({ sets: 3 })
+    const found = routineChangesFromEntry(routine, entries, 0)
+    expect(found.changes).toEqual([{ key: 'setRests', from: null, to: [90, null, 0] }])
+    updateRoutineFromEntry(routine, entries, 0)
+    expect(routine.ex[0].setRests).toEqual([90, null, 0])
+    expect(routineChangesFromEntry(routine, entries, 0)).toBeNull()
+    routine.ex[0].setRests = [90, null, 0]
+    expect(routineChangesFromEntry(routine, [entry(BENCH, work(3))], 0).changes).toEqual([{ key: 'setRests', from: [90, null, 0], to: null }])
+  })
+
   it('is null when the slot already says what the session did', () => {
     const entries = [entry(BENCH, [...warm(2), ...work(3)], { warmupSets: 2, restSec: 120, note: 'pause' })]
     expect(routineChangesFromEntry(routineWith({ warmupSets: 2, restSec: 120, note: 'pause' }), entries, 0)).toBeNull()

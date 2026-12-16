@@ -58,10 +58,13 @@ export function holdPlanSec (row) {
  * is not a timed set that starts by itself. A reps set, a per-side reps row or an exercise with
  * auto off ends the chain there: the workout goes on as it always did.
  */
-export function nextAutoHold (S, isTimed) {
+export function nextAutoHold (S, isTimed, from = null) {
   const A = S && S.active
   if (!A || !Array.isArray(A.entries) || !A.entries.length) return null
-  const next = nextOpenSet(A.entries, A.cur)
+  // Start from the hold/rest that just ended when the caller knows it: a list-mode action may
+  // have started a set that is not A.cur, and jumping from A.cur would skip to another exercise
+  // or set.
+  const next = nextOpenSet(A.entries, from && Number.isInteger(from.idx) ? from.idx : A.cur)
   if (!next || next.side) return null
   const e = A.entries[next.idx]
   if (!e || !isTimed(next.idx) || !autoHoldsFor(S, e.target)) return null

@@ -6616,4 +6616,7 @@ export default {
   "Every set leaves a little in the tank.": "Каждый подход оставляет немного в запасе.",
   "Last set": "Последний подход",
   "Sets to failure": "Подходы до отказа",
+  "Cancel workout": "Отменить тренировку",
+  "Nothing has been logged yet": "Пока ничего не записано",
+  "Rest per set": "Отдых по подходам",
 };

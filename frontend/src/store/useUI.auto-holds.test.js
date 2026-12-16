@@ -195,6 +195,19 @@ describe('timed holds that run themselves', () => {
     expect(sets()[1]).toMatchObject({ done: true, sec: 30 })
   })
 
+  it('starts the other side of a switch rest even when another exercise is current (#2073)', () => {
+    useStore.setState({ S: { ...original.S, sound: true, autoHolds: true, restSec: REST, active: { id: 'w', cur: 0, entries: [
+      { id: 'front', target: { mode: 'time' }, sets: [hold(30, { side: 'L' }), hold(30, { side: 'R' })] },
+      { id: 'side', target: { mode: 'time' }, sets: [hold(30, { side: 'L' }), hold(30, { side: 'R' })] },
+    ] } } })
+    hooks.switchSide = tm => tm.forIdx === 1 && tm.forSet === 0 ? { idx: 1, i: 1, id: 'side', plan: 30, current: false, label: 'Side' } : null
+    useUI.getState().startRest(10, 1, { kind: 'switch', forSet: 0 })
+    vi.advanceTimersByTime(10_000)
+    expect(hooks.focus).toHaveBeenCalledWith(expect.objectContaining({ idx: 1, i: 1 }))
+    expect(useUI.getState().countIn).toMatchObject({ owner: { idx: 1, i: 1 } })
+    delete hooks.switchSide
+  })
+
   it('waits under an open sheet, held at 3, and goes on once it is closed', () => {
     start([hold(30, { done: true }), hold(30)])
     useUI.getState().startRest(REST, 0)

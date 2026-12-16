@@ -162,10 +162,19 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   const backoffReps = backoffRepsOf(cfg)
   const rows0 = backoffStep ? applyBackoff(built, backoffStep, backoffPct, dropGrid(st, cfg)) : built
   const rows = backoffReps ? applyBackoffReps(rows0, backoffReps) : rows0
+  // Per-set rests chosen in a session and saved into the slot (lib/routines.js setRests).
+  const rested = Array.isArray(rowCfg.setRests) && rowCfg.setRests.length
+    ? rows.map((row, k) => {
+        if (isWarmupRow(row)) return row
+        const at = rows.slice(0, k + 1).filter(x => !isWarmupRow(x)).length - 1
+        const sec = rowCfg.setRests[at]
+        return Number.isFinite(Number(sec)) && sec != null ? { ...row, restSec: Math.max(0, Math.round(Number(sec))) } : row
+      })
+    : rows
   // A rest-pause prescription aims at a total (lib/rest-pause.js): the row is built for it, and
   // the session's target carries it, so reading the session back judges it by that total.
   const aimed = plan.rpAim != null && cfg.intensifier ? { ...cfg, intensifier: { ...cfg.intensifier, aim: plan.rpAim } } : cfg
-  const shaped = applyIntensifierPlan(rows, aimed, dropGrid(st, cfg))
+  const shaped = applyIntensifierPlan(rested, aimed, dropGrid(st, cfg))
   let sets = warmCarry ? withCarriedWarmups(shaped, warmCarry, modeOf(cfg), cfg, ramp, barFloor(st, cfg.id))
     : block ? withWarmupBlock(st, cfg, shaped, { grid: dropGrid(st, cfg), floor: barFloor(st, cfg.id), unit: st.unit })
       : shaped

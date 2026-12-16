@@ -28,7 +28,7 @@ export function bindAuto (h) {
   autoHooks = h
   return () => { if (autoHooks === h) autoHooks = null }
 }
-const autoPeek = () => { try { return autoHooks?.peek?.() || null } catch { return null } }
+const autoPeek = from => { try { return autoHooks?.peek?.(from) || null } catch { return null } }
 const autoWords = {
   ready: n => t('Get ready: {0}', n),
   go: n => t('Go! {0}', n),
@@ -254,9 +254,20 @@ const runRest = (set, get) => {
     if (left === tm.left) return
     const { S: st } = useStore.getState()
     const snd = st.sound, endSound = toneFor(st, 'rest', tm.kind === 'switch' ? null : tm.rk)
+    // A switch pause belongs to the other side of that timed set: start it before the general
+    // next-open-set selection, or a superset can jump to another exercise (#2073).
+    if (left <= 0 && tm.kind === 'switch') {
+      const other = (() => { try { return autoHooks?.switchSide?.(tm) || null } catch { return null } })()
+      if (other) {
+        stopRestTicking()
+        set({ timer: null })
+        get().startCountIn(other, { from: Math.min(tm.endsAt, Date.now()) })
+        return
+      }
+    }
     // The rest before a hold that starts by itself: no Ready, no chime, the count-in is next and
     // says so itself. From the rest's own end, so a phone that was locked catches up from there.
-    if (left <= 0 && !tm.clock && get().autoAfterRest(tm.endsAt)) return
+    if (left <= 0 && !tm.clock && get().autoAfterRest(tm.endsAt, Number.isInteger(tm.forIdx) ? { idx: tm.forIdx, i: tm.forSet } : null)) return
     if (left <= 0 && tm.kind === 'switch') {
       // Over like a hold is: the chime and its buzz, then the bar goes. No "Ready", no toast:
       // the other side is the next thing, one tap away.
@@ -681,9 +692,9 @@ export const useUI = create((set, get) => ({
   },
   // The rest is over (it ran out, or was skipped at `at`): the next hold counts in, when there is
   // one that starts by itself. True when it did, for the rest to end without its Ready.
-  autoAfterRest(at = Date.now()) {
+  autoAfterRest(at = Date.now(), from = null) {
     if (get().work || get().countIn) return false
-    const owner = autoPeek()
+    const owner = autoPeek(from)
     if (!owner) return false
     stopRestTicking()
     if (get().timer) { cancelPushRestTimer(); set({ timer: null }) }
@@ -691,17 +702,17 @@ export const useUI = create((set, get) => ({
     return true
   },
   // A hold's set was ticked and no rest followed (the rest timer is off): straight to the next count-in.
-  autoAfterHold(at = Date.now()) {
+  autoAfterHold(at = Date.now(), from = null) {
     const tm = get().timer
     if (tm && !tm.ready) return false
-    return get().autoAfterRest(at)
+    return get().autoAfterRest(at, from)
   },
   // The rest's Skip (the bar, the phone's notification, the Lock Screen): the rest ends, and the
   // next hold counts in when it starts by itself.
   skipRest(at = Date.now()) {
     const tm = get().timer
     get().stopRest()
-    if (tm && !tm.ready && !tm.clock) get().autoAfterRest(at)
+    if (tm && !tm.ready && !tm.clock) get().autoAfterRest(at, Number.isInteger(tm.forIdx) ? { idx: tm.forIdx, i: tm.forSet } : null)
   },
   // One button for whichever clock of the chain is running.
   pauseAuto() {

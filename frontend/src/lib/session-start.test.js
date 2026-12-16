@@ -47,6 +47,12 @@ describe('buildSessionEntries', () => {
     expect(sets.find(isWarmupRow).w).toBe(work[0] * 1.5)
   })
 
+  it('puts a routine\'s per-set rests back on the work rows', () => {
+    const r = { id: 'r', prog: 'off', ex: [{ id: '0025', sets: 3, reps: 5, weight: 60, warmupSets: 2, setRests: [90, null, 0] }] }
+    const work = buildSessionEntries(st, r)[0].sets.filter(s => !isWarmupRow(s))
+    expect(work.map(s => s.restSec)).toEqual([90, undefined, 0])
+  })
+
   it('keeps the unit default for timed exercises, whose inc is seconds', () => {
     const r = { id: 'r', prog: 'off', ex: [{ id: '0025', mode: 'time', sets: 2, sec: 30, inc: 10, weight: 0 }] }
     const entries = buildSessionEntries(st, r)

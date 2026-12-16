@@ -229,6 +229,8 @@ function cleanEx(e, unit) {
   if (mode === 'reps' && normalizeTempo(e.tempo)) o.tempo = normalizeTempo(e.tempo)
   // Hold each rep (lib/rep-hold.js): a rehab plan without its holds is a different plan.
   if (mode === 'reps' && cleanRepHold(e.repHold)) o.repHold = cleanRepHold(e.repHold)
+  // Per-set rests chosen in a session, kept with the slot (lib/routines.js setRests).
+  if (Array.isArray(e.setRests) && e.setRests.length) o.setRests = e.setRests.map(v => (v == null ? null : Math.max(0, Math.round(Number(v)) || 0)))
   const warm = cleanWarmupSets(e.warmupSets)
   if (warm) o.warmupSets = warm
   // The warm-up choice and a block of your own (lib/warmup-ramp.js) travel with the routine: a

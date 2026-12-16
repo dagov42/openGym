@@ -6616,4 +6616,7 @@ export default {
   "Every set leaves a little in the tank.": "Every set leaves a little in the tank.",
   "Last set": "Last set",
   "Sets to failure": "Sets to failure",
+  "Cancel workout": "Cancel workout",
+  "Nothing has been logged yet": "Nothing has been logged yet",
+  "Rest per set": "Rest per set",
 };

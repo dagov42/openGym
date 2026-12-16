@@ -64,6 +64,13 @@ describe('the next hold', () => {
     S.active.cur = 0
     expect(nextAutoHold(S, isTimedIn(S))).toMatchObject({ idx: 0, i: 1 })
   })
+  it('starts from the completed owner when that is not the exercise currently marked', () => {
+    const S = session([
+      timedEntry('plank', [hold(30, { done: true }), hold(30)]),
+      timedEntry('lsit', [hold(20, { done: true }), hold(20)]),
+    ], { active: { cur: 0 } })
+    expect(nextAutoHold(S, isTimedIn(S), { idx: 1, i: 0 })).toMatchObject({ idx: 1, i: 1 })
+  })
   it('stops at a reps member of a superset', () => {
     const S = session([
       timedEntry('plank', [hold(30, { done: true })], {}, { sg: 'a' }),

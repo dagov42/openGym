@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { useUI } from '../store/useUI.js'
-import { autoHoldsFor, forecastHolds, nextAutoHold } from '../lib/auto-holds.js'
+import { autoHoldsFor, forecastHolds, nextAutoHold, holdPlanSec } from '../lib/auto-holds.js'
 import { EXIDX, exOr, betterWeight, isAssisted } from '../lib/exercises.js'
 import { slotOnRung } from '../lib/skill-ladder.js'
 import { bestsFor, lastRowFor, oddValues } from '../lib/typo-check.js'
@@ -2011,6 +2011,7 @@ function ActiveWorkout() {
       sub: found.changes.map(c => c.key === 'note' ? t('Note')
         : c.key === 'warmupRows' ? t('Warm-ups') + ' → ' + ownRowsLine(c.to.map(r => (r.wf > 0 ? { ...r, wf: shownWeight(S, entryId, r.wf) } : r)), t('Bar'), exUnitOf(S, entryId))
         : c.key === 'warmupSets' ? t('Warm-up sets') + ' ' + c.from + ' → ' + c.to
+        : c.key === 'setRests' ? t('Rest per set') + ' ' + (c.to || []).map(v => restWord(v == null ? 0 : v)).join(' · ')
         : t('Rest') + ' ' + restWord(c.from) + ' → ' + restWord(c.to)).join(' · '),
       run: () => confirmSheet({
         title: t('Update “{0}”?', routine.name),
@@ -2331,6 +2332,7 @@ function ActiveWorkout() {
         { icon: 'plusCircle', label: t('Add exercise'), onClick: addExercise },
         { icon: 'note', label: A.note ? t('Edit session note') : t('Add session note'), onClick: sessionNoteSheet },
         { icon: 'layout', label: t('Layout'), sub: LAYOUT_LABEL[workoutView] || LAYOUT_LABEL.cards, onClick: openLayoutMenu },
+        !editing && setsDoneActive(A) === 0 && { icon: 'trash', danger: true, label: t('Cancel workout'), sub: t('Nothing has been logged yet'), onClick: discardWorkout },
       ] },
       { more: [{ items: [
         !editing && { icon: 'clipboard', label: t('Add routine'), sub: t('Bring another routine into this session'), onClick: addRoutineToSessionSheet },
@@ -2520,7 +2522,7 @@ function ActiveWorkout() {
     if (late) mutEntry(idx, en => { if (en.sets[i]?.done) en.sets[i].at = late })
     const rest = useUI.getState().timer
     if (rest && rest !== restBefore && !rest.ready && !rest.paused) { if (late) useUI.getState().backdateRest?.(late); return }
-    useUI.getState().autoAfterHold?.(late || Date.now())
+    useUI.getState().autoAfterHold?.(late || Date.now(), owner)
   }
   // What the chain needs from this screen (store/useUI.js bindAuto): the next hold that starts by
   // itself, the move to its exercise, its start, and the holds after it for the locked phone.
@@ -2538,14 +2540,26 @@ function ActiveWorkout() {
     startTimed(owner.idx, owner.i, undefined, { startedAt })
   }
   useEffect(() => useUI.getState().bindAuto?.({
-    peek: () => {
+    peek: from => {
       const live = useStore.getState().S
-      const next = nextAutoHold(live, timedAt)
+      const next = nextAutoHold(live, timedAt, from)
       return next && { ...next, label: exerciseNameText(exOr(next.id)) }
     },
     focus: owner => { if (!owner.current) update(s => { if (s.active && s.active.entries?.[owner.idx]?.id === owner.id) s.active.cur = owner.idx }) },
     startHold: (owner, startedAt) => autoStartRef.current?.(owner, startedAt),
     forecast: owner => forecastHolds(useStore.getState().S, owner, { isTimed: timedAt, switchSec: SWITCH_SIDES_SEC }),
+    // A switch pause between two sides of a timed set names the other side itself; its exercise may
+    // not be the current one when the hold was started by hand (#2073).
+    switchSide: tm => {
+      const live = useStore.getState().S
+      const e = live?.active?.entries?.[tm?.forIdx]
+      if (!e || !autoHoldsFor(live, e.target)) return null
+      const row = e.sets?.[tm.forSet]
+      if (!row?.side) return null
+      const other = e.sets.findIndex((x, j) => j !== tm.forSet && x?.side && x.side !== row.side && !x.done)
+      if (other < 0) return null
+      return { idx: tm.forIdx, i: other, id: e.id, plan: holdPlanSec(e.sets[other]), current: live.active.cur === tm.forIdx, label: exerciseNameText(exOr(e.id)) }
+    },
     stop: () => update(s => { if (s.active) s.active.autoHoldsOff = true }),
   }), [])
   // A hold that came back from a reload has no handler yet: this screen gives it its own.
