@@ -477,7 +477,7 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
         guard effortKind != nil, let ref = lastLogged, let w = workout, w.entries.indices.contains(ref.entry),
               w.entries[ref.entry].sets.indices.contains(ref.set) else { return false }
         let e = w.entries[ref.entry]
-        return !e.isCardio && !e.sets[ref.set].warmup
+        return Effort.canRate(entry: e, set: e.sets[ref.set])
     }
 
     /// A chip: the set just done gets this effort (the setDone again, its numbers as logged).

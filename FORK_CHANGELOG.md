@@ -1,3 +1,8 @@
+## 2026-12-16 — Watch effort after timed sets (#1582)
+
+- WatchCore Effort.canRate excludes cardio, timed holds and warm-up rows; the Watch store uses it.
+- XCTest covers timed, cardio, working reps and warm-up sets.
+
 ## 2026-12-16 — Kept changes can be added back (#1730)
 
 - Settings → Changes kept now offers Add them, merging the kept workouts into the signed-in

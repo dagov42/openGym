@@ -40,6 +40,17 @@ final class EffortTests: XCTestCase {
         XCTAssertNil(odd?["x"], "a scale the phone does not know is not sent")
     }
 
+    func testOnlyRepsWorkSetsCanBeRated() {
+        let set = SetRow(w: 60, r: 8, sec: nil, done: true, warmup: false, at: nil)
+        let timed = Entry(id: "plank", name: "Plank", mode: "time", restSec: nil, last: nil, sets: [set])
+        let cardio = Entry(id: "run", name: "Run", mode: "cardio", restSec: nil, last: nil, sets: [set])
+        let reps = Entry(id: "0025", name: "Bench", mode: "reps", restSec: nil, last: nil, sets: [set])
+        XCTAssertFalse(Effort.canRate(entry: timed, set: set))
+        XCTAssertFalse(Effort.canRate(entry: cardio, set: set))
+        XCTAssertTrue(Effort.canRate(entry: reps, set: set))
+        XCTAssertFalse(Effort.canRate(entry: reps, set: SetRow(w: 60, r: 8, sec: nil, done: true, warmup: true, at: nil)))
+    }
+
     func testColoursFollowThePhonesBandsInEitherScale() {
         XCTAssertEqual(Effort.band("rir", 0), 0)
         XCTAssertEqual(Effort.band("rpe", 10), 0, "RPE 10 is RIR 0")

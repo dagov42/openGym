@@ -679,6 +679,11 @@ enum Effort {
     /// Where the editor opens on a set not rated yet: a hard working set, RPE 8 / RIR 2.
     static func start(_ kind: String) -> Double { kind == "rpe" ? 8 : 2 }
 
+    /// RIR/RPE only means something for reps work: not cardio, not a timed hold, not a warm-up.
+    static func canRate(entry: Entry, set: SetRow) -> Bool {
+        !entry.isCardio && !entry.isTimed && !set.warmup
+    }
+
     /// The phone's colour band (lib/effort.js EFFORT_BANDS), by RIR: 0 nothing left … 5 easy.
     static func band(_ kind: String, _ value: Double) -> Int {
         let rir = kind == "rpe" ? 10 - value : value
