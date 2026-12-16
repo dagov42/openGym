@@ -62,6 +62,7 @@ Design notes for specific features, kept next to the code they describe:
 | Note | Covers |
 |---|---|
 | [Set types](dev/SET_TYPES.md) | Drop sets and rest-pause: the set-row model and how totals are counted |
+| [Extra sets](dev/EXTRA_SETS.md) | Logging a few exercises outside a workout without creating a session, and how it counts |
 | [Workout views](dev/LIST_VIEW.md) | The cards, list and compact layouts of the workout screen |
 | [Combine routines](dev/COMBINE_ROUTINES.md) | Spec for running more than one routine in a session |
 | [Fatigue and sets](dev/FATIGUE_SETS_MODEL.md) | How hard sets feed the fatigue map and its recovery time per muscle |
