@@ -51,7 +51,9 @@ better failure/back-off controls and the new languages.
 - **Month names in the date picker:** full and short month labels now come from the language’s own month names, so May no longer reads as a short form or wrong translation in the date field.
 - **Голос и дни недели:** ползунок высоты тона использует −/+, а не слова фазы опускания, а подсказка восстановления берёт название дня недели из языкового формата даты.
 - **More labels:** the weight/activity legend and the “more options” controls no longer share one key, so menu labels read correctly in languages where “more” means a quantity.
+- **Отдых в суперсете сохраняется:** поставленный на паузу или более длинный отдых продолжает идти при переходе к партнёру, а озвучка и Android-уведомление называют следующего партнёра вместо замены короткой паузой.
 - **Voice pitch and weekday wording:** the pitch slider uses −/+ instead of the lowering-phase words, and the recovery hint takes the weekday name from the language’s own calendar form.
+- **Superset rest stays put:** a paused or longer rest keeps running while the workout advances to the partner, and its spoken cue and Android notification now name the next partner instead of being replaced by the short gap.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

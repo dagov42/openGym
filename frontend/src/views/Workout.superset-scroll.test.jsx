@@ -18,7 +18,7 @@ import { menuItemsOf } from '../lib/menu-items.js'
 const mocks = vi.hoisted(() => {
   const state = {
     S: null, timer: null, work: null,
-    startRest: vi.fn(), startWork: vi.fn(), toast: vi.fn(), menuSheet: vi.fn(),
+    startRest: vi.fn(), retargetRest: vi.fn(), startWork: vi.fn(), toast: vi.fn(), menuSheet: vi.fn(),
     stopRest: null, stopWork: null,
     afterScrollRestore: vi.fn(fn => { fn(); return () => {} }),
     scrollRestorePending: vi.fn(() => false),
@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
   })
   state.uiSnapshot = () => ({
     timer: state.timer, work: state.work,
-    startRest: state.startRest, stopRest: state.stopRest, stopWork: state.stopWork,
+    startRest: state.startRest, retargetRest: state.retargetRest, stopRest: state.stopRest, stopWork: state.stopWork,
     shiftRestOwner: vi.fn(), startWork: state.startWork, toast: state.toast,
   })
   return state
@@ -108,6 +108,7 @@ const rerender = () => act(async () => { root.render(React.createElement(Workout
 
 beforeEach(() => {
   mocks.timer = null; mocks.work = null
+  mocks.startRest.mockClear(); mocks.retargetRest.mockClear()
   // The default runs a queued scroll at once; a test that defers one must not leak that into the next.
   mocks.afterScrollRestore.mockReset(); mocks.afterScrollRestore.mockImplementation(fn => { fn(); return () => {} })
   mocks.scrollRestorePending.mockReset(); mocks.scrollRestorePending.mockImplementation(() => false)
@@ -192,6 +193,7 @@ describe('the superset card after a rating', () => {
     mocks.startRest.mockClear()
     await press(container.querySelector('[role="checkbox"]'))
     expect(mocks.startRest).not.toHaveBeenCalled()
+    expect(mocks.retargetRest).toHaveBeenCalledWith(0, 0)
     expect(mocks.S.active.cur).toBe(1)
   })
 

@@ -1,3 +1,10 @@
+## 2026-12-16 — Superset rest retargeting (#2021)
+
+- A paused/longer round rest survives the partner transition; useUI retargets its owner and Android
+  notification title/cues.
+- Workout tracks only newly started rests for hold/set backdating.
+- Tests: retargeted paused rest and superset navigation.
+
 ## 2026-12-16 — Voice pitch and weekday world (#2042)
 
 - Pitch slider uses −/+ so the shared Lower key no longer reads as the lowering phase.

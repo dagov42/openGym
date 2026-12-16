@@ -61,6 +61,16 @@ describe('the rest the app starts, pauses and ends', () => {
     expect(armRestAlert).toHaveBeenLastCalledWith(second, expect.objectContaining({ totalSec: 105, sound: true }))
   })
 
+  it('retargets a paused rest to the partner without restarting it', () => {
+    useUI.getState().startRest(90, 1, { forSet: 0, rest: 'superset' })
+    vi.advanceTimersByTime(10_000)
+    useUI.getState().pauseRest()
+    useUI.getState().retargetRest(0, 1)
+    expect(useUI.getState().timer).toMatchObject({ forIdx: 0, forSet: 1, paused: true })
+    expect(holdRestAlert).toHaveBeenLastCalledWith(80, 90, expect.objectContaining({ title: expect.any(String) }))
+    expect(armRestAlert).toHaveBeenCalledTimes(1)
+  })
+
   it('holds the notification when paused in the app and books the new end on resume', () => {
     useUI.getState().startRest(90)
     vi.advanceTimersByTime(30_000)

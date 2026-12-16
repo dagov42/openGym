@@ -50,6 +50,7 @@ const pushRestTimer = (sec, next = '', timer = false) => { if (useStore.getState
 // The set this rest is for, in a line (lib/rest-next.js): read when the end is booked or shown,
 // so a set edited during the rest is named as it now stands.
 const nextLine = () => { try { return restNextLine(useStore.getState().S, useUI.getState().timer?.forIdx, useUI.getState().timer?.forSet) } catch { return '' } }
+let restBooking = 0
 const cancelPushRestTimer = () => { if (useStore.getState().user && !useStore.getState().tourSandbox) api('/api/push/rest-timer/cancel', { method: 'POST', body: JSON.stringify({ deviceId: deviceId() }) }).catch(() => {}) }
 
 // Books the end of a rest with whatever can announce it while the app is not looking: in the
@@ -57,23 +58,26 @@ const cancelPushRestTimer = () => { if (useStore.getState().user && !useStore.ge
 // alarm could not be set) the server's push. The web build books the push at once, as before.
 // A switch-sides pause (Workout.jsx SWITCH_SIDES_SEC) books no server push, whose words are "rest over":
 // it is ten seconds between the two sides of a hold, and the app is in your hand.
-const bookRestEnd = (endsAt, totalSec, kind) => {
+const bookRestEnd = (endsAt, totalSec, kind, pausedLeft) => {
   // The tour's practice workout (useStore enterTourSandbox) rests on screen only.
   if (useStore.getState().tourSandbox) return
   const switching = kind === 'switch'
   const clock = !!useUI.getState().timer?.clock   // the workout Timer: no hold after it, no next set to name
   const line = switching || clock ? '' : nextLine()
-  if (!MOBILE) { if (!switching) pushRestTimer(Math.max(1, Math.round((endsAt - Date.now()) / 1000)), line, clock); return }
+  const booking = ++restBooking
+  if (!MOBILE) { if (!switching && pausedLeft == null) pushRestTimer(Math.max(1, Math.round((endsAt - Date.now()) / 1000)), line, clock); return }
   const { S } = useStore.getState()
   // The rest before a hold that starts by itself: its end is the count-in, and the alerts after
   // it (go, hold done, the next ones) are booked with it, for a phone that stays locked.
   const next = clock ? null : autoPeek()
   const chain = next ? chainCues({ start: 'rest', at: endsAt, name: next.label, plan: next.plan, forecast: autoForecast(next), words: autoWords }) : null
-  armRestAlert(endsAt, { title: chain ? chain.title : switching ? t('Switch sides') : clock ? t('Time’s up.') : restOverTitle(line), countdownTitle: switching ? t('Switch sides') : t('Rest'), totalSec, ...alertPrefs(S, switching ? null : useUI.getState().timer?.rk), ...(chain ? { cues: chain.cues } : {}) })
+  const title = chain ? chain.title : switching ? t('Switch sides') : clock ? t('Time’s up.') : restOverTitle(line)
+  if (pausedLeft != null) return holdRestAlert(pausedLeft, totalSec, { title, cues: chain?.cues })
+  armRestAlert(endsAt, { title, countdownTitle: switching ? t('Switch sides') : t('Rest'), totalSec, ...alertPrefs(S, switching ? null : useUI.getState().timer?.rk), ...(chain ? { cues: chain.cues } : {}) })
     .then(ok => {
       // Only for the rest that asked: one skipped or moved since then has booked its own end.
       const tm = useUI.getState().timer
-      if (!ok && !switching && tm && !tm.paused && !tm.ready && tm.endsAt === endsAt) pushRestTimer(Math.max(1, Math.round((endsAt - Date.now()) / 1000)), line, clock)
+      if (!ok && !switching && tm && !tm.paused && !tm.ready && tm.endsAt === endsAt && booking === restBooking) pushRestTimer(Math.max(1, Math.round((endsAt - Date.now()) / 1000)), line, clock)
     })
 }
 
@@ -468,6 +472,15 @@ export const useUI = create((set, get) => ({
     const tm = get().timer
     if (!tm || !(tm.forIdx >= at)) return
     set({ timer: { ...tm, forIdx: tm.forIdx + delta } })
+  },
+  // The superset advanced during recovery. Keep the clock but announce the new partner.
+  retargetRest(forIdx, forSet) {
+    const tm = get().timer
+    if (!tm || tm.ready || tm.kind === 'switch') return
+    const next = autoPeek()
+    const { autoNext, ...rest } = tm
+    set({ timer: { ...rest, forIdx, forSet, ...(next ? { autoNext: next.label } : {}) } })
+    bookRestEnd(tm.endsAt, tm.total, tm.kind, tm.paused ? tm.left : undefined)
   },
   // Android: the rest notification's own Pause, −15 s and +15 s (#296) change the countdown there
   // first, and this brings the bar in the app to the same place — a pause stops the ticking here

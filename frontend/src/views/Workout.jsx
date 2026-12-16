@@ -25,7 +25,7 @@ import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { api, beacon } from '../lib/api.js'
 import { pyramidRestFor, maxRecordAt, isPyramid, pyramidLabel } from '../lib/pyramid.js'
-import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, supersetGapFor, supersetTransitionRest, shouldStartSupersetTransition, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor, restKindAfter, recheckRestShape } from '../lib/supersetFlow.js'
+import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, supersetGapFor, supersetTransitionRest, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor, restKindAfter, recheckRestShape } from '../lib/supersetFlow.js'
 import { autoNextMode } from '../lib/auto-next.js'
 import { phaseOf, phaseLabel, phaseProgress, nextOpenPhaseIndex } from '../lib/session-phases.js'
 import Media from '../components/Media.jsx'
@@ -1408,7 +1408,11 @@ function ActiveWorkout() {
   useEffect(() => { if (paused) useUI.getState().pauseAuto() }, [paused])
   // A past workout has no rest to time — the sets were done days ago. The work timer for
   // timed sets stays, since counting a hold is how its duration gets entered.
+  // A delayed tap or hold only backdates a rest it started. Retargeting an existing rest also
+  // replaces the timer object, but its deadline already accounts for elapsed time.
+  const restStarts = useRef(0)
   const startRest = (A.backfill || editing) ? () => {} : (sec, idx, opts = {}) => {
+    if (sec > 0) restStarts.current++
     liveRest(sec, idx, opts)
     // The hint is only an offer: the timer above is already running and is never changed here.
     const row = useStore.getState().S.active?.entries?.[idx]?.sets?.[opts.forSet ?? 0]
@@ -2525,7 +2529,7 @@ function ActiveWorkout() {
       return
     }
     mutEntry(idx, en => { en.sets[i].sec = elapsed; delete en.sets[i].planSec })
-    const restBefore = useUI.getState().timer
+    const startsBefore = restStarts.current
     if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, undefined, { quiet: chimed, onFocusProgress })
     // Holds that run themselves (lib/auto-holds.js). A hold that ran out while the phone was locked
     // is heard of late: its set is logged at the time it ended and its rest started then, so the
@@ -2533,7 +2537,7 @@ function ActiveWorkout() {
     const late = endedAt && Date.now() - endedAt > 1000 ? endedAt : null
     if (late) mutEntry(idx, en => { if (en.sets[i]?.done) en.sets[i].at = late })
     const rest = useUI.getState().timer
-    if (rest && rest !== restBefore && !rest.ready && !rest.paused) { if (late) useUI.getState().backdateRest?.(late); return }
+    if (rest && restStarts.current !== startsBefore && !rest.ready && !rest.paused) { if (late) useUI.getState().backdateRest?.(late); return }
     useUI.getState().autoAfterHold?.(late || Date.now(), owner)
   }
   // What the chain needs from this screen (store/useUI.js bindAuto): the next hold that starts by
@@ -2773,10 +2777,18 @@ function ActiveWorkout() {
         // exercise (#1210).
         if (step.roundDone) startRest(restAfter, idx, { forSet: i, rest: 'superset' })
         else if (partnerRest > 0) {
-          // A set's explicit rest wins here too; zero cancels any previous countdown.
+          // A set's explicit rest wins here too; zero cancels any previous countdown. An automatic
+          // gap must not resume a paused rest or shorten a running one.
           if (ownRest === 0) stopRest()
-          else if (ownRest != null || shouldStartSupersetTransition(useUI.getState().timer, partnerRest)) {
-            startRest(ownRest ?? partnerRest, idx, { forSet: i, rest: 'work' })
+          else {
+            const timer = useUI.getState().timer
+            const left = Number.isFinite(timer?.endsAt) ? (timer.endsAt - Date.now()) / 1000 : timer?.left
+            const keepRest = timer && !timer.ready && timer.kind !== 'switch' && (timer.paused || left >= partnerRest)
+            if (ownRest != null || !keepRest) startRest(ownRest ?? partnerRest, idx, { forSet: i, rest: 'work' })
+            else if (!A.backfill && step.nextIdx != null) {
+              useUI.getState().retargetRest?.(idx, i)
+              cues.movedOn(idx, i)
+            }
           }
         }
         else if (step.nextIdx != null) cues.movedOn(idx, i)
@@ -2951,7 +2963,7 @@ function ActiveWorkout() {
       const A = useStore.getState().S.active
       if (!A || A.editingWorkoutId || A.entries?.[idx]?.sets?.[i]?.done) return
       skipPreparation()
-      const restBefore = useUI.getState().timer
+      const startsBefore = restStarts.current
       // Log set on a hold that is running: the hold ends there, with what was held up to the tap.
       const wk = useUI.getState().work
       if (wk?.owner && wk.owner.idx === idx && wk.owner.i === i && useUI.getState().finishWorkEarly) { useUI.getState().finishWorkEarly(at || Date.now()); return }
@@ -2962,7 +2974,7 @@ function ActiveWorkout() {
       // down since: heard of late, it is shortened by that much, or over already.
       const rest = useUI.getState().timer
       const late = Math.floor((Date.now() - at) / 1000)
-      if (late > 1 && rest && rest !== restBefore && !rest.ready && !rest.paused) useUI.getState().addRest(-late)
+      if (late > 1 && rest && restStarts.current !== startsBefore && !rest.ready && !rest.paused) useUI.getState().addRest(-late)
     },
     // Next exercise and Skip rest: what this screen's own Next and the rest bar's Skip do.
     next: idx => update(s => { if (s.active && !s.active.editingWorkoutId && s.active.entries?.[idx]) s.active.cur = idx }),
