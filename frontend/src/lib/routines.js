@@ -308,7 +308,7 @@ export function ownWarmupsChange(slot, entry, floor = 0, { force = false, grid }
   const built = Number.isInteger(count) ? [count] : [...works].filter(w => w > 0).map(work => rungRows(saved, { work, grid, floor }).length)
   const touched = warm.some(r => r.edited === true) || (chose === 'own' && !(built.length ? built : [saved.length]).includes(warm.length))
   if (!force && !touched) return null
-  const own = withRowsLeftOut(saved, entry?.sets, ownRowsFromSession(entry?.sets || [], floor, grid), chose === 'own' ? count : null)
+  const own = withRowsLeftOut(saved, entry?.sets, ownRowsFromSession(entry?.sets || [], floor, grid, isAssisted(entry)), chose === 'own' ? count : null)
   if (!own) return null
   if (chose === 'own' && sameOwnRows(saved, own)) return null
   return own

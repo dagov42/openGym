@@ -194,3 +194,15 @@ describe('the first exercise and a circuit’s members (#1210)', () => {
     expect(speak.mock.calls.map(c => c[0])).toEqual([expect.stringMatching(/^.+\. Set 2, 80 kilos, 8 reps$/)])
   })
 })
+
+describe('spoken superset warm-up ramps (#2051)', () => {
+  const wu = (w, r, done = false) => ({ w, r, done, phase: 'warmup', warmup: true })
+  test('keeps a member on its ramp before the partner', () => {
+    const a = { entries: [{ id: 'a', sg: 'g', target: { mode: 'reps' }, sets: [wu(40, 5, true), wu(60, 3), { w: 80, r: 8, done: false }] }, { id: 'b', sg: 'g', target: { mode: 'reps' }, sets: [{ w: 100, r: 5, done: false }] }] }
+    expect(nextSetAfter(a, 0)).toEqual({ idx: 0, i: 1 })
+    a.entries[0].sets[1].done = true
+    expect(nextSetAfter(a, 0)).toEqual({ idx: 0, i: 2 })
+    a.entries[0].sets[2].done = true
+    expect(nextSetAfter(a, 0)).toEqual({ idx: 1, i: 0 })
+  })
+})

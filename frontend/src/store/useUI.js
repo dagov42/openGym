@@ -49,7 +49,7 @@ const autoMustWait = () => {
 const pushRestTimer = (sec, next = '', timer = false) => { if (useStore.getState().user) api('/api/push/rest-timer', { method: 'POST', body: JSON.stringify({ seconds: sec, deviceId: deviceId(), ...(next ? { next } : {}), ...(timer ? { timer: true } : {}) }) }).catch(() => {}) }
 // The set this rest is for, in a line (lib/rest-next.js): read when the end is booked or shown,
 // so a set edited during the rest is named as it now stands.
-const nextLine = () => { try { return restNextLine(useStore.getState().S, useUI.getState().timer?.forIdx) } catch { return '' } }
+const nextLine = () => { try { return restNextLine(useStore.getState().S, useUI.getState().timer?.forIdx, useUI.getState().timer?.forSet) } catch { return '' } }
 const cancelPushRestTimer = () => { if (useStore.getState().user && !useStore.getState().tourSandbox) api('/api/push/rest-timer/cancel', { method: 'POST', body: JSON.stringify({ deviceId: deviceId() }) }).catch(() => {}) }
 
 // Books the end of a rest with whatever can announce it while the app is not looking: in the

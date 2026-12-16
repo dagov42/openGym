@@ -1,3 +1,10 @@
+## 2026-12-16 — Superset rests and assistance warm-ups (#2051, #2028, #2045, #2054)
+
+- Warm-up rows stay on their superset member before the rounds; re-checked warm-ups use a ramp rest.
+- Own warm-up shares are mirrored on assistance machines and assisted re-ramping uses the mirror
+  helper.
+- Tests: superset flow, spoken cues and assisted own-row planning.
+
 ## 2026-12-16 — Assistance lighter and band resistance (#2028, #2048, #2050, #2062)
 
 - `goLighter`/Coach weight cuts on assistance machines move help the other way and snap up.

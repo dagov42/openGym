@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { buildSets, insertWarmupRow } from './history.js'
 import { applyPrescription } from './progression.js'
 import { isAssisted } from './exercises.js'
+import { buildPlannedEntry } from './session-start.js'
+import { isWarmupRow } from './workout-model.js'
 
 // On an assistance machine the weight is the help the stack gives: less is harder. A warm-up
 // must therefore carry MORE help than the work set, ramping down toward it, the mirror of the
@@ -73,6 +75,13 @@ describe('an assisted warm-up carries more help than the work set', () => {
     base[0] = { ...base[0], done: true, w: 50 }
     const rows = applyPrescription(base, { kind: 'up', weight: 20 }, 2.5, 0, true)
     expect(warmOf(rows)).toEqual([50, 35])
+  })
+
+  it('your own percentage rows run the other way on an assistance machine (#2028)', () => {
+    const st = { unit: 'kg', exWeights: {}, routines: [], workouts: [], week: {}, dayPlan: {} }
+    const cfgOwn = { id: '0017', assisted: true, sets: 2, reps: 8, weight: 28, prog: 'off', mode: 'reps', warmup: 'own', warmupRows: [{ wp: 50, r: 8 }, { wp: 75, r: 5 }] }
+    const rows = buildPlannedEntry(st, cfgOwn, { id: 'R', name: 'R', ex: [cfgOwn] }).sets
+    expect(rows.filter(isWarmupRow).map(r => [r.w, r.r])).toEqual([[45, 8], [35, 5]])
   })
 
   it('a per-side warm-up ramps both limbs with the same help', () => {

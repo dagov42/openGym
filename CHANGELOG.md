@@ -23,7 +23,11 @@ better failure/back-off controls and the new languages.
 - **Timed hold chain uses the completed set:** automatic holds choose the next set from the hold or rest that just ended, and a switch rest starts the other side of that exercise instead of another exercise.
 - **Assisted and per-side finish comparisons:** assistance is read as help (less assistance is progress), a per-side lift's Next time shows reps per side, and high-rep sets are included in the weekly trend so 12 to 13 reps no longer suggests a deload.
 - **Calendar past days:** the calendar feed shows a floating coach-week or rotation session only on today, not on every past day of its pass.
+- **Разминка в суперсетах:** разминочные подходы участника идут отдельно перед раундами, со своим отдыхом, а повторное отметка разминки даёт разминочный отдых, а не отдых раунда.
+- **Свои строки разминки на тренажёрах с помощью:** 50% означает 1,5× помощи рабочего подхода, поэтому разминка идёт к рабочему весу сверху, а не становится тяжелее.
 - **Assistance machines and bands in the summary:** Going lighter on an assistance machine now adds help instead of taking it away, and the finish summary counts band resistance in its trend.
+- **Superset warm-up ramps:** a member's warm-up sets run on their own before the rounds, with their own rest, and a re-check of a warm-up is a ramp rest rather than the round's rest.
+- **Own warm-up rows on assistance machines:** a 50% row means 1.5× the work help, so custom warm-ups ramp down toward the work set instead of becoming harder.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

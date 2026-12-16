@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { supersetTransitionRest, shouldStartSupersetTransition, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
+import { supersetTransitionRest, shouldStartSupersetTransition, insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, recheckRestShape, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor } from './supersetFlow.js'
 
 const entry = done => ({ sets: done.map(value => ({ done: value })) })
 
@@ -416,5 +416,21 @@ describe('partner transition timer priority', () => {
     expect(shouldStartSupersetTransition(null, 15)).toBe(true)
     expect(shouldStartSupersetTransition({ ready: true, left: 90 }, 15)).toBe(true)
     expect(shouldStartSupersetTransition({ endsAt: 6000, left: 90 }, 15, 1000)).toBe(true)
+  })
+})
+
+describe('superset warm-up ramps (#2051)', () => {
+  const ramp = done => ({ sets: [{ phase: 'warmup', done: done[0] }, { phase: 'warmup', done: done[1] }, { done: false }, { done: false }] })
+  const partner = { sets: [{ done: false }, { done: false }] }
+  it('stays on the member while its ramp is open', () => {
+    expect(supersetFlowStep([ramp([true, false]), partner], [0, 1], 0, 0)).toEqual({ unitDone: false, roundDone: false, nextIdx: 0, warmup: true })
+    expect(supersetFlowStep([ramp([true, true]), partner], [0, 1], 0, 1)).toMatchObject({ nextIdx: 0, warmup: true })
+  })
+  it('hands a work set to the partner and rests a re-check as a ramp', () => {
+    const working = { sets: [{ phase: 'warmup', done: true }, { phase: 'warmup', done: true }, { done: true }, { done: false }] }
+    expect(supersetFlowStep([working, partner], [0, 1], 0, 2)).toEqual({ unitDone: false, roundDone: false, nextIdx: 1 })
+    const a1 = { sets: [{ phase: 'warmup', done: true }, { done: true }] }
+    expect(recheckRestShape([a1, { sets: [{ done: false }] }], [0, 1], 0, 0)).toEqual({ roundDone: true, superset: false })
+    expect(recheckRestShape([a1, { sets: [{ done: false }] }], [0, 1], 0, 1)).toEqual({ roundDone: false, superset: true })
   })
 })

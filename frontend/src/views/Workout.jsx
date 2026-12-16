@@ -25,7 +25,7 @@ import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { api, beacon } from '../lib/api.js'
 import { pyramidRestFor, maxRecordAt, isPyramid, pyramidLabel } from '../lib/pyramid.js'
-import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, supersetGapFor, supersetTransitionRest, shouldStartSupersetTransition, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor, restKindAfter } from '../lib/supersetFlow.js'
+import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, supersetGapFor, supersetTransitionRest, shouldStartSupersetTransition, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest, transitionRestFor, restKindAfter, recheckRestShape } from '../lib/supersetFlow.js'
 import { autoNextMode } from '../lib/auto-next.js'
 import { phaseOf, phaseLabel, phaseProgress, nextOpenPhaseIndex } from '../lib/session-phases.js'
 import Media from '../components/Media.jsx'
@@ -2694,8 +2694,8 @@ function ActiveWorkout() {
         // Rechecking a set must not replay its partner transition or replace another rest.
         if (partnerRest > 0) return
         const rest = useUI.getState().timer
-        const roundDone = freshUnit && freshUnit.length > 1 ? supersetFlowStep(fresh.entries, freshUnit, idx)?.roundDone : null
-        if (restOnRecheck({ timerRunning: !!(rest && !rest.ready), unitDone: freshUnitDone, lastUnit: freshWorkoutDone, roundDone })) startRest(restAfter, idx, { forSet: i, rest: restKindAfter({ row: fresh.entries[idx].sets[i], unitDone: freshUnitDone, superset: (freshUnit?.length || 0) > 1 }) })
+        const shape = recheckRestShape(fresh.entries, freshUnit, idx, i)
+        if (restOnRecheck({ timerRunning: !!(rest && !rest.ready), unitDone: freshUnitDone, lastUnit: freshWorkoutDone, roundDone: shape.roundDone })) startRest(restAfter, idx, { forSet: i, rest: restKindAfter({ row: fresh.entries[idx].sets[i], unitDone: freshUnitDone, superset: shape.superset }) })
         return
       }
 
@@ -2747,9 +2747,12 @@ function ActiveWorkout() {
         return
       }
 
-      const step = supersetFlowStep(fresh.entries, freshUnit, idx)
+      const step = supersetFlowStep(fresh.entries, freshUnit, idx, i)
       if (!step) { onFocusProgress?.({ unitDone: freshUnitDone }); return }
-      if (step.unitDone) {
+      if (step.warmup) {
+        // A member's warm-up ramp runs before the rounds (#2051).
+        startRest(restAfter, idx, { forSet: i, rest: restKindAfter({ row: fresh.entries[idx].sets[i] }) })
+      } else if (step.unitDone) {
         if (nextUnit?.length) startRest(restAfter, idx, { forSet: i, rest: 'exercise' })
       } else {
         if (step.nextIdx != null) update(s => { if (s.active) s.active.cur = step.nextIdx })
@@ -2764,7 +2767,7 @@ function ActiveWorkout() {
             startRest(ownRest ?? partnerRest, idx, { forSet: i, rest: 'work' })
           }
         }
-        else if (step.nextIdx != null) cues.movedOn(idx)
+        else if (step.nextIdx != null) cues.movedOn(idx, i)
       }
       onFocusProgress?.({ unitDone: freshUnitDone })
     }

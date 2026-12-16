@@ -17,7 +17,7 @@ import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDro
 import { backoffAt, backoffStepOf, backoffWeights, backoffPctOf, backoffPctAt, backoffRepsOf } from './backoff.js'
 import { restPausePlan, restPauseAim, restPauseRow } from './rest-pause.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
-import { isRungRow, isFixedRow, rungWeight } from './warmup-snap.js'
+import { isRungRow, isFixedRow, rungWeight, assistedRungWeight } from './warmup-snap.js'
 import { bodyLoadOf, bodyweightFor, countsBodyweight } from './bw-load.js'
 const objectOf = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
 // Completed-state-independent work rows whose authoritative mode matches the requested mode.
@@ -1355,7 +1355,7 @@ export function rerampWarmups(rows, step = 2.5, floor = 0, assisted = false, kee
     const w = isFixedRow(out[i]) || (isRungRow(out[i]) && !assisted)
       ? rungWeight(out[i], target, step, floor)
       : assisted
-      ? assistedRung(from, target, step)
+      ? (isRungRow(out[i]) && assistedRungWeight(out[i], target, step)) || assistedRung(from, target, step)
       : target > from
         ? Math.min(target, Math.max(0, floor, rungDown(from + (target - from) / 2, step)))
         : target

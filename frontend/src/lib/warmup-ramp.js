@@ -25,7 +25,7 @@ import { isOn } from './modules.js'
 import { modeOf, isBw, isPerSide } from './history.js'
 import { isWarmupRow, makeSideSet, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
 import { exerciseOf, isAssisted } from './exercises.js'
-import { rungWeight, fixedWeight, isFixedRow } from './warmup-snap.js'
+import { rungWeight, assistedRungWeight, fixedWeight, isFixedRow } from './warmup-snap.js'
 import { isoRun } from './bidi.js'
 import { fmtNum } from './format.js'
 
@@ -197,21 +197,27 @@ export function autoRungs({ work, kg, bar = 0, compound = false, bw = false, ass
  * weights'. A per-side lift gets L/R rows with the rung's reps on each side. `grid` and `floor` as
  * warmup-snap.js reads them.
  */
-export function rungRows(rungs, { work, grid, floor = 0, perSide = false }) {
+export function rungRows(rungs, { work, grid, floor = 0, perSide = false, assisted = false }) {
   const built = []
   for (const rung of rungs) {
-    const w = rungWeight(rung, work, grid, floor)
     const fixed = isFixedRow(rung)
-    const body = rung.wp === 0 && !rung.wb && !fixed
-    if (!body && (!(w > 0) || w >= work)) continue
-    built.push({ w, rung, fixed })
+    if (assisted) {
+      const w = assistedRungWeight(rung, work, grid)
+      if (!(w > work)) continue
+      built.push({ w, rung, fixed: false })
+    } else {
+      const w = rungWeight(rung, work, grid, floor)
+      const body = rung.wp === 0 && !rung.wb && !fixed
+      if (!body && (!(w > 0) || w >= work)) continue
+      built.push({ w, rung, fixed })
+    }
   }
-  built.sort((a, b) => a.w - b.w)
+  built.sort((a, b) => (assisted ? b.w - a.w : a.w - b.w))
   const kept = []
   for (const b of built) {
     const prev = kept[kept.length - 1]
     // One weight to the gram: a weight stored from another unit and one rounded here can part in the fourth place.
-    if (prev && b.w <= prev.w + 1e-3) {
+    if (prev && Math.abs(b.w - prev.w) <= 1e-3) {
       if (b.fixed && !prev.fixed) kept[kept.length - 1] = b
       continue
     }
@@ -240,7 +246,7 @@ export function warmupBlock(S, cfg, rows, { grid, floor = 0, unit = 'kg' } = {})
   const work = workLoadOf(rows)
   if (!(work > 0)) return []
   const perSide = isPerSide(cfg)
-  if (source.kind === 'own') return rungRows(source.rows, { work, grid, floor, perSide })
+  if (source.kind === 'own') return rungRows(source.rows, { work, grid, floor, perSide, assisted: isAssisted(cfg) })
   const kg = unit === 'lb' ? work * LB_KG : work
   // A dip belt or a vest ("weighted" equipment) adds load to the body, so it warms up like a
   // loaded bodyweight lift: the body alone first.
@@ -266,13 +272,15 @@ export function withWarmupBlock(S, cfg, rows, opts) {
  * held it down today). Null with nothing to keep: no warm-ups, or no work weight to measure them
  * against.
  */
-export function ownRowsFromSession(rows, floor = 0, grid) {
+export function ownRowsFromSession(rows, floor = 0, grid, assisted = false) {
   const work = workLoadOf(rows)
   const warm = (rows || []).filter(isWarmupRow)
   if (!(work > 0) || !warm.length) return null
   const out = warm.slice(0, MAX_OWN_WARMUPS).map(row => {
     const r = isSideSetRow(row) ? Math.max(Number(row.sides.L?.r) || 0, Number(row.sides.R?.r) || 0) : Number(row.r) || 0
     const w = Number(row.w) || 0
+    // On an assistance machine a warm-up has more help than the work set; keep that mirror share.
+    if (assisted) return cleanOwnRow({ wp: Math.ceil(200 - (w / work) * 100 - 1e-9), r })
     // Only a weight changed on the row moves it (`edited` covers its reps too): typed here, or an
     // edited fixed row off what it is today (the watch marks no weight as typed). One done while a
     // lighter work set held it down was not edited, and keeps its own.

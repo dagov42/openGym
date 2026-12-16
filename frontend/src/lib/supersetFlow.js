@@ -240,18 +240,30 @@ export function supersetTransitionRest(entries, unit, fromIdx) {
 // Decide where a newly completed superset set goes next. Spent members are skipped, including
 // across the wrap. A round ends when no later member in display order has work left; this makes
 // the last *active* member the boundary rather than blindly using the group's last array index.
-export function supersetFlowStep(entries, unit, fromIdx) {
+export function supersetFlowStep(entries, unit, fromIdx, setIdx = null) {
   if (!Array.isArray(entries) || !Array.isArray(unit) || unit.length <= 1) return null
   const pos = unit.indexOf(fromIdx)
   if (pos < 0) return null
 
   const unitDone = !unit.some(idx => hasWork(entries, idx))
   if (unitDone) return { unitDone: true, roundDone: false, nextIdx: null }
+  // A member's warm-up ramp runs on its own before the rounds (#2051).
+  if (setIdx != null && isWarmupRow(entries[fromIdx]?.sets?.[setIdx]) && hasWork(entries, fromIdx)) {
+    return { unitDone: false, roundDone: false, nextIdx: fromIdx, warmup: true }
+  }
 
   const wrapped = [...unit.slice(pos + 1), ...unit.slice(0, pos + 1)]
   const nextIdx = wrapped.find(idx => hasWork(entries, idx)) ?? null
   const roundDone = !unit.slice(pos + 1).some(idx => hasWork(entries, idx))
   return { unitDone: false, roundDone, nextIdx }
+}
+
+/** How a re-check of set `i` of member `idx` rests: a warm-up is its own ramp rest (#2051). */
+export function recheckRestShape(entries, unit, idx, i) {
+  const warm = isWarmupRow(entries?.[idx]?.sets?.[i])
+  const multi = Array.isArray(unit) && unit.length > 1
+  const step = multi && !warm ? supersetFlowStep(entries, unit, idx, i) : null
+  return { roundDone: !multi || warm || !!step?.roundDone, superset: multi && !warm }
 }
 
 /**
