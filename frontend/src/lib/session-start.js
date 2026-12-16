@@ -160,7 +160,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   const built = applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg))
   const backoffPct = backoffPctOf(cfg)
   const backoffReps = backoffRepsOf(cfg)
-  const rows0 = backoffStep ? applyBackoff(built, backoffStep, backoffPct, dropGrid(st, cfg)) : built
+  const rows0 = backoffStep ? applyBackoff(built, backoffStep, backoffPct, dropGrid(st, cfg), dropGrid(st, cfg)) : built
   const rows = backoffReps ? applyBackoffReps(rows0, backoffReps) : rows0
   // Per-set rests chosen in a session and saved into the slot (lib/routines.js setRests).
   const rested = Array.isArray(rowCfg.setRests) && rowCfg.setRests.length

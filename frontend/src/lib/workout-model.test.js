@@ -6,7 +6,7 @@ import {
   addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt,
   nextDropWeight, nextBurstReps, splitBurstReps,
   isSideSet, makeSideSet, syncSideAggregate, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL, markWarmupEdited,
-  addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt,
+  addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, setPlannedSideWeight, nextSideSet,
 } from './workout-model.js'
 
 describe('phaseForSet / isWarmupRow', () => {
@@ -421,5 +421,21 @@ describe('cluster sets (1.4.5)', () => {
     const row = syncSides({ w: 20, r: 12, type: 'restpause', cluster: true, sides: { L: side, R: side } })
     expect(row.sides.L.cluster).toBe(true)
     expect(isClusterSet(row)).toBe(true)
+  })
+})
+
+describe('per-side weights at session start (#2046)', () => {
+  it('keeps each side’s own weight and raises or lowers the gap with the plan', () => {
+    const row = makeSideSet({ w: 95, r: 8 })
+    row.sides = { L: { w: 95, r: 8, done: false }, R: { w: 75, r: 8, done: false } }
+    row.w = 95
+    expect(setPlannedSideWeight(row, 100).sides).toMatchObject({ L: { w: 100 }, R: { w: 80 } })
+    expect(setPlannedSideWeight(row, 95).sides).toMatchObject({ L: { w: 95 }, R: { w: 75 } })
+  })
+  it('a fresh per-side set keeps both limbs and resets done', () => {
+    const row = makeSideSet({ w: 20, r: 8 })
+    row.sides = { L: { w: 22.5, r: 8, done: true }, R: { w: 20, r: 8, done: true } }
+    const next = nextSideSet(row)
+    expect(next.sides).toMatchObject({ L: { w: 22.5, r: 8, done: false }, R: { w: 20, r: 8, done: false } })
   })
 })

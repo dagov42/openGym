@@ -1,3 +1,9 @@
+## 2026-12-16 — Per-side weights (#2046)
+
+- Plan weights keep each side's gap; nextSideSet/ap prescription growth starts both limbs from their
+  own loads; backoff keeps the lighter side on the loadable grid.
+- Tests: setPlannedSideWeight/nextSideSet.
+
 ## 2026-12-16 — + Burst on rest-pause exercises (#2071)
 
 - Exercise footer adds + Burst / + Mini-set for the last rest-pause set.

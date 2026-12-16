@@ -18,7 +18,7 @@
 
 import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines } from './history.js'
 import { EXIDX, isAssisted, isLoadedEq, defaultIncrement } from './exercises.js'
-import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet, nextSideSet, setPlannedSideWeight } from './workout-model.js'
 import { normalizeRepRange } from './rep-range.js'
 import { nextRung } from './ladders.js'
 import { gymSplitView } from './gym-split.js'
@@ -1181,7 +1181,10 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
   // A first session has nothing to prescribe from, except triple progression's start of a cycle.
   const firstLadder = p?.kind === 'first' && p.policy === 'ladder' && (p.rowReps || p.sec != null)
   if (!p || p.kind === 'off' || (p.kind === 'first' && !p.rowReps && !firstLadder)) return sets
+  const sideWeight = k => (p.rowWeights?.[k] > 0 ? p.rowWeights[k] : p.weight)
+  let work = -1
   const out = sets.map(s => {
+    if (!isWarmupRow(s)) work++
     // Never rewrite a logged set (a ticked warm-up falling through here would be the data-loss
     // the cascade fix removed, two files over). The prescription speaks to the work rows; an
     // open warm-up only follows the reps or the hold it settled on, because insertWarmupRow
@@ -1195,12 +1198,11 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
     if (isSideSet(s)) {
       const sides = Object.fromEntries(['L', 'R'].map(side => {
         const row = s.sides[side]
-        return [side, row.done ? row : { ...row,
-          ...(p.weight != null ? { w: p.weight } : {}),
-          ...(p.reps != null ? { r: p.reps / 2 } : {}),
-        }]
+        return [side, row.done || p.reps == null ? row : { ...row, r: p.reps / 2 }]
       }))
-      return syncSideAggregate({ ...s, sides })
+      const next = syncSideAggregate({ ...s, sides })
+      const w = sideWeight(work)
+      return w != null && isSideSet(next) ? setPlannedSideWeight(next, w) : next
     }
     const o = { ...s }
     if (p.weight != null) o.w = p.weight
@@ -1222,10 +1224,14 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
     // `type` is kept: that's the exercise's plan (every set is a drop-set/rest-pause), not
     // something this particular row logged.
     const { drops, clusters, ...plainSeed } = seed
-    while (out.filter(s => !isWarmupRow(s)).length < p.sets) {
-      out.push(isSideSet(seed) ? makeSideSet({
-        w: p.weight ?? seed.w, r: p.reps ?? seed.r,
-      }) : { ...plainSeed, done: false })
+    for (let k = workRows.length; k < p.sets; k++) {
+      if (!isSideSet(seed)) { out.push({ ...plainSeed, done: false }); continue }
+      let grown = nextSideSet(seed)
+      if (p.reps != null && isSideSet(grown)) {
+        grown = syncSideAggregate({ ...grown, sides: { L: { ...grown.sides.L, r: p.reps / 2 }, R: { ...grown.sides.R, r: p.reps / 2 } } })
+      }
+      const w = sideWeight(k)
+      out.push(w != null && isSideSet(grown) ? setPlannedSideWeight(grown, w) : grown)
     }
   }
   // Triple progression's per-set aims, one per open work row in order (the rows grown above
@@ -1250,9 +1256,7 @@ export function applyPrescription(sets, p, step = 2.5, floor = 0, assisted = fal
       k++
       const w = p.rowWeights[k]
       if (out[i].done || !(w > 0)) continue
-      out[i] = isSideSet(out[i])
-        ? syncSideAggregate({ ...out[i], sides: Object.fromEntries(['L', 'R'].map(side => [side, out[i].sides[side].done ? out[i].sides[side] : { ...out[i].sides[side], w }])) })
-        : { ...out[i], w }
+      out[i] = isSideSet(out[i]) ? setPlannedSideWeight(out[i], w) : { ...out[i], w }
     }
   }
   // A training-max AMRAP row (5/3/1's top set) is taken to failure, like Greyskull's last set.

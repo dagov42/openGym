@@ -299,6 +299,28 @@ export function syncSideAggregate(row) {
   return out
 }
 
+/** A fresh row after `prev`: each side at its own weight and reps, nothing done. */
+export function nextSideSet(prev) {
+  const side = s => ({ w: Number(s?.w) || 0, r: Number(s?.r) || 0, done: false })
+  return syncSideAggregate({ sides: { L: side(prev.sides.L), R: side(prev.sides.R) } })
+}
+
+/**
+ * Open a per-side row at the weight a plan decided, keeping the gap between the limbs: 95/75
+ * raised to 100 opens at 100/80, held at 95 stays 95/75. Done sides are never touched.
+ */
+export function setPlannedSideWeight(row, weight, from = row) {
+  const heavier = Math.max(Number(from.sides.L.w) || 0, Number(from.sides.R.w) || 0)
+  const open = key => {
+    const side = row.sides[key]
+    if (side.done) return side
+    const own = Number(from.sides[key].w) || 0
+    const moved = Math.round((own + weight - heavier) * 1000) / 1000
+    return { ...side, w: !(own > 0) ? weight : moved > 0 ? moved : Math.min(own, weight) }
+  }
+  return syncSideAggregate({ ...row, sides: { ...row.sides, L: open('L'), R: open('R') } })
+}
+
 // Patch one field on one side ('L'|'R'), returning a new row with the aggregate resynced. A null
 // value clears an optional field (effort), mirroring how a straight row drops the key.
 export function setSideField(row, side, field, value) {
