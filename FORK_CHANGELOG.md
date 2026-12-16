@@ -1,3 +1,8 @@
+## 2026-12-16 — Quick exercise reorder (#1957)
+
+- Move up/down are in the exercise menu's first section during a workout.
+- Pairing and superset actions stay under More.
+
 ## 2026-12-16 — Sentence case labels (#2042)
 
 - Muscle, equipment and community exercise labels stop title-casing every word.

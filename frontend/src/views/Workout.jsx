@@ -657,6 +657,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
         { icon: 'history', label: t('History'), sub: last ? t('Last time') + ' ' + fmtDate(last.d) : undefined, onClick: () => exerciseHistorySheet(entry.id) },
         // The Coach on this exercise, for the rest of this workout (components/WorkoutCoachSheet.jsx).
         onAskCoach && { icon: 'sparkles', label: t('Ask the Coach'), sub: t('It hurts, it’s taken, no time, feeling great'), onClick: onAskCoach },
+        // Reorder without a drag: the same move as the order rows, one tap from the menu (#1957).
+        onMoveUp && { icon: 'chevronUp', label: t('Move up'), onClick: onMoveUp, disabled: busy || !canMoveUp },
+        onMoveDown && { icon: 'chevronDown', label: t('Move down'), onClick: onMoveDown, disabled: busy || !canMoveDown },
       ] },
       { more: [
         { title: t('Exercise'), items: [
@@ -670,8 +673,6 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
           onPairPrev && { icon: 'link', label: pairPrevLabel, onClick: onPairPrev },
           onPairNext && { icon: 'link', label: pairNextLabel, onClick: onPairNext },
           inGroup && onUnpairSelf && { icon: 'link', label: t('Remove from superset'), onClick: onUnpairSelf },
-          onMoveUp && { icon: 'chevronUp', label: t('Move up'), onClick: onMoveUp, disabled: busy || !canMoveUp },
-          onMoveDown && { icon: 'chevronDown', label: t('Move down'), onClick: onMoveDown, disabled: busy || !canMoveDown },
         ] },
         { title: t('This session'), items: [
           // Your own form video of the set about to be done (lib/set-videos.js filmTarget). Under
