@@ -142,7 +142,11 @@ enum RestTone {
         guard let lib = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else { return nil }
         let dir = lib.appendingPathComponent("Sounds", isDirectory: true)
         let url = dir.appendingPathComponent(soundName(k))
-        if FileManager.default.fileExists(atPath: url.path) { return url }
+        if FileManager.default.fileExists(atPath: url.path) {
+            // A sound written before this rule may still be encrypted while the phone is locked.
+            try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: url.path)
+            return url
+        }
         // A sound of one's own: copied from the app's media folder into Library/Sounds, where a
         // notification looks for it. Its name is its hash, so a copy is never stale. Nil (and the
         // chime) while the page has not got the file onto this phone.
@@ -152,6 +156,7 @@ enum RestTone {
             do {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 try FileManager.default.copyItem(at: src, to: url)
+                try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], ofItemAtPath: url.path)
                 return url
             } catch {
                 return FileManager.default.fileExists(atPath: url.path) ? url : nil
@@ -159,7 +164,9 @@ enum RestTone {
         }
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try wav(render(k)).write(to: url, options: .atomic)
+            // The notification daemon reads this while the phone is locked; an encrypted Library/Sounds
+            // file made the rest sound silent on the Lock Screen (#1832).
+            try wav(render(k)).write(to: url, options: [.atomic, .noFileProtection])
             return url
         } catch {
             return nil

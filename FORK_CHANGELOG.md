@@ -1,3 +1,8 @@
+## 2026-12-16 — Lock Screen rest sound (#1832)
+
+- RestTone files in Library/Sounds use noFileProtection, including existing files and user sound
+  copies, so the notification daemon can read them while the phone is locked.
+
 ## 2026-12-16 — Watch rest screen edge padding (#1584)
 
 - Back button gets leading padding inside the top safe area; RIR chips get horizontal padding from

@@ -63,7 +63,9 @@ better failure/back-off controls and the new languages.
 - **Kept changes can be added back:** a copy kept from another device or an earlier sign-in can be merged into the current profile from Settings instead of only saved as a backup file.
 - **Края rest-экрана Apple Watch:** кнопка «Назад» и RIR-чипы больше не заходят под скруглённые края дисплея, поэтому управление отдыхом остаётся видимым и доступным.
 - **Apple Watch effort chips:** RIR/RPE rating now only appears after reps work sets, not after timed holds or cardio.
+- **Звук отдыха на заблокированном iPhone:** файлы звуков отдыха записываются и копируются без file protection, чтобы iOS могла проиграть их на заблокированном экране.
 - **Apple Watch rest screen edges:** the back button and RIR chips now keep clear of the display’s rounded corners, so the rest controls stay visible and reachable.
+- **iPhone Lock Screen rest sound:** rest-tone files are written and copied without file protection so iOS can play them while the phone is locked.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
