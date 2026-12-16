@@ -52,6 +52,18 @@ describe('last time and next time on the finish summary (#324)', () => {
 })
 
 // Night QA 146: "Next time: 0 kg × 13 · same again" under a band curl and a dip.
+// #1964: a mixed top-set/back-off session can keep the same next weight while the rep target is
+// higher; "same again" would describe the wrong prescription.
+describe('next time after a mixed-weight session', () => {
+  it('does not say same again when the next weight is equal but the reps climb', () => {
+    const cfg = { id: 'bench', sets: 3, reps: 10, weight: 150, mode: 'reps' }
+    const r = { id: 'r1', name: 'A', prog: 'off', ex: [cfg] }
+    const now = workout('w1', '2026-10-03', [set(150, 4), set(150, 3), set(150, 4)])
+    now.entries[0].target = { ...cfg }
+    expect(finishCompare({ unit: 'kg', routines: [r], workouts: [now], exWeights: {} }, now)[0].next).toMatchObject({ w: 150, r: 10, kind: 'up' })
+  })
+})
+
 describe('next time for lifts with no weight', () => {
   const BANDS = [{ id: 'r', name: 'Red', color: '#eb5757' }, { id: 'g', name: 'Green', color: '#27ae60' }]
   it('a dip that gets one rep more: no 0 kg, and it is a step up', () => {

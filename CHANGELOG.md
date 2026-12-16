@@ -35,7 +35,9 @@ better failure/back-off controls and the new languages.
 - **Per-side weights at session start:** each side keeps its own weight and the gap between them when a plan raises or lowers the load; a fresh per-side set copies both sides instead of the stronger load twice.
 - **Шеринг и настройки:** ссылки на программы снова используют публичный просмотрщик `opengym.ch/r#...`, чтобы друзья без аккаунта на сервере могли их открыть; открытие Settings обновляет конфиг сервера, а завершённый отдых говорит «Закрыть» вместо «Отклонить».
 - **Stats spacing:** Recent workouts keeps the same bottom gap as other cards when it is moved above another section.
+- **«Next time» после смешанной по весам тренировки:** тяжёлый топ-сет с лёгкими бэкоффами больше не показывается как «same again», если следующий target оставляет вес, но повышает повторы.
 - **Sharing and Settings:** shared routine links use the public `opengym.ch/r#...` viewer again, so friends without an account on the server can open them; opening Settings refreshes the server config, and the finished rest timer says Close instead of Dismiss.
+- **Next time after a mixed-weight session:** a heavier top set with lighter back-offs no longer reads as “same again” when the next target keeps the weight but raises the reps.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

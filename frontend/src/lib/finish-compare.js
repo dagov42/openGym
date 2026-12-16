@@ -139,7 +139,9 @@ export function finishCompare(st, w) {
         const todayBands = (entry.sets || []).filter(s => s && s.done && !isWarmupRow(s)).map(setBandsOf).filter(b => b.length).at(-1) || []
         const bandUp = nb.length > 0 && todayBands.length > 0 && nb.join('+') !== todayBands.join('+')
         if (nw != null || nr != null) {
-          const topR = today.reduce((m, s) => Math.max(m, s.r), 0)
+          // The heaviest sets only: a lighter back-off row with more reps does not set the top-set target.
+          const topW = top(today)
+          const topR = today.filter(s => topW - s.w <= 1e-9).reduce((m, s) => Math.max(m, s.r), 0)
           const tmDeload = tmTop && built.plan?.policy === 'wendler' && built.target?.wk === 3
           const weightDir = helps ? -1 : 1
           const weightDelta = nw != null ? (nw - top(today)) * weightDir : 0
@@ -148,8 +150,9 @@ export function finishCompare(st, w) {
             : bandUp ? 'up'
               : nw != null && weightDelta > 1e-9 ? 'up'
                 : nw != null && weightDelta < -1e-9 ? 'down'
-                  : nw == null && nr != null && nr > topR ? 'up'
-                    : nw == null && nr != null && nr < topR ? 'down' : 'hold'
+                  // Same weight, different reps is not "same again" (#1964).
+                  : nr != null && nr > topR ? 'up'
+                    : nr != null && nr < topR ? 'down' : 'hold'
           // A per-side lift counts both sides in its reps (10 a side is 20): `sides` is what each
           // side opens at, which is what the summary shows (#2065).
           let sides = null

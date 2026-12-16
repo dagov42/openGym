@@ -1,3 +1,9 @@
+## 2026-12-16 — Mixed-weight finish label (#1964)
+
+- Next time compares reps only against sets at the top weight, so back-off reps do not cause a
+  false down label; equal weight with higher reps now reads as a step up.
+- Test: mixed top-set/back-off finish.
+
 ## 2026-12-16 — Share links, Settings config and i18n (#1978, #2038, #2042)
 
 - Routine sharing always uses the public viewer link.
