@@ -41,7 +41,9 @@ better failure/back-off controls and the new languages.
 - **Next time after a mixed-weight session:** a heavier top set with lighter back-offs no longer reads as “same again” when the next target keeps the weight but raises the reps.
 - **Локальные интеграции объяснены:** Settings → Integrations теперь сообщает, что Apple Health, Health Connect, openNutrition, WebDAV и ключ Coach хранятся только на этом устройстве, поэтому отсутствие связи на другом устройстве не выглядит как сбой синхронизации.
 - **Plural counts:** set, session and day counts now choose the correct plural form from the number instead of a formatted string, so languages with several plural forms read naturally.
+- **Названия мышц и оборудования:** библиотека, сообщество и общие упражнения используют sentence case вместо капитализации каждого слова, поэтому переводы сохраняют грамматику языка.
 - **Device-local integrations explained:** Settings → Integrations now says that Apple Health, Health Connect, openNutrition, WebDAV and the Coach key live on this device only, so a missing link on another device is not mistaken for a sync failure.
+- **Muscle and equipment labels:** library, community and shared-exercise labels use sentence case instead of title-casing every word, so translated names keep their own grammar.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

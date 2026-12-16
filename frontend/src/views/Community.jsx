@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, baseLang } from '../lib/i18n.js'
-import { fmtDate, isoOf, exCount } from '../lib/format.js'
+import { fmtDate, isoOf, exCount, sentenceCase } from '../lib/format.js'
 import { remoteAuth } from '../lib/api.js'
 import {
   libraryOf, libraryOn, listShared, getShared, publishShared, editShared, withdrawShared, importShared, reportShared,
@@ -203,7 +203,7 @@ function Card({ item, onOpen, onChanged }) {
     <Preview item={item} />
     <button type="button" className="com-main tap-main" aria-haspopup="dialog" onClick={onOpen}>
       <span className="tt">{item.title}</span>
-      {line && <span className={'ss' + (item.type === 'exercise' || item.type === 'tip' ? ' capitalize' : '')}>{line}</span>}
+      {line && <span className="ss">{item.type === 'exercise' || item.type === 'tip' ? sentenceCase(line) : line}</span>}
       <Byline item={item} />
     </button>
     <div className="com-side">
@@ -320,8 +320,8 @@ function Detail({ item }) {
       return <>
         {p.media?.kind === 'video' && <SharedVideo m={p.media} />}
         <ul className="com-detail">
-          {ex.bp && <li><Icon name="figureStrength" /><span className="grow">{t('Body part')}</span><span className="capitalize">{t(ex.bp)}</span></li>}
-          {ex.eq && <li><Icon name="kettlebell" /><span className="grow">{t('Equipment')}</span><span className="capitalize">{t(ex.eq)}</span></li>}
+          {ex.bp && <li><Icon name="figureStrength" /><span className="grow">{t('Body part')}</span><span>{sentenceCase(t(ex.bp))}</span></li>}
+          {ex.eq && <li><Icon name="kettlebell" /><span className="grow">{t('Equipment')}</span><span>{sentenceCase(t(ex.eq))}</span></li>}
         </ul>
         {ex.desc && <p className="com-desc">{ex.desc}</p>}
       </>
@@ -334,7 +334,7 @@ function Detail({ item }) {
       return <ul className="com-detail">{(p.fields || []).map((f, i) => <li key={i}><Icon name="ruler" /><span className="grow">{f.name}</span><span className="small dim">{f.unit === 'none' ? '' : f.unit}</span></li>)}</ul>
     case 'equipment': {
       const kit = p.profile?.equipment || []
-      return kit.length ? <div className="chips wrap com-kit">{kit.slice(0, 40).map(k => <span key={k} className="tag">{t(k)}</span>)}</div> : null
+      return kit.length ? <div className="chips wrap com-kit">{kit.slice(0, 40).map(k => <span key={k} className="tag">{sentenceCase(t(k))}</span>)}</div> : null
     }
     case 'photo': case 'progress': case 'formvideo':
       return <div className="com-gallery">{(p.media || []).map(m => m.kind === 'video' ? <SharedVideo key={m.hash} m={m} /> : <div key={m.hash} className="com-gal-pic"><Pic hash={m.hash} size={m.size} /></div>)}</div>

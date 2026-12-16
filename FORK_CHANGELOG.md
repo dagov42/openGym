@@ -1,3 +1,8 @@
+## 2026-12-16 — Sentence case labels (#2042)
+
+- Muscle, equipment and community exercise labels stop title-casing every word.
+- Shared-item card lines normalise labels with sentenceCase.
+
 ## 2026-12-16 — Device-local integrations note (#2037)
 
 - Integrations page explains which settings live on this device only.
