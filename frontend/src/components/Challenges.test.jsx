@@ -45,6 +45,13 @@ describe('Home card', () => {
     expect(S().challenges[KEY].picked).toHaveLength(3)
   })
 
+  it('shows the month from an extra-only history', () => {
+    setS({ workouts: [], extraLogs: { x: { d: `${KEY}-02`, exId: '0025', sets: [{ w: 60, r: 10 }], _ts: 1 } } })
+    const el = render()
+    expect(el.querySelector('[data-challenges]')).toBeTruthy()
+    expect(el.querySelectorAll('.ch-row')).toHaveLength(3)
+  })
+
   it('updates after a workout and celebrates a challenge done, once', () => {
     setS({ challenges: { [KEY]: { picked: PICKED, done: [], at: 1 } } })
     const el = render()

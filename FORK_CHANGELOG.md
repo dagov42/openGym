@@ -1,3 +1,10 @@
+## 2026-12-16 — Extra sets, Slice 2
+
+- Work-lens readers use workState(): Stats volume/work sets/muscles, exercise progress and
+  history charts, PR/set records, exercise goals, work-based challenges and Coach muscle context.
+- Workouts, week streaks, recent sessions and routine/plan readers keep reading S.workouts only.
+- Tests cover extra-only histories in each work reader and prove session counts stay unchanged.
+
 ## 2026-12-16 — Extra sets, Slice 1
 
 - Added S.extraLogs, validation and the Extra sets sheet: log/edit/delete a few sets outside a

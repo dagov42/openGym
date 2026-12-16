@@ -4,6 +4,7 @@ import { currentDbLoad, workoutAs } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { isSideSet, clustersOf } from './workout-model.js'
 import { strengthFromAge } from './strength-exercises.js'
+import { workState } from './extra-sets.js'
 
 export const GOAL_TYPES = { e1rm: 'Estimated 1RM', weight: 'Weight for reps', reps: 'Reps at a weight', time: 'Hold duration' }
 const factor = unit => unit === 'lb' ? 2.2046226218 : 1
@@ -24,11 +25,12 @@ export const goalsOf = S => Object.entries(S.exerciseGoals || {}).filter(([, g])
 // Goal loads stay in kg and retain their dumbbell convention and estimate formula across settings changes.
 export function goalSeries(S, g) {
   if (!validGoal(g)) return []
-  if (g.type === 'e1rm') return e1rmSeries(S, g.exerciseId, g.formula || formulaOf(S), g.dbLoad || currentDbLoad(S, g.exerciseId))
+  const workS = workState(S)
+  if (g.type === 'e1rm') return e1rmSeries(workS, g.exerciseId, g.formula || formulaOf(S), g.dbLoad || currentDbLoad(workS, g.exerciseId))
     .map(p => ({ ...p, y: goalKg(p.y, S.unit) }))
   if (isAssisted(g.exerciseId) && g.type === 'weight') return []
   const points = []
-  for (const workout of S.workouts || []) {
+  for (const workout of workS.workouts || []) {
     const t = workoutAt(workout)
     if (!Number.isFinite(t)) continue
     const w = workoutAs(workout, g.exerciseId, g.dbLoad || currentDbLoad(S, g.exerciseId))

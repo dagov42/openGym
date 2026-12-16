@@ -29,6 +29,10 @@
 // No shaming, ever: a challenge not made just ends with its month.
 import { workoutDay, sessionVolume, completedRepsOf, doneUnits } from './history.js'
 import { isWarmupRow } from './workout-model.js'
+import { extraWorkoutsForWork, workState } from './extra-sets.js'
+import { currentDbLoad } from './dumbbells.js'
+import { formulaOf } from './onerm.js'
+import { savedEntryRecords } from './set-records.js'
 import { EXIDX, isCardio, canonicalExId } from './exercises.js'
 import { musclesOf } from './muscles.js'
 import { isoOf, todayISO, weekKey, weekStartOf } from './format.js'
@@ -118,8 +122,9 @@ export function weeksOfMonth(key, ws = 1) {
  * What one month holds, for every kind of challenge at once. `firstSeen` (exercise id → its first
  * day ever with a done set) is shared across months, see factsFor.
  */
-function monthFacts(S, key, ws, months, firstSeen) {
+function monthFacts(S, key, ws, months, firstSeen, workMonths = months) {
   const list = months.get(key) || []
+  const workList = workMonths.get(key) || list
   const lb = S?.unit === 'lb'
   const weeks = weeksOfMonth(key, ws)
   const trainedWeeks = new Set()
@@ -136,6 +141,10 @@ function monthFacts(S, key, ws, months, firstSeen) {
     const dow = new Date(day + 'T12:00:00').getDay()
     if (dow === 0 || dow === 6) weekendWorkouts++
     if (Number(w.start) > 0 && new Date(Number(w.start)).getHours() < 9) morningWorkouts++
+  }
+  // Work metrics come from the work-lens list: real workouts and extra-set blocks. Session
+  // metrics above stay on real workouts only, so an extra block never becomes a workout.
+  for (const w of workList) {
     let cardioHere = false
     let v = 0
     try { v = sessionVolume(w, S) } catch { v = 0 }
@@ -189,22 +198,45 @@ export function factsFor(S, keys) {
   const ws = weekStartOf(S)
   const want = new Set(keys)
   const months = new Map()
+  const workMonths = new Map()
   const firstSeen = new Map()
-  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
-    if (!w) continue
+  const record = (w) => {
     const day = workoutDay(w)
-    if (!day) continue
+    if (!day) return null
     const key = day.slice(0, 7)
-    if (want.has(key)) { if (!months.has(key)) months.set(key, []); months.get(key).push(w) }
+    if (want.has(key)) { if (!workMonths.has(key)) workMonths.set(key, []); workMonths.get(key).push(w) }
     for (const e of Array.isArray(w.entries) ? w.entries : []) {
       const k = exKey(e?.id)
       if (!k || !workRows(e).some(s => doneUnits(s) > 0)) continue
       const f = firstSeen.get(k)
       if (!f || day < f) firstSeen.set(k, day)
     }
+    return key
+  }
+  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+    if (!w) continue
+    const key = record(w)
+    if (key && want.has(key)) { if (!months.has(key)) months.set(key, []); months.get(key).push(w) }
+  }
+  for (const w of extraWorkoutsForWork(S)) record(w)
+  // Work-based "prs": an extra block earns an exercise's PR by the same set-record rules as a
+  // workout, checked against the work history before it. Workouts keep their saved `prs`.
+  const workS = workState(S)
+  for (const key of workMonths.keys()) {
+    for (const w of workMonths.get(key)) {
+      if (!w?._extra) continue
+      const ids = new Set()
+      for (const e of Array.isArray(w.entries) ? w.entries : []) {
+        if (!e) continue
+        let records = []
+        try { records = savedEntryRecords(workS, w, e, { as: currentDbLoad(workS, e.id), formula: formulaOf(S) }) } catch { records = [] }
+        if (records.some(k => k.length > 0)) ids.add(e.id)
+      }
+      w.prs = [...ids]
+    }
   }
   const out = {}
-  for (const k of keys) out[k] = monthFacts(S, k, ws, months, firstSeen)
+  for (const k of keys) out[k] = monthFacts(S, k, ws, months, firstSeen, workMonths)
   return out
 }
 
@@ -217,7 +249,7 @@ export function factsFor(S, keys) {
  */
 export function levelOf(S, key) {
   let first = null
-  for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+  for (const w of [...(Array.isArray(S?.workouts) ? S.workouts : []), ...extraWorkoutsForWork(S)]) {
     const day = w && workoutDay(w)
     if (day && (!first || day < first)) first = day
   }

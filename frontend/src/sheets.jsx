@@ -156,7 +156,7 @@ import { recoverySheet, RecoveryRow } from './components/RecoverySheet.jsx'
 import { activityDays, activitiesOn, mergeImportedActivities } from './lib/activities.js'
 import { activitySheet, ActivityRow } from './components/ActivitySheet.jsx'
 import { ExtraSetsSheet, ExtraSetsRow } from './components/ExtraSets.jsx'
-import { extraLogsForExercise, extraLogsOn } from './lib/extra-sets.js'
+import { extraLogsForExercise, extraLogsOn, workState } from './lib/extra-sets.js'
 import { activeKcal, bodyKgFor } from './lib/active-energy.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
@@ -1381,7 +1381,7 @@ export const barDefaultsSheet = () => ui().openSheet(close => <BarDefaultsSheet 
 // for a set you have not done — so the number is reachable before there is any history.
 function OneRM({ ex }) {
   const st = exView(useStore(s => s.S), ex.id)
-  const best = best1RM(st, ex.id)
+  const best = best1RM(workState(st), ex.id)
   const [w, setW] = useState(best ? best.w : (st.exWeights[ex.id] || {}).w || 20)
   const [r, setR] = useState(best ? best.r : 5)
   const est = estimate1RM(w, r, formulaOf(st))
@@ -1498,7 +1498,7 @@ function ExerciseDetail({ ex, close }) {
   // The best and last time in the exercise's own weight unit (#657).
   const st = exView(useStore(s => s.S), ex.id)
   const last = lastEntryFor(st, ex.id)
-  const best = bestWeightFor(st, ex.id, currentDbLoad(st, ex.id))
+  const best = bestWeightFor(workState(st), ex.id, currentDbLoad(workState(st), ex.id))
   const nfcOK = useNfcSupported()
   // Merge into… is offered for your own exercise, or a catalogue one with something logged or
   // planned to move.
@@ -1611,8 +1611,8 @@ function ExerciseHistory({ exId }) {
   const placeOn = places.some(p => p.key === place) ? place : ''
   const st = useMemo(() => onlyPlace(full, exId, placeOn), [full, exId, placeOn])
   const ex = exOr(exId)
-  const h = useMemo(() => exerciseHistory(st, exId), [st.workouts, exId, st.volumeWarmups])
-  const extras = useMemo(() => extraLogsForExercise(st, exId), [st.extraLogs, st.customEx, exId])
+  const h = useMemo(() => exerciseHistory(st, exId), [st.workouts, st.extraLogs, st.customEx, exId, st.volumeWarmups])
+  const workS = useMemo(() => workState(st), [st.workouts, st.extraLogs, st.customEx])
   const [curve, setCurve] = useState('top')
   // Against body weight, as in Stats: the estimated 1RM (body weight included for bodyweight and
   // assisted work) as a % of the body weight then. Only for rep work, and only once two sessions
@@ -1642,23 +1642,20 @@ function ExerciseHistory({ exId }) {
     if (!curveOpts.length) curveOpts.push({ value: 'top', label: h.metric === 'reps' ? t('Max reps') : t('Top set') })
     curveOpts.push({ value: 'bodyweight', label: t('Bodyweight') })
   }
-  if (!h.total) return <>
+  if (!h.sessions.length) return <>
     <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-    {extras.length
-      ? <><div className="muted small" style={{ marginBottom: 10 }}>{t('Extra sets')}</div>
-          <div className="list">{extras.map(x => <ExtraSetsRow key={x.id} x={x} onOpen={() => extraSetsSheet({ id: x.id })} />)}</div></>
-      : <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>}
+    <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>
     <Button icon="plus" style={{ marginTop: 8 }} onClick={() => extraSetsSheet({ prefill: exId })}>{t('Log extra sets')}</Button>
   </>
   // Records per rep count (gm-live 1.4.5, lib/set-records.js): the heaviest for 1 to 12 reps with
   // its date, and greyed beside it what the best estimated 1RM says is possible for that many.
-  const asym = latestAsymmetry(st.workouts, exId)
-  const repTable = h.metric === 'weight' ? repRecordTable(st, exId, { as: currentDbLoad(st, exId), formula }) : []
+  const asym = latestAsymmetry(workS.workouts, exId)
+  const repTable = h.metric === 'weight' ? repRecordTable(workS, exId, { as: currentDbLoad(workS, exId), formula }) : []
   // The trophies each set of a session earned, against the sessions before it.
   const recsOf = s => {
-    if (!liveRecordsOn(st)) return []
-    const wk = st.workouts.find(x => x.id != null && x.id === s.id)
-    return wk && s.mode === 'reps' ? savedEntryRecords(st, wk, { id: exId, sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
+    if (!liveRecordsOn(workS)) return []
+    const wk = workS.workouts.find(x => x.id != null && x.id === s.id)
+    return wk && s.mode === 'reps' ? savedEntryRecords(workS, wk, { id: exId, sets: s.sets }, { as: currentDbLoad(st, exId), formula }) : []
   }
   const tail = s => [
     s.volume > 0 && t('Volume') + ' ' + fmtVol(s.volume, st.unit),
@@ -1690,7 +1687,7 @@ function ExerciseHistory({ exId }) {
     </div>}
     {repTable.length > 0 && <RepRecords rows={repTable} unit={st.unit} assisted={isAssisted(exId)} />}
     <FormVideosSection exId={exId} />
-    <h4 className="sec">{h.sessions.length < h.total ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
+    <h4 className="sec">{h.sessions.length < h.totalAll ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
     <div className="list">
       {h.sessions.map(s => {
         const recs = recsOf(s)
@@ -1699,7 +1696,7 @@ function ExerciseHistory({ exId }) {
         const pr = liveRecordsOn(st) && s.mode === 'reps' ? recs.some(kinds => kinds.length > 0) : s.pr
         return <div key={s.id} className="item" style={{ alignItems: 'flex-start' }}>
           <div className="grow">
-            <div className="tt">{fmtDate(s.d, true)} {pr && <span className="pr"><Icon name="trophy" />PR</span>}</div>
+            <div className="tt">{fmtDate(s.d, true)} {s.extra && <span className="tag nocap">{t('Extra sets')}</span>} {pr && <span className="pr"><Icon name="trophy" />PR</span>}</div>
             <div className="ss">{s.sets.map((x, j) => <Fragment key={j}>{j > 0 && '  ·  '}{setLabel(exId, x, s.target, speedUnitOf(st))}{recs[j]?.length > 0 && <RecordBadge kinds={recs[j]} assisted={isAssisted(exId)} />}</Fragment>)}</div>
             {tail(s) && <div className="small dim" style={{ marginTop: 3 }}>{tail(s)}</div>}
           </div>
@@ -1707,8 +1704,6 @@ function ExerciseHistory({ exId }) {
         </div>
       })}
     </div>
-    {extras.length > 0 && <><h4 className="sec">{t('Extra sets')}</h4>
-      <div className="list">{extras.map(x => <ExtraSetsRow key={x.id} x={x} onOpen={() => extraSetsSheet({ id: x.id })} />)}</div></>}
     <Button icon="plus" style={{ marginTop: 8 }} onClick={() => extraSetsSheet({ prefill: exId })}>{t('Log extra sets')}</Button>
   </>
 }

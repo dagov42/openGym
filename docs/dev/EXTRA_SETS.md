@@ -1,6 +1,6 @@
 ﻿# Extra sets: recording exercises without a workout
 
-Status: Slice 1 implemented (core request). Slice 2 work totals and records remain.
+Status: Slices 1 and 2 implemented. Slice 1 is the core extra-set log; Slice 2 adds work totals, records, exercise charts, exercise goals, work-based challenges and Coach muscle context.
 Owner: product.
 Related: `docs/dev/SET_TYPES.md`, `docs/dev/FATIGUE_SETS_MODEL.md`, `docs/dev/SISTER_APPS.md`, `lib/activities.js`, `lib/log-workout.js`.
 

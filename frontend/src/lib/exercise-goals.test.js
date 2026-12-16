@@ -14,6 +14,16 @@ describe('exercise goals', () => {
     expect(p.best.y).toBe(110)
     expect(p.achieved).toBe(true)
   })
+  it('reads an extra-set block as work toward a goal', () => {
+    const S = { unit: 'kg', workouts: [], extraLogs: {
+      x: { d: '2026-10-19', exId: '0025', sets: [{ w: 120, r: 1 }], _ts: 1 },
+    } }
+    const p = goalProgress(S, goal({ type: 'weight', reps: 1, target: 120, createdAt: 1000 }), new Date('2026-10-20T12:00:00').getTime())
+    expect(p.achieved).toBe(true)
+    expect(p.completion.y).toBe(120)
+    expect(goalSeries(S, goal()).map(x => x.y)).toEqual([120])
+  })
+
   it('uses the existing decay curve without reducing historical achievement', () => {
     const day = 86400000, S = state(workout(1000, 100))
     expect(goalProgress(S, goal(), 1000 + 14 * day).current).toBe(100)

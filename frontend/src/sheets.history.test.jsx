@@ -89,6 +89,21 @@ describe('exercise history sheet', () => {
     expect(useStore.getState().S.workouts).toEqual(before)
   })
 
+  it('marks an extra-set block as Extra and gives its record the same trophies', () => {
+    useStore.setState(s => ({ S: { ...s.S, liveRecords: true, workouts: [session(0, [{ w: 91, r: 10, done: true }])], extraLogs: {
+      x: { d: iso(1), exId: EX, sets: [{ w: 100, r: 8 }], _ts: 2 },
+    } } }))
+    const before = structuredClone(useStore.getState().S.workouts)
+    exerciseHistorySheet(EX)
+    const host = renderTop()
+    const rows = [...host.querySelectorAll('.list .item')]
+    expect(rows).toHaveLength(2)
+    expect(rows[0].textContent).toContain('Extra sets')
+    expect(rows[0].querySelector('.tt .pr')).toBeTruthy()
+    expect(rows[0].querySelector('.setrec-mark')).toBeTruthy()
+    expect(useStore.getState().S.workouts).toEqual(before)
+  })
+
   it('keeps the legacy best-weight badge when live set records are disabled', () => {
     useStore.setState(s => ({ S: { ...s.S, liveRecords: false, workouts: [
       session(0, [{ w: 91, r: 11, done: true }]),
@@ -156,15 +171,16 @@ describe('exercise history sheet', () => {
     expect(host.textContent).toContain('Heaviest set as a share of body weight, per workout')
   })
 
-  it('lists an extra-set block without inventing a workout or a chart', () => {
+  it('lists an extra-set block as work and labels it Extra without making it a workout count', () => {
     useStore.setState(s => ({ S: { ...s.S, workouts: [], extraLogs: {
       x: { d: '2026-03-02', exId: EX, sets: [{ w: 60, r: 8 }], _ts: 1 },
     } } }))
     exerciseHistorySheet(EX)
     const host = renderTop()
     expect(host.textContent).toContain('Extra sets')
-    expect(host.querySelector('.extra-row')).toBeTruthy()
-    expect(host.querySelector('.chart')).toBeNull()
+    expect([...host.querySelectorAll('.tag')].some(x => x.textContent === 'Extra sets')).toBe(true)
+    expect(host.querySelector('.chart')).toBeTruthy()
+    expect(host.textContent).toContain('0 sessions')
   })
 
   it('offers to log extra sets from the exercise detail', () => {

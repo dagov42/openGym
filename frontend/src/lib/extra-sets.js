@@ -12,7 +12,7 @@
 // stored row is work. The exercise's mode (reps or timed hold) comes from the exercise, so a
 // block never carries a stale independent mode.
 import { NOTE_MAX } from './history.js'
-import { LOG_LIMITS } from './log-workout.js'
+import { LOG_LIMITS } from './log-limits.js'
 import { EXIDX, isAssisted, isBodyweightEq, isCardio, isHold, isOneLimb } from './exercises.js'
 import { exerciseNameText } from './format.js'
 import { setLabel } from './history.js'
@@ -161,6 +161,7 @@ export function extraWorkout(log, S = null) {
   const sets = (log?.sets || []).map(s => ({ ...s, done: true }))
   const ex = extraExercise(S, log?.exId)
   const entry = { id: log?.exId, target: { id: log?.exId, mode, ...(sets.some(s => s.sides) ? { side: true } : {}) }, sets }
+  if (!ex && log?.n) entry.n = log.n
   // A custom exercise's muscle metadata travels with the transient entry, so a deleted custom still
   // contributes the muscles the log was saved with; the catalogue resolves by id on its own.
   if (ex && !Object.hasOwn(EXIDX, ex.id)) Object.assign(entry, ex, entry)
@@ -168,8 +169,22 @@ export function extraWorkout(log, S = null) {
   return { id: 'extra-' + (log?.id || ''), d: log?.d, start: extraLogTimestamp(log), _extra: true, entries: [entry] }
 }
 
-/** The transient workout forms of every extra block, for the recovery model. Never stored. */
-export const extraWorkoutsOf = S => (S?.activityRecovery === false ? [] : extraLogsOf(S).map(log => extraWorkout(log, S)))
+/** The transient workout forms of every extra block, for work-lens readers. Never stored. */
+export const extraWorkoutsForWork = S => extraLogsOf(S).map(log => extraWorkout(log, S))
+
+/** Recovery includes extra blocks only while the recovery switch is on. */
+export const extraWorkoutsOf = S => (S?.activityRecovery === false ? [] : extraWorkoutsForWork(S))
+
+/**
+ * A shallow state for work-lens readers: the same profile with extra blocks appended as transient
+ * workouts. Session and plan readers must keep reading S itself; no caller stores this copy.
+ */
+export function workState(S) {
+  if (!S) return S
+  const extra = extraWorkoutsForWork(S)
+  if (!extra.length) return S
+  return { ...S, workouts: [...(Array.isArray(S.workouts) ? S.workouts : []), ...extra] }
+}
 
 /**
  * S.extraLogs with `id` set to `log`, stamped `now`. Null (or an unusable one) clears it with a

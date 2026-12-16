@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   readExtraLog, extraLogsOf, extraLogsOn, extraLogsForExercise, extraLogName, extraLogSetLabels,
-  withExtraLog, extraWorkout, extraWorkoutsOf, extraDefaultSet, extraExerciseKind, extraLogMode,
+  withExtraLog, extraWorkout, extraWorkoutsOf, extraWorkoutsForWork, workState, extraDefaultSet, extraExerciseKind, extraLogMode,
   extraLogTimestamp, extraLogsForExercise as forEx, extraExercise,
 } from './extra-sets.js'
 import { EXDB, EXIDX } from './exercises.js'
@@ -98,6 +98,15 @@ describe('extra sets: recovery and isolation', () => {
     expect(Object.values(fatigueOf([], now, { extraLogs: extraWorkoutsOf(S) })).some(v => v > 0)).toBe(true)
     expect(extraWorkoutsOf({ ...S, activityRecovery: false })).toEqual([])
     expect(Object.values(fatigueOf([], now)).every(v => v === 0)).toBe(true)
+  })
+  it('builds a work-only state that appends extra blocks without touching S.workouts', () => {
+    const S = { workouts: [{ id: 'w1', entries: [] }], extraLogs: { a: { ...log(), _ts: 1 } } }
+    const W = workState(S)
+    expect(S.workouts).toHaveLength(1)
+    expect(W.workouts).toHaveLength(2)
+    expect(W.workouts[1]._extra).toBe(true)
+    expect(extraWorkoutsForWork(S)).toHaveLength(1)
+    expect(workState({ workouts: [], extraLogs: { a: { _ts: 1 } } }).workouts).toEqual([])
   })
   it('is searchable by exercise and note, and filters as its own kind', () => {
     const S = { unit: 'kg', extraLogs: { a: { ...log({ note: 'at home' }), _ts: 1 } } }
