@@ -316,5 +316,11 @@ export function KeptChangesRows() {
     title={t('Changes kept for {0}', k.name || k.uid)}
     subtitle={(k.server ? hostOf(k.server) + ' · ' : '') + t('Added back when this device connects as that account again.')}
     accessory="chevron"
-    onClick={() => menuSheet({ title: t('Changes kept for {0}', k.name || k.uid), items: [{ icon: 'download', label: t('Save as a backup file'), onClick: () => save(k) }] })} />)
+    onClick={() => menuSheet({ title: t('Changes kept for {0}', k.name || k.uid), items: [
+      ...(user ? [{ icon: 'plus', label: t('Add them'), onClick: async () => {
+        const ok = await useStore.getState().restoreKept?.(k.server, k.uid)
+        toast(ok ? t('Done') : t('Could not reach your server'))
+      } }] : []),
+      { icon: 'download', label: t('Save as a backup file'), onClick: () => save(k) },
+    ] })} />)
 }

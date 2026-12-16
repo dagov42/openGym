@@ -55,6 +55,17 @@ describe('another account on a copy whose session ended', () => {
     expect(useStore.getState().S.active?.id).toBe('run')
   })
 
+  it('can merge a kept copy into the signed-in profile on request', async () => {
+    olgasCopy()
+    useStore.getState().setUser({ id: 'yuri', name: 'Yuri' })
+    const [kept] = await useStore.getState().keptChanges()
+    useStore.setState({ S: { ...clone(DEF), _ts: 600, workouts: [w('y1')], routines: [] }, user: { id: 'yuri', name: 'Yuri' }, ready: true })
+    api.mockImplementation(async (p, o) => (o?.method === 'PUT' ? { ok: true, rev: 10 } : { state: null, rev: 9 }))
+    expect(await useStore.getState().restoreKept(kept.server, kept.uid)).toBe(true)
+    expect(ids(useStore.getState().S.workouts)).toEqual(['o1', 'o2', 'y1'])
+    expect(await useStore.getState().keptChanges()).toEqual([])
+  })
+
   it('a proper sign-out still leaves nothing behind for the next account', async () => {
     localStorage.removeItem('gym_owner')
     useStore.setState({ S: { ...clone(DEF), _ts: 500, workouts: [w('g1')] }, user: null, ready: true })

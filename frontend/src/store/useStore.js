@@ -1801,6 +1801,39 @@ export const useStore = create((set, get) => {
       return get().sync
     },
 
+    // Merge one kept copy into the profile signed in here. The account's settings and plan win;
+    // the workouts, weigh-ins and exercises of the kept copy are added, then pushed. A copy kept
+    // under another account is not adopted automatically, but the person can choose this.
+    async restoreKept(server, uid) {
+      const user = get().user
+      if (!user) return false
+      const tok = currentSession()
+      const all = await readStashes()
+      const key = stashKey(server, uid)
+      const entry = all[key]
+      if (!entry?.state) return false
+      const S = get().S
+      const merged = Object.assign(clone(DEF), mergeStates(S, entry.state, { prefer: 'a' }))
+      merged.active = S.active || carryActive(entry.state, merged) || null
+      for (const f of ['week', 'dayPlan']) {
+        const mine = S[f] && typeof S[f] === 'object' ? S[f] : {}
+        merged[f] = { ...(entry.state[f] || {}), ...mine }
+      }
+      if (!isCurrent(tok)) return false
+      persist(merged, false)
+      markOwed(true)
+      if (MOBILE) await nativePersist(true)
+      await get().pushState()
+      if (get().sync?.lastError) return false
+      const now = await readStashes()
+      if (now[key]) {
+        delete now[key]
+        await writeStashes(now)
+        set({ keptRev: get().keptRev + 1 })
+      }
+      return true
+    },
+
     // The changes a forced sign-out or disconnect kept on this device, waiting for their server
     // and account: [{ server, uid, name, at }] — server null for a phone whose pairing was lost
     // with its address. The copies themselves stay inside the store. `keptRev` moves whenever

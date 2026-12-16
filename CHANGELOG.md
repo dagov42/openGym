@@ -57,7 +57,9 @@ better failure/back-off controls and the new languages.
 - **Superset rest stays put:** a paused or longer rest keeps running while the workout advances to the partner, and its spoken cue and Android notification now name the next partner instead of being replaced by the short gap.
 - **Нажатие на дверь Advent:** дверь теперь открывается обычным click, а не только pointer drag/tap, включая reduced-motion и WebView, без двойного открытия.
 - **Tempo and hold labels:** the bottom-pause phase and the hold timer no longer share their keys with the Pause button and the weight-maintenance goal.
+- **Сохранённые изменения можно вернуть:** копию, оставшуюся от другого устройства или прошлого входа, можно объединить с текущим профилем в Settings, а не только сохранить в файл.
 - **Advent door taps:** the door now opens from a normal click as well as pointer drag/tap, including reduced-motion and WebView click paths, without double-opening.
+- **Kept changes can be added back:** a copy kept from another device or an earlier sign-in can be merged into the current profile from Settings instead of only saved as a backup file.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

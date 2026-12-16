@@ -1,3 +1,8 @@
+## 2026-12-16 — Kept changes can be added back (#1730)
+
+- Settings → Changes kept now offers Add them, merging the kept workouts into the signed-in
+  profile and removing the stash once the push lands.
+
 ## 2026-12-16 — Advent door click fallback (#1653)
 
 - BigDoor opens from click when pointer events are not the input, and in reduced-motion mode,
