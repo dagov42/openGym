@@ -357,11 +357,11 @@ export function setSideDropAt(row, side, i, patch) {
 // Append a rest-pause burst to both sides, each seeded from its own side's rep count. The side's
 // own `r` grows by the added burst, mirroring the non-per-side rule that a rest-pause row's `r`
 // is the running total across its bursts.
-export function addSideCluster(row, restSec) {
+export function addSideCluster(row, restSec, size) {
   return patchBothSides(row, side => {
     const clusters = clustersOf(side)
     const base = clusters.length ? clusters[clusters.length - 1].r : (side.r || 0)
-    const added = nextBurstReps(base)
+    const added = size && size > 0 ? size : nextBurstReps(base)
     return { ...addCluster(side, { r: added, restSec }), r: (side.r || 0) + added }
   })
 }

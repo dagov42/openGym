@@ -354,6 +354,14 @@ describe('addSideCluster / removeSideClusterAt / setSideClusterAt', () => {
     expect(s.type).toBe('restpause')
   })
 
+  it('uses the configured cluster size instead of halving on a per-side row', () => {
+    let s = makeSideSet({ w: 20, r: 8 })
+    s = addSideCluster(s, 15, 4)
+    expect(s.sides.L.clusters).toEqual([{ r: 4, restSec: 15 }])
+    expect(s.sides.L.r).toBe(8)
+    expect(s.sides.R.r).toBe(8)
+  })
+
   it('editing one side burst keeps that side reps in step and leaves the other alone', () => {
     let s = addSideCluster(makeSideSet({ w: 20, r: 16 }), 15) // L/R: r 12, burst 4
     s = setSideClusterAt(s, 'L', 0, 6)                 // +2 on L

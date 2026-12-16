@@ -26,8 +26,10 @@ better failure/back-off controls and the new languages.
 - **Разминка в суперсетах:** разминочные подходы участника идут отдельно перед раундами, со своим отдыхом, а повторное отметка разминки даёт разминочный отдых, а не отдых раунда.
 - **Свои строки разминки на тренажёрах с помощью:** 50% означает 1,5× помощи рабочего подхода, поэтому разминка идёт к рабочему весу сверху, а не становится тяжелее.
 - **Assistance machines and bands in the summary:** Going lighter on an assistance machine now adds help instead of taking it away, and the finish summary counts band resistance in its trend.
+- **+ Burst у упражнения с rest-pause:** внизу упражнения рядом с «Добавить подход» появилась кнопка «+ Burst» (или «+ Мини-подход»), а per-side cluster добавляет заданный размер мини-подхода на каждую сторону.
 - **Superset warm-up ramps:** a member's warm-up sets run on their own before the rounds, with their own rest, and a re-check of a warm-up is a ramp rest rather than the round's rest.
 - **Own warm-up rows on assistance machines:** a 50% row means 1.5× the work help, so custom warm-ups ramp down toward the work set instead of becoming harder.
+- **+ Burst on a rest-pause exercise:** the exercise footer offers + Burst (or + Mini-set) beside Add set, and a per-side cluster adds its configured mini-set size to each side.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

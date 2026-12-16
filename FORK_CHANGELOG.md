@@ -1,3 +1,8 @@
+## 2026-12-16 — + Burst on rest-pause exercises (#2071)
+
+- Exercise footer adds + Burst / + Mini-set for the last rest-pause set.
+- Per-side cluster rows use the configured mini-set size instead of halving.
+
 ## 2026-12-16 — Superset rests and assistance warm-ups (#2051, #2028, #2045, #2054)
 
 - Warm-up rows stay on their superset member before the rounds; re-checked warm-ups use a ramp rest.
