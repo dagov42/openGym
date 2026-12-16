@@ -10,7 +10,7 @@ import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesFo
 import { fmtNum, fmtDate, fmtVol, fmtDur, fmtUnit, unitText, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
-import { t, tn, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
+import { t, tn, tnf, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 import { groupHidden } from '../lib/page-layout.js'
 import { nameIn } from '../lib/a11y-name.js'
@@ -280,9 +280,9 @@ function MusclesCard({ S, planFocus = false }) {
   const barRow = r => {
     const name = t(MUSCLE_NAME[r.m])
     const status = r.range ? statusOf(r.v, r.range) : null
-    const label = [name + ': ' + t('{0} sets', fmtNum(r.v))]
+    const label = [name + ': ' + tnf('{0} set', '{0} sets', Number(r.v), fmtNum(r.v))]
     if (r.range) label.push(t('Target range') + ' ' + r.range[0] + '–' + r.range[1], SET_STATUS[status]())
-    if (r.plan != null) label.push(t('Planned') + ' ' + t('{0} sets', fmtNum(r.plan)))
+    if (r.plan != null) label.push(t('Planned') + ' ' + tnf('{0} set', '{0} sets', Number(r.plan), fmtNum(r.plan)))
     return <BarRow key={r.m} data-muscle-volume={r.m} className={sel === r.m ? 'on' : ''}
       label={name} tone={status || 'neutral'} fill={r.v / top}
       band={r.range ? [r.range[0] / top, r.range[1] / top] : null}
@@ -405,7 +405,7 @@ function detrainedRows(strength, workouts, now, strengthHint) {
     const sets90 = round1(vol90[slug])
     return <BarRow key={slug} className={sets90 ? 'sbar-2l' : ''} fill={strength[slug]}
       label={t(MUSCLE_NAME[slug])}
-      value={<>{sets90 ? <b>{t('{0} sets', fmtNum(sets90))}</b> : strengthHint(slug)}{sets90 ? <span className="sbar-l2">{strengthHint(slug)}</span> : null}</>} />
+      value={<>{sets90 ? <b>{tnf('{0} set', '{0} sets', Number(sets90), fmtNum(sets90))}</b> : strengthHint(slug)}{sets90 ? <span className="sbar-l2">{strengthHint(slug)}</span> : null}</>} />
   })}</div>
 }
 
@@ -450,7 +450,7 @@ function EffortCard({ S }) {
   const estimated = sum.est > 0
   // The week's set count rides along in the tooltip, because the pair is the reading:
   // volume up with effort up is fatigue piling up, volume up with effort flat is adaptation.
-  const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: t('{0} sets', w.sets) }))
+  const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: tnf('{0} set', '{0} sets', Number(w.sets), fmtNum(w.sets)) }))
   // Bins run hardest-first in both scales: RIR 0 and RPE 10 are the same set.
   const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
   const parts = hist.map((b, i) => b.rir <= HARD_RIR

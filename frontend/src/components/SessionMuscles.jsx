@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, tnf } from '../lib/i18n.js'
 import { fmtNum } from '../lib/format.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { sessionLoad, sessionLevels, MUSCLES, MUSCLE_NAME } from '../lib/muscles.js'
@@ -66,7 +66,7 @@ export function SessionMuscles({ close }) {
       return <div className="mrow" key={m} data-muscle-session={m}>
         <span className="nm">{t(MUSCLE_NAME[m])}</span>
         <span className="bar"><i style={{ width: Math.round(Math.min(d / p, 1) * 100) + '%' }} /></span>
-        <span className="v sess" aria-label={`${t('Completed')} ${t('{0} sets', sets(d))} · ${t('Planned')} ${t('{0} sets', sets(p))}`}>
+        <span className="v sess" aria-label={`${t('Completed')} ${tnf('{0} set', '{0} sets', d, sets(d))} · ${t('Planned')} ${tnf('{0} set', '{0} sets', p, sets(p))}`}>
           {sets(d)}/{sets(p)}
         </span>
       </div>

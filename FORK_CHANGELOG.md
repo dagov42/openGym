@@ -1,3 +1,9 @@
+## 2026-12-16 — Count plurals (#2042)
+
+- Counts of sets, sessions and days go through tnf so their plural form reads the number, not a
+  preformatted string.
+- Tests: existing plural suite and component screens.
+
 ## 2026-12-16 — Mixed-weight finish label (#1964)
 
 - Next time compares reps only against sets at the top weight, so back-off reps do not cause a
