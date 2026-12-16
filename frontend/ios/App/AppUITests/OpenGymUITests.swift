@@ -28,6 +28,18 @@ final class OpenGymUITests: XCTestCase {
         e.tap()
     }
 
+    /// A button near the foot of a card can exist under the tab bar or the tour modal. Bring it
+    /// into reach before tapping, so a slow simulator does not fail a layout-only test.
+    private func tapReachable(_ e: XCUIElement, _ what: String, timeout: TimeInterval = 15) {
+        XCTAssertTrue(e.waitForExistence(timeout: timeout), "\(what) did not show up")
+        for _ in 0..<8 where !e.isHittable {
+            app.swipeUp()
+            usleep(300_000)
+        }
+        XCTAssertTrue(e.isHittable, "\(what) is not hittable")
+        e.tap()
+    }
+
     private func button(startingWith prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
@@ -65,7 +77,12 @@ final class OpenGymUITests: XCTestCase {
     }
 
     private func homeShows(_ timeout: TimeInterval) -> Bool {
-        if app.buttons["Log"].firstMatch.waitForExistence(timeout: timeout) { return true }
+        if app.buttons["Log"].firstMatch.waitForExistence(timeout: timeout) {
+            // The tab bar can be in the tree under the "Want a 1-minute tour?" modal. Skipping it
+            // here keeps the next home action (Load starter plan) hittable (CI 12-15/12-16).
+            skipTour()
+            return true
+        }
         skipTour()
         return app.buttons["Log"].firstMatch.waitForExistence(timeout: 5)
     }
@@ -158,7 +175,7 @@ final class OpenGymUITests: XCTestCase {
         let finish = app.buttons["Finish"]
         let resume = app.buttons["Resume"]
         if app.buttons["Load starter plan"].waitForExistence(timeout: 5) {
-            tap(app.buttons["Load starter plan"], "Load starter plan")
+            tapReachable(app.buttons["Load starter plan"], "Load starter plan")
             tap(button(startingWith: "Full Body"), "the Full Body plan")
         }
         if !finish.exists && resume.exists { resume.tap() }
@@ -230,8 +247,9 @@ final class OpenGymUITests: XCTestCase {
         if !finish.waitForExistence(timeout: 5) {
             // Nothing running (test2 failed early or ran alone): start one the way test2 does.
             XCTAssertTrue(home.waitForExistence(timeout: 30), "home did not show")
+            skipTour()
             if app.buttons["Load starter plan"].waitForExistence(timeout: 5) {
-                tap(app.buttons["Load starter plan"], "Load starter plan")
+                tapReachable(app.buttons["Load starter plan"], "Load starter plan")
                 tap(button(startingWith: "Full Body"), "the Full Body plan")
             }
             tap(app.buttons["Choose a different workout"], "Choose a different workout")
