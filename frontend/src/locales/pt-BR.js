@@ -4935,4 +4935,6 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.": "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.",
   "More options": "More options",
   "More stats": "More options",
+  "Pause at the bottom": "Pausa em baixo",
+  "Hold time": "tempo de isometria",
 };

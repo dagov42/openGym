@@ -6548,4 +6548,6 @@ export default {
   "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.": "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.",
   "More options": "יותר",
   "More stats": "יותר",
+  "Pause at the bottom": "עצירה בתחתית",
+  "Hold time": "זמן החזקה",
 };

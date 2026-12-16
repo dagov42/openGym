@@ -1,3 +1,9 @@
+## 2026-12-16 — Pause and hold labels (#2042)
+
+- Tempo bottom pause and hold timer get context-specific keys; Pause buttons and the Hold weight
+  goal keep their own keys.
+- Translations were derived from the existing `Pause at the bottom (s)` and `{0}: hold time` packs.
+
 ## 2026-12-16 — Superset rest retargeting (#2021)
 
 - A paused/longer round rest survives the partner transition; useUI retargets its owner and Android

@@ -53,7 +53,9 @@ better failure/back-off controls and the new languages.
 - **More labels:** the weight/activity legend and the “more options” controls no longer share one key, so menu labels read correctly in languages where “more” means a quantity.
 - **Отдых в суперсете сохраняется:** поставленный на паузу или более длинный отдых продолжает идти при переходе к партнёру, а озвучка и Android-уведомление называют следующего партнёра вместо замены короткой паузой.
 - **Voice pitch and weekday wording:** the pitch slider uses −/+ instead of the lowering-phase words, and the recovery hint takes the weekday name from the language’s own calendar form.
+- **Подписи темпа и удержания:** фаза паузы внизу и таймер удержания больше не используют общие ключи с кнопкой паузы и целью удержания веса.
 - **Superset rest stays put:** a paused or longer rest keeps running while the workout advances to the partner, and its spoken cue and Android notification now name the next partner instead of being replaced by the short gap.
+- **Tempo and hold labels:** the bottom-pause phase and the hold timer no longer share their keys with the Pause button and the weight-maintenance goal.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

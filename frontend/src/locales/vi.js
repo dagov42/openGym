@@ -6591,4 +6591,6 @@ export default {
   "Rest per set": "Rest per set",
   "More options": "Thêm",
   "More stats": "Thêm",
+  "Pause at the bottom": "Dừng ở dưới",
+  "Hold time": "thời gian giữ",
 };

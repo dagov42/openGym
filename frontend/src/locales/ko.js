@@ -6625,4 +6625,6 @@ export default {
   "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.": "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.",
   "More options": "더 보기",
   "More stats": "더 보기",
+  "Pause at the bottom": "바닥에서 멈춤",
+  "Hold time": "유지 시간",
 };

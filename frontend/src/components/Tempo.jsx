@@ -18,7 +18,7 @@ const COUNT_IN = 3
 // Hold each rep (lib/rep-hold.js) runs through the same guide: a hold, then back to rest.
 // Between two held reps: back to the start and set for the next one. "Rest" read as a rest
 // between sets, so it is the count-in's "Get set", counting toward the next rep.
-const LABEL = { ...PHASE_LABEL, hold: 'Hold', back: 'Get set' }
+const LABEL = { ...PHASE_LABEL, hold: 'Hold time', back: 'Get set' }
 const FREQ = { ...PHASE_FREQ, hold: 880, back: 523 }
 
 /** The tempo picker. `onDone(tempo | null)`: null takes the tempo away. */

@@ -6591,4 +6591,6 @@ export default {
   "Rest per set": "Rest per set",
   "More options": "بیشتر",
   "More stats": "بیشتر",
+  "Pause at the bottom": "مکث در پایین",
+  "Hold time": "زمان نگه داشتن",
 };

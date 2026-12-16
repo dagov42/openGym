@@ -347,7 +347,7 @@ export function buildLiveActivity (S, timer = null, hold = {}, ctx = {}) {
         skipRest: t('Skip rest'),
         // Sets are left, but the activity ran past the ones it carries (many taps, page asleep).
         openApp: t('Open openGym for the next set'),
-        hold: t('Hold'),
+        hold: t('Hold time'),
         getReady: t('Get ready'),
         stopAuto: t('Stop auto'),
       },

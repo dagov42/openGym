@@ -6591,4 +6591,6 @@ export default {
   "Rest per set": "Rest per set",
   "More options": 'Více',
   "More stats": 'Více',
+  "Pause at the bottom": "Pauza dole",
+  "Hold time": "délka výdrže",
 };
