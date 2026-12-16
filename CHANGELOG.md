@@ -61,7 +61,9 @@ better failure/back-off controls and the new languages.
 - **Advent door taps:** the door now opens from a normal click as well as pointer drag/tap, including reduced-motion and WebView click paths, without double-opening.
 - **Кнопки усилия на Apple Watch:** RIR/RPE теперь показываются только после рабочих подходов на повторы, а не после удержаний и кардио.
 - **Kept changes can be added back:** a copy kept from another device or an earlier sign-in can be merged into the current profile from Settings instead of only saved as a backup file.
+- **Края rest-экрана Apple Watch:** кнопка «Назад» и RIR-чипы больше не заходят под скруглённые края дисплея, поэтому управление отдыхом остаётся видимым и доступным.
 - **Apple Watch effort chips:** RIR/RPE rating now only appears after reps work sets, not after timed holds or cardio.
+- **Apple Watch rest screen edges:** the back button and RIR chips now keep clear of the display’s rounded corners, so the rest controls stay visible and reachable.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

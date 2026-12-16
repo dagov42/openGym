@@ -43,6 +43,9 @@ struct RestView: View {
                         .glass(Circle(), fill: Theme.surface, dimmed: false)
                         .opacity(dimmed ? 0 : 1)
                         .accessibilityLabel(Text("Back"))
+                        // In from the rounded corner: the row ignores the top safe area, and at the
+                        // leading edge the watch corner cut the circle.
+                        .padding(.leading, roomy ? 12 : 8)
                     }
                     Spacer(minLength: 0)
                     RestHeart(health: store.health)
@@ -98,6 +101,8 @@ struct RestView: View {
                 // Always On hides the chips but keeps their place, so the screen is the same one
                 if store.canRateLast {
                     EffortChips(label: roomy, tall: roomy).opacity(dimmed ? 0 : 1).allowsHitTesting(!dimmed)
+                        // In from the display's rounded edge like the ±15 row.
+                        .padding(.horizontal, 4)
                 }
                 if store.show.showNext { upNext(roomy: roomy, name: true, bigCase: g.size.height >= Self.roomyHeight).padding(.top, 2) }
             }

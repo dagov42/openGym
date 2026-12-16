@@ -1,3 +1,8 @@
+## 2026-12-16 — Watch rest screen edge padding (#1584)
+
+- Back button gets leading padding inside the top safe area; RIR chips get horizontal padding from
+  the rounded display edge.
+
 ## 2026-12-16 — Watch effort after timed sets (#1582)
 
 - WatchCore Effort.canRate excludes cardio, timed holds and warm-up rows; the Watch store uses it.
