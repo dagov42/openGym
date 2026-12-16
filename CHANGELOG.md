@@ -31,7 +31,9 @@ better failure/back-off controls and the new languages.
 - **Own warm-up rows on assistance machines:** a 50% row means 1.5× the work help, so custom warm-ups ramp down toward the work set instead of becoming harder.
 - **Веса сторон в начале тренировки:** каждая сторона сохраняет свой вес и разницу между сторонами при повышении или снижении нагрузки; новый per-side подход копирует обе стороны, а не только сильную.
 - **+ Burst on a rest-pause exercise:** the exercise footer offers + Burst (or + Mini-set) beside Add set, and a per-side cluster adds its configured mini-set size to each side.
+- **Отступы в Stats:** «Recent workouts» сохраняет такой же нижний отступ, как другие карточки, если его перенести выше другой секции.
 - **Per-side weights at session start:** each side keeps its own weight and the gap between them when a plan raises or lowers the load; a fresh per-side set copies both sides instead of the stronger load twice.
+- **Stats spacing:** Recent workouts keeps the same bottom gap as other cards when it is moved above another section.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

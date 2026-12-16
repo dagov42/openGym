@@ -1,3 +1,8 @@
+## 2026-12-16 — Calendar tests and Stats spacing (#2027, #2033)
+
+- Pin the streak calendar test date and keep the missed-week lookup inside one month.
+- Give Recent workouts the normal card bottom margin when reordered.
+
 ## 2026-12-16 — Per-side weights (#2046)
 
 - Plan weights keep each side's gap; nextSideSet/ap prescription growth starts both limbs from their

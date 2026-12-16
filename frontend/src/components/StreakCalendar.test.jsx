@@ -24,6 +24,11 @@ const mount = node => {
 const renderTop = () => { const sh = useUI.getState().sheets.at(-1); return mount(sh.render(() => useUI.getState().closeSheet(sh.id))) }
 const plus = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d) }
 
+// The seeded weeks are relative to today, but the calendar draws one month at a time. Pin a
+// Wednesday in the middle of a month so the missed-day lookup always lands in the month drawn.
+vi.useFakeTimers({ toFake: ['Date'] })
+vi.setSystemTime(new Date(2026, 5, 10, 12))   // Wed 10 Jun 2026
+
 // Weeks are seeded relative to today, but the calendar draws one month at a time and tests find a
 // day by its printed number. Pin a Wednesday mid-month so every seeded week stays in that grid.
 vi.useFakeTimers({ toFake: ['Date'] })
@@ -35,6 +40,7 @@ const seeded = () => ({ ...clone(DEF), weekStart: 1, workouts: [2, 3, 4, 5].map(
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  expect(todayISO()).toBe('2026-06-10')
   expect(todayISO()).toBe('2026-06-10')
   useUI.setState({ sheets: [] })
   useStore.setState({ S: seeded(), user: null, tourSandbox: false })
@@ -89,7 +95,8 @@ describe('the calendar explains the streak', () => {
 
 describe('missed and moved planned days', () => {
   // Two weeks back: Push planned Mon and Wed, trained Mon, Wed missed; Thu was moved Push, trained.
-  const mon = plus(thisWeek, -14)
+  // Keep Mon-Thu inside the month the calendar opens, whatever today is.
+  const mon = [-14, -21].map(n => plus(thisWeek, n)).find(m => plus(m, 3).slice(0, 7) === m.slice(0, 7))
   const planState = () => ({ ...seeded(), routines: [{ id: 'r1', name: 'Push', ex: [] }], week: { 1: ['r1'], 3: ['r1'] },
     dayPlan: { [plus(mon, 3)]: 'r1' },
     workouts: [...seeded().workouts, { id: 'p1', d: mon, start: 1, end: 2, name: 'Push', routineId: 'r1', entries: [] }, { id: 'p2', d: plus(mon, 3), start: 3, end: 4, name: 'Push', routineId: 'r1', entries: [] }] })
