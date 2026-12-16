@@ -45,7 +45,9 @@ better failure/back-off controls and the new languages.
 - **Device-local integrations explained:** Settings → Integrations now says that Apple Health, Health Connect, openNutrition, WebDAV and the Coach key live on this device only, so a missing link on another device is not mistaken for a sync failure.
 - **Быстрое перемещение упражнений:** «Move up» и «Move down» теперь доступны в основном меню упражнения во время тренировки, без раскрытия More и перетаскивания карточки.
 - **Muscle and equipment labels:** library, community and shared-exercise labels use sentence case instead of title-casing every word, so translated names keep their own grammar.
+- **Названия месяцев в выборе даты:** полные и короткие названия месяцев теперь берутся из языковых названий месяцев, поэтому «May» больше не читается как сокращение или неверный перевод в поле даты.
 - **Quick exercise reorder:** Move up and Move down sit on the main exercise menu during a workout, without opening More or dragging a card.
+- **Month names in the date picker:** full and short month labels now come from the language’s own month names, so May no longer reads as a short form or wrong translation in the date field.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

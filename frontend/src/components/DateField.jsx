@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, dateLocale } from '../lib/i18n.js'
 import { fmtDate, todayISO, DAYS, MONTHS, MONTHS_LONG, weekOrder, weekStartOf, weekDayOffset } from '../lib/format.js'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
@@ -45,6 +45,10 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
   const grid = useRef(null)
   const moveFocus = useRef(true)
   const { y, m } = cur
+  const monthName = (i, style = 'long') => {
+    try { return new Intl.DateTimeFormat(dateLocale(), { month: style }).format(new Date(2000, i, 1, 12)) }
+    catch { return t(style === 'long' ? MONTHS_LONG[i] : MONTHS[i]) }
+  }
   const minM = min ? min.slice(0, 7) : null, maxM = max ? max.slice(0, 7) : null
   const outM = (yy, mm) => (minM && monthKey(yy, mm) < minM) || (maxM && monthKey(yy, mm) > maxM)
   const outD = iso => (min && iso < min) || (max && iso > max)
@@ -97,10 +101,10 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
         !!minM && String(y - 1) < minM.slice(0, 4), !!maxM && String(y + 1) > maxM.slice(0, 4),
         String(y), t('Pick a day'), () => { moveFocus.current = true; setView('days') })}
       <div className="datep-months" role="group" aria-label={String(y)} data-year={y}>
-        {MONTHS.map((short, i) => <button type="button" key={short} data-month={i}
+        {Array.from({ length: 12 }, (_, i) => <button type="button" key={i} data-month={i}
           className={'cal-d datep-m' + (i === m ? ' sel' : '') + (monthKey(y, i) === today.slice(0, 7) ? ' today' : '')}
-          disabled={outM(y, i)} aria-label={t(MONTHS_LONG[i]) + ' ' + y} aria-pressed={i === m}
-          onClick={() => { moveFocus.current = true; showMonth(y, i); setView('days') }}>{t(short)}</button>)}
+          disabled={outM(y, i)} aria-label={monthName(i) + ' ' + y} aria-pressed={i === m}
+          onClick={() => { moveFocus.current = true; showMonth(y, i); setView('days') }}>{monthName(i, 'short')}</button>)}
       </div>
     </>
   } else {
@@ -120,8 +124,8 @@ export function DatePicker({ value, min, max, label, onPick, close }) {
     body = <>
       {head(t('Previous month'), t('Next month'), () => { moveFocus.current = false; showMonth(y, m - 1) }, () => { moveFocus.current = false; showMonth(y, m + 1) },
         outM(y, m - 1), outM(y, m + 1),
-        t(MONTHS_LONG[m]) + ' ' + y, t('Pick a month'), () => setView('months'))}
-      <div className="cal-grid datep-grid" role="group" aria-label={t(MONTHS_LONG[m]) + ' ' + y} ref={grid} onKeyDown={onKey}>
+        monthName(m) + ' ' + y, t('Pick a month'), () => setView('months'))}
+      <div className="cal-grid datep-grid" role="group" aria-label={monthName(m) + ' ' + y} ref={grid} onKeyDown={onKey}>
         {weekOrder(ws).map(d => <div key={d} className="cal-h" aria-hidden="true">{t(DAYS[d])}</div>)}
         {cells}
       </div>

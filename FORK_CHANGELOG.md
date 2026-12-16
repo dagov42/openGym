@@ -1,3 +1,8 @@
+## 2026-12-16 — Date picker month names (#2042)
+
+- Date picker uses Intl month names for the month grid and title instead of the shared `May` key.
+- Tests: DateField suite.
+
 ## 2026-12-16 — Quick exercise reorder (#1957)
 
 - Move up/down are in the exercise menu's first section during a workout.
