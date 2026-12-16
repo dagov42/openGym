@@ -6635,4 +6635,7 @@ export default {
   "Enter a valid set": "Введите корректный подход.",
   "Pick a date up to today": "Выберите дату не позже сегодняшней.",
   "A few sets outside a workout": "Несколько подходов вне тренировки",
+
+  "{0} per side ({1} with plates)": "{0} на сторону ({1} на блинах)",
+  "{0} per side ({1} with plates) on a {2} bar": "{0} на сторону ({1} на блинах) на грифе {2}",
 };

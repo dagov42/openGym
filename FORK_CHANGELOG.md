@@ -1,3 +1,8 @@
+## 2026-12-16 — Plate line exact per-side target
+
+- When plates cannot make the target, the line shows the exact per-side weight beside the plate
+  stack, so 59.5 kg and 60 kg are no longer both shown as 25 per side. The shortfall remains visible.
+
 ## 2026-12-16 — Extra sets, Slice 2
 
 - Work-lens readers use workState(): Stats volume/work sets/muscles, exercise progress and

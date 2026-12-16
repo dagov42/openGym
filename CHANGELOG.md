@@ -87,6 +87,7 @@ better failure/back-off controls and the new languages.
   exercise names and instructions where the catalogue provides them.
 - **Extra sets:** log a few sets of an exercise outside a workout. They show in History and exercise history, tire the muscles in recovery, sync and back up, and never count as a workout or change the plan.
 - **Extra sets now count as work in stats and records:** they add volume, work sets and muscle load, can set PRs and exercise-history points, count toward work-based challenges and exercise goals, and appear in the Coach’s muscle context, while the Workouts and This month tiles still count sessions only.
+- **Plate line target weight:** when the plates cannot make the exact weight, the line now shows the exact per-side target beside the plates, so 59.5 and 60 kg no longer both read as 25 per side.
 
 ### По-русски
 
@@ -120,6 +121,7 @@ better failure/back-off controls and the new languages.
   инструкциями упражнений на каталанском и финском там, где они есть в каталоге.
 - **Дополнительные подходы:** несколько подходов упражнения вне тренировки. Они видны в истории и истории упражнения, учитываются в восстановлении, синхронизируются и попадают в резервные копии, но не считаются тренировкой и не меняют план.
 - **Дополнительные подходы теперь учитываются как работа в статистике и рекордах:** они добавляют объём, рабочие подходы и нагрузку на мышцы, могут ставить рекорды и точки в истории упражнения, учитываются в рабочих челленджах и целях упражнений и попадают в контекст мышц Coach; плитки «Тренировки» и «В этом месяце» по-прежнему считают только тренировки.
+- **Целевой вес на стороне в plate line:** если блинов не хватает для точного веса, строка теперь показывает точную цель на сторону рядом с блинами, поэтому 59,5 и 60 кг больше не выглядят как одинаковые 25 на сторону.
 
 ## v1.4.16 (2026-12-13)
 

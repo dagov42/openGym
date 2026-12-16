@@ -110,9 +110,18 @@ describe('plate line under set rows', () => {
     ])
   })
 
+  it('a Smith machine target the rack cannot make still shows its exact per-side weight', () => {
+    const SMITH = Object.keys(EXIDX).find(id => EXIDX[id].eq === 'smith machine')
+    mount([entry(SMITH, [work(59.5), work(60)], { w: 59.5 })], { unit: 'kg', plates: { kg: { 25: 1, 20: 1, 15: 1, 10: 1, 5: 1, 2.5: 1, 1.25: 1 } } })
+    expect(lines().map(l => l.text)).toEqual([
+      '25.25 per side (25 with plates) on a 9 kg bar · 0.25 kg short',
+      '25.5 per side (25 with plates) · 0.5 kg short',
+    ])
+  })
+
   it('what the inventory cannot make says how much is short', () => {
     mount([entry(SQUAT, [work(70)], { w: 70 })], { plates: { lb: { 45: 1, 10: 1 } } })
-    expect(lines()).toEqual([{ text: '10 per side on a 45 lb bar · 2.5 lb short', moves: null }])
+    expect(lines()).toEqual([{ text: '12.5 per side (10 with plates) on a 45 lb bar · 2.5 lb short', moves: null }])
     expect(container.querySelector('.plateline .short').textContent).toBe('2.5 lb short')
   })
 

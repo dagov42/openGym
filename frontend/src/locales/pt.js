@@ -6638,4 +6638,7 @@ export default {
   "Enter a valid set": "Informe uma série válida.",
   "Pick a date up to today": "Escolha uma data até hoje.",
   "A few sets outside a workout": "Algumas séries fora de um treino",
+
+  "{0} per side ({1} with plates)": "{0} por lado ({1} em anilhas)",
+  "{0} per side ({1} with plates) on a {2} bar": "{0} por lado ({1} em anilhas) na barra de {2}",
 };

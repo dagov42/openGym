@@ -6562,4 +6562,7 @@ export default {
   "Pick a date up to today": "Pick a date up to today",
   "A few sets outside a workout": "A few sets outside a workout",
 
+  "{0} per side ({1} with plates)": "{0} per side ({1} with plates)",
+  "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
+
 }
