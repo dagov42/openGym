@@ -104,3 +104,17 @@ describe('the automatic trigger', () => {
     expect(deloadSuggestion(T, '2026-11-04')).toBe(null)
   })
 })
+
+describe('high-rep sets in the weekly trend (#2064)', () => {
+  it('12 to 13 reps is not a decline, and no deload follows', () => {
+    const two = (d, id, w, a, b) => ({ id: d + id, d, entries: [{ id, sets: [{ w, r: a, done: true }, { w, r: b, done: true }] }] })
+    const S = { weekStart: 1, workouts: [
+      two('2026-11-24', 'a', 60, 12, 10), two('2026-11-24', 'b', 75, 12, 10),
+      two('2026-12-08', 'a', 60, 13, 10), two('2026-12-08', 'b', 75, 13, 10),
+    ] }
+    const perf = performanceTrend(S, '2026-12-15')
+    expect(perf.down).toBe(0)
+    expect(perf.trend).not.toBe('falling')
+    expect(deloadSuggestion(S, '2026-12-15')).toBe(null)
+  })
+})

@@ -136,3 +136,26 @@ describe('timed holds on the finish summary', () => {
     expect(Object.keys(row).sort()).toEqual(['id', 'last', 'next', 'today', 'trend'])
   })
 })
+
+
+// #2066: assistance is the load, so less assistance is progress; #2065: per-side reps are per side.
+describe('assisted lifts and per-side next time', () => {
+  const set = (w, r) => ({ w, r, done: true })
+  const sided = (L, R) => ({ w: 12, r: L + R, done: true, sides: { L: { w: 12, r: L, done: true }, R: { w: 12, r: R, done: true } } })
+  it('assisted: a lower assistance is the step up, both in the trend and in Next time', () => {
+    expect(trendOf([set(25, 10)], [set(30, 10)], { helps: true })).toBe(1)
+    const cfg = { id: '0017', sets: 1, reps: 10, weight: 25, inc: 5 }
+    const r = { id: 'r1', name: 'A', prog: 'linear', ex: [cfg] }
+    const prev = { id: 'w1', d: '2026-10-01', entries: [{ id: '0017', rid: 'r1', target: cfg, sets: [set(30, 10)] }] }
+    const now = { id: 'w2', d: '2026-10-03', entries: [{ id: '0017', rid: 'r1', target: cfg, sets: [set(25, 10)] }] }
+    const row = finishCompare({ unit: 'kg', routines: [r], workouts: [prev, now], exWeights: {} }, now)[0]
+    expect(row.trend).toBe(1)
+    expect(row.next.kind).toBe('up')
+  })
+  it('per-side gives each side its reps while keeping the total in r', () => {
+    const cfg = { id: '0025', sets: 2, reps: 20, weight: 12, mode: 'reps', side: true }
+    const r = { id: 'r1', name: 'A', prog: 'off', ex: [cfg] }
+    const now = { id: 'w1', d: '2026-10-03', entries: [{ id: '0025', rid: 'r1', target: cfg, sets: [sided(10, 10), sided(10, 10)] }] }
+    expect(finishCompare({ unit: 'kg', routines: [r], workouts: [now], exWeights: {} }, now)[0].next).toMatchObject({ w: 12, r: 20, sides: { L: 10, R: 10 }, kind: 'hold' })
+  })
+})

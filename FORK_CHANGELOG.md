@@ -1,3 +1,10 @@
+## 2026-12-16 — Second bug batch: #2049, #2064, #2065, #2066
+
+- Finish summary treats assistance as help, shows per-side reps in Next time and keeps the total
+  `r`; high-rep sets (13+) are included in the weekly performance trend.
+- Calendar feed only attaches a floating queue session to today, not to past days of the pass.
+- Tests: finish-compare assisted/per-side, deload high-rep, nextReps and API calendar.
+
 ## 2026-12-16 — First bug batch: #2057, #2070, #2072/#2073
 
 - Cancel workout is available from the header menu while no set is logged, with confirmation.

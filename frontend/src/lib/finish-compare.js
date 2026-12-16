@@ -4,7 +4,7 @@
 // after this workout was saved, so the summary cannot promise a number the next session won't.
 import { isWarmupRow, isFailureSet } from './workout-model.js'
 import { buildPlannedEntry } from './session-start.js'
-import { workoutAt, modeOf } from './history.js'
+import { workoutAt, modeOf, isPerSide, sideReps } from './history.js'
 import { setBandsOf, compareHardestBands, bandHelps } from './bands.js'
 
 const workSets = entry => (Array.isArray(entry?.sets) ? entry.sets : [])
@@ -39,7 +39,8 @@ const topBands = sets => sets.filter(s => top(sets) - s.w <= 1e-9).map(s => s.ba
 export function trendOf(today, last, { helps = false, bands } = {}) {
   if (!last?.length) return null
   const dw = top(today) - top(last)
-  if (Math.abs(dw) > 1e-9) return dw > 0 ? 1 : -1
+  // On an assistance machine a lower number is more work (lib/bands.js bandHelps covers this).
+  if (Math.abs(dw) > 1e-9) return (helps ? -1 : 1) * (dw > 0 ? 1 : -1)
   const band = compareHardestBands(topBands(today), topBands(last), bands, helps)
   if (band) return helps ? -band : band
   const dr = reps(today) - reps(last)
@@ -94,7 +95,7 @@ export function finishCompare(st, w) {
     } else if (cfg && today.length) {
       try {
         const built = buildPlannedEntry(st, cfg, routine)
-        let nw = built.target?.weight, nr = built.target?.reps
+        let nw = built.target?.weight, nr = built.target?.reps, ref = null
         // No progression (switched off, or pyramid sets, which never progress): the target's
         // weight says nothing (a pyramid keeps it at 0, its weights are per set), so the next
         // session is read off the rows Start will build, by their heaviest set, the same
@@ -102,7 +103,7 @@ export function finishCompare(st, w) {
         // rather than "0 kg, lighter" for every lift (TestFlight 11-04).
         if (built.plan?.kind === 'off') {
           const rows = (Array.isArray(built.sets) ? built.sets : []).filter(s => s && !isWarmupRow(s))
-          const ref = rows.reduce((m, s) => (!m || (Number(s.w) || 0) > (Number(m.w) || 0) ? s : m), null)
+          ref = rows.reduce((m, s) => (!m || (Number(s.w) || 0) > (Number(m.w) || 0) ? s : m), null)
           const rw = Number(ref?.w) || 0, rr = Math.round(Number(ref?.r)) || 0
           nw = rw > 0 ? rw : null
           nr = rr > 0 ? rr : null
@@ -123,6 +124,7 @@ export function finishCompare(st, w) {
           } else tmTop = null
         }
         // A band lift says which bands it opens with; going to a heavier one is the step up.
+        const helps = bandHelps(entry)
         const firstWork = (Array.isArray(built.sets) ? built.sets : []).find(s => s && !isWarmupRow(s))
         const nb = firstWork ? setBandsOf(firstWork) : []
         const todayBands = (entry.sets || []).filter(s => s && s.done && !isWarmupRow(s)).map(setBandsOf).filter(b => b.length).at(-1) || []
@@ -130,14 +132,24 @@ export function finishCompare(st, w) {
         if (nw != null || nr != null) {
           const topR = today.reduce((m, s) => Math.max(m, s.r), 0)
           const tmDeload = tmTop && built.plan?.policy === 'wendler' && built.target?.wk === 3
+          const weightDir = helps ? -1 : 1
+          const weightDelta = nw != null ? (nw - top(today)) * weightDir : 0
           const kind = built.plan?.kind === 'deload' || tmDeload ? 'deload'
             : tmTop && built.plan?.kind === 'up' ? 'up'
             : bandUp ? 'up'
-              : nw != null && nw > top(today) + 1e-9 ? 'up'
-                : nw != null && nw < top(today) - 1e-9 ? 'down'
+              : nw != null && weightDelta > 1e-9 ? 'up'
+                : nw != null && weightDelta < -1e-9 ? 'down'
                   : nw == null && nr != null && nr > topR ? 'up'
                     : nw == null && nr != null && nr < topR ? 'down' : 'hold'
-          next = { w: nw ?? null, r: nr ?? null, sets: built.target?.sets ?? null, kind, ...(nb.length ? { bands: nb } : {}), ...(tmTop && isFailureSet(tmTop) ? { amrap: true } : {}) }
+          // A per-side lift counts both sides in its reps (10 a side is 20): `sides` is what each
+          // side opens at, which is what the summary shows (#2065).
+          let sides = null
+          if (nr != null && isPerSide(cfg)) {
+            const src = tmTop || (built.plan?.kind === 'off' ? ref : firstWork)
+            const L = Math.round(Number(src?.sides?.L?.r)), R = Math.round(Number(src?.sides?.R?.r))
+            sides = L > 0 && R > 0 && L + R === nr ? { L, R } : { L: sideReps(nr), R: sideReps(nr) }
+          }
+          next = { w: nw ?? null, r: nr ?? null, sets: built.target?.sets ?? null, kind, ...(sides ? { sides } : {}), ...(nb.length ? { bands: nb } : {}), ...(tmTop && isFailureSet(tmTop) ? { amrap: true } : {}) }
         }
       } catch { /* a routine the builder cannot read keeps its row without a "next" */ }
     }

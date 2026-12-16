@@ -181,7 +181,9 @@ const e1rmOf = (entry) => {
     const rows = isSideSet(s) ? [s.sides.L, s.sides.R] : [s]
     for (const r of rows) {
       if (!r || r.done !== true || !(r.w > 0) || !(r.r > 0)) continue
-      const est = estimate1RM(r.w, r.r) || 0
+      // estimate1RM caps at 12 reps; in the weekly trend a 13-rep set is real work, not a
+      // missing set. Fall back to Epley above the cap so 12 → 13 does not read as a decline (#2064).
+      const est = estimate1RM(r.w, r.r) || (r.r > 12 ? Math.round(r.w * (1 + r.r / 30) * 10) / 10 : 0)
       if (est > best) best = est
     }
   }

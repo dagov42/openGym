@@ -21,6 +21,8 @@ better failure/back-off controls and the new languages.
 - **Cancel workout from the menu:** while no set is logged, the header menu offers Cancel workout with a confirmation; once a set is logged it disappears.
 - **Per-set rests survive into the routine:** rests chosen on individual sets are offered by Update routine, saved with the slot, restored at the next session and carried through plan files.
 - **Timed hold chain uses the completed set:** automatic holds choose the next set from the hold or rest that just ended, and a switch rest starts the other side of that exercise instead of another exercise.
+- **Assisted and per-side finish comparisons:** assistance is read as help (less assistance is progress), a per-side lift's Next time shows reps per side, and high-rep sets are included in the weekly trend so 12 to 13 reps no longer suggests a deload.
+- **Calendar past days:** the calendar feed shows a floating coach-week or rotation session only on today, not on every past day of its pass.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
@@ -45,6 +47,8 @@ better failure/back-off controls and the new languages.
 
 ### Добавлено
 
+- **Итог для assisted и per-side:** помощь читается как помощь (меньше помощи — прогресс), «Next time» для per-side показывает повторы на сторону, а подходы с большим числом повторов учитываются в недельном тренде, поэтому 12 → 13 повторов больше не вызывает разгрузку.
+- **Прошедшие дни в календаре:** календарная лента показывает плавающую сессию coach-week или rotation только на сегодня, а не на каждом прошедшем дне прохода.
 - **Отмена тренировки из меню:** пока не отмечено ни одного подхода, меню в шапке предлагает «Отменить тренировку» с подтверждением; после первого подхода пункт исчезает.
 - **Отдых по подходам сохраняется в программе:** отдых, выбранный для отдельных подходов, предлагается в «Обновить программу», сохраняется в слоте, восстанавливается в следующей тренировке и переносится в файлы плана.
 - **Цепочка удержаний идёт от завершённого подхода:** автоматические удержания выбирают следующий подход от только что завершённого удержания или отдыха, а пауза между сторонами запускает другую сторону этого упражнения, а не другое упражнение.

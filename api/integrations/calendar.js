@@ -97,7 +97,7 @@ export function dayRoutines(S, iso, today) {
     if (left.length) return left;
   }
   // A floating session is "today's" on every future day; it has no day of its own there.
-  if (iso > today && queueLiveOn(S, iso) && !ov) {
+  if (iso !== today && queueLiveOn(S, iso) && !ov) {
     const wd = new Date(iso + 'T12:00:00').getDay();
     const queued = new Set(Array.isArray(S.queue?.ids) ? S.queue.ids : []);
     return [].concat(S.week?.[wd] || []).filter(id => known.has(id) && !queued.has(id));

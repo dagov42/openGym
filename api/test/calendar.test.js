@@ -129,3 +129,12 @@ test('the feed: long lists of exercises, workouts and namings of a routine are e
   const icon = buildIcs(daily({ id: 'r', name: 'R', emoji: ';'.repeat(1 << 20) }, 60), { uid: 'u1', now: NOW, tz: 'UTC' });
   assert.ok(icon.length < 200000, 'the icon is cut like every other text');
 });
+
+test('a past day of the pass is not given the next session (#2008/#2049)', () => {
+  const Q = { ...S, week: { 1: ['c'] }, dayPlan: {}, queue: { ids: ['a', 'b', 'c'], startsOn: '2026-11-02', since: 1 },
+    workouts: [{ id: 'wa', d: '2026-11-02', start: 2, routineIds: ['a'], name: 'Push, heavy' }] };
+  assert.deepEqual(dayRoutines(Q, '2026-11-04', '2026-11-04'), ['b']);
+  assert.deepEqual(dayRoutines(Q, '2026-11-03', '2026-11-04'), []);
+  assert.deepEqual(dayRoutines(Q, '2026-11-02', '2026-11-04'), []);
+  assert.deepEqual(dayRoutines({ ...Q, dayPlan: { '2026-11-03': 'b' } }, '2026-11-03', '2026-11-04'), ['b']);
+});
