@@ -159,3 +159,16 @@ describe('assisted lifts and per-side next time', () => {
     expect(finishCompare({ unit: 'kg', routines: [r], workouts: [now], exWeights: {} }, now)[0].next).toMatchObject({ w: 12, r: 20, sides: { L: 10, R: 10 }, kind: 'hold' })
   })
 })
+
+describe('bands with a resistance (#2062)', () => {
+  const bands = [{ id: 'r', name: 'Red', kg: 10 }, { id: 'g', name: 'Green', kg: 15 }, { id: 'n', name: 'Plain' }]
+  const s = (r, id, w = 0) => ({ w, r, bands: [id] })
+  it('counts band load in the trend, and assistance inverts it', () => {
+    expect(trendOf([s(10, 'g')], [s(15, 'r')], { bands })).toBe(1)
+    expect(trendOf([s(15, 'r')], [s(10, 'g')], { bands })).toBe(-1)
+    expect(trendOf([s(8, 'g')], [s(8, 'r')], { bands, helps: true })).toBe(-1)
+  })
+  it('leaves an unknown band resistance to the reps', () => {
+    expect(trendOf([s(10, 'n')], [s(15, 'r')], { bands })).toBe(-1)
+  })
+})

@@ -46,6 +46,14 @@ describe('applying the Coach’s changes to the workout in progress', () => {
     expect(sets[1].w).toBeLessThan(62.5)
   })
 
+  it('a weight cut on an assistance machine adds help, a step up takes some away', () => {
+    const S = session()
+    S.active.entries.push({ id: '0017', target: { sets: 3, reps: 8, weight: 50 }, sets: [row(50, 8, true), row(50, 8), row(50, 8)] })
+    const p = proposal([{ type: 'weight', entry: 3, exId: '0017', pct: -20 }])
+    expect(applyAdapt(S, p, ids(p)).applied).toEqual(['a0'])
+    expect(S.active.entries[3].sets.map(r => r.w)).toEqual([50, 60, 60])
+  })
+
   it('sets: fewer drops the trailing open sets, more copies the last one fresh', () => {
     const S = session()
     const p = proposal([{ type: 'sets', entry: 0, exId: BENCH, sets: 1 }, { type: 'sets', entry: 1, exId: CURL, sets: 4 }])

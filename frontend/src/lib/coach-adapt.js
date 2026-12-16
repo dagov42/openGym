@@ -20,7 +20,7 @@ import { insertionIndexAfterCurrentUnit } from './supersetFlow.js'
 import { buildSessionEntry, plannedConfigOf, builtOutOfProgression } from './session-start.js'
 import { swapActiveExercise } from './active-exercise-swap.js'
 import { dropGrid } from './plates.js'
-import { snapDown } from './warmup-snap.js'
+import { snapDown, snapUp } from './warmup-snap.js'
 import { exView, inEntryUnit } from './ex-unit.js'
 import { isAssisted, EXIDX } from './exercises.js'
 import { joinSessionNoProg } from './session-noprog.js'
@@ -89,6 +89,16 @@ function newEntry(s, id, cfg, slot) {
   })
 }
 
+// A pct change on a normal lift: the weight itself, rounded down. On an assistance machine the
+// number is help, so easier means MORE help and harder means less (#2048/#2050).
+const loadMove = (pct, grid, floor) => w => (w > 0 ? Math.max(floor, snapDown(w * (1 + pct / 100), grid)) : w)
+const helpMove = (pct, grid) => w => {
+  if (!(w > 0)) return w
+  const ideal = w * (1 - pct / 100)
+  const next = snapUp(ideal, grid) ?? (pct < 0 ? snapDown(ideal, grid) : w)
+  return (pct < 0 ? next > w : next < w) ? next : w
+}
+
 const HANDLERS = {
   swap(s, entry, c) {
     const idx = s.active.entries.indexOf(entry)
@@ -133,7 +143,7 @@ const HANDLERS = {
       const V = exView(s, e.id)
       const grid = dropGrid(V, cfg)
       const floor = barFloor(V, e.id)
-      const move = w => (w > 0 ? Math.max(floor, snapDown(w * factor, grid)) : w)
+      const move = isAssisted(cfg) ? helpMove(c.pct, grid) : loadMove(c.pct, grid, floor)
       for (const i of openWorkIdx(e)) {
         const row = e.sets[i]
         e.sets[i] = isSideSet(row)

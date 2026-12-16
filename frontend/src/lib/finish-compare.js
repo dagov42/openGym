@@ -5,7 +5,7 @@
 import { isWarmupRow, isFailureSet } from './workout-model.js'
 import { buildPlannedEntry } from './session-start.js'
 import { workoutAt, modeOf, isPerSide, sideReps } from './history.js'
-import { setBandsOf, compareHardestBands, bandHelps } from './bands.js'
+import { setBandsOf, compareHardestBands, bandHelps, setBandLoad, bandLoadUnknown, bandsOf } from './bands.js'
 
 const workSets = entry => (Array.isArray(entry?.sets) ? entry.sets : [])
   .filter(s => s && s.done && !isWarmupRow(s) && Number(s.r) > 0)
@@ -35,14 +35,23 @@ const reps = sets => sets.reduce((n, s) => n + s.r, 0)
 // The bands of the sets at the session's top weight: a lighter set's band says nothing about it.
 const topBands = sets => sets.filter(s => top(sets) - s.w <= 1e-9).map(s => s.bands || [])
 
-/** -1, 0 or 1: today against last time, by the heaviest set first (weight, then bands), then by total reps. */
-export function trendOf(today, last, { helps = false, bands } = {}) {
+// Both sessions with each set's band resistance added to its weight, when every band in play has
+// one; otherwise null and the logged weights plus the band order decide.
+function withBandLoads(today, last, unit, list) {
+  const all = [...today, ...last]
+  if (!all.some(s => setBandsOf(s).length) || all.some(s => bandLoadUnknown(s, list))) return null
+  const add = sets => sets.map(s => ({ ...s, w: s.w + (setBandLoad(s, unit, list) || 0) }))
+  return [add(today), add(last)]
+}
+
+/** -1, 0 or 1: today against last time, by the heaviest set first (weight and bands), then by total reps. */
+export function trendOf(today, last, { helps = false, bands, unit = 'kg' } = {}) {
   if (!last?.length) return null
-  const dw = top(today) - top(last)
+  const loaded = withBandLoads(today, last, unit, bands)
+  const [a, b] = loaded || [today, last]
+  const dw = top(a) - top(b)
   // On an assistance machine a lower number is more work (lib/bands.js bandHelps covers this).
   if (Math.abs(dw) > 1e-9) return (helps ? -1 : 1) * (dw > 0 ? 1 : -1)
-  const band = compareHardestBands(topBands(today), topBands(last), bands, helps)
-  if (band) return helps ? -band : band
   const dr = reps(today) - reps(last)
   return dr ? Math.sign(dr) : 0
 }
@@ -154,7 +163,7 @@ export function finishCompare(st, w) {
       } catch { /* a routine the builder cannot read keeps its row without a "next" */ }
     }
     // Lifted and held in one session: the lift decides the arrow where it has a last time.
-    const trend = today.length && (last || !holds.length) ? trendOf(today, last, { helps: bandHelps(entry), bands: st?.bands }) : holdTrendOf(holds, lastHolds)
+    const trend = today.length && (last || !holds.length) ? trendOf(today, last, { helps: bandHelps(entry), bands: bandsOf(st), unit: st?.unit }) : holdTrendOf(holds, lastHolds)
     rows.push({ id: entry.id, today, last, trend, next, ...(holds.length ? { holds, lastHolds, nextHold } : {}) })
   }
   return rows

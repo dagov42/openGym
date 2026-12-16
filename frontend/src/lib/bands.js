@@ -137,6 +137,19 @@ export function bandResistanceKg(ids, list = known) {
   return Math.round(sum * 100) / 100
 }
 
+/** The resistance of a set's bands in the profile's weight unit, or 0 when none has one. */
+export function setBandLoad(set, unit = 'kg', list = known) {
+  const kg = bandResistanceKg(setBandsOf(set), list)
+  if (kg == null) return 0
+  return Math.round((unit === 'lb' ? kg * 2.2046226218487757 : kg) * 100) / 100
+}
+
+/** Whether a set names a band whose resistance is not known. */
+export function bandLoadUnknown(set, list = known) {
+  const m = byId(list)
+  return setBandsOf(set).some(id => !(m.get(id)?.kg > 0))
+}
+
 /**
  * How hard a combination of bands is, for comparing sets (records, progression): their summed
  * resistance when every band has one, else their places in the list (lightest first, 1-based),

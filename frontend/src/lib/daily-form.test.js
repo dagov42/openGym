@@ -93,6 +93,12 @@ describe('going lighter', () => {
     expect(S.active.entries[1].sets.every(r => r.w <= 14 * (1 - LIGHTER_PCT / 100) + 0.01)).toBe(true)
     expect(S.active.entries[2].sets[0].sec).toBe(60)   // no weight, nothing to take off
   })
+  it('gives an assistance machine more help, never less', () => {
+    const S = session()
+    S.active.entries = [{ id: '0017', target: { sets: 3, reps: 8, weight: 50 }, sets: [row(50, 8, true), row(50, 8), row(50, 8)] }]
+    expect(goLighter(S, 'load')).toBe(1)
+    expect(S.active.entries[0].sets.map(r => r.w)).toEqual([50, 55, 55])
+  })
   it('or one open work set fewer where there are two or more', () => {
     const S = session()
     goLighter(S, 'sets')

@@ -29,6 +29,24 @@ export function snapDown(x, grid) {
 }
 
 /**
+ * `x` rounded UP to something loadable, for an assistance machine where more is easier. null when
+ * the grid cannot make it (past the top of an owned list, or a plate grid that only rounds down).
+ */
+export function snapUp(x, grid) {
+  if (!(x > 0)) return 0
+  if (typeof grid === 'function') {
+    const v = grid(x)
+    return v >= x - EPS ? tidy(v) : null
+  }
+  if (Array.isArray(grid)) {
+    const v = grid.find(w => w >= x - EPS)
+    return v == null ? null : tidy(v)
+  }
+  const step = Number(grid) > 0 ? Number(grid) : 2.5
+  return tidy(Math.ceil(x / step - EPS) * step)
+}
+
+/**
  * The weight of a generated rung: `pct` percent of the work weight (`wb` the bare bar, `pct` 0
  * the body alone on a weighted bodyweight lift, `wf` a fixed weight of your own), never under the
  * bar (`floor`) and never above the set it warms you up for.

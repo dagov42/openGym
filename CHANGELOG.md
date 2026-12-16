@@ -23,6 +23,7 @@ better failure/back-off controls and the new languages.
 - **Timed hold chain uses the completed set:** automatic holds choose the next set from the hold or rest that just ended, and a switch rest starts the other side of that exercise instead of another exercise.
 - **Assisted and per-side finish comparisons:** assistance is read as help (less assistance is progress), a per-side lift's Next time shows reps per side, and high-rep sets are included in the weekly trend so 12 to 13 reps no longer suggests a deload.
 - **Calendar past days:** the calendar feed shows a floating coach-week or rotation session only on today, not on every past day of its pass.
+- **Assistance machines and bands in the summary:** Going lighter on an assistance machine now adds help instead of taking it away, and the finish summary counts band resistance in its trend.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
@@ -49,6 +50,7 @@ better failure/back-off controls and the new languages.
 
 - **Итог для assisted и per-side:** помощь читается как помощь (меньше помощи — прогресс), «Next time» для per-side показывает повторы на сторону, а подходы с большим числом повторов учитываются в недельном тренде, поэтому 12 → 13 повторов больше не вызывает разгрузку.
 - **Прошедшие дни в календаре:** календарная лента показывает плавающую сессию coach-week или rotation только на сегодня, а не на каждом прошедшем дне прохода.
+- **Тренажёры с помощью и резинки в итоге:** «Полегче» на тренажёре с помощью теперь добавляет помощь, а не отнимает её, а итог тренировки учитывает сопротивление резинок в тренде.
 - **Отмена тренировки из меню:** пока не отмечено ни одного подхода, меню в шапке предлагает «Отменить тренировку» с подтверждением; после первого подхода пункт исчезает.
 - **Отдых по подходам сохраняется в программе:** отдых, выбранный для отдельных подходов, предлагается в «Обновить программу», сохраняется в слоте, восстанавливается в следующей тренировке и переносится в файлы плана.
 - **Цепочка удержаний идёт от завершённого подхода:** автоматические удержания выбирают следующий подход от только что завершённого удержания или отдыха, а пауза между сторонами запускает другую сторону этого упражнения, а не другое упражнение.

@@ -1,3 +1,9 @@
+## 2026-12-16 — Assistance lighter and band resistance (#2028, #2048, #2050, #2062)
+
+- `goLighter`/Coach weight cuts on assistance machines move help the other way and snap up.
+- Finish trend adds known band resistance to the set's weight; unknown bands leave it to reps.
+- Tests: assistance Coach/daily-form and band finish trend.
+
 ## 2026-12-16 — Second bug batch: #2049, #2064, #2065, #2066
 
 - Finish summary treats assistance as help, shows per-side reps in Next time and keeps the total
