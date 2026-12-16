@@ -581,7 +581,6 @@ public final class RestAlert {
     }
 
     static void retargetHeld(Context ctx, String title, String cues) {
-        loadLast(ctx);
         lastAlertTitle = title;
         lastCues = cues;
     }
