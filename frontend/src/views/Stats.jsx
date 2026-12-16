@@ -924,7 +924,7 @@ export default function Stats() {
       className="stats-link" onClick={() => openWrapped(y)} />),
   ].filter(Boolean)
   const statsLinks = linkRows.length > 0 && <>
-    <h4 className="sec">{t('More')}</h4>
+    <h4 className="sec">{t('More stats')}</h4>
     <div className="sect-b stats-links" data-stats-links>{linkRows}</div>
   </>
 

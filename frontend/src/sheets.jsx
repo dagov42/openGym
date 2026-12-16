@@ -250,7 +250,7 @@ function MenuSheet({ title, titleClass = '', subtitle, items, sections, close })
     if (!all.length) continue
     if (all.length === 1) { groups.push({ items: all }); continue }
     if (open) { inner.forEach((x, i) => groups.push({ ...x, first: i === 0 })); continue }
-    groups.push({ items: [{ icon: 'more', label: g.label || t('More'), sub: all.map(x => x.label).join(', '),
+    groups.push({ items: [{ icon: 'more', label: g.label || t('More options'), sub: all.map(x => x.label).join(', '),
       fold: true, expanded: false, onClick: () => setOpen(true) }] })
   }
   return <>

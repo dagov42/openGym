@@ -6589,4 +6589,6 @@ export default {
   "Cancel workout": "Cancel workout",
   "Nothing has been logged yet": "Nothing has been logged yet",
   "Rest per set": "Rest per set",
+  "More options": "بیشتر",
+  "More stats": "بیشتر",
 };

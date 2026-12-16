@@ -1,3 +1,8 @@
+## 2026-12-16 — More label contexts (#2042)
+
+- Menu/heading More uses a separate key from the Less/More intensity legend.
+- Finnish legend uses Enemmän; menu uses Lisää.
+
 ## 2026-12-16 — Date picker month names (#2042)
 
 - Date picker uses Intl month names for the month grid and title instead of the shared `May` key.

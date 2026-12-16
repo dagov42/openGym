@@ -249,7 +249,7 @@ export default function CoachChat() {
         <h1>{t('Coach')}</h1>
         <div className={'chat-st' + (job ? ' live' : '')}>{status}</div>
       </div>
-      <button className="iconbtn" onClick={menu} aria-label={t('More')}><Icon name="more" /></button>
+      <button className="iconbtn" onClick={menu} aria-label={t('More options')}><Icon name="more" /></button>
     </div>
 
     <div className="msgs">

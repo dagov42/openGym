@@ -6588,4 +6588,6 @@ export default {
   "Nothing has been logged yet": "Nothing has been logged yet",
   "Rest per set": "Rest per set",
   "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.": "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.",
+  "More options": "Lebih banyak",
+  "More stats": "Lebih banyak",
 };

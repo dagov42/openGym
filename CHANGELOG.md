@@ -47,7 +47,9 @@ better failure/back-off controls and the new languages.
 - **Muscle and equipment labels:** library, community and shared-exercise labels use sentence case instead of title-casing every word, so translated names keep their own grammar.
 - **Названия месяцев в выборе даты:** полные и короткие названия месяцев теперь берутся из языковых названий месяцев, поэтому «May» больше не читается как сокращение или неверный перевод в поле даты.
 - **Quick exercise reorder:** Move up and Move down sit on the main exercise menu during a workout, without opening More or dragging a card.
+- **Подписи «More»:** легенда нагрузки/активности и элементы «другие действия» больше не используют один ключ, поэтому меню читается правильно в языках, где «more» означает количество.
 - **Month names in the date picker:** full and short month labels now come from the language’s own month names, so May no longer reads as a short form or wrong translation in the date field.
+- **More labels:** the weight/activity legend and the “more options” controls no longer share one key, so menu labels read correctly in languages where “more” means a quantity.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
