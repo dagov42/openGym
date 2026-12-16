@@ -150,6 +150,12 @@ export function SettingsRoute() {
   const modules = useStore(s => s.S.modules), checkIn = useStore(s => s.S.checkIn)
   const trainers = useStore(s => !!s.config?.trainers?.on)
   const apiTokens = useStore(s => !!s.config?.api_tokens)
+  const userId = useStore(s => s.user?.id)
+  const refreshConfig = useStore(s => s.refreshConfig)
+  // Settings is where a stale boot config becomes visible: API tokens made in the browser, or an
+  // admin turning a server feature on while a phone stays open (#2038). Ask once per Settings page
+  // so the rows are drawn from today's answer, not from whatever the boot cached.
+  useEffect(() => { if (userId && typeof refreshConfig === 'function') refreshConfig() }, [userId, page, refreshConfig])
   const ctx = { user: useStore(s => s.user), mobile: MOBILE, offline: offlineBuild(), demo: DEMO, trainers, apiTokens, ios: MOBILE && platformNow() !== 'android', android: MOBILE && platformNow() !== 'ios', mod: id => isOn({ modules, checkIn }, id) }
   if (page && (!PAGES[page] || !pageVisible(PAGES[page].parent || page, ctx) || !pageVisible(page, ctx))) return <Navigate to="/settings" replace />
   if (page === 'coach') return <Navigate to="/coach/setup" replace />

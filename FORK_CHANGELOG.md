@@ -1,3 +1,11 @@
+## 2026-12-16 — Share links, Settings config and i18n (#1978, #2038, #2042)
+
+- Routine sharing always uses the public viewer link.
+- Opening Settings refreshes the server config so API tokens and server features show on paired
+  phones.
+- Finished rest timer uses the Close label; the strength-level per-bell unit stays inside the
+  translated phrase.
+
 ## 2026-12-16 — Calendar tests and Stats spacing (#2027, #2033)
 
 - Pin the streak calendar test date and keep the missed-week lookup inside one month.

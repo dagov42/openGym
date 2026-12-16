@@ -16,7 +16,7 @@ import Icon from './Icon.jsx'
 import { Button, Segmented, Stepper } from './ui.jsx'
 import { partOn } from '../lib/modules.js'
 
-const weightOf = (lv, w, unit) => (lv.perBell ? t('{0} each', fmtNum(w)) : fmtNum(w)) + ' ' + unit
+const weightOf = (lv, w, unit) => lv.perBell ? t('{0} each', fmtNum(w) + ' ' + unit) : fmtNum(w) + ' ' + unit
 
 /** Five steps, the reached ones filled. */
 function LevelBar({ level }) {

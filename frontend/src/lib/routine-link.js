@@ -24,13 +24,10 @@ import { warmupModeOf, ownRowsOf, ownRowsFixed, shareFor } from './warmup-ramp.j
 
 export const LINK_FMT = 1
 export const LINK_BASE = 'https://opengym.ch/r'
-// A self-hosted instance shares from its own origin: https://gym.example.com/r#<payload>.
-// Local development keeps the public base so a link made on a developer's machine still opens
-// somewhere useful; the phone app passes its paired server's origin explicitly.
-export function shareBase(origin = globalThis.location?.origin) {
-  if (typeof origin === 'string' && /^https?:\/\//i.test(origin) && !/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/?$/i.test(origin)) {
-    return origin.replace(/\/+$/, '') + '/r'
-  }
+// Sharing always goes through the public viewer. It carries the routine in the fragment, so a
+// friend without an account on this server can still open it; a self-hosted link would send them
+// to this server's login wall (#1978). The reader accepts the public and local forms either way.
+export function shareBase() {
   return LINK_BASE
 }
 // Past this a link starts breaking in chat apps and SMS: the share falls back to a plan file.

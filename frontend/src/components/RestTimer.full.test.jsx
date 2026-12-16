@@ -92,7 +92,7 @@ describe('the rest, full screen', () => {
     expect(full()).toBeNull()
   })
 
-  it('stays open at Ready, with Dismiss and no pause', () => {
+  it('stays open at Ready, with Close and no pause', () => {
     act(() => useUI.getState().startRest(2, 0))
     mount()
     tapClock()
@@ -101,7 +101,7 @@ describe('the rest, full screen', () => {
     expect(full().classList.contains('ready')).toBe(true)
     expect(full().querySelector('.restfull-clock .t').textContent).toBe('Ready')
     expect(full().querySelector('.pause')).toBeNull()
-    expect(full().querySelector('.restfull-skip .btn').textContent).toBe('Dismiss')
+    expect(full().querySelector('.restfull-skip .btn').textContent).toBe('Close')
   })
 
   it('Minimize goes back to the bar, the rest still running', () => {

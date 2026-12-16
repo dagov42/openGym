@@ -158,9 +158,9 @@ describe('routine links: reading a link', () => {
   })
 
   it('shares from the instance origin, but keeps the public base for local development', () => {
-    expect(shareBase('https://gym.example.org')).toBe('https://gym.example.org/r')
-    expect(shareBase('https://gym.example.org/')).toBe('https://gym.example.org/r')
-    expect(shareBase('http://192.168.1.10:8080')).toBe('http://192.168.1.10:8080/r')
+    expect(shareBase('https://gym.example.org')).toBe('https://opengym.ch/r')
+    expect(shareBase('https://gym.example.org/')).toBe('https://opengym.ch/r')
+    expect(shareBase('http://192.168.1.10:8080')).toBe('https://opengym.ch/r')
     expect(shareBase('http://localhost:3000')).toBe('https://opengym.ch/r')
     expect(shareBase(undefined)).toBe('https://opengym.ch/r')
   })
