@@ -39,7 +39,9 @@ better failure/back-off controls and the new languages.
 - **Sharing and Settings:** shared routine links use the public `opengym.ch/r#...` viewer again, so friends without an account on the server can open them; opening Settings refreshes the server config, and the finished rest timer says Close instead of Dismiss.
 - **Множественные числа:** количество подходов, сессий и дней теперь выбирает правильную форму по числу, а не по отформатированной строке, поэтому языки с несколькими формами читаются естественно.
 - **Next time after a mixed-weight session:** a heavier top set with lighter back-offs no longer reads as “same again” when the next target keeps the weight but raises the reps.
+- **Локальные интеграции объяснены:** Settings → Integrations теперь сообщает, что Apple Health, Health Connect, openNutrition, WebDAV и ключ Coach хранятся только на этом устройстве, поэтому отсутствие связи на другом устройстве не выглядит как сбой синхронизации.
 - **Plural counts:** set, session and day counts now choose the correct plural form from the number instead of a formatted string, so languages with several plural forms read naturally.
+- **Device-local integrations explained:** Settings → Integrations now says that Apple Health, Health Connect, openNutrition, WebDAV and the Coach key live on this device only, so a missing link on another device is not mistaken for a sync failure.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

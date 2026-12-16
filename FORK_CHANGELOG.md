@@ -1,3 +1,8 @@
+## 2026-12-16 — Device-local integrations note (#2037)
+
+- Integrations page explains which settings live on this device only.
+- Locale packs carry the new note.
+
 ## 2026-12-16 — Count plurals (#2042)
 
 - Counts of sets, sessions and days go through tnf so their plural form reads the number, not a

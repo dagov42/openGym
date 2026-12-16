@@ -3178,6 +3178,7 @@ export default {
   'Webhooks are sent by your own openGym server, so they need one. Connect this device to it in Account.': "Webhooky odesílá tvůj vlastní server openGym, takže bez něj to nejde. Připoj k němu toto zařízení v sekci Účet.",
   'Webhooks are off on this server. Add INTEGRATIONS=webhook to its .env and restart it.': "Webhooky jsou na tomto serveru vypnuté. Přidej do jeho souboru .env řádek INTEGRATIONS=webhook a server restartuj.",
   'The MCP server runs next to your own openGym server and reads your data there.': "MCP server běží vedle tvého vlastního serveru openGym a čte tvoje data přímo tam.",
+  'Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.': 'Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.',
   'Only what you switch on talks to anything. The rest stays out of your way.': "Připojuje se jen to, co si zapneš. Zbytek ti nebude překážet.",
   'Could not reach your server': "K tvému serveru se nepodařilo připojit",
   'Tap to try again': 'Klepni a zkus to znovu',

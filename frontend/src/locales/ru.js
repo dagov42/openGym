@@ -6619,4 +6619,5 @@ export default {
   "Cancel workout": "Отменить тренировку",
   "Nothing has been logged yet": "Пока ничего не записано",
   "Rest per set": "Отдых по подходам",
+  "Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.": "Apple Health, Health Connect, openNutrition, резервная копия WebDAV и ключ Coach хранятся только на этом устройстве. Настройте их на каждом устройстве отдельно.",
 };

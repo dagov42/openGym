@@ -3178,6 +3178,7 @@ export default {
   'Webhooks are sent by your own openGym server, so they need one. Connect this device to it in Account.': 'Webhook do chính máy chủ openGym của bạn gửi đi, nên cần có máy chủ. Hãy kết nối thiết bị này với máy chủ trong Tài khoản.',
   'Webhooks are off on this server. Add INTEGRATIONS=webhook to its .env and restart it.': 'Webhook đang tắt trên máy chủ này. Thêm INTEGRATIONS=webhook vào tệp .env rồi khởi động lại.',
   'The MCP server runs next to your own openGym server and reads your data there.': 'Máy chủ MCP chạy cạnh máy chủ openGym của bạn và đọc dữ liệu của bạn ở đó.',
+  'Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.': 'Apple Health, Health Connect, openNutrition, WebDAV backup and the Coach key are saved on this device only. Set them up on each device.',
   'Only what you switch on talks to anything. The rest stays out of your way.': 'Chỉ những gì bạn bật mới kết nối với bên ngoài. Phần còn lại không làm phiền bạn.',
   'Could not reach your server': 'Không kết nối được với máy chủ của bạn',
   'Tap to try again': 'Chạm để thử lại',
