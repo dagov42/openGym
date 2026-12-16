@@ -55,7 +55,9 @@ better failure/back-off controls and the new languages.
 - **Voice pitch and weekday wording:** the pitch slider uses −/+ instead of the lowering-phase words, and the recovery hint takes the weekday name from the language’s own calendar form.
 - **Подписи темпа и удержания:** фаза паузы внизу и таймер удержания больше не используют общие ключи с кнопкой паузы и целью удержания веса.
 - **Superset rest stays put:** a paused or longer rest keeps running while the workout advances to the partner, and its spoken cue and Android notification now name the next partner instead of being replaced by the short gap.
+- **Нажатие на дверь Advent:** дверь теперь открывается обычным click, а не только pointer drag/tap, включая reduced-motion и WebView, без двойного открытия.
 - **Tempo and hold labels:** the bottom-pause phase and the hold timer no longer share their keys with the Pause button and the weight-maintenance goal.
+- **Advent door taps:** the door now opens from a normal click as well as pointer drag/tap, including reduced-motion and WebView click paths, without double-opening.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,

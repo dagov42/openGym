@@ -1,3 +1,8 @@
+## 2026-12-16 — Advent door click fallback (#1653)
+
+- BigDoor opens from click when pointer events are not the input, and in reduced-motion mode,
+  guarded against double opening.
+
 ## 2026-12-16 — Pause and hold labels (#2042)
 
 - Tempo bottom pause and hold timer get context-specific keys; Pause buttons and the Hold weight

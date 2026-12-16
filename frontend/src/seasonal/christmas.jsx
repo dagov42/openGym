@@ -728,6 +728,8 @@ function BigDoor({ day, kind, onOpen, onDone }) {
   const raf = useRef(0)
   const drag = useRef(null)
   const committed = useRef(false)
+  const opening = useRef(false)
+  const suppressClick = useRef(false)
   const [hint, setHint] = useState(true)
   const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
@@ -758,12 +760,15 @@ function BigDoor({ day, kind, onOpen, onDone }) {
     raf.current = requestAnimationFrame(tick)
   }
   const openNow = () => {
+    if (opening.current || committed.current) return
+    opening.current = true
     setHint(false)
     if (reducedMotion()) { commit(); onDone(); return }
     springTo(OPEN_DEG, TAP_PUSH)
   }
   const down = e => {
-    if (drag.current || committed.current || reducedMotion()) return
+    if (drag.current || committed.current) return
+    if (reducedMotion()) { suppressClick.current = true; openNow(); return }
     cancelAnimationFrame(raf.current)
     e.currentTarget.setPointerCapture?.(e.pointerId)
     drag.current = { id: e.pointerId, x0: e.clientX, a0: st.current.x, w: box.current?.offsetWidth || 220, moved: false, hist: [[performance.now(), st.current.x]] }
@@ -784,6 +789,7 @@ function BigDoor({ day, kind, onOpen, onDone }) {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     drag.current = null
+    suppressClick.current = true
     if (!d.moved) { openNow(); return }
     const [t0, a0] = d.hist[0], [t1, a1] = d.hist[d.hist.length - 1]
     const v = t1 > t0 ? ((a1 - a0) / (t1 - t0)) * 1000 : 0
@@ -796,7 +802,10 @@ function BigDoor({ day, kind, onOpen, onDone }) {
       <button type="button" ref={flap} className={"xm-bigflap" + (hint ? " xm-nudge" : "")} data-bigdoor={day}
         aria-label={t('Open door {0}', day)}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
-        onClick={e => { if (e.detail === 0) openNow() }}>
+        onClick={() => {
+          if (suppressClick.current) { suppressClick.current = false; return }
+          openNow()
+        }}>
         <span className="xm-bigribbon" aria-hidden="true" />
         <span className="xm-bignum" aria-hidden="true">{day}</span>
         <span className="xm-bigknob" aria-hidden="true" />
