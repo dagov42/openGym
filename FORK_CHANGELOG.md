@@ -1,3 +1,8 @@
+## 2026-12-16 — Voice pitch and weekday world (#2042)
+
+- Pitch slider uses −/+ so the shared Lower key no longer reads as the lowering phase.
+- Recovery hint formats a weekday with Intl for its locale instead of the heading-style key.
+
 ## 2026-12-16 — More label contexts (#2042)
 
 - Menu/heading More uses a separate key from the Less/More intensity legend.

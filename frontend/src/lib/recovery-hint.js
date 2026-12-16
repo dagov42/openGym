@@ -19,8 +19,8 @@
 // The card can be put away for the day (S.recoveryHintDay) and switched off (S.recoveryHint).
 import { loadOfWorkouts, loadOfRoutine } from './muscles.js'
 import { workoutAt, effectiveRoutines } from './history.js'
-import { t } from './i18n.js'
-import { DAYN, fmtDate, todayISO } from './format.js'
+import { t, dateLocale } from './i18n.js'
+import { fmtDate, todayISO } from './format.js'
 import { activityStimuli } from './activities.js'
 
 const DAY = 86400000
@@ -125,7 +125,10 @@ export function hintDay(day, today = todayISO()) {
   if (!day) return ''
   const n = Math.round((new Date(today + 'T12:00:00') - new Date(day + 'T12:00:00')) / 86400000)
   if (n === 1) return t('yesterday')
-  if (n > 1 && n < 7) return t(DAYN[new Date(day + 'T12:00:00').getDay()])
+  if (n > 1 && n < 7) {
+    try { return new Intl.DateTimeFormat(dateLocale(), { weekday: 'long' }).format(new Date(day + 'T12:00:00')) }
+    catch { return fmtDate(day) }
+  }
   return fmtDate(day)
 }
 

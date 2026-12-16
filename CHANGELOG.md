@@ -49,7 +49,9 @@ better failure/back-off controls and the new languages.
 - **Quick exercise reorder:** Move up and Move down sit on the main exercise menu during a workout, without opening More or dragging a card.
 - **Подписи «More»:** легенда нагрузки/активности и элементы «другие действия» больше не используют один ключ, поэтому меню читается правильно в языках, где «more» означает количество.
 - **Month names in the date picker:** full and short month labels now come from the language’s own month names, so May no longer reads as a short form or wrong translation in the date field.
+- **Голос и дни недели:** ползунок высоты тона использует −/+, а не слова фазы опускания, а подсказка восстановления берёт название дня недели из языкового формата даты.
 - **More labels:** the weight/activity legend and the “more options” controls no longer share one key, so menu labels read correctly in languages where “more” means a quantity.
+- **Voice pitch and weekday wording:** the pitch slider uses −/+ instead of the lowering-phase words, and the recovery hint takes the weekday name from the language’s own calendar form.
 - **All sets share image:** a long picture with every finished set, grouped by superset, optional
   warm-ups, record trophies and a cap that says how many sets did not fit.
 - **Training max plans:** 5/3/1 and accumulation/intensification as exercise rules, with the TM,
