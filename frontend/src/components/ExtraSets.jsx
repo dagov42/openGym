@@ -177,4 +177,3 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     {had && <><div style={{ height: 8 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove')}</Button></>}
   </>
 }
-
