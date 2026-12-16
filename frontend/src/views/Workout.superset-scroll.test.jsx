@@ -195,15 +195,15 @@ describe('the superset card after a rating', () => {
     expect(mocks.S.active.cur).toBe(1)
   })
 
-  it('uses the station gap on the existing warm-up-to-partner navigation', async () => {
+  it('keeps a member on its warm-up ramp before the partner (#2051)', async () => {
     const entries = superset()
     entries[0].target.sgGap = entries[1].target.sgGap = 15
     entries[0].target.warmupRestSec = 45
     entries[0].sets[0].phase = 'warmup'
     await mount(entries)
     await press(container.querySelector('[role="checkbox"]'))
-    expect(mocks.S.active.cur).toBe(1)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(15, 0, { forSet: 0, rest: 'work' })
+    expect(mocks.S.active.cur).toBe(0)
+    expect(mocks.startRest).toHaveBeenLastCalledWith(60, 0, { forSet: 0, rest: 'warmup' })
   })
 
   it.each([0, 25])('honors a set-specific %s-second rest over the partner gap', async seconds => {
