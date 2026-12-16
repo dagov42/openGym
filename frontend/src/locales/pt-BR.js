@@ -4367,6 +4367,16 @@ export const PT_BR_OVERRIDES = {
   "Weight changes apply to the following sets": "As mudanças de peso se aplicam às séries seguintes",
   "Off: a new weight stays on the set you edit.": "Desligado: o novo peso fica apenas na série que você editar.",
   "This only changes a live workout. The routine’s planned weight is edited in the exercise settings.": "Isso só altera o treino em andamento. O peso planejado da rotina é editado nas configurações do exercício.",
+  "Extra sets": "Séries extras",
+  "Log extra sets": "Registrar séries extras",
+  "A few sets outside a workout. They do not count as a workout or change your plan.": "Algumas séries fora de um treino. Não contam como treino nem alteram o seu plano.",
+  "Extra sets saved": "Séries extras salvas",
+  "Time (optional)": "Hora (opcional)",
+  "Deleted exercise": "Exercício excluído",
+  "Cardio belongs in Log activity": "Cardio deve ser registrado em Registrar atividade.",
+  "Enter a valid set": "Informe uma série válida.",
+  "Pick a date up to today": "Escolha uma data até hoje.",
+  "A few sets outside a workout": "Algumas séries fora de um treino",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,

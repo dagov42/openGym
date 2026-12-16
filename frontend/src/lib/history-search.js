@@ -6,6 +6,7 @@ import { workoutGymLabel } from './gym-inventory.js'
 import { DAY_NOTE_LABEL } from './day-notes.js'
 import { RECOVERY_LABEL } from './recovery-sessions.js'
 import { activityName, SPORT_LABEL } from './activities.js'
+import { extraLogName, extraLogSetLabels } from './extra-sets.js'
 import { fmtMonth } from './format.js'
 
 /** Case and diacritics ignored, whitespace collapsed. No transliteration. */
@@ -49,6 +50,10 @@ export function rowHaystack(S, row) {
     const a = row.act
     parts.push(activityName(a, t), SPORT_LABEL[a.sport], t(SPORT_LABEL[a.sport] || SPORT_LABEL.other), a.note)
   }
+  if (row.x) {
+    const x = row.x
+    parts.push(t('Extra sets'), extraLogName(S, x, t), x.n, x.note, ...extraLogSetLabels(S, x))
+  }
   return normalize(parts.filter(Boolean).join(' '))
 }
 
@@ -66,7 +71,7 @@ export function filterHistoryIndex(index, { query = '', type = 'all', month = nu
   const active = terms.length > 0 || type !== 'all' || !!month || pr
   if (!active) return index
   return index.filter(({ row, hay }) => {
-    const kind = row.w ? 'workout' : row.note ? 'note' : row.rec ? 'recovery' : row.act ? 'activity' : null
+    const kind = row.w ? 'workout' : row.note ? 'note' : row.rec ? 'recovery' : row.act ? 'activity' : row.x ? 'extra' : null
     if (type !== 'all' && type !== kind) return false
     if (month && (!row.d || row.d.slice(0, 7) !== month)) return false
     if (pr && !row.w?.prs?.length) return false

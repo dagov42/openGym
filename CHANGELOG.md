@@ -85,6 +85,7 @@ better failure/back-off controls and the new languages.
   the 5/3/1 AMRAP mark and reads deloads and raised TMs correctly.
 - **Hebrew, Finnish and Catalan:** three new language packs, RTL for Hebrew, and Catalan/Finnish
   exercise names and instructions where the catalogue provides them.
+- **Extra sets:** log a few sets of an exercise outside a workout. They show in History and exercise history, tire the muscles in recovery, sync and back up, and never count as a workout or change the plan.
 
 ### По-русски
 
@@ -116,6 +117,7 @@ better failure/back-off controls and the new languages.
   AMRAP у 5/3/1 и правильно читает разгрузку и выросший TM.
 - **Иврит, финский и каталанский:** три новых языковых пакета, RTL для иврита и названия с
   инструкциями упражнений на каталанском и финском там, где они есть в каталоге.
+- **Дополнительные подходы:** несколько подходов упражнения вне тренировки. Они видны в истории и истории упражнения, учитываются в восстановлении, синхронизируются и попадают в резервные копии, но не считаются тренировкой и не меняют план.
 
 ## v1.4.16 (2026-12-13)
 

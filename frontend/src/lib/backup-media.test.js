@@ -106,6 +106,18 @@ describe('import', () => {
     expect(read.state.workouts[0].entries[0].loadCal).toEqual({ ratio: 2, offset: 0, basis: 'stack', unit: 'kg', version: 1 })
   })
 
+  it('round-trips extra sets, dates, notes and tombstones; an old backup without them still opens', async () => {
+    const extraLogs = {
+      x: { d: '2026-11-02', exId: '0025', sets: [{ w: 60, r: 8 }], note: 'between meetings', _ts: 10 },
+      gone: { _ts: 20 },
+    }
+    const S = { ...stateWith([]), extraLogs }
+    const read = await readBackupFile(new File([JSON.stringify(S)], 'b.json', { type: 'application/json' }))
+    expect(read.state.extraLogs).toEqual(extraLogs)
+    const old = await readBackupFile(new File([JSON.stringify(stateWith([]))], 'old.json', { type: 'application/json' }))
+    expect(old.state.extraLogs).toBeUndefined()
+  })
+
   it('refuses what is not an openGym backup, zipped or not', async () => {
     await expect(readBackupFile(new File(['{"hello":1}'], 'x.json'))).rejects.toThrow()
     const zip = await zipStore([{ name: 'something.txt', blob: new Blob(['x']) }])

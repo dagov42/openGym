@@ -27,6 +27,7 @@ export default function BackupPreview({ read, current, close, onContinue }) {
       <Row title={t('Weigh-ins')} value={String(p.counts.bodyweight)} />
       <Row title={t('Measurement check-ins')} value={String(p.counts.measurements)} />
       {p.counts.activities > 0 && <Row title={t('Activities')} value={String(p.counts.activities)} />}
+      {p.counts.extraLogs > 0 && <Row title={t('Extra sets')} value={String(p.counts.extraLogs)} />}
       <Row title={t('Last 30 days')} value={tn('{0} workout', '{0} workouts', p.recent)} />
       {p.first && <Row title={t('Dates')} value={p.first === p.last ? fmtDate(p.first, true) : fmtDate(p.first, true) + ' – ' + fmtDate(p.last, true)} />}
       {p.lastWorkout && <Row title={t('Last workout')} value={fmtDate(p.lastWorkout.d, true) + (p.lastWorkout.name ? ' · ' + p.lastWorkout.name : '')} />}

@@ -8,7 +8,7 @@ import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
 import { fmtNum, fmtDate, fmtUnit, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, extraSetsSheet } from '../sheets.jsx'
 import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
@@ -276,6 +276,11 @@ export default function Home() {
           {t('Choose a different workout')}
         </Button>
       </div>}
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 2 }}>
+        <Button size="sm" variant="ghost" className="dim" icon="dumbbell" onClick={() => extraSetsSheet()}>
+          {t('Log extra sets')}
+        </Button>
+      </div>
       <SeasonDeco spot="home-hero" />
     </div>
 

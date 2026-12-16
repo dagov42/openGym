@@ -155,6 +155,8 @@ import { recoveryDays, recoveryOn } from './lib/recovery-sessions.js'
 import { recoverySheet, RecoveryRow } from './components/RecoverySheet.jsx'
 import { activityDays, activitiesOn, mergeImportedActivities } from './lib/activities.js'
 import { activitySheet, ActivityRow } from './components/ActivitySheet.jsx'
+import { ExtraSetsSheet, ExtraSetsRow } from './components/ExtraSets.jsx'
+import { extraLogsForExercise, extraLogsOn } from './lib/extra-sets.js'
 import { activeKcal, bodyKgFor } from './lib/active-energy.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
@@ -1533,6 +1535,7 @@ function ExerciseDetail({ ex, close }) {
     {modeOf({ id: ex.id }) === 'reps' && !isAssisted(ex) && !ex.missing && <LiftGoal ex={ex} best={best} unit={st.unit} />}
     <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
     {last && <Button icon="history" style={{ marginTop: 4 }} onClick={() => exerciseHistorySheet(ex.id)}>{t('History')}</Button>}
+    <Button icon="plus" style={{ marginTop: 4 }} onClick={() => { close(); extraSetsSheet({ prefill: ex.id }) }}>{t('Log extra sets')}</Button>
     <FormVideosSection exId={ex.id} />
     {/* A sticker on the machine that jumps to this exercise in a workout (components/Nfc.jsx). */}
     {nfcOK && !ex.missing && <Button icon="nfc" style={{ marginTop: 4 }} onClick={() => nfcExerciseSheet(ex)}>{t('Write NFC sticker for this exercise')}</Button>}
@@ -1609,6 +1612,7 @@ function ExerciseHistory({ exId }) {
   const st = useMemo(() => onlyPlace(full, exId, placeOn), [full, exId, placeOn])
   const ex = exOr(exId)
   const h = useMemo(() => exerciseHistory(st, exId), [st.workouts, exId, st.volumeWarmups])
+  const extras = useMemo(() => extraLogsForExercise(st, exId), [st.extraLogs, st.customEx, exId])
   const [curve, setCurve] = useState('top')
   // Against body weight, as in Stats: the estimated 1RM (body weight included for bodyweight and
   // assisted work) as a % of the body weight then. Only for rep work, and only once two sessions
@@ -1640,7 +1644,11 @@ function ExerciseHistory({ exId }) {
   }
   if (!h.total) return <>
     <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-    <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>
+    {extras.length
+      ? <><div className="muted small" style={{ marginBottom: 10 }}>{t('Extra sets')}</div>
+          <div className="list">{extras.map(x => <ExtraSetsRow key={x.id} x={x} onOpen={() => extraSetsSheet({ id: x.id })} />)}</div></>
+      : <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>}
+    <Button icon="plus" style={{ marginTop: 8 }} onClick={() => extraSetsSheet({ prefill: exId })}>{t('Log extra sets')}</Button>
   </>
   // Records per rep count (gm-live 1.4.5, lib/set-records.js): the heaviest for 1 to 12 reps with
   // its date, and greyed beside it what the best estimated 1RM says is possible for that many.
@@ -1699,6 +1707,9 @@ function ExerciseHistory({ exId }) {
         </div>
       })}
     </div>
+    {extras.length > 0 && <><h4 className="sec">{t('Extra sets')}</h4>
+      <div className="list">{extras.map(x => <ExtraSetsRow key={x.id} x={x} onOpen={() => extraSetsSheet({ id: x.id })} />)}</div></>}
+    <Button icon="plus" style={{ marginTop: 8 }} onClick={() => extraSetsSheet({ prefill: exId })}>{t('Log extra sets')}</Button>
   </>
 }
 // The rep-record table of the history sheet. Rows with nothing logged and nothing estimated stay
@@ -1720,6 +1731,10 @@ function RepRecords({ rows, unit, assisted }) {
   </>
 }
 export const exerciseHistorySheet = exId => ui().openSheet(close => <ExerciseHistory exId={exId} close={close} />)
+
+/** Log a new extra-set block, or edit one. `prefill` comes from exercise detail. */
+export const extraSetsSheet = ({ id = null, day = null, prefill = null } = {}) =>
+  ui().openSheet(close => <ExtraSetsSheet id={id} day={day} prefill={prefill} close={close} pickExercise={exercisePicker} />)
 
 /* ============================ add to routine ============================ */
 function AddToRoutine({ ex, close }) {
@@ -3732,6 +3747,7 @@ function DayOverride({ iso, close }) {
   const note = dayNoteOf(st, iso)
   const recs = recoveryOn(st, iso)
   const acts = activitiesOn(st, iso)
+  const extras = extraLogsOn(st, iso)
   const canNote = !!note || (canNoteDay(iso) && !workoutsOn(st, iso).length)
   // The coach week's sessions still to do come first, in slot order: picking one here pins it
   // to this day — the same per-date override, read back by queueNext (lib/queue.js). A session
@@ -3786,6 +3802,16 @@ function DayOverride({ iso, close }) {
       {iso <= todayISO() && <div className="item act-row" {...tappable(() => { close(); activitySheet({ day: iso }) })}>
         <span className="lrow-i act-i" aria-hidden="true"><Icon name="figureRun" /></span>
         <div className="grow"><div className="tt">{t('Log an activity')}</div><div className="ss">{t('A run, a ride, a match')}</div></div>
+        <Icon name="plus" className="chev" />
+      </div>}
+    </div>}
+    {/* Extra sets on this day (lib/extra-sets.js): work outside a workout, shown separately and never
+        counted as a session. */}
+    {(extras.length > 0 || iso <= todayISO()) && <div className="day-note day-recov" style={{ marginBottom: 14 }}>
+      {extras.map(x => <ExtraSetsRow key={x.id} x={x} showDate={false} onOpen={() => { close(); extraSetsSheet({ id: x.id }) }} />)}
+      {iso <= todayISO() && <div className="item extra-row" {...tappable(() => { close(); extraSetsSheet({ day: iso }) })}>
+        <span className="lrow-i extra-i" aria-hidden="true"><Icon name="dumbbell" /></span>
+        <div className="grow"><div className="tt">{t('Log extra sets')}</div><div className="ss">{t('A few sets outside a workout')}</div></div>
         <Icon name="plus" className="chev" />
       </div>}
     </div>}

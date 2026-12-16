@@ -35,7 +35,7 @@ const session = (i, rows) => ({
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   useUI.setState({ sheets: [], toastMsg: '' })
-  useStore.setState(s => ({ S: { ...s.S, unit: 'kg', liveRecords: true, workouts: [], active: null } }))
+  useStore.setState(s => ({ S: { ...s.S, unit: 'kg', liveRecords: true, workouts: [], active: null, extraLogs: {} } }))
   document.body.innerHTML = ''
 })
 
@@ -154,6 +154,23 @@ describe('exercise history sheet', () => {
     act(() => { [...host.querySelectorAll('.seg button')].find(b => b.textContent === 'Bodyweight').click() })
     expect(Number(host.textContent.match(/Best:\s*([\d.]+) % BW/)?.[1])).toBeCloseTo(150, 1)
     expect(host.textContent).toContain('Heaviest set as a share of body weight, per workout')
+  })
+
+  it('lists an extra-set block without inventing a workout or a chart', () => {
+    useStore.setState(s => ({ S: { ...s.S, workouts: [], extraLogs: {
+      x: { d: '2026-03-02', exId: EX, sets: [{ w: 60, r: 8 }], _ts: 1 },
+    } } }))
+    exerciseHistorySheet(EX)
+    const host = renderTop()
+    expect(host.textContent).toContain('Extra sets')
+    expect(host.querySelector('.extra-row')).toBeTruthy()
+    expect(host.querySelector('.chart')).toBeNull()
+  })
+
+  it('offers to log extra sets from the exercise detail', () => {
+    exerciseDetailSheet(EXIDX[EX])
+    const host = renderTop()
+    expect(host.textContent).toContain('Log extra sets')
   })
 
   it('is reachable from the exercise detail sheet once there is history', () => {

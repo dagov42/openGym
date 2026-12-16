@@ -1,6 +1,6 @@
 ﻿# Extra sets: recording exercises without a workout
 
-Status: product spec, not implemented.
+Status: Slice 1 implemented (core request). Slice 2 work totals and records remain.
 Owner: product.
 Related: `docs/dev/SET_TYPES.md`, `docs/dev/FATIGUE_SETS_MODEL.md`, `docs/dev/SISTER_APPS.md`, `lib/activities.js`, `lib/log-workout.js`.
 

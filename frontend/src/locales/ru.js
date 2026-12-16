@@ -6624,4 +6624,15 @@ export default {
   "More stats": "Другие действия",
   "Pause at the bottom": "Пауза внизу",
   "Hold time": "время удержания",
+
+  "Extra sets": "Дополнительные подходы",
+  "Log extra sets": "Записать дополнительные подходы",
+  "A few sets outside a workout. They do not count as a workout or change your plan.": "Несколько подходов вне тренировки. Они не считаются тренировкой и не меняют план.",
+  "Extra sets saved": "Дополнительные подходы сохранены",
+  "Time (optional)": "Время (необязательно)",
+  "Deleted exercise": "Удалённое упражнение",
+  "Cardio belongs in Log activity": "Кардио записывается через «Записать активность».",
+  "Enter a valid set": "Введите корректный подход.",
+  "Pick a date up to today": "Выберите дату не позже сегодняшней.",
+  "A few sets outside a workout": "Несколько подходов вне тренировки",
 };

@@ -6627,4 +6627,15 @@ export default {
   "More stats": "Daha fazla",
   "Pause at the bottom": "Altta duraklama",
   "Hold time": "tutma süresi",
+
+  "Extra sets": "Extra sets",
+  "Log extra sets": "Log extra sets",
+  "A few sets outside a workout. They do not count as a workout or change your plan.": "A few sets outside a workout. They do not count as a workout or change your plan.",
+  "Extra sets saved": "Extra sets saved",
+  "Time (optional)": "Time (optional)",
+  "Deleted exercise": "Deleted exercise",
+  "Cardio belongs in Log activity": "Cardio belongs in Log activity",
+  "Enter a valid set": "Enter a valid set",
+  "Pick a date up to today": "Pick a date up to today",
+  "A few sets outside a workout": "A few sets outside a workout",
 };

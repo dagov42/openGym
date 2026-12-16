@@ -11,6 +11,7 @@ const counts = S => ({
   bodyweight: list(S?.bodyweight).length,
   measurements: list(S?.measurements).length,
   activities: list(S?.activities).length,
+  extraLogs: Object.keys(S?.extraLogs && typeof S.extraLogs === 'object' ? S.extraLogs : {}).length,
   programmes: Object.keys(S?.programmes && typeof S.programmes === 'object' ? S.programmes : {}).length,
   gymCards: list(S?.gymCards).length,
 })

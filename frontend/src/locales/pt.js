@@ -6627,4 +6627,15 @@ export default {
   "More stats": 'Mais',
   "Pause at the bottom": "Pausa em baixo",
   "Hold time": "tempo de sustentação",
+
+  "Extra sets": "Séries extras",
+  "Log extra sets": "Registrar séries extras",
+  "A few sets outside a workout. They do not count as a workout or change your plan.": "Algumas séries fora de um treino. Não contam como treino nem alteram o seu plano.",
+  "Extra sets saved": "Séries extras salvas",
+  "Time (optional)": "Hora (opcional)",
+  "Deleted exercise": "Exercício excluído",
+  "Cardio belongs in Log activity": "Cardio deve ser registrado em Registrar atividade.",
+  "Enter a valid set": "Informe uma série válida.",
+  "Pick a date up to today": "Escolha uma data até hoje.",
+  "A few sets outside a workout": "Algumas séries fora de um treino",
 };

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
-import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet, menuSheet } from '../sheets.jsx'
+import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet, menuSheet, extraSetsSheet } from '../sheets.jsx'
+import { ExtraSetsRow } from '../components/ExtraSets.jsx'
 import { Button, SearchField } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -31,6 +32,7 @@ const TYPE_CHIPS = [
   ['note', 'Notes'],
   ['recovery', 'Recovery'],
   ['activity', 'Activities'],
+  ['extra', 'Extra sets'],
 ]
 
 export default function History() {
@@ -115,7 +117,8 @@ export default function History() {
     </>}
 
     {rows.length > 0 && <Button icon="plus" data-tour="history-add" onClick={logPastWorkoutSheet} style={{ marginBottom: 8 }}>{t('Log a past workout')}</Button>}
-    {rows.length > 0 && <Button variant="ghost" icon="pencil" data-quick-log-open onClick={quickLogSheet} style={{ marginBottom: 12 }}>{t('Type a workout')}</Button>}
+    {rows.length > 0 && <Button variant="ghost" icon="pencil" data-quick-log-open onClick={quickLogSheet} style={{ marginBottom: 8 }}>{t('Type a workout')}</Button>}
+    {rows.length > 0 && <Button variant="ghost" icon="dumbbell" onClick={() => extraSetsSheet()} style={{ marginBottom: 12 }}>{t('Log extra sets')}</Button>}
     {active && <div className="small muted" aria-live="polite" style={{ margin: '0 2px 8px' }}>{tn('{0} match', '{0} matches', listRows.length)}</div>}
     {rows.length === 0
       ? <EmptyState icon="history" text={t('No workouts yet. Your first one will land here.')}>
@@ -124,6 +127,8 @@ export default function History() {
           <Button variant="ghost" icon="pencil" data-quick-log-open onClick={quickLogSheet}>{t('Type a workout')}</Button>
           <div style={{ height: 8 }} />
           <Button variant="ghost" icon="sparkles" onClick={() => recoverySheet()}>{t('Log recovery')}</Button>
+          <div style={{ height: 8 }} />
+          <Button variant="ghost" icon="dumbbell" onClick={() => extraSetsSheet()}>{t('Log extra sets')}</Button>
         </EmptyState>
       : listRows.length === 0
         ? <EmptyState icon="magnifier" text={query.trim() ? t('No matches for “{0}”', query.trim()) : t('No matches')}>
@@ -133,6 +138,7 @@ export default function History() {
             ? <WorkoutRow key={r.w.id} w={r.w} tour={i === 0 ? 'history-row' : undefined} onClick={() => workoutDetailSheet(r.w)} />
             : r.rec ? <RecoveryRow key={'rec-' + r.rec.id} r={r.rec} />
             : r.act ? <ActivityRow key={'act-' + r.act.id} a={r.act} />
+            : r.x ? <ExtraSetsRow key={'extra-' + r.x.id} x={r.x} onOpen={() => extraSetsSheet({ id: r.x.id })} />
             : <DayNoteRow key={'note-' + r.d} iso={r.d} note={r.note} />)}</div>
             {more && <div ref={end} aria-hidden="true" style={{ height: 1 }} />}</>}
   </>

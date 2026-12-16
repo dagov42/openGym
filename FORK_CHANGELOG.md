@@ -1,3 +1,11 @@
+## 2026-12-16 — Extra sets, Slice 1
+
+- Added S.extraLogs, validation and the Extra sets sheet: log/edit/delete a few sets outside a
+  workout, with date, optional time/note, reps, timed holds, per-side rows and custom exercises.
+- History, day view, exercise detail/history and Home link; backup preview counts; recovery
+  consumes the blocks through the existing fatigue model.
+- Sync/stamps parity, tombstones, backup round-trip, locale packs and isolation/recovery tests.
+
 ## 2026-12-16 — Lock Screen rest sound (#1832)
 
 - RestTone files in Library/Sounds use noFileProtection, including existing files and user sound
