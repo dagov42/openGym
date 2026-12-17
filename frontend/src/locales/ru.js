@@ -6638,4 +6638,6 @@ export default {
 
   "{0} per side ({1} with plates)": "{0} на сторону ({1} на блинах)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} на сторону ({1} на блинах) на грифе {2}",
+
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Стойка вам уже мала: ваша самая тяжёлая пара гантелей весит {0} {1} (по {2} {1}), так что вес остаётся.",
 };

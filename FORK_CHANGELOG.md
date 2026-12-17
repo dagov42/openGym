@@ -1,3 +1,11 @@
+## 2026-12-17 — Triple progression pair wording (#2107, #2113)
+
+- At the heaviest owned dumbbells, triple progression logged as Total in both bells now calls it
+  the heaviest pair (with the weight of each bell), not one dumbbell.
+- Also take the upstream hold guard before a triple cycle raises the load, so the top of the rack
+  reaches that hold line in the fork too.
+- Tests: `dumbbell-inventory.test.js`; locale packs and the pt-BR fingerprint pass.
+
 ## 2026-12-17 — Linear rep range (#2119)
 
 - Exercise settings under linear progression keep an existing lower rep bound: saving a `3 x 6-8`

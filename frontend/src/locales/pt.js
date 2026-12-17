@@ -6641,4 +6641,6 @@ export default {
 
   "{0} per side ({1} with plates)": "{0} por lado ({1} em anilhas)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} por lado ({1} em anilhas) na barra de {2}",
+
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Já superaste o suporte: {0} {1} é o teu par de halteres mais pesado ({2} {1} cada), por isso o peso fica.",
 };

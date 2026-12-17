@@ -6637,4 +6637,6 @@ export default {
 
   "{0} per side ({1} with plates)": "{0} per side ({1} with plates)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
+
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Jūs išaugote iš stovo: {0} {1} yra sunkiausia hantelių pora (po {2} {1}), todėl svoris išlieka.",
 };

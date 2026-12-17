@@ -6641,4 +6641,6 @@ export default {
 
   "{0} per side ({1} with plates)": "{0} per side ({1} with plates)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
+
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "랙을 졸업했어요: 가장 무거운 덤벨 한 쌍이 {0} {1}(한 개 {2} {1})이라 무게는 그대로예요.",
 };

@@ -6652,4 +6652,6 @@ export default {
 
   "{0} per side ({1} with plates)": "{0} per side ({1} with plates)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
+
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "ชั้นวางเล็กไปแล้ว: ดัมเบลคู่ที่หนักที่สุดของคุณคือ {0} {1} (ข้างละ {2} {1}) น้ำหนักจึงคงเดิม",
 };

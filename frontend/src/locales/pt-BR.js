@@ -4379,6 +4379,7 @@ export const PT_BR_OVERRIDES = {
   "A few sets outside a workout": "Algumas séries fora de um treino",
   "{0} per side ({1} with plates)": "{0} por lado ({1} em anilhas)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} por lado ({1} em anilhas) na barra de {2}",
+  "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Você já superou o rack: {0} {1} é o seu par de halteres mais pesado ({2} {1} cada), então o peso fica.",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,
@@ -4949,4 +4950,5 @@ export default { ...pt, ...PT_BR_OVERRIDES,
   "More stats": "More options",
   "Pause at the bottom": "Pausa em baixo",
   "Hold time": "tempo de isometria",
+
 };

@@ -26,7 +26,7 @@ import { restPausePlan, judgeRestPause, restPausePrescription } from './rest-pau
 import { rirNextLoad, rirOf, rirTargetOf } from './rir.js'
 import { isPyramid, PYRAMID_MAX, MAX_PYRAMID_SETS } from './pyramid.js'
 import { backoffAt } from './backoff.js'
-import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround } from './dumbbells.js'
+import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround, dbLoadFor, bellsIn } from './dumbbells.js'
 import { bodyweightFor } from './bw-load.js'
 import { todayISO } from './format.js'
 import { best1RM } from './onerm.js'
@@ -626,9 +626,13 @@ export function nextPrescription(S, cfg, routine) {
   const topped = weight => !!owned && ownedUp(owned, weight) == null
   // A machine's own stack (#688) walks the same way; only the line at the top says which it is.
   const onStack = !!owned && ownedKindFor(S, cfg) === 'stack'
+  // Logged as both bells together (#2107), the owned list holds pairs: the top is two bells, not one.
+  const pairs = !onStack && !!owned && dbLoadFor(S, cfg) === 'total' && bellsIn(cfg) === 2
   const toppedOut = (weight, extra = {}) => ({ policy, kind: 'hold', weight, ...extra, why: onStack
     ? ['That’s the whole stack: {0} {1} is the heaviest it goes, so the weight stays.', weight, unit]
-    : ['You’ve outgrown the rack: {0} {1} is your heaviest dumbbell, so the weight stays.', weight, unit] })
+    : pairs
+      ? ['You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.', weight, unit, Math.round(weight / 2 * 1000) / 1000]
+      : ['You’ve outgrown the rack: {0} {1} is your heaviest dumbbell, so the weight stays.', weight, unit] })
 
 
   // The routine's own sessions of this exercise, or the exercise's whole history when the
@@ -935,6 +939,7 @@ export function nextPrescription(S, cfg, routine) {
       return out('hold', w, [...got.slice(0, n - 1).map(() => top), aim], ['Same weight, aim for {0} reps on the last set.', aim])
     }
     if (n < setsMax) return out('up', w, [...got.map(() => top), bottom], ['{0} reps in every set! Add a set at {1} reps.', top, bottom])
+    if (topped(w)) return toppedOut(w, { reps: top, sets: n, rowReps: got.map(() => top) })
     return out('up', harder(w, inc), startRows(bottom), assisted
       ? ['Top of the range on all {0} sets. {1} {2} less help, back to {3} sets of {4}.', n, inc, unit, setsMin, bottom]
       : ['Top of the range on all {0} sets. {1} {2} more, back to {3} sets of {4}.', n, inc, unit, setsMin, bottom])
