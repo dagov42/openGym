@@ -1,3 +1,10 @@
+## 2026-12-17 — Phone Coach on private-use names (#2079, #2080)
+
+- Phone Coach allows plain `http://` to `.internal` and `.home.arpa` names, alongside `.local`
+  and the private IP ranges. Public `http://` stays refused.
+- Tests: API URL checks and the frontend Coach cleartext suite. Docs note that iOS still refuses
+  those suffixes through ATS, so use the IP or a `.local` name there.
+
 ## 2026-12-17 — Triple progression pair wording (#2107, #2113)
 
 - At the heaviest owned dumbbells, triple progression logged as Total in both bells now calls it
