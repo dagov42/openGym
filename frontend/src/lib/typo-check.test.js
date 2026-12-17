@@ -3,16 +3,25 @@ import { bestsFor, lastRowFor, oddValues } from './typo-check.js'
 import { makeSideSet } from './workout-model.js'
 
 const W = (id, sets) => ({ entries: [{ id, sets }] })
+const doneSideSet = row => {
+  const s = makeSideSet(row)
+  return { ...s, sides: { L: { ...s.sides.L, done: true }, R: { ...s.sides.R, done: true } } }
+}
 
 describe('typo check', () => {
   it('reads the best weight and reps over every set, both sides of a per-side set too', () => {
     const workouts = [
       W('a', [{ w: 30, r: 8, done: true }, { w: 25, r: 12, done: true }]),
       W('b', [{ w: 200, r: 50, done: true }]),
-      W('a', [makeSideSet({ w: 32, r: 20 })]),
+      W('a', [doneSideSet({ w: 32, r: 20 })]),
     ]
     expect(bestsFor(workouts, 'a')).toEqual({ w: 32, r: 12 })
     expect(bestsFor([], 'a')).toEqual({ w: 0, r: 0 })
+  })
+
+  it('leaves unchecked rows out of the historical best', () => {
+    const workouts = [W('a', [{ w: 40, r: 7, done: true }, { w: 40, r: 12, done: false }])]
+    expect(bestsFor(workouts, 'a')).toEqual({ w: 40, r: 7 })
   })
 
   it('pairs a set with the same work set or warm-up last time', () => {
@@ -22,8 +31,16 @@ describe('typo check', () => {
     expect(lastRowFor(last, now, 0, null)).toMatchObject({ w: 20 })
     expect(lastRowFor(last, now, 3, null)).toBeNull()
     expect(lastRowFor(last, now, 1, 'L')).toBeNull()
-    const sides = [makeSideSet({ w: 20, r: 20 })]
+    const sides = [doneSideSet({ w: 20, r: 20 })]
     expect(lastRowFor(sides, sides, 0, 'R')).toMatchObject({ w: 20, r: 10 })
+  })
+
+  it('keeps the numbered slot when an earlier completed row was unchecked', () => {
+    const all = [{ w: 40, r: 8, done: false }, { w: 40, r: 12, done: true }]
+    const done = all.filter(s => s.done)
+    const now = [{ w: 40, r: 3 }, { w: 40, r: 3 }]
+    expect(lastRowFor(done, now, 0, null, all)).toBeNull()
+    expect(lastRowFor(done, now, 1, null, all)).toEqual({ w: 40, r: 12, done: true })
   })
 
   it('flags a weight or rep count over twice the best', () => {

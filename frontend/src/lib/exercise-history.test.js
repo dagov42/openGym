@@ -216,6 +216,17 @@ describe('bestSetFor', () => {
     expect(bestSetFor({ workouts: [later, earlier] }, 'bench', 'reps').d).toBe(iso(1))
   })
 
+  it('ranks a per-side set by completed reps, not a draft on the unchecked side', () => {
+    const sets = [
+      { w: 12.5, r: 19, done: true, sides: { L: { w: 12.5, r: 10, done: true }, R: { w: 12.5, r: 9, done: true } } },
+      { w: 12.5, r: 20, done: true, sides: { L: { w: 12.5, r: 8, done: true }, R: { w: 12.5, r: 12, done: false } } },
+    ]
+    const S = { workouts: [{ id: 'w0', d: iso(0), start: T0, entries: [{ id: '1663', target: { mode: 'reps', side: true }, sets }] }] }
+    const best = bestSetFor(S, '1663', 'reps')
+    expect(best.set.sides.R.done).toBe(true)
+    expect(best.set.r).toBe(19)
+  })
+
   it('compares holds by their length and cardio by its minutes, never across modes', () => {
     const hold = (i, sec, w = 0) => ({ id: 'h' + i, d: iso(i), start: T0 + i * DAY, entries: [{ id: 'plank', target: { mode: 'time' }, sets: [{ sec, w, done: true }] }] })
     const S = { workouts: [hold(0, 60), hold(1, 90), hold(2, 90, 10), session(3, [work(20, 5)])] }

@@ -193,7 +193,18 @@ function setLabelText(id, s, cfg, speedUnit) {
   const fail = isFailureSet(s) ? ' ' + t('F') : ''
   const hold = mode === 'reps' && !isWarmupRow(s) ? repHoldOf(c, s) : 0
   const holdTail = hold ? ' · ' + t('hold {0} s', hold) : ''
-  if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  if (mode === 'time') {
+    // A timed unilateral hold has to say which side was held, the same way a rep set does.
+    // An undone side reads as a dash instead of borrowing the other side's time.
+    if (isSideSet(s)) {
+      const partial = s.sides.L.done !== s.sides.R.done
+      return ['L', 'R'].map(key => {
+        const side = s.sides[key]
+        return `${t(key)} ${partial && !side.done ? '–' : fmtSec(side.sec || 0) + (side.w > 0 ? ` · ${fmtNum(side.w)}` : '')}`
+      }).join(' · ') + fail
+    }
+    return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
+  }
   // A carry or a sled (Reddit, #1011): the distance, then the load, "40 m · 32".
   if (mode === 'distance') return fmtMetres(s.m) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
   const bw = isBw(c)
@@ -587,7 +598,9 @@ function lastEntryIn(S, exId, rid) {
       // session is one the lifter set up) so "start from your last session" can carry them
       // over. `sets` stays work-only: every existing caller reads what it always read.
       const warmups = en.sets.filter(isWarmupRow)
-      return { d: w.d, sets: done, target: en.target || null, ...(slot ? { rid: slot } : {}), ...(en.planned ? { planned: en.planned } : {}), ...(warmups.length ? { warmups } : {}) }
+      // `sets` stays the completed work rows used by progression; `allSets` keeps the numbered
+      // slots, including unchecked rows, for callers such as the typo check.
+      return { d: w.d, sets: done, allSets: en.sets, target: en.target || null, ...(slot ? { rid: slot } : {}), ...(en.planned ? { planned: en.planned } : {}), ...(warmups.length ? { warmups } : {}) }
     }
   }
   return null

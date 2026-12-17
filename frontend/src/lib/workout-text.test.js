@@ -117,3 +117,15 @@ describe('workoutText exercise names per language', () => {
     expect(nameLine()).toBe('Barbell Bench Press')
   })
 })
+
+describe('workoutText timed per-side rows', () => {
+  const w = { d: '2026-09-03', start: 0, end: 0, name: 'Core', vol: 0,
+    entries: [{ id: '0715', target: { mode: 'time', side: true }, sets: [{
+      sec: 39, done: true, sides: { L: { sec: 39, done: true }, R: { sec: 39, done: false } },
+    }] }] }
+
+  it('says which side of a timed hold was completed', () => {
+    const text = workoutText(w, { unit: 'kg', nameOf: () => 'Side Plank' })
+    expect(text).toContain('Side Plank\nL 0:39 · R –')
+  })
+})

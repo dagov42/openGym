@@ -2823,7 +2823,7 @@ function ActiveWorkout() {
     }
     const last = lastEntryFor(st, e.id, e.rid)
     const odd = oddValues(row, bestsFor(st.workouts, e.id), {
-      unit: st.unit, assisted: isAssisted(e.id), last: lastRowFor(last?.sets, e.sets, i, side),
+      unit: st.unit, assisted: isAssisted(e.id), last: lastRowFor(last?.sets, e.sets, i, side, last?.allSets),
     })
     if (!odd.length) return toggle(idx, i, side, opts)
     const kg = v => fmtNum(v) + ' ' + unitText(st.unit)

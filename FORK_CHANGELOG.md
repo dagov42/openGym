@@ -1,3 +1,12 @@
+## 2026-12-17 — Typo checks, copied hold sides and best-set ranking (#2096, #2101, #2102, #2105)
+
+- Typo warnings read only completed history rows for the historical best, and compare the same
+  numbered set even when an earlier row was unchecked.
+- Copy as text names the completed side of a timed hold, with a dash for the undone side.
+- The Cards Best set reference ranks a per-side set by its completed reps, not the unchecked
+  draft on the other side.
+- Tests: typo-check, history, workout-text and exercise-history suites.
+
 ## 2026-12-17 — Adjust start time of a running workout (#2117)
 
 - The workout menu now has Adjust start time under Pause. It moves the start to any second up

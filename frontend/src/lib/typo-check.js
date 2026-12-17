@@ -12,6 +12,7 @@ export function bestsFor(workouts, exId) {
   for (const wk of workouts || []) for (const e of wk.entries || []) {
     if (e.id !== exId) continue
     for (const s of e.sets || []) for (const x of rowsOf(s)) {
+      if (x?.done === false) continue
       w = Math.max(w, Number(x?.w) || 0)
       r = Math.max(r, Number(x?.r) || 0)
     }
@@ -24,14 +25,21 @@ export function bestsFor(workouts, exId) {
  * against last time's third), or the same warm-up. One side of a per-side set reads that side;
  * a per-side set against a plain one (or the other way round) has nothing to compare with.
  */
-export function lastRowFor(lastSets, sets, i, side) {
+export function lastRowFor(lastSets, sets, i, side, allLastSets = null) {
   const s = sets?.[i]
   if (!s || !lastSets?.length) return null
   const warm = isWarmupRow(s)
   const n = sets.slice(0, i).filter(x => isWarmupRow(x) === warm).length
-  const prev = lastSets.filter(x => isWarmupRow(x) === warm)[n]
+  // `lastSets` is the completed work rows only (for progression); a typo check needs the
+  // original numbered slot so an unchecked earlier row does not shift today's set onto last
+  // time's later set. `allLastSets` keeps that shape; absent it falls back to the compacted list.
+  const prev = (allLastSets || lastSets).filter(x => isWarmupRow(x) === warm)[n]
   if (!prev || !!side !== isSideSet(prev)) return null
-  return side ? prev.sides?.[side] || null : prev
+  if (side) {
+    const row = prev.sides?.[side]
+    return row && row.done !== false ? row : null
+  }
+  return prev.done === false ? null : prev
 }
 
 /**
