@@ -69,9 +69,12 @@ export const withDbLoad = (map, exId, mode, now = Date.now()) =>
 // One arm at a time means one bell, whatever the setting says. "Alternating" curls still hold
 // two, so only the words that say a single arm or hand count.
 const ONE_ARM = /\b(one|single)[- ]?(arm|hand|handed)\b/i
+// A dumbbell-assisted split squat holds the one bell in the working hand and the other on a
+// support; the name has no "one arm" but the load is still one bell.
+const ASSISTED_ONE_BELL = /\bdumbbell[- ]assisted\b/i
 
 /** Whether this exercise uses a single bell: logged per side, or named one-arm. */
-export const isOneArm = cfg => !!cfg?.side || ONE_ARM.test(exOf(cfg?.id)?.n || '')
+export const isOneArm = cfg => !!cfg?.side || ONE_ARM.test(exOf(cfg?.id)?.n || '') || ASSISTED_ONE_BELL.test(exOf(cfg?.id)?.n || '')
 /** How many bells are lifted at once: 1 for one-arm work, else 2. */
 export const bellsIn = cfg => (isOneArm(cfg) ? 1 : 2)
 

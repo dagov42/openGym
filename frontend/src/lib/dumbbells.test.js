@@ -68,6 +68,7 @@ describe('the setting', () => {
     expect(isOneArm({ id: CURL, side: true })).toBe(true)
     expect(bellsIn({ id: BENCH })).toBe(2)
     expect(bellsIn({ id: ROW })).toBe(1)
+    expect(bellsIn({ id: '4443' })).toBe(1)       // dumbbell assisted Bulgarian split squat
   })
 })
 
@@ -89,6 +90,12 @@ describe('volume', () => {
   it('counts a one-arm exercise once, per bell or not', () => {
     const row = workout('2026-10-01', [entry(ROW, [set(30, 10)], { dbLoad: 'each' })])
     expect(workoutVolume(row)).toBe(300)
+  })
+
+  it('counts the assisted Bulgarian split squat as one bell, not two', () => {
+    const sideSet = (w, r) => ({ w, r, done: true, sides: { L: { w, r, done: true }, R: { w, r, done: true } } })
+    const w = workout('2026-10-01', [entry('4443', [sideSet(7.5, 10), sideSet(7.5, 10)], { side: true, dbLoad: 'each' })])
+    expect(workoutVolume(w)).toBe(300)
   })
 
   it('doubles the drops of a per-bell drop-set too, and leaves warm-ups out', () => {

@@ -1,3 +1,13 @@
+## 2026-12-17 — Finish comparison and one-bell volume (#2095, #2097, #2099)
+
+- Finish summary Last follows the "This routine" setting, falling back to any workout only when
+  "Any workout" is selected.
+- A bodyweight Linear session that adds a set at the top of the range reads as a step up, not
+  lighter, when the reps per set reset.
+- A dumbbell-assisted Bulgarian split squat counts as one dumbbell for volume, at both the
+  per-bell and set row level.
+- Tests: finish-compare and dumbbells suites.
+
 ## 2026-12-17 — Typo checks, copied hold sides and best-set ranking (#2096, #2101, #2102, #2105)
 
 - Typo warnings read only completed history rows for the historical best, and compare the same

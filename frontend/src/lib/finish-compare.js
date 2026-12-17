@@ -4,7 +4,7 @@
 // after this workout was saved, so the summary cannot promise a number the next session won't.
 import { isWarmupRow, isFailureSet } from './workout-model.js'
 import { buildPlannedEntry } from './session-start.js'
-import { workoutAt, modeOf, isPerSide, sideReps } from './history.js'
+import { workoutAt, modeOf, isPerSide, sideReps, lastAcrossRoutines, entryRoutineId } from './history.js'
 import { setBandsOf, compareHardestBands, bandHelps, setBandLoad, bandLoadUnknown, bandsOf } from './bands.js'
 
 const workSets = entry => (Array.isArray(entry?.sets) ? entry.sets : [])
@@ -67,6 +67,7 @@ export function finishCompare(st, w) {
   const workouts = (st?.workouts || []).filter(x => x && x !== w && x.id !== w?.id && workoutAt(x) < workoutAt(w))
   const rows = []
   const seen = new Set()
+  const preferRoutine = !lastAcrossRoutines(st)
   for (const entry of w?.entries || []) {
     if (!entry?.id || seen.has(entry.id)) continue
     const mode = modeOf(entry.target || entry)
@@ -77,7 +78,8 @@ export function finishCompare(st, w) {
     seen.add(entry.id)
     let last = null, lastHolds = null
     for (let i = workouts.length - 1; i >= 0 && ((today.length && !last) || (holds.length && !lastHolds)); i--) {
-      const prev = (workouts[i].entries || []).find(e => e?.id === entry.id)
+      const prev = (workouts[i].entries || []).find(e => e?.id === entry.id &&
+        (!preferRoutine || !entry.rid || entryRoutineId(workouts[i], e) === entry.rid))
       if (!prev) continue
       if (today.length && !last) { const sets = workSets(prev); if (sets.length) last = sets }
       if (holds.length && !lastHolds) { const sets = holdSets(prev); if (sets.length) lastHolds = sets }
@@ -145,14 +147,19 @@ export function finishCompare(st, w) {
           const tmDeload = tmTop && built.plan?.policy === 'wendler' && built.target?.wk === 3
           const weightDir = helps ? -1 : 1
           const weightDelta = nw != null ? (nw - top(today)) * weightDir : 0
+          const nextSets = Number(built.target?.sets)
+          const setsUp = built.plan?.kind !== 'off' && Number.isFinite(nextSets) && nextSets > today.length
           const kind = built.plan?.kind === 'deload' || tmDeload ? 'deload'
             : tmTop && built.plan?.kind === 'up' ? 'up'
             : bandUp ? 'up'
               : nw != null && weightDelta > 1e-9 ? 'up'
                 : nw != null && weightDelta < -1e-9 ? 'down'
                   // Same weight, different reps is not "same again" (#1964).
-                  : nr != null && nr > topR ? 'up'
-                    : nr != null && nr < topR ? 'down' : 'hold'
+                  // Linear bodyweight progression can add a set while lowering the reps per set;
+                  // the total work still goes up, so this is not "lighter".
+                  : setsUp ? 'up'
+                    : nr != null && nr > topR ? 'up'
+                      : nr != null && nr < topR ? 'down' : 'hold'
           // A per-side lift counts both sides in its reps (10 a side is 20): `sides` is what each
           // side opens at, which is what the summary shows (#2065).
           let sides = null

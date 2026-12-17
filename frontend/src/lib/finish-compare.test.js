@@ -51,6 +51,38 @@ describe('last time and next time on the finish summary (#324)', () => {
   })
 })
 
+describe('last time means this routine or any workout', () => {
+  const r2 = { ...routine, id: 'r2', name: 'B' }
+  const at = (id, d, rid, w) => workout(id, d, [set(w, 8)], { entries: [{
+    id: 'bench', rid, target: { id: 'bench', sets: 3, reps: 8, mode: 'reps', weight: w }, sets: [set(w, 8)],
+  }] })
+  const prevA = at('w1', '2026-10-01', 'r1', 80)
+  const prevB = at('w2', '2026-10-02', 'r2', 60)
+  const now = at('w3', '2026-10-03', 'r1', 75)
+  const st = { unit: 'kg', routines: [routine, r2], workouts: [prevA, prevB, now], exWeights: {} }
+
+  it('uses the same routine by default', () => {
+    expect(finishCompare(st, now)[0].last).toEqual([{ w: 80, r: 8 }])
+  })
+  it('uses any workout when the setting asks for it', () => {
+    expect(finishCompare({ ...st, lastFrom: 'any' }, now)[0].last).toEqual([{ w: 60, r: 8 }])
+  })
+})
+
+describe('bodyweight linear progression adding a set', () => {
+  it('is a step up, not lighter when the reps per set reset', () => {
+    const cfg = { id: '0652', sets: 2, reps: 8, repsMin: 8, repsMax: 9, weight: 0, mode: 'reps', prog: 'linear', bodyweight: true }
+    const r = { id: 'r1', name: 'A', prog: 'linear', ex: [cfg] }
+    const mk = (id, d, target, reps) => ({ id, d, start: Date.parse(d + 'T10:00:00'), end: Date.parse(d + 'T11:00:00'),
+      entries: [{ id: '0652', rid: 'r1', target, sets: reps }] })
+    const prev = mk('w1', '2026-10-01', { ...cfg, sets: 2, reps: 9 }, [{ r: 8, done: true }, { r: 8, done: true }])
+    const now = mk('w2', '2026-10-03', { ...cfg, sets: 2, reps: 9 }, [{ r: 9, done: true }, { r: 9, done: true }])
+    const row = finishCompare({ unit: 'kg', routines: [r], workouts: [prev, now], exWeights: {} }, now)[0]
+    expect(row.next).toMatchObject({ sets: 3, r: 8 })
+    expect(row.next.kind).toBe('up')
+  })
+})
+
 // Night QA 146: "Next time: 0 kg × 13 · same again" under a band curl and a dip.
 // #1964: a mixed top-set/back-off session can keep the same next weight while the rep target is
 // higher; "same again" would describe the wrong prescription.
