@@ -1,7 +1,8 @@
 ## 2026-12-16 — Plate line exact per-side target
 
 - When plates cannot make the target, the line shows the exact per-side weight beside the plate
-  stack, so 59.5 kg and 60 kg are no longer both shown as 25 per side. The shortfall remains visible.
+  stack, so 59.5 kg and 60 kg are no longer both shown as 25 per side. Single-stack shortfalls stay
+  labelled; per-side shortfalls are the difference between the target and the plates.
 
 ## 2026-12-16 — Extra sets, Slice 2
 
