@@ -149,22 +149,38 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
       <button type="button" className={'chip nocap' + (perSide ? ' on' : '')} aria-pressed={perSide} onClick={() => changePerSide(!perSide)}>{t('Per side')}</button>
     </div>}
     <div className="small muted" style={{ marginBottom: 4 }}>{t('Sets')}</div>
-    {sets.map((s, i) => <div key={i} className="extra-set-row" style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
-      <span className="small muted" style={{ width: 34 }}>{i + 1}</span>
+    {sets.map((s, i) => <div key={i} className="extra-set-row">
+      <span className="extra-set-n">{i + 1}</span>
       {mode === 'time'
-        ? <NumberField fit value={s.sec || 0} onChange={v => setField(i, 'sec', v)} aria-label={t('Seconds')} />
+        ? <div className="extra-set-fields">
+            <label className="extra-set-field">
+              <span>{t('Seconds')}</span>
+              <NumberField className="extra-time" value={s.sec || 0} onChange={v => setField(i, 'sec', v)} aria-label={t('Seconds')} />
+            </label>
+          </div>
         : perSide
-          ? <div className="row" style={{ gap: 4, flex: 1, flexWrap: 'wrap' }}>
-              <span className="small muted">{t('L')}</span>
-              {showWeight && <NumberField fit value={s.sides?.L?.w || 0} onChange={v => setSideField(i, 'L', 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />}
-              <NumberField fit value={s.sides?.L?.r || 0} decimal={false} onChange={v => setSideField(i, 'L', 'r', v)} aria-label={t('Reps')} />
-              <span className="small muted">{t('R')}</span>
-              {showWeight && <NumberField fit value={s.sides?.R?.w || 0} onChange={v => setSideField(i, 'R', 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />}
-              <NumberField fit value={s.sides?.R?.r || 0} decimal={false} onChange={v => setSideField(i, 'R', 'r', v)} aria-label={t('Reps')} />
+          ? <div className="extra-set-fields extra-sides">
+              {['L', 'R'].map(side => <div key={side} className="extra-side">
+                <span className="extra-side-label">{t(side)}</span>
+                {showWeight && <label className="extra-set-field">
+                  <span>{t('Weight ({0})', unitText(S.unit))}</span>
+                  <NumberField className="extra-w" value={s.sides?.[side]?.w || 0} onChange={v => setSideField(i, side, 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />
+                </label>}
+                <label className="extra-set-field">
+                  <span>{t('Reps')}</span>
+                  <NumberField className="extra-r" value={s.sides?.[side]?.r || 0} decimal={false} onChange={v => setSideField(i, side, 'r', v)} aria-label={t('Reps')} />
+                </label>
+              </div>)}
             </div>
-          : <div className="row" style={{ gap: 4, flex: 1 }}>
-              {showWeight && <NumberField fit value={s.w || 0} onChange={v => setField(i, 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />}
-              <NumberField fit value={s.r || 0} decimal={false} onChange={v => setField(i, 'r', v)} aria-label={t('Reps')} />
+          : <div className="extra-set-fields">
+              {showWeight && <label className="extra-set-field">
+                <span>{t('Weight ({0})', unitText(S.unit))}</span>
+                <NumberField className="extra-w" value={s.w || 0} onChange={v => setField(i, 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />
+              </label>}
+              <label className="extra-set-field">
+                <span>{t('Reps')}</span>
+                <NumberField className="extra-r" value={s.r || 0} decimal={false} onChange={v => setField(i, 'r', v)} aria-label={t('Reps')} />
+              </label>
             </div>}
       <button type="button" className="iconbtn" onClick={() => removeSet(i)} disabled={sets.length <= 1} aria-label={t('Remove set')}><Icon name="xmark" /></button>
     </div>)}

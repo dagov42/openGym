@@ -61,6 +61,20 @@ describe('logging extra sets', () => {
     expect(save.disabled).toBe(true)
   })
 
+  it('labels the set fields and gives each side its own L/R group', async () => {
+    const host = render(<ExtraSetsSheet day="2026-11-02" close={vi.fn()} pickExercise={pickExercise} />)
+    clickText(host, 'Choose exercise')
+    act(() => cb(ex))
+    expect(host.textContent).toContain('Weight (kg)')
+    expect(host.textContent).toContain('Reps')
+    expect(host.querySelector('.extra-set-row .num.extra-w')).toBeTruthy()
+    expect(host.querySelector('.extra-set-row .num.extra-r')).toBeTruthy()
+    clickText(host, 'Per side')
+    expect(host.querySelectorAll('.extra-side')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row .num.extra-w')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row .num.extra-r')).toHaveLength(2)
+  })
+
   it('removes a block with a stamped empty entry and leaves workouts alone', async () => {
     useStore.setState({ S: { ...S({ x: { d: '2026-11-02', exId: '0025', sets: [{ w: 60, r: 8 }], _ts: 1 } }), workouts: [] } })
     const host = render(<ExtraSetsSheet id="x" close={vi.fn()} />)

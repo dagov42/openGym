@@ -16,6 +16,8 @@
 - Added S.extraLogs, validation and the Extra sets sheet: log/edit/delete a few sets outside a
   workout, with date, optional time/note, reps, timed holds, per-side rows and custom exercises.
 - History, day view, exercise detail/history and Home link; backup preview counts; recovery
+- Extra sets editor: the set rows now use labelled weight/reps fields with normal widths; per-side
+  rows wrap as L/R groups instead of squeezing every number into a 1ch box.
   consumes the blocks through the existing fatigue model.
 - Sync/stamps parity, tombstones, backup round-trip, locale packs and isolation/recovery tests.
 
