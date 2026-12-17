@@ -43,6 +43,9 @@ describe('logging extra sets', () => {
     clickText(host, 'Choose exercise')
     act(() => cb(ex))
     expect(host.textContent).toContain('Barbell Bench Press')
+    const saveBefore = [...host.querySelectorAll('button')].find(b => (b.textContent || '').includes('Save'))
+    expect(saveBefore.disabled).toBe(true)
+    act(() => host.querySelector('[role="checkbox"]').click())
     clickText(host, 'Save')
     const logs = useStore.getState().S.extraLogs
     const ids = Object.keys(logs)
@@ -61,18 +64,20 @@ describe('logging extra sets', () => {
     expect(save.disabled).toBe(true)
   })
 
-  it('labels the set fields and gives each side its own L/R group', async () => {
+  it('uses the workout stepper and check controls, with an L/R check for a side set', async () => {
     const host = render(<ExtraSetsSheet day="2026-11-02" close={vi.fn()} pickExercise={pickExercise} />)
     clickText(host, 'Choose exercise')
     act(() => cb(ex))
     expect(host.textContent).toContain('Weight (kg)')
     expect(host.textContent).toContain('Reps')
-    expect(host.querySelector('.extra-set-row .num.extra-w')).toBeTruthy()
-    expect(host.querySelector('.extra-set-row .num.extra-r')).toBeTruthy()
+    expect(host.querySelector('.extra-set-row .stp.w .num')).toBeTruthy()
+    expect(host.querySelector('.extra-set-row .stp.r .num')).toBeTruthy()
+    expect(host.querySelector('.extra-set-row [role="checkbox"]')).toBeTruthy()
     clickText(host, 'Per side')
-    expect(host.querySelectorAll('.extra-side')).toHaveLength(2)
-    expect(host.querySelectorAll('.extra-set-row .num.extra-w')).toHaveLength(2)
-    expect(host.querySelectorAll('.extra-set-row .num.extra-r')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row .setrow.side')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row .stp.w .num')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row .stp.r .num')).toHaveLength(2)
+    expect(host.querySelectorAll('.extra-set-row [role="checkbox"]')).toHaveLength(2)
   })
 
   it('removes a block with a stamped empty entry and leaves workouts alone', async () => {

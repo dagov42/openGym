@@ -18,6 +18,8 @@
 - History, day view, exercise detail/history and Home link; backup preview counts; recovery
 - Extra sets editor: the set rows now use labelled weight/reps fields with normal widths; per-side
   rows wrap as L/R groups instead of squeezing every number into a 1ch box.
+- Extra sets editor: each set now uses the workout's -/+ steppers and done check; new rows must be
+  confirmed before saving. Per-side sets show a check for each side.
   consumes the blocks through the existing fatigue model.
 - Sync/stamps parity, tombstones, backup round-trip, locale packs and isolation/recovery tests.
 

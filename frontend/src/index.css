@@ -4863,18 +4863,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .lgoal-st .icn{font-size:14px}
 .lgoal-actions{gap:8px;margin-top:10px;flex-wrap:wrap}
 
-/* Extra-sets sheet: one row per set, with the weight and reps labelled instead of squeezed
-   into a 1ch fit box. Per-side rows wrap as L and R groups. */
-.extra-set-row{display:flex;align-items:center;gap:8px;padding:6px 0}
-.extra-set-row+.extra-set-row{border-top:1px solid var(--sep)}
-.extra-set-n{flex:none;width:22px;text-align:end;font-size:var(--fs-footnote);color:var(--label-3);font-variant-numeric:tabular-nums}
-.extra-set-fields{display:flex;flex:1;min-width:0;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.extra-set-field{display:flex;align-items:center;gap:4px;min-width:0;color:var(--label-2);font-size:var(--fs-footnote)}
-.extra-set-field>span{white-space:nowrap}
-.extra-set-row .num{flex:none;width:6ch;min-width:0;height:44px;padding:0 6px;text-align:center;background:var(--surface-2);border:0;border-radius:var(--r);outline:none;font-size:var(--fs-body);font-weight:500;box-sizing:border-box}
-.extra-set-row .num.extra-w,.extra-set-row .num.extra-time{width:7ch}
-.extra-set-row .num.extra-r{width:5ch}
-.extra-set-row .num:focus{box-shadow:inset 0 0 0 2px var(--acc)}
-.extra-sides{gap:6px 10px}
-.extra-side{display:flex;flex:1 1 180px;min-width:0;align-items:center;flex-wrap:wrap;gap:4px 8px}
-.extra-side-label{flex:none;width:1ch;color:var(--label-3);font-size:var(--fs-footnote);font-weight:600}
+/* Extra sets reuse the workout's .setrow/.setrow-side controls. The sheet only adds the remove
+   action and a matching spacer in the column header. */
+.extra-set-row .n{cursor:default}
+.extra-set-remove{width:34px!important;height:34px!important;flex:none}
+.extra-set-remove-sp{width:34px;flex:none}

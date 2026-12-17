@@ -5,11 +5,12 @@ import { t, tn } from '../lib/i18n.js'
 import { exerciseNameText, fmtClock, fmtDate, todayISO, uid, unitText } from '../lib/format.js'
 import { NOTE_MAX } from '../lib/history.js'
 import { isCardio, isHold, isOneLimb } from '../lib/exercises.js'
+import { weightIncrement } from '../lib/progression.js'
 import { extraExercise, extraExerciseKind, extraDefaultSet, extraLogName, extraLogsOf, readExtraSet, withExtraLog } from '../lib/extra-sets.js'
 import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import DateField from './DateField.jsx'
 import Icon from './Icon.jsx'
-import { Button, NumberField } from './ui.jsx'
+import { Button, Check, Stepper } from './ui.jsx'
 
 // Extra sets (docs/dev/EXTRA_SETS.md): a few sets outside a workout. The sheet is the only
 // editor; the row is the History/day view's representation. Neither touches an active workout,
@@ -24,7 +25,20 @@ const timeOf = ms => {
   const d = new Date(Number(ms))
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 }
-const cloneSet = s => ({ ...s, ...(s.sides ? { sides: { L: { ...s.sides.L }, R: { ...s.sides.R } } } : {}) })
+const cloneSet = s => ({
+  ...s,
+  ...(s.sides
+    ? { sides: { L: { ...s.sides.L, done: true }, R: { ...s.sides.R, done: true } } }
+    : { done: true }),
+})
+const freshSet = (mode, perSide) => {
+  const s = extraDefaultSet(mode, perSide)
+  return s.sides
+    ? { ...s, sides: { L: { ...s.sides.L, done: false }, R: { ...s.sides.R, done: false } } }
+    : { ...s, done: false }
+}
+const setDone = s => (s.sides ? !!(s.sides.L?.done && s.sides.R?.done) : !!s.done)
+const allDone = sets => sets.every(setDone)
 const withSide = (s, side, patch) => {
   const L = { ...s.sides.L, ...(side === 'L' ? patch : {}) }
   const R = { ...s.sides.R, ...(side === 'R' ? patch : {}) }
@@ -58,7 +72,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
   const [exId, setExId] = useState(initialEx)
   const [d, setD] = useState(had?.d || day || todayISO())
   const [time, setTime] = useState(timeOf(had?.at))
-  const [sets, setSets] = useState(() => (had?.sets?.length ? had.sets.map(cloneSet) : [extraDefaultSet(initialKind.mode, initialKind.perSide)]))
+  const [sets, setSets] = useState(() => (had?.sets?.length ? had.sets.map(cloneSet) : [freshSet(initialKind.mode, initialKind.perSide)]))
   const [perSide, setPerSide] = useState(had ? had.sets.some(s => s.sides) : !!initialKind.perSide)
   const [note, setNote] = useState(had?.note || '')
   const [error, setError] = useState('')
@@ -75,7 +89,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     const side = isOneLimb(ex) && !isHold(ex)
     setExId(next)
     setPerSide(side)
-    setSets([extraDefaultSet(isHold(ex) ? 'time' : 'reps', side)])
+    setSets([freshSet(isHold(ex) ? 'time' : 'reps', side)])
     setError('')
   }
   const pick = () => {
@@ -87,14 +101,20 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
   }
   const setField = (i, field, v) => setSets(prev => prev.map((s, j) => (j === i ? { ...s, [field]: v } : s)))
   const setSideField = (i, side, field, v) => setSets(prev => prev.map((s, j) => (j === i ? withSide(s, side, { [field]: v }) : s)))
+  const toggleDone = (i, on, side = null) => setSets(prev => prev.map((s, j) => {
+    if (j !== i) return s
+    if (side && s.sides) return { ...s, sides: { ...s.sides, [side]: { ...s.sides[side], done: on } } }
+    if (s.sides) return { ...s, sides: { L: { ...s.sides.L, done: on }, R: { ...s.sides.R, done: on } } }
+    return { ...s, done: on }
+  }))
   const changePerSide = on => {
     if (mode === 'time') return
     setPerSide(on)
     setSets(prev => prev.map(s => on
-      ? (s.sides ? s : { w: s.w || 0, r: (s.r || 8) * 2, sides: { L: { w: s.w || 0, r: s.r || 8 }, R: { w: s.w || 0, r: s.r || 8 } } })
-      : { w: s.w || 0, r: s.sides ? Number(s.r) || 16 : Number(s.r) || 8 }))
+      ? (s.sides ? s : { w: s.w || 0, r: (s.r || 8) * 2, sides: { L: { w: s.w || 0, r: s.r || 8, done: !!s.done }, R: { w: s.w || 0, r: s.r || 8, done: !!s.done } } })
+      : { w: s.w || 0, r: s.sides ? Number(s.r) || 16 : Number(s.r) || 8, done: s.sides ? setDone(s) : !!s.done }))
   }
-  const addSet = () => setSets(prev => [...prev, extraDefaultSet(mode, perSide)])
+  const addSet = () => setSets(prev => [...prev, freshSet(mode, perSide)])
   const removeSet = i => setSets(prev => prev.length > 1 ? prev.filter((_, j) => j !== i) : prev)
   const save = () => {
     if (saving.current || S.active) return
@@ -102,6 +122,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     if (!kind.allowed) { setError(t('Cardio belongs in Log activity')); return }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d)) || d > todayISO()) { setError(t('Pick a date up to today')); return }
     if (!sets.length || sets.some(s => !readExtraSet(s, mode))) { setError(t('Enter a valid set')); return }
+    if (!allDone(sets)) { setError(t('Mark all sets done')); return }
     let at
     if (time) {
       at = new Date(d + 'T' + time + ':00').getTime()
@@ -149,47 +170,55 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
       <button type="button" className={'chip nocap' + (perSide ? ' on' : '')} aria-pressed={perSide} onClick={() => changePerSide(!perSide)}>{t('Per side')}</button>
     </div>}
     <div className="small muted" style={{ marginBottom: 4 }}>{t('Sets')}</div>
-    {sets.map((s, i) => <div key={i} className="extra-set-row">
-      <span className="extra-set-n">{i + 1}</span>
+    <div className={'sethead extra-set-head' + (perSide ? ' per-side' : '')}>
+      <span className="n-sp" />
       {mode === 'time'
-        ? <div className="extra-set-fields">
-            <label className="extra-set-field">
-              <span>{t('Seconds')}</span>
-              <NumberField className="extra-time" value={s.sec || 0} onChange={v => setField(i, 'sec', v)} aria-label={t('Seconds')} />
-            </label>
+        ? <span className="w-sp">{t('Seconds')}</span>
+        : <>
+            {showWeight && <span className="w-sp">{t('Weight ({0})', unitText(S.unit))}</span>}
+            <span className="r-sp">{t('Reps')}</span>
+          </>}
+      <span className="ck-sp" />
+      <span className="extra-set-remove-sp" />
+    </div>
+    {sets.map((s, i) => perSide && mode === 'reps'
+      ? <div key={i} className={'setrow-side extra-set-row' + (setDone(s) ? ' done' : '')}>
+          <span className="n">{i + 1}</span>
+          <div className="side-rows">
+            {['L', 'R'].map(side => {
+              const sd = s.sides?.[side] || { w: 0, r: 0, done: false }
+              return <div key={side} className={'setrow side' + (sd.done ? ' done' : '')}>
+                <span className="sidetag" aria-hidden="true">{t(side)}</span>
+                {showWeight && <Stepper className="w" value={sd.w || 0} step={weightIncrement({ id: exId }, S.unit)}
+                  onChange={v => setSideField(i, side, 'w', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
+                <Stepper className="r" value={sd.r || 0} decimal={false}
+                  onChange={v => setSideField(i, side, 'r', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Reps')} />
+                <Check checked={!!sd.done} label={t('Set {0} done', i + 1) + ' · ' + t(side)} onChange={on => toggleDone(i, on, side)} />
+              </div>
+            })}
           </div>
-        : perSide
-          ? <div className="extra-set-fields extra-sides">
-              {['L', 'R'].map(side => <div key={side} className="extra-side">
-                <span className="extra-side-label">{t(side)}</span>
-                {showWeight && <label className="extra-set-field">
-                  <span>{t('Weight ({0})', unitText(S.unit))}</span>
-                  <NumberField className="extra-w" value={s.sides?.[side]?.w || 0} onChange={v => setSideField(i, side, 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />
-                </label>}
-                <label className="extra-set-field">
-                  <span>{t('Reps')}</span>
-                  <NumberField className="extra-r" value={s.sides?.[side]?.r || 0} decimal={false} onChange={v => setSideField(i, side, 'r', v)} aria-label={t('Reps')} />
-                </label>
-              </div>)}
-            </div>
-          : <div className="extra-set-fields">
-              {showWeight && <label className="extra-set-field">
-                <span>{t('Weight ({0})', unitText(S.unit))}</span>
-                <NumberField className="extra-w" value={s.w || 0} onChange={v => setField(i, 'w', v)} aria-label={t('Weight ({0})', unitText(S.unit))} />
-              </label>}
-              <label className="extra-set-field">
-                <span>{t('Reps')}</span>
-                <NumberField className="extra-r" value={s.r || 0} decimal={false} onChange={v => setField(i, 'r', v)} aria-label={t('Reps')} />
-              </label>
-            </div>}
-      <button type="button" className="iconbtn" onClick={() => removeSet(i)} disabled={sets.length <= 1} aria-label={t('Remove set')}><Icon name="xmark" /></button>
-    </div>)}
+          <button type="button" className="iconbtn extra-set-remove" onClick={() => removeSet(i)} disabled={sets.length <= 1} aria-label={t('Remove set')}><Icon name="xmark" /></button>
+        </div>
+      : <div key={i} className={'setrow extra-set-row' + (setDone(s) ? ' done' : '')}>
+          <span className="n">{i + 1}</span>
+          {mode === 'time'
+            ? <Stepper className="w" value={s.sec || 0} step={5} onChange={v => setField(i, 'sec', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Seconds')} />
+            : <>
+                {showWeight && <Stepper className="w" value={s.w || 0} step={weightIncrement({ id: exId }, S.unit)}
+                  onChange={v => setField(i, 'w', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
+                <Stepper className="r" value={s.r || 0} decimal={false}
+                  onChange={v => setField(i, 'r', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Reps')} />
+              </>}
+          <Check checked={!!s.done} label={t('Set {0} done', i + 1)} onChange={on => toggleDone(i, on)} />
+          <button type="button" className="iconbtn extra-set-remove" onClick={() => removeSet(i)} disabled={sets.length <= 1} aria-label={t('Remove set')}><Icon name="xmark" /></button>
+        </div>)}
+    {!allDone(sets) && <div className="small muted" style={{ margin: '6px 0' }}>{t('Mark all sets done')}</div>}
     <Button size="sm" variant="ghost" icon="plus" onClick={addSet} disabled={sets.length >= 50}>{t('Add set')}</Button>
     <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
       placeholder={t('Note (optional)')} onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} />
     {error && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{error}</div>}
     <div style={{ height: 16 }} />
-    <Button variant="primary" icon="check" onClick={save} disabled={saving.current || !!S.active || !exId || !kind.allowed || !sets.length || d > todayISO()}>{t('Save')}</Button>
+    <Button variant="primary" icon="check" onClick={save} disabled={saving.current || !!S.active || !exId || !kind.allowed || !sets.length || !allDone(sets) || d > todayISO()}>{t('Save')}</Button>
     {had && <><div style={{ height: 8 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove')}</Button></>}
   </>
 }
