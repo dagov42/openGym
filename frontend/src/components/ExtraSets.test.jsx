@@ -64,7 +64,7 @@ describe('logging extra sets', () => {
     expect(save.disabled).toBe(true)
   })
 
-  it('uses the workout stepper and check controls, with an L/R check for a side set', async () => {
+  it('uses the workout stepper and check controls', async () => {
     const host = render(<ExtraSetsSheet day="2026-11-02" close={vi.fn()} pickExercise={pickExercise} />)
     clickText(host, 'Choose exercise')
     act(() => cb(ex))
@@ -73,7 +73,14 @@ describe('logging extra sets', () => {
     expect(host.querySelector('.extra-set-row .stp.w .num')).toBeTruthy()
     expect(host.querySelector('.extra-set-row .stp.r .num')).toBeTruthy()
     expect(host.querySelector('.extra-set-row [role="checkbox"]')).toBeTruthy()
-    clickText(host, 'Per side')
+    expect(host.textContent).not.toContain('Per side')
+  })
+
+  it('shows L/R rows and a check per side for a unilateral exercise, with no toggle', async () => {
+    const host = render(<ExtraSetsSheet day="2026-11-02" close={vi.fn()} pickExercise={pickExercise} />)
+    clickText(host, 'Choose exercise')
+    act(() => cb(EXIDX['1048']))
+    expect(host.textContent).not.toContain('Per side')
     expect(host.querySelectorAll('.extra-set-row .setrow.side')).toHaveLength(2)
     expect(host.querySelectorAll('.extra-set-row .stp.w .num')).toHaveLength(2)
     expect(host.querySelectorAll('.extra-set-row .stp.r .num')).toHaveLength(2)

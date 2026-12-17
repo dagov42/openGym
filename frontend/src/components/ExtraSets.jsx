@@ -73,7 +73,6 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
   const [d, setD] = useState(had?.d || day || todayISO())
   const [time, setTime] = useState(timeOf(had?.at))
   const [sets, setSets] = useState(() => (had?.sets?.length ? had.sets.map(cloneSet) : [freshSet(initialKind.mode, initialKind.perSide)]))
-  const [perSide, setPerSide] = useState(had ? had.sets.some(s => s.sides) : !!initialKind.perSide)
   const [note, setNote] = useState(had?.note || '')
   const [error, setError] = useState('')
   const saving = useRef(false)
@@ -81,6 +80,7 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
   const onNoteFocus = useSheetKeyboard(noteRef)
   const kind = extraExerciseKind(S, exId)
   const mode = kind.mode
+  const perSide = sets.some(s => s.sides)
   const showWeight = mode === 'reps' && kind.allowed && !kind.bodyweight
   const chooseExercise = ex => {
     if (!ex) return
@@ -88,7 +88,6 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     const next = ex.id
     const side = isOneLimb(ex) && !isHold(ex)
     setExId(next)
-    setPerSide(side)
     setSets([freshSet(isHold(ex) ? 'time' : 'reps', side)])
     setError('')
   }
@@ -107,13 +106,6 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     if (s.sides) return { ...s, sides: { L: { ...s.sides.L, done: on }, R: { ...s.sides.R, done: on } } }
     return { ...s, done: on }
   }))
-  const changePerSide = on => {
-    if (mode === 'time') return
-    setPerSide(on)
-    setSets(prev => prev.map(s => on
-      ? (s.sides ? s : { w: s.w || 0, r: (s.r || 8) * 2, sides: { L: { w: s.w || 0, r: s.r || 8, done: !!s.done }, R: { w: s.w || 0, r: s.r || 8, done: !!s.done } } })
-      : { w: s.w || 0, r: s.sides ? Number(s.r) || 16 : Number(s.r) || 8, done: s.sides ? setDone(s) : !!s.done }))
-  }
   const addSet = () => setSets(prev => [...prev, freshSet(mode, perSide)])
   const removeSet = i => setSets(prev => prev.length > 1 ? prev.filter((_, j) => j !== i) : prev)
   const save = () => {
@@ -166,9 +158,6 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
       <span>{t('Time (optional)')}</span>
       <input className="input" type="time" value={time} onChange={e => setTime(e.target.value)} aria-label={t('Time (optional)')} />
     </label>
-    {mode === 'reps' && <div className="row" style={{ gap: 8, alignItems: 'center', margin: '4px 0 8px' }}>
-      <button type="button" className={'chip nocap' + (perSide ? ' on' : '')} aria-pressed={perSide} onClick={() => changePerSide(!perSide)}>{t('Per side')}</button>
-    </div>}
     <div className="small muted" style={{ marginBottom: 4 }}>{t('Sets')}</div>
     <div className={'sethead extra-set-head' + (perSide ? ' per-side' : '')}>
       <span className="n-sp" />

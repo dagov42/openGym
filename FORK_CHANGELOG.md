@@ -20,6 +20,8 @@
   rows wrap as L/R groups instead of squeezing every number into a 1ch box.
 - Extra sets editor: each set now uses the workout's -/+ steppers and done check; new rows must be
   confirmed before saving. Per-side sets show a check for each side.
+- Removed the per-side toggle from the extra-set editor: it made one set look like two rows. A
+  unilateral exercise still shows L/R automatically; normal exercises stay one row per set.
   consumes the blocks through the existing fatigue model.
 - Sync/stamps parity, tombstones, backup round-trip, locale packs and isolation/recovery tests.
 
