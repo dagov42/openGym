@@ -1,3 +1,9 @@
+## 2026-12-17 — Linear rep range (#2119)
+
+- Exercise settings under linear progression keep an existing lower rep bound: saving a `3 x 6-8`
+  slot no longer drops it to `3 x 8` and makes the next session hold with "Plan changed".
+- Test: `sheets.config-linear-range.test.jsx`.
+
 ## 2026-12-16 — Plate line exact per-side target
 
 - When plates cannot make the target, the line shows the exact per-side weight beside the plate
