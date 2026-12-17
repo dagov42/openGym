@@ -6609,4 +6609,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Bạn đã vượt mức tạ trên giá: {0} {1} là cặp tạ đơn nặng nhất của bạn (mỗi quả {2} {1}), nên mức tạ được giữ nguyên.",
+
+  "Adjust start time": "Điều chỉnh thời gian bắt đầu",
+  "Started {0}": "Bắt đầu lúc {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Bạn bắt đầu buổi tập quá sớm? Hãy đặt thời điểm bạn thực sự bắt đầu. Đồng hồ nghỉ và các hiệp của bạn vẫn giữ thời gian riêng.",
+  "{0} so far": "{0} tính đến giờ",
+  "Your first set was at {0}. Pick that or earlier.": "Hiệp đầu tiên của bạn lúc {0}. Hãy chọn thời điểm đó hoặc sớm hơn.",
+  "Start time changed": "Đã đổi thời gian bắt đầu",
+  "Start now": "Bắt đầu ngay",
 };

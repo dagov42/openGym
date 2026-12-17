@@ -6645,4 +6645,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Kinőtted az állványt: a legnehezebb kézisúlyzópárod {0} {1} (darabonként {2} {1}), így a súly marad.",
+
+  "Adjust start time": "Kezdés idejének módosítása",
+  "Started {0}": "Kezdés: {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Túl korán indítottad az edzést? Állítsd be, mikor kezdtél valójában. A pihenőidőzítő és a sorozataid megtartják a saját idejüket.",
+  "{0} so far": "Eddig {0}",
+  "Your first set was at {0}. Pick that or earlier.": "Az első sorozatod {0}-kor volt. Ezt vagy egy korábbi időpontot válassz.",
+  "Start time changed": "Kezdés ideje módosítva",
+  "Start now": "Kezdés most",
 };

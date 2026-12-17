@@ -45,7 +45,8 @@ import { duplicateReviewSheet } from './components/DuplicateReview.jsx'
 import { duplicateGroups } from './lib/duplicates.js'
 import Stepper from './components/Stepper.jsx'
 import DateField from './components/DateField.jsx'
-import { durationSheet } from './components/DurationWheel.jsx'
+import { durationSheet, TimeOfDayWheel, clockText } from './components/DurationWheel.jsx'
+import { canPause, isPaused, elapsedMs, liveStartAt, firstTickAt, latestStart, setLiveStart } from './lib/workout-pause.js'
 import { cleanBackups, cleanBackupConfigs, withBackups, withChoice, MAX_BACKUPS, backupSlotConfig, choicePrimaryOf } from './lib/routine-backups.js'
 import { replaceSlotExercise, replaceSlotWithConfig, routineSlotIndex } from './lib/routines.js'
 import { activeRoutines, inArchive } from './lib/routine-folders.js'
@@ -3957,6 +3958,63 @@ function WorkoutDateEdit({ w, onDone, close }) {
   </>
 }
 export const workoutDateSheet = (w, onDone) => ui().openSheet(close => <WorkoutDateEdit w={w} onDone={onDone} close={close} />)
+
+// The same correction while the workout is still running (lib/workout-pause.js setLiveStart):
+// Start tapped on the way in, then a wait for a machine nobody paused for. The day stays, only
+// the time of day moves, and the length follows it, since there is no end yet. The time is set on
+// the app's own wheels to the second (TimeOfDayWheel), the times it cannot take greyed out: after
+// now, the running pause or the first set. Start now is the quick case: back to 0:00, offered
+// until the first set is ticked.
+function LiveStartEdit({ close }) {
+  const A0 = S().active
+  const began = liveStartAt(A0)
+  const b = new Date(began)
+  const atSec = sec => new Date(b.getFullYear(), b.getMonth(), b.getDate(), Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60).getTime()
+  const secOf = ms => {
+    const d = new Date(ms)
+    if (d.getFullYear() !== b.getFullYear() || d.getMonth() !== b.getMonth() || d.getDate() !== b.getDate()) return ms > began ? 86399 : 0
+    return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
+  }
+  const from = secOf(began)
+  const [sec, setSec] = useState(from)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv) }, [])
+  const read = useRef(null)
+  const max = secOf(latestStart(A0, now))
+  // The way the workout header writes it (components/Elapsed.jsx): minutes and seconds.
+  const clockOf = ms => { const v = Math.floor(ms / 1000); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }
+  // What the clock would read with the time on the wheels; nothing when it cannot be had.
+  const preview = (() => {
+    const A = structuredClone(A0)
+    return setLiveStart(A, atSec(sec), now) ? null : elapsedMs(A, now)
+  })()
+  const apply = at => {
+    const id = A0.id
+    let why = null
+    update(s => { if (s.active?.id === id) why = setLiveStart(s.active, at, Date.now()) })
+    if (why === 'future') { toast(t('That’s still in the future. Try an earlier start.')); return }
+    if (why === 'afterSet') { toast(t('Your first set was at {0}. Pick that or earlier.', fmtClock(firstTickAt(S().active)))); return }
+    close()
+    if (!why) toast(t('Start time changed'))
+  }
+  const save = () => {
+    const v = read.current ? read.current() : sec
+    if (v === from) { close(); return }
+    apply(atSec(v))
+  }
+  const canStartNow = firstTickAt(A0) == null && !isPaused(A0)
+  return <>
+    <h3>{t('Adjust start time')}</h3>
+    <div className="muted small" style={{ marginBottom: 12 }}>{t('Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.')}</div>
+    <div className="dw-read" aria-hidden="true">{clockText(Math.min(sec, max))}</div>
+    <p className="dim small dw-foot" aria-live="polite">{preview != null ? t('{0} so far', clockOf(preview)) : '\u00a0'}</p>
+    <TimeOfDayWheel value={sec} onChange={setSec} max={max} readRef={read} />
+    <Button variant="primary" onClick={save}>{t('Save')}</Button>
+    {canStartNow && <><div style={{ height: 8 }} /><Button variant="ghost" icon="clock" onClick={() => apply(Date.now())}>{t('Start now')}</Button></>}
+  </>
+}
+export const liveStartSheet = () => { if (canPause(S().active)) ui().openSheet(close => <LiveStartEdit close={close} />) }
+
 
 // Correcting how long a saved session ran — mostly the workout nobody ended until they got home
 // (Discord). The start stays, the end follows it; the sets, the order of history and the badges

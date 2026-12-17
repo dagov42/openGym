@@ -6643,4 +6643,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Rafı aştın: en ağır dambıl çiftin {0} {1} (her biri {2} {1}), bu yüzden ağırlık aynı kalıyor.",
+
+  "Adjust start time": "Başlangıç saatini ayarla",
+  "Started {0}": "{0} başladı",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Antrenmanı çok erken mi başlattın? Gerçekte ne zaman başladığını ayarla. Dinlenme sayacı ve setlerin kendi saatlerini korur.",
+  "{0} so far": "Şu ana kadar {0}",
+  "Your first set was at {0}. Pick that or earlier.": "İlk setin {0} saatindeydi. O saati ya da daha öncesini seç.",
+  "Start time changed": "Başlangıç saati değiştirildi",
+  "Start now": "Şimdi başla",
 };

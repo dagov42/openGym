@@ -6640,4 +6640,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} на сторону ({1} на блинах) на грифе {2}",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Стойка вам уже мала: ваша самая тяжёлая пара гантелей весит {0} {1} (по {2} {1}), так что вес остаётся.",
+
+  "Adjust start time": "Изменить время начала",
+  "Started {0}": "Начало в {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Запустили тренировку слишком рано? Укажите, когда вы на самом деле начали. Таймер отдыха и ваши подходы сохраняют своё время.",
+  "{0} so far": "{0} пока",
+  "Your first set was at {0}. Pick that or earlier.": "Ваш первый подход был в {0}. Выберите это время или раньше.",
+  "Start time changed": "Время начала изменено",
+  "Start now": "Начать сейчас",
 };

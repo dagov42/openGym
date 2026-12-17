@@ -6643,4 +6643,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "架子已经不够用了：你最重的一对哑铃是 {0} {1}（每个 {2} {1}），所以重量不变。",
+
+  "Adjust start time": "调整开始时间",
+  "Started {0}": "{0} 开始",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "开始训练太早了？设置你实际开始的时间。休息计时和各组的时间不受影响。",
+  "{0} so far": "目前 {0}",
+  "Your first set was at {0}. Pick that or earlier.": "你的第一组在 {0}。请选择这个时间或更早。",
+  "Start time changed": "开始时间已更改",
+  "Start now": "现在开始",
 };

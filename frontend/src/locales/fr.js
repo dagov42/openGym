@@ -6642,4 +6642,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Tu as dépassé ton rack : {0} {1} est ta paire d’haltères la plus lourde ({2} {1} chacun), donc le poids reste.",
+
+  "Adjust start time": "Ajuster l'heure de début",
+  "Started {0}": "Commencée à {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Séance lancée trop tôt ? Indique quand tu as vraiment commencé. Le minuteur de repos et tes séries gardent leurs propres heures.",
+  "{0} so far": "{0} jusqu'ici",
+  "Your first set was at {0}. Pick that or earlier.": "Ta première série était à {0}. Choisis cette heure ou plus tôt.",
+  "Start time changed": "Heure de début modifiée",
+  "Start now": "Commencer maintenant",
 };

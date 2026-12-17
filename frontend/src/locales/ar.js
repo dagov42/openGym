@@ -6697,4 +6697,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "تجاوزت الرف: أثقل زوج دمبل لديك {0} {1} ({2} {1} لكل دمبل)، لذا يبقى الوزن كما هو.",
+
+  "Adjust start time": "تعديل وقت البدء",
+  "Started {0}": "بدأ {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "بدأت التمرين مبكرًا؟ حدّد متى بدأت فعلًا. مؤقت الراحة ومجموعاتك تحتفظ بأوقاتها.",
+  "{0} so far": "{0} حتى الآن",
+  "Your first set was at {0}. Pick that or earlier.": "كانت مجموعتك الأولى عند {0}. اختر هذا الوقت أو قبله.",
+  "Start time changed": "تم تغيير وقت البدء",
+  "Start now": "ابدأ الآن",
 };

@@ -6567,4 +6567,12 @@ export default {
 
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "手持ちで最も重いダンベルのペア（合計 {0} {1}、1本 {2} {1}）に達したので、重量は据え置きです。",
+
+  "Adjust start time": "開始時刻を調整",
+  "Started {0}": "{0} に開始",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "トレーニングを早く開始しすぎましたか？実際に始めた時刻を設定してください。休憩タイマーと各セットの時刻はそのままです。",
+  "{0} so far": "これまで {0}",
+  "Your first set was at {0}. Pick that or earlier.": "最初のセットは {0} でした。その時刻かそれより前を選んでください。",
+  "Start time changed": "開始時刻を変更しました",
+  "Start now": "今すぐ開始",
 }

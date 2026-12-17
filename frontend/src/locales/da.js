@@ -6582,4 +6582,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Du er vokset fra stativet: {0} {1} er dit tungeste par håndvægte ({2} {1} hver), så vægten bliver.",
+
+  "Adjust start time": "Juster starttidspunkt",
+  "Started {0}": "Startet {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Startede du træningen for tidligt? Angiv, hvornår du reelt begyndte. Pausetimeren og dine sæt beholder deres egne tider.",
+  "{0} so far": "{0} indtil nu",
+  "Your first set was at {0}. Pick that or earlier.": "Dit første sæt var kl. {0}. Vælg det eller tidligere.",
+  "Start time changed": "Starttidspunkt ændret",
+  "Start now": "Start nu",
 };

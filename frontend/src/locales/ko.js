@@ -6643,4 +6643,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "랙을 졸업했어요: 가장 무거운 덤벨 한 쌍이 {0} {1}(한 개 {2} {1})이라 무게는 그대로예요.",
+
+  "Adjust start time": "시작 시간 조정",
+  "Started {0}": "{0} 시작",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "운동을 너무 일찍 시작했나요? 실제로 시작한 시간을 설정하세요. 휴식 타이머와 세트 기록은 각자의 시간을 유지합니다.",
+  "{0} so far": "지금까지 {0}",
+  "Your first set was at {0}. Pick that or earlier.": "첫 세트는 {0}였습니다. 그 시간이나 그 이전을 선택하세요.",
+  "Start time changed": "시작 시간이 변경되었습니다",
+  "Start now": "지금 시작",
 };

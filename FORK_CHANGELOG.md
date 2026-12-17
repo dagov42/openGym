@@ -1,3 +1,11 @@
+## 2026-12-17 — Adjust start time of a running workout (#2117)
+
+- The workout menu now has Adjust start time under Pause. It moves the start to any second up
+  to now, the running pause or the first ticked set, and Start now resets the clock to 0:00.
+- Uses the app's TimeOfDayWheel, shows what the clock will read, keeps later pauses and drops or
+  cuts earlier ones. The rest timer, holds, set times and saved length follow the workout clock.
+- Tests: `DurationWheel.test.jsx`, `workout-pause.test.js`, `Workout.test.jsx`.
+
 ## 2026-12-17 — Phone Coach on private-use names (#2079, #2080)
 
 - Phone Coach allows plain `http://` to `.internal` and `.home.arpa` names, alongside `.local`

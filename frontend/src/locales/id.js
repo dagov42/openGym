@@ -6607,4 +6607,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Bebanmu sudah melampaui rak dumbbell: {0} {1} adalah pasangan dumbbell terberatmu ({2} {1} per dumbbell), jadi beban tetap di angka ini.",
+
+  "Adjust start time": "Ubah waktu mulai",
+  "Started {0}": "Mulai {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Memulai latihan terlalu awal? Atur kapan kamu benar-benar mulai. Timer istirahat dan set kamu tetap memakai waktunya sendiri.",
+  "{0} so far": "{0} sejauh ini",
+  "Your first set was at {0}. Pick that or earlier.": "Set pertamamu pukul {0}. Pilih waktu itu atau lebih awal.",
+  "Start time changed": "Waktu mulai diubah",
+  "Start now": "Mulai sekarang",
 };

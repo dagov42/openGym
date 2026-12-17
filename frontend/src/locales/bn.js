@@ -6721,4 +6721,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "র‍্যাকের সীমা ছুঁয়ে ফেলেছেন: আপনার সবচেয়ে ভারী ডাম্বেল জোড়া {0} {1} (প্রতিটি {2} {1}), তাই ওজন একই থাকছে।",
+
+  "Adjust start time": "শুরুর সময় বদলাও",
+  "Started {0}": "শুরু {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "ওয়ার্কআউট আগে শুরু করে ফেলেছ? আসলে কখন শুরু করেছিলে সেটা দাও। বিশ্রামের টাইমার আর তোমার সেটগুলো নিজেদের সময় রাখে।",
+  "{0} so far": "এখন পর্যন্ত {0}",
+  "Your first set was at {0}. Pick that or earlier.": "তোমার প্রথম সেট ছিল {0}-এ। সেটা বা তার আগের সময় বেছে নাও।",
+  "Start time changed": "শুরুর সময় বদলানো হয়েছে",
+  "Start now": "এখনই শুরু",
 };

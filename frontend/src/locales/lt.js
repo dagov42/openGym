@@ -6639,4 +6639,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Jūs išaugote iš stovo: {0} {1} yra sunkiausia hantelių pora (po {2} {1}), todėl svoris išlieka.",
+
+  "Adjust start time": "Keisti pradžios laiką",
+  "Started {0}": "Pradėta {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Treniruotę pradėjote per anksti? Nustatykite, kada iš tikrųjų pradėjote. Poilsio laikmatis ir jūsų serijos išlaiko savo laikus.",
+  "{0} so far": "Iki šiol {0}",
+  "Your first set was at {0}. Pick that or earlier.": "Jūsų pirmoji serija buvo {0}. Pasirinkite šį ar ankstesnį laiką.",
+  "Start time changed": "Pradžios laikas pakeistas",
+  "Start now": "Pradėti dabar",
 };

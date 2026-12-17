@@ -6654,4 +6654,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "ชั้นวางเล็กไปแล้ว: ดัมเบลคู่ที่หนักที่สุดของคุณคือ {0} {1} (ข้างละ {2} {1}) น้ำหนักจึงคงเดิม",
+
+  "Adjust start time": "ปรับเวลาเริ่ม",
+  "Started {0}": "เริ่ม {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "เริ่มการฝึกเร็วเกินไปใช่ไหม ตั้งเวลาที่เริ่มจริง ตัวจับเวลาพักและเซ็ตของคุณยังคงเวลาของตัวเอง",
+  "{0} so far": "{0} จนถึงตอนนี้",
+  "Your first set was at {0}. Pick that or earlier.": "เซ็ตแรกของคุณอยู่ที่ {0} เลือกเวลานั้นหรือก่อนหน้า",
+  "Start time changed": "เปลี่ยนเวลาเริ่มแล้ว",
+  "Start now": "เริ่มเลย",
 };

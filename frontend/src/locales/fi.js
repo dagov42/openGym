@@ -6565,4 +6565,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Telineen painot loppuivat kesken: {0} {1} on painavin käsipainoparisi ({2} {1} kumpikin), joten paino pysyy samana.",
+
+  "Adjust start time": "Muuta aloitusaikaa",
+  "Started {0}": "Aloitettu {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Aloititko treenin liian aikaisin? Aseta aika, jolloin oikeasti aloitit. Palautusajastin ja sarjasi pitävät omat aikansa.",
+  "{0} so far": "{0} tähän mennessä",
+  "Your first set was at {0}. Pick that or earlier.": "Ensimmäinen sarjasi oli klo {0}. Valitse se tai aiempi aika.",
+  "Start time changed": "Aloitusaika muutettu",
+  "Start now": "Aloita nyt",
 };

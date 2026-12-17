@@ -6690,4 +6690,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Du har vuxit ur ställningen: {0} {1} är ditt tyngsta par hantlar ({2} {1} styck), så vikten står kvar.",
+
+  "Adjust start time": "Justera starttid",
+  "Started {0}": "Startade {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Startade du passet för tidigt? Ange när du faktiskt började. Vilotimern och dina set behåller sina egna tider.",
+  "{0} so far": "{0} hittills",
+  "Your first set was at {0}. Pick that or earlier.": "Ditt första set var {0}. Välj den tiden eller tidigare.",
+  "Start time changed": "Starttid ändrad",
+  "Start now": "Starta nu",
 };

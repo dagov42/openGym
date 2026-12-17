@@ -38,6 +38,7 @@ const mocks = vi.hoisted(() => {
     effortPickerSheet: vi.fn(),
     exerciseHistorySheet: vi.fn(),
     renameWorkoutSheet: vi.fn(),
+    liveStartSheet: vi.fn(),
     durationSheet: vi.fn(),
     workoutSettingsSheet: vi.fn(),
     nav: vi.fn(),
@@ -112,6 +113,7 @@ vi.mock('../sheets.jsx', () => ({
   effortPickerSheet: mocks.effortPickerSheet,
   exerciseHistorySheet: mocks.exerciseHistorySheet,
   addRoutineToSessionSheet: vi.fn(),
+  liveStartSheet: mocks.liveStartSheet,
 }))
 vi.mock('../components/Media.jsx', () => ({ default: () => null }))
 // A set's own form video: the sheet that films it is its own test's (components/SetVideo.test.jsx);
@@ -2551,13 +2553,13 @@ describe('workout view header menu', () => {
     const menu = await openMenu()
     // v1.4.4: four rows on show, the once-in-a-while ones in one More fold.
     expect(menu.sections.map(g => g.more ? 'more' : g.items.filter(Boolean).map(it => it.label))).toEqual([
-      ['Workout settings'], ['Pause workout', 'Add exercise', 'Add session note', 'Layout', 'Cancel workout'], 'more',
+      ['Workout settings'], ['Pause workout', 'Adjust start time', 'Add exercise', 'Add session note', 'Layout', 'Cancel workout'], 'more',
     ])
     expect(menuItemsOf({ sections: menu.sections[2].more }).map(it => it.label)).toEqual(['Add routine', 'Rename workout', 'Don’t count for progression'])
     // No Discard here: it ended this menu as a red trash, right where the exercise ⋯ keeps
     // Remove exercise, and got hit by mistake (#751). The Finish sheet has it.
     expect(menuItemsOf(menu).map(it => it.label)).toEqual([
-      'Workout settings', 'Pause workout', 'Add exercise', 'Add session note', 'Layout', 'Cancel workout', 'Add routine', 'Rename workout', 'Don’t count for progression',
+      'Workout settings', 'Pause workout', 'Adjust start time', 'Add exercise', 'Add session note', 'Layout', 'Cancel workout', 'Add routine', 'Rename workout', 'Don’t count for progression',
     ])
     // Discard stays out of the header as a red trash (#751); when nothing is logged, the
     // confirmed Cancel workout is the explicit exception (#2070).
@@ -2568,6 +2570,11 @@ describe('workout view header menu', () => {
 
     await act(async () => { item(menu, 'Rename workout').onClick() })
     expect(mocks.renameWorkoutSheet).toHaveBeenCalled()
+
+    // Started too early (waiting for a machine): the start can be moved while it runs.
+    expect(item(menu, 'Adjust start time').sub).toMatch(/^Started /)
+    await act(async () => { item(menu, 'Adjust start time').onClick() })
+    expect(mocks.liveStartSheet).toHaveBeenCalled()
 
     const layout = await openLayout(menu)
     expect(menuItemsOf(layout).map(it => it.label)).toEqual(['Cards', 'List', 'Compact', 'Focus', 'Collapse completed exercises'])
@@ -4125,4 +4132,3 @@ describe('a set\'s own form video (v1.4.4)', () => {
     expect(container.querySelector('.fv-inline').getAttribute('data-hash')).toBe(HASH)
   })
 })
-

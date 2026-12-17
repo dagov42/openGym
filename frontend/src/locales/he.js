@@ -6565,4 +6565,12 @@ export default {
   "{0} per side ({1} with plates) on a {2} bar": "{0} per side ({1} with plates) on a {2} bar",
 
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "עברת את המתקן: {0} {1} זה זוג המשקולות הכבד ביותר שלך ({2} {1} כל אחת), ולכן המשקל נשאר.",
+
+  "Adjust start time": "שינוי שעת ההתחלה",
+  "Started {0}": "התחיל ב-{0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "התחלת את האימון מוקדם מדי? קבע מתי באמת התחלת. טיימר המנוחה והסטים שלך שומרים על הזמנים שלהם.",
+  "{0} so far": "{0} עד עכשיו",
+  "Your first set was at {0}. Pick that or earlier.": "הסט הראשון שלך היה ב-{0}. בחר את השעה הזו או מוקדם יותר.",
+  "Start time changed": "שעת ההתחלה שונתה",
+  "Start now": "התחל עכשיו",
 };

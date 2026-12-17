@@ -4380,6 +4380,13 @@ export const PT_BR_OVERRIDES = {
   "{0} per side ({1} with plates)": "{0} por lado ({1} em anilhas)",
   "{0} per side ({1} with plates) on a {2} bar": "{0} por lado ({1} em anilhas) na barra de {2}",
   "You’ve outgrown the rack: {0} {1} is your heaviest pair of dumbbells ({2} {1} each), so the weight stays.": "Você já superou o rack: {0} {1} é o seu par de halteres mais pesado ({2} {1} cada), então o peso fica.",
+  "Adjust start time": "Ajustar horário de início",
+  "Started {0}": "Iniciado às {0}",
+  "Started the workout too early? Set when you really began. The rest timer and your sets keep their own times.": "Começou o treino cedo demais? Defina quando você realmente começou. O timer de descanso e suas séries mantêm os próprios horários.",
+  "{0} so far": "{0} até agora",
+  "Your first set was at {0}. Pick that or earlier.": "Sua primeira série foi às {0}. Escolha esse horário ou um anterior.",
+  "Start time changed": "Horário de início alterado",
+  "Start now": "Começar agora",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,
