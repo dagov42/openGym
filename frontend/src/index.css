@@ -4007,7 +4007,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .sstack-legend .slegend-v{margin-inline-start:auto}
 
 /* The Muscles card: one line of controls, the week or the period's note, the map, the bars, the key. */
-.mus-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.mus-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:34px;margin-bottom:8px}
 .mus-ctl>.seg{flex:0 1 auto;margin:0;min-width:0}
 .mus-ctl>.seg button span{white-space:nowrap}
 .mus-ctl>.menu-btn{flex:none;margin-inline-start:auto}

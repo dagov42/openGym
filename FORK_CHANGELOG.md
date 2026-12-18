@@ -2455,3 +2455,4 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 
 - Stop the Completed/Planned segmented control growing into the freed space when the period menu is absent; its width now follows its labels in both modes.
 - Give the `.mus-week` navigation row and the `.mus-cap` caption row the same 36px minimum height and margins, so the body map and bars no longer jump vertically on mode switch.
+- Give the controls row a shared 34px minimum height as well (the period button is 33.41px, the segmented control 32px), so the remaining 1.42px map jump disappears.
