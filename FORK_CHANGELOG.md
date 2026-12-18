@@ -2464,3 +2464,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 ## 2026-12-18 — Energy summary stays readable
 
 - Keep the Energy per workout value and its unit on one line (`white-space: nowrap`). Let the summary row wrap so the coverage caption moves below as one block when a long value in kJ or kcal does not fit, instead of splitting both texts across lines. Verified on device with a long kJ value.
+
+## 2026-12-18 — History filters by exercise and date
+
+- Port #2024: History can filter by exact exercise and inclusive date range, combined with the existing text search, type, month and PR filters. The header shows the number of matching workouts and clearing filters restores the full list.
+- The exercise picker uses the retained name of a missing custom exercise and searches aliases; extra-set blocks are included in both the exercise filter and its options.
+- Verified with the History filter, search and paging tests: 16 passed.
