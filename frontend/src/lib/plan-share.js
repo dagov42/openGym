@@ -8,6 +8,7 @@
 //  2. A clean, printable page (Save as PDF) where a single exercise never splits across
 //     a page break — each exercise, and each routine that fits, stays in one place.
 
+import { plainNote } from '../../../api/coach/core/note-format.js'
 import { cleanCircuit } from './circuit.js'
 import { normalizeTempo } from './tempo.js'
 import { warmupModeOf, ownRowsOf, fixedWeight } from './warmup-ramp.js'
@@ -609,7 +610,7 @@ function exerciseHTML(stored, n, profile, { speedUnit, ticks, state }) {
   return `<div class="ex"><div class="ex-num">${n}</div><div class="ex-main">`
     + `<div class="ex-n ${ex ? cls : ''}">${esc(name)}${part}</div>`
     + (en ? `<div class="ex-en">${esc(en)}</div>` : '')
-    + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + (e.note ? `<div class="ex-note">${esc(plainNote(e.note))}</div>` : '')
     + phase
     + (alternatives.length ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + alternatives.join(', '))}</div>` : '')
     + `</div><div class="ex-s">${schemeHTML(schemeParts(e, unit, speedUnit))}${boxes}</div></div>`
@@ -617,7 +618,7 @@ function exerciseHTML(stored, n, profile, { speedUnit, ticks, state }) {
 
 // A routine as a run of blocks that each stay whole on a page: one per exercise, one per superset.
 // The routine's own note (#1742), under its heading, as written.
-const noteHTML = r => (routineNoteOf(r) ? `<div class="r-note">${esc(routineNoteOf(r))}</div>` : '')
+const noteHTML = r => (routineNoteOf(r) ? `<div class="r-note">${esc(plainNote(routineNoteOf(r)))}</div>` : '')
 
 // The routine's heading (and, for the first routine, the section heading above it) travels inside
 // the first block, so it can never be stranded at the bottom of a page with its exercises overleaf.
@@ -724,7 +725,7 @@ function cellHTML(stored, n, profile, { speedUnit, ticks, state, pictures }) {
     + (en ? `<div class="ex-en">${esc(en)}</div>` : '')
     + `<div class="gc-s">${schemeHTML(schemeParts(e, unit, speedUnit))}</div>`
     + rest
-    + (e.note ? `<div class="ex-note">${esc(e.note)}</div>` : '')
+    + (e.note ? `<div class="ex-note">${esc(plainNote(e.note))}</div>` : '')
     + (phaseKind(e.phase) ? `<div class="ex-note">${esc(t(phaseLabel(e.phase)))}</div>` : '')
     + (e.alt === true ? `<div class="ex-note">${esc(t('Alternatives') + ': ' + (e.subs || []).map(id => EXIDX[id]).filter(Boolean).map(exerciseNameFor).join(', '))}</div>` : '')
     + boxes

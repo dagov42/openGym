@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { getState, getUser } from './state.js'
 import { setNoteOf } from '../../frontend/src/lib/set-notes.js'
+import { plainNote } from '../../api/coach/core/note-format.js'
 import { setTagCell } from '../../frontend/src/lib/set-tags.js'
 import { speedUnitOf } from '../../frontend/src/lib/speed.js'
 import {
@@ -87,7 +88,7 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
       min: Number(s.min) || 0,
       speed: Number(s.speed) || 0,
       // The set's own note (set menu → Note in the app), when it has one.
-      ...(setNoteOf(s) ? { note: setNoteOf(s) } : {}),
+      ...(setNoteOf(s) ? { note: plainNote(setNoteOf(s)) } : {}),
       // The set's colour tag (set menu → Colour tag), the lifter's own code: "red", "blue", …
       ...(setTagCell(s) ? { color_tag: setTagCell(s) } : {})
     })),
@@ -186,7 +187,7 @@ export const getRoutine = {
       id: r.id,
       name: r.name,
       emoji: r.emoji || null,
-      note: typeof r.note === 'string' ? r.note : null,
+      note: typeof r.note === 'string' ? (plainNote(r.note) || null) : null,
       policy: policyFor(null, r, 'reps', profileRule(S)),
       policy_name: policyName(policyFor(null, r, 'reps', profileRule(S))),
       exclude_from_progression: r.excludeFromProgression === true,

@@ -2,6 +2,7 @@
 // ideas'): something to paste into a chat, a coach's spreadsheet or a notes app. The sets are the
 // same labels the history shows, so a drop-set or a rest-pause set reads the same in both.
 // i18n-core rather than i18n, like history.js: nothing here needs the React half.
+import { plainNote } from '../../../api/coach/core/note-format.js'
 import { setLabel, sessionSections, workoutVolume } from './history.js'
 import { EXIDX } from './exercises.js'
 import { hasCompletedWork, isWarmupRow } from './workout-model.js'
@@ -34,7 +35,7 @@ export function workoutText(w, { unit, nameOf, speedUnit, warmups = false, state
     // Title case the way the screen shows it (exerciseNameClass): an English name gets it, a
     // translated one keeps its own casing, which German's capitalised nouns depend on.
     const name = nameOf(entry)
-    return [exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name, sets.map(s => setLabel(entry.id, s, entry.target, speedUnit)).join(', ') + (state ? exUnitTag(state, entry.id) : ''), ...(entry.note ? [entry.note] : [])]
+    return [exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name, sets.map(s => setLabel(entry.id, s, entry.target, speedUnit)).join(', ') + (state ? exUnitTag(state, entry.id) : ''), ...(entry.note ? [plainNote(entry.note)] : [])]
   }
   // Grouped the way the detail sheet groups it (sessionSections): per routine first, so a
   // superset is only ever paired inside one routine's section, in the order the sheet lists them.
@@ -44,6 +45,6 @@ export function workoutText(w, { unit, nameOf, speedUnit, warmups = false, state
     if (!members.length) continue
     blocks.push([...(members.length > 1 ? [t('Superset')] : []), ...members.flat()].join('\n'))
   }
-  if (w.note) blocks.push(w.note)
+  if (w.note) blocks.push(plainNote(w.note))
   return blocks.join('\n\n')
 }

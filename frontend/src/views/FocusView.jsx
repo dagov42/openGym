@@ -27,6 +27,7 @@ import { ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView } from '../lib/gym-inventory.js'
 import { exView } from '../lib/ex-unit.js'
 import Icon from '../components/Icon.jsx'
+import NoteText from '../components/NoteText.jsx'
 import { BandChips } from '../components/Bands.jsx'
 import { usesBands, setBandsOf, toggleSetBand } from '../lib/bands.js'
 import Glyph from '../components/Glyph.jsx'
@@ -344,9 +345,9 @@ export default function FocusView({
           {(ex.tg || ex.bp) && <span className="tag">{t(ex.tg || ex.bp)}</span>}
           {ex.eq && <span className="tag">{t(ex.eq)}</span>}
         </div>
-        {entry.target?.note && <div className="focus-note">{entry.target.note}</div>}
-        {pinnedNote && <div className="focus-note pinned"><Icon name="flag" />{t('From {0}:', fmtDate(pinnedNote.d, true))} {pinnedNote.note}</div>}
-        {entry.note && <div className="focus-note">{entry.note}</div>}
+        {entry.target?.note && <div className="focus-note"><NoteText text={entry.target.note} /></div>}
+        {pinnedNote && <div className="focus-note pinned"><Icon name="flag" /><span>{t('From {0}:', fmtDate(pinnedNote.d, true))} <NoteText text={pinnedNote.note} /></span></div>}
+        {entry.note && <div className="focus-note"><NoteText text={entry.note} /></div>}
         {last && <div className="focus-last">{t('Last time')} · {fmtDate(last.d)}</div>}
         {guidance && <button className="focus-guidance" onClick={onProgressionSettings}><Icon name="lightbulb" />{t(guidance.policyLabel)}</button>}
       </div>

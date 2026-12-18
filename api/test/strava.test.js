@@ -182,3 +182,9 @@ test('Send test checks the sign-in without posting an activity', async () => {
   assert.equal(r.ok, true);
   assert.equal(s.activities.length, 0);
 });
+
+test('the Strava description carries the session note as plain text, without markers', () => {
+  const act = activityFor(workoutPayload({ ...lifting, note: '**left** side\n- a' }, doc), { strength: true });
+  assert.ok(act.description.includes('left side\n- a'));
+  assert.ok(!act.description.includes('*'));
+});

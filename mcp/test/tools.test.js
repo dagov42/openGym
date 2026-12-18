@@ -1573,3 +1573,17 @@ describe('search_exercises (sub-connect-146)', () => {
     expect(toolAllowed('search_exercises', { workouts: 'off', plans: 'off', bodyweight: 'view' })).toBe(false)
   })
 })
+
+/* ---------- notes come out as plain text, without markers (formatted notes) ---------- */
+
+describe('notes without markers', () => {
+  test('set and routine notes lose their ** and *', () => {
+    const w0 = S.workouts.find(w => (w.entries || []).some(e => (e.sets || []).length > 1))
+    w0.entries[0].sets[0].note = '*x*'
+    S.routines[0].note = '**plan** note'
+    _seedStateForTests(S)
+    const w = call('get_workout', { workout_id: w0.id })
+    expect(w.entries[0].sets[0].note).toBe('x')
+    expect(call('get_routine', { routine_id: S.routines[0].id }).note).toBe('plan note')
+  })
+})

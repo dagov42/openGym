@@ -2470,3 +2470,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #2024: History can filter by exact exercise and inclusive date range, combined with the existing text search, type, month and PR filters. The header shows the number of matching workouts and clearing filters restores the full list.
 - The exercise picker uses the retained name of a missing custom exercise and searches aliases; extra-set blocks are included in both the exercise filter and its options.
 - Verified with the History filter, search and paging tests: 16 passed.
+
+## 2026-12-18 — Note formatting and links, first formatting PR
+
+- Port #2130 (the first of the stacked Notes PRs): bold, italic, strike-through and bullet lists render in notes through the shared `note-format.js` parser and `NoteText`, with raw markers left literal when they do not close. React output only, no HTML.
+- Coach payload, Strava, CSV/text exports, PDF and print, Workout, Focus, Journal, routine editor and trainer screens show formatted notes or strip the markers for plain-text outputs. The MCP reads set and routine notes as plain text.
+- The formatting contract is covered by `api/test/note-format.test.js` plus the changed frontend/API/MCP tests; #2131 and #2132 stay in the roadmap as the next stacked PRs.
