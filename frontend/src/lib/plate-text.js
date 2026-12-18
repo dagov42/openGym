@@ -5,12 +5,30 @@
 import { t } from './i18n-core.js'
 import { fmtPlate } from './format.js'
 
+// Runs of the same plate collapse to a count: 45 x10 and a 25 read "(10) 45 + 25", a lone plate stays bare.
+function groups(plates) {
+  const parts = []
+  for (let i = 0; i < plates.length; ) {
+    let n = 1
+    while (i + n < plates.length && plates[i + n] === plates[i]) n++
+    parts.push((n > 1 ? '(' + n + ') ' : '') + fmtPlate(plates[i]))
+    i += n
+  }
+  return parts
+}
+const condense = plates => groups(plates).join(' + ')
+
+// What changes from the last set's plates (lib/plates.js plateDelta): "-(2) 10 +(4) 45 +25".
+export function plateMoves({ strip, add }) {
+  return [...groups(strip).map(g => '−' + g), ...groups(add).map(g => '+' + g)].join(' ')
+}
+
 // `bar`: the base is a real bar. A plate-loaded machine with a weight of its own is no "50 lb bar".
 export function plateText(L, { unit, base = 0, first = false, bar = true } = {}) {
   if (!L) return ''
   if (L.underBar && bar) return t('Lighter than the {0} bar', fmtPlate(L.bar) + ' ' + unit)
   if (L.barOnly) return t('Bar only')
-  const stack = L.plates.map(w => fmtPlate(w)).join(' + ') || '–'
+  const stack = condense(L.plates) || '–'
   if (L.kind !== 'pairs') return t('Load {0}', stack)
   const barText = fmtPlate(base) + ' ' + unit
   // A target the rack cannot make exactly still has a per-side weight of its own: show that

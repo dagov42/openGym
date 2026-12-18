@@ -10,6 +10,11 @@ export const LANGS = {
   ja: '日本語', ko: '한국어', hi: 'हिन्दी', bn: 'বাংলা', th: 'ไทย', hu: 'Magyar', sv: 'Svenska', ar: 'العربية',
   id: 'Bahasa Indonesia', vi: 'Tiếng Việt', fa: 'فارسی', da: 'Dansk', he: 'עברית', fi: 'Suomi', ca: 'Català'
 }
+// The language picker lists every language by its own name, A to Z in Latin script and then the
+// other scripts. One fixed collator keeps that order the same on every device and in every UI
+// language; LANGS itself stays in its historical order for labels and tests.
+const LANGUAGE_NAME_COLLATOR = new Intl.Collator('en')
+export const languageEntries = (langs = LANGS) => Object.entries(langs).sort(([, a], [, b]) => LANGUAGE_NAME_COLLATOR.compare(a, b))
 // Languages with exercise instructions / names, generated from catalogue/i18n by
 // scripts/catalogue/build.mjs. A pack can be partial; what it lacks shows in English.
 import { INSTR_LANGS, EXERCISE_NAME_LANGS } from './catalogue-langs.js'

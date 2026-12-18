@@ -34,11 +34,11 @@ historical and does not list every later release.
 
 ### Быстрые улучшения
 
-- [ ] **[#2031 — языки по алфавиту их собственных названий](https://github.com/DuarteSantos8/openGym/pull/2031)** — 2 файла, +18/−2.
-- [ ] **[#2026 — скрыть 1RM-калькулятор для упражнений на время и дистанцию](https://github.com/DuarteSantos8/openGym/pull/2026)** — 2 файла, +50/−4.
-- [ ] **[#2025 — форматировать дробные числа в подсказках прогрессии](https://github.com/DuarteSantos8/openGym/pull/2025)** — 3 файла, +26/−2.
-- [ ] **[#1958 — сворачивать повторяющиеся блины в тексте загрузки](https://github.com/DuarteSantos8/openGym/pull/1958)** — 3 файла, +34/−5.
-- [ ] **[#1888 — показывать заметки в Compact-режиме тренировки](https://github.com/DuarteSantos8/openGym/pull/1888)** — 3 файла, +69/−14.
+- [x] **[#2031 — языки по алфавиту их собственных названий](https://github.com/DuarteSantos8/openGym/pull/2031)** — 2 файла, +18/−2.
+- [x] **[#2026 — скрыть 1RM-калькулятор для упражнений на время и дистанцию](https://github.com/DuarteSantos8/openGym/pull/2026)** — 2 файла, +50/−4.
+- [x] **[#2025 — форматировать дробные числа в подсказках прогрессии](https://github.com/DuarteSantos8/openGym/pull/2025)** — 3 файла, +26/−2.
+- [x] **[#1958 — сворачивать повторяющиеся блины в тексте загрузки](https://github.com/DuarteSantos8/openGym/pull/1958)** — 3 файла, +34/−5.
+- [x] **[#1888 — показывать заметки в Compact-режиме тренировки](https://github.com/DuarteSantos8/openGym/pull/1888)** — 3 файла, +69/−14.
 - [ ] **[#1665 — проверять вес и повторы в CSV-импорте](https://github.com/DuarteSantos8/openGym/pull/1665)** — 5 файлов, +202/−55.
 - [ ] **[#1745 — webhook-события `workout.updated` и `workout.deleted`](https://github.com/DuarteSantos8/openGym/pull/1745)** — 11 файлов, +577/−41.
 

@@ -14,7 +14,7 @@ import { slotOnRung } from '../lib/skill-ladder.js'
 import { bestsFor, lastRowFor, oddValues } from '../lib/typo-check.js'
 import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../lib/plates.js'
-import { plateText } from '../lib/plate-text.js'
+import { plateText, plateMoves } from '../lib/plate-text.js'
 import { extrasFor } from '../lib/keep-going.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, freestyleConfig, pickedExerciseConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, weightCascadeOn, liveReramp, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf, sessionVolume, MAX_SUPERSET, canPairSuperset, dissolveSuperset } from '../lib/history.js'
 import { cleanNum, fmtNum, fmtPlate, fmtVol, fmtWeight, unitText, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN, sentenceCase, fmtClock } from '../lib/format.js'
@@ -59,7 +59,7 @@ import LiveCard from '../components/LiveCard.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Check, NumberField } from '../components/ui.jsx'
 import { defaultIncrement, weightIncrement, stepWeight } from '../lib/progression.js'
-import { progressionGuidance } from '../lib/progression-copy.js'
+import { progressionGuidance, progressionReasonText } from '../lib/progression-copy.js'
 import { rpeAs } from '../lib/programmes.js'
 import { buildPlannedEntry, buildSessionEntry, plannedConfigOf, builtOutOfProgression } from '../lib/session-start.js'
 import { routineChangesFromEntry, updateRoutineFromEntry, routineSlotIndex, ownWarmupsChange, keepOwnWarmups, replaceSlotExercise } from '../lib/routines.js'
@@ -607,11 +607,11 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     // The first line names the bar it counts with (lib/plate-text.js).
     const text = plateText(L, { unit: S.unit, base, first: !prev, bar: usesBar(ex) })
     const d = prev && !dense ? plateDelta(prev.plates, L.plates) : null
-    const moves = d ? [...d.strip.map(w => '−' + fmtPlate(w)), ...d.add.map(w => '+' + fmtPlate(w))] : []
+    const moves = d ? plateMoves(d) : ''
     return <div className="plateline">
       <Icon name="plate" />
       <span>{text}{L.missing > 0 && L.kind !== 'pairs' && <> · <span className="short">{t('{0} short', fmtPlate(L.missing) + ' ' + unitText(S.unit))}</span></>}</span>
-      {moves.length > 0 && <span className="moves">{moves.join(' ')}</span>}
+      {moves && <span className="moves">{moves}</span>}
     </div>
   }
   // Everything about this exercise that is not a set you are logging right now lives behind one
@@ -1003,6 +1003,20 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       {row}
     </SwipeRow>
   }
+  const noteClass = 'exnote' + (dense ? ' dense' : '')
+  const hasNotes = !!(cfg.note || standingNote || gymNote || pinnedNote || entry.note)
+  const noteLines = hasNotes && <div className={'exnotes' + (dense ? ' dense' : '')}>
+    {cfg.note && <div className={noteClass}><Icon name="clipboard" className="exnote-i" /><span><NoteText text={cfg.note} /></span></div>}
+    {standingNote && <div className={noteClass}><Icon name="info" className="exnote-i" /><span><NoteText text={standingNote} /></span></div>}
+    {gymNote && <div className={'exnote gym-pin' + (dense ? ' dense' : '')} title={t('Pinned at {0}', gymNote.gym.name || t('My gym'))}><Icon name="mapPin" className="exnote-i" /><span><NoteText text={gymNote.text} /></span></div>}
+    {pinnedNote && <div className={noteClass} style={{ color: 'var(--gold-ink)' }}>
+      <Icon name="pin" className="exnote-i" />
+      <span>{t('From {0}:', fmtDate(pinnedNote.d, true))} <NoteText text={pinnedNote.note} /></span>
+    </div>}
+    {entry.note && <button type="button" className={noteClass + ' exnote-btn'} aria-label={inEx(t('Edit note') + ': ' + entry.note)} onClick={() => exerciseNoteSheet(entryIdx)}>
+      <Icon name="note" className="exnote-i" /><span><NoteText inline text={entry.note} /></span><Icon name="pencil" className="exnote-edit-ic" />
+    </button>}
+  </div>
   return <>
     {/* Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
         first set is on screen without scrolling; a tap brings the full animation back. */}
@@ -1023,8 +1037,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       <Icon name="chartLineSlash" /><span>{t('Not counted for progression')}</span>
       {onNoProg && <button type="button" className="chip" onClick={() => onNoProg(false)}>{t('Undo')}</button>}
     </div>}
-    {/* compact view keeps the plan line: it is what the rows are measured against */}
+    {/* compact view keeps the plan line and exercise notes above the sets */}
     {dense && planLine && <div style={{ marginBottom: 4 }}>{planLine}</div>}
+    {dense && noteLines}
     {wc.pairButtons && !compact && !dense && (onPairPrev || onPairNext) && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {onPairPrev && <Button size="xs" variant="tinted" icon="link" title={pairPrevLabel} aria-label={several ? inEx(pairPrevLabel) : undefined} onClick={onPairPrev}>{pairPrevLabel}</Button>}
       {onPairNext && <Button size="xs" variant="tinted" icon="link" title={pairNextLabel} aria-label={several ? inEx(pairNextLabel) : undefined} onClick={onPairNext}>{pairNextLabel}</Button>}
@@ -1049,18 +1064,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       {best > 0 && <span className="tag nocap">{t('Best:')} {fmtWeight(best, S.unit)}</span>}
       {splitTag && <span className="tag nocap"><Icon name="mapPin" />{splitTag}</span>}
     </div>
-    {/* Three notes can apply to one exercise and they are not interchangeable, so each keeps its
-        own line and its own icon: the plan's instruction (cfg.note, from the routine), the
-        standing fact about the movement (exNotes), and the message you pinned to yourself last
-        session. Today's own note is edited through the button in the header and shown last. */}
-    {cfg.note && <div className="exnote"><NoteText text={cfg.note} /></div>}
-    {standingNote && <div className="exnote"><Icon name="info" style={{ fontSize: 'var(--fs-footnote)', marginInlineEnd: 5, verticalAlign: '-2px' }} /><NoteText text={standingNote} /></div>}
-    {gymNote && <div className="exnote gym-pin" title={t('Pinned at {0}', gymNote.gym.name || t('My gym'))}><Icon name="mapPin" style={{ fontSize: 'var(--fs-footnote)', marginInlineEnd: 5, verticalAlign: '-2px' }} /><NoteText text={gymNote.text} /></div>}
-    {pinnedNote && <div className="exnote" style={{ color: 'var(--yellow)' }}>
-      <Icon name="pin" style={{ fontSize: 'var(--fs-footnote)', marginInlineEnd: 5, verticalAlign: '-2px' }} />
-      {t('From {0}:', fmtDate(pinnedNote.d, true))} <NoteText text={pinnedNote.note} />
-    </div>}
-    {entry.note && <div className="exnote"><NoteText text={entry.note} /></div>}
+    {noteLines}
     {/* Rows set for this one workout by a coach or planner (#972, lib/session-targets.js). */}
     {entry.sessionTarget && <div className="exnote" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}><Icon name="calendar" style={{ fontSize: 'var(--fs-footnote)', flex: 'none', transform: 'translateY(1px)' }} />
       <span>{entry.sessionTarget.by ? t('Today’s rows come from {0}. Your routine stays as it is.', entry.sessionTarget.by) : t('Today’s rows were planned for this day. Your routine stays as it is.')}</span></div>}
@@ -1068,7 +1072,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     {guidance && onProgressionSettings && <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
       aria-label={inEx(t('Open exercise settings'))} onClick={onProgressionSettings}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' || plan.prog?.deload ? 'arrowDown' : plan.kind === 'programme' ? 'calendar' : 'lightbulb'} />
-      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
+      <span><strong>{t(guidance.policyLabel)}</strong> · {progressionReasonText(guidance.why)}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
     </button>}
     {/* The skill ladder (lib/ladders.js): the next rung, and one tap to put it in the routine. */}
     {plan?.kind === 'ladder' && plan.next && EXIDX[plan.next] && <LadderNext entry={entry} next={plan.next} />}

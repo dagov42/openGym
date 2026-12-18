@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES,
+  LANGS, languageEntries, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES,
   baseLang, derivePack, dateLocale, getLang, t, _setLangState, exerciseNameClass, exerciseOwnNameClass, exerciseAsTypedClass, bindOwnExercise, exerciseNameFor, CASED_NAME_LANGS, RTL_LANGS
 } from './i18n-core.js'
 import { EXDB } from './exercises-data.js'
@@ -23,6 +23,24 @@ describe('baseLang', () => {
     // exactly when de does — there is no second list entry to remember.
     expect(INSTR_LANGS.includes(baseLang('de-CH'))).toBe(INSTR_LANGS.includes('de'))
     expect(EXERCISE_NAME_LANGS.includes(baseLang('de-CH'))).toBe(EXERCISE_NAME_LANGS.includes('de'))
+  })
+})
+
+describe('languageEntries', () => {
+  it('lists every language A to Z by its own name, Latin script first', () => {
+    const labels = languageEntries().map(([, name]) => name)
+    expect(labels).toEqual([...labels].sort(new Intl.Collator('en').compare))
+    expect(labels).toHaveLength(Object.keys(LANGS).length)
+    expect(labels[0]).toBe('Bahasa Indonesia')
+    expect(labels.indexOf('Čeština')).toBeLessThan(labels.indexOf('Dansk'))
+    expect(labels.indexOf('Suomi')).toBeLessThan(labels.indexOf('Svenska'))
+    expect(labels.indexOf('Türkçe')).toBeLessThan(labels.indexOf('Русский'))
+  })
+
+  it('does not reorder the LANGS map itself', () => {
+    const first = Object.keys(LANGS)[0]
+    expect(languageEntries()[0][0]).not.toBe(first)
+    expect(Object.keys(LANGS)[0]).toBe(first)
   })
 })
 

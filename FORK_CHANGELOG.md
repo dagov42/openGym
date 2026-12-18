@@ -2517,3 +2517,12 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - "Your last session" now carries the number of completed work sets and their exact weights from the previous workout. With progression off it opens the same rows; automatic working steps no longer replace them with a generated ascending ladder. The count also follows the previous workout when working steps are switched off.
 - The Activity heatmap uses the same generic Less / More legend for both Time and Volume instead of Less time / Less volume and More time / More volume.
 - Tests: session-start suites, auto-steps and Heatmap 150 passed.
+
+## 2026-12-18 — Next roadmap batch: language, one-rep max, progression copy, plates and compact notes
+
+- Port #2031: the language picker is alphabetical by each language's own name using one fixed collator; LANGS keeps its original order.
+- Port #2026: the library one-rep max calculator appears only for exercises whose catalogue default mode is reps; timed, distance, cardio and assisted exercises no longer show it. The plank still opens as Time and can be switched to Reps.
+- Port #2025: fractional numbers in progression guidance use the app language's decimal separator, so Spanish shows 1,25 while English keeps 1.25. Saved training values are unchanged.
+- Port #1958: runs of the same plate collapse to a count in load text, per-side text and add/strip hints: (10) 45 + 25, +(4) 45. Different plates keep their order.
+- Port #1888: Compact workout view keeps routine, standing, gym-pinned, last-session pinned and today notes above the sets. Notes render through NoteText; today's note is a 44 px edit button in both view modes, with links disabled inside the button.
+- Tests: language ordering, one-rep-max modes, progression guidance in en/es, plate text/moves, Workout and compact notes, Settings pages: 405 passed. Static checks 6/6.

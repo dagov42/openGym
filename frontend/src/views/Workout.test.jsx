@@ -1,4 +1,6 @@
 import React, { act } from 'react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createRoot } from 'react-dom/client'
 import { parseHTML } from 'linkedom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -1128,6 +1130,21 @@ describe('progression guidance', () => {
 
     expect(container.querySelector('.progline')?.textContent)
       .toContain('Linear progression · Every rep last time. 2.5 kg more.')
+  })
+
+  it.each([
+    ['es', 'Progresión lineal · La última vez, todas las repeticiones. 1,25 kg más.'],
+    ['en', 'Linear progression · Every rep last time. 1.25 kg more.'],
+  ])('localizes fractional progression numbers without rounding in %s', async (lang, expected) => {
+    const { _setLangState } = await import('../lib/i18n-core.js')
+    const dictionary = lang === 'es' ? (await import('../locales/es.js')).default : null
+    _setLangState(lang, dictionary, null, null)
+    const plan = { policy: 'linear', kind: 'up', weight: 62.5, why: ['Every rep last time. {0} {1} more.', 1.25, 'kg'] }
+    try {
+      await mount([exercise('plain-bench', [false], { plan })])
+      expect(container.querySelector('.progline')?.textContent).toContain(expected)
+      expect(mocks.S.active.entries[0].plan).toMatchObject({ weight: 62.5, why: ['Every rep last time. {0} {1} more.', 1.25, 'kg'] })
+    } finally { _setLangState('en', null, null, null) }
   })
 
   it('is a keyboard-accessible button that opens settings for the pressed grouped entry', async () => {
@@ -2443,6 +2460,34 @@ describe('workout compact view', () => {
     // The sets card and the ⋯ menu button survive — nothing is truly unreachable.
     expect(container.querySelector('.setrow')).toBeTruthy()
     expect(container.querySelector('button[aria-label^="More"]')).toBeTruthy()
+  })
+
+  it('shows routine, standing, pinned and today exercise notes in compact view', async () => {
+    const noted = exercise('plain-bench', [false], {
+      target: { sets: 1, mode: 'reps', reps: 5, weight: 60, note: 'Pause on chest' },
+      note: 'Elbow felt tight',
+    })
+    await mount([noted], 0, {
+      workoutView: 'compact',
+      exNotes: { 'plain-bench': 'Bench pin 4' },
+      workouts: [{ d: '2026-08-27', entries: [{ id: 'plain-bench', target: { reps: 5, weight: 60 }, note: 'Go up 2.5 next time', notePin: true, sets: [{ w: 60, r: 5, done: true }] }] }],
+    })
+    expect(container.querySelector('.exnotes.dense')).toBeTruthy()
+    const noteEls = [...container.querySelectorAll('.exnotes.dense > .exnote.dense')]
+    const notes = noteEls.map(el => el.textContent)
+    expect(notes).toContain('Pause on chest')
+    expect(notes).toContain('Bench pin 4')
+    const pinnedEl = noteEls.find(el => el.textContent.includes('Go up 2.5 next time'))
+    expect(pinnedEl).toBeTruthy()
+    expect(pinnedEl.style.color).toBe('var(--gold-ink)')
+    expect(notes).toContain('Elbow felt tight')
+    expect(container.querySelector('.progline')).toBeNull()
+    expect(container.textContent).not.toContain('Best:')
+    expect(container.textContent).not.toContain('Last time')
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
+    const exnoteRule = css.match(/\.exnote\{([^}]*)\}/)?.[1] || ''
+    expect(exnoteRule).toMatch(/overflow-wrap:anywhere/)
+    expect(css).toMatch(/\.exnote>\.icn\{[^}]*display:inline-block/)
   })
 
   it('keeps those same elements in list mode (the strip is compact-only)', async () => {
