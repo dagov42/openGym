@@ -27,6 +27,10 @@ describe('page layout (Home and Stats, #1119)', () => {
     expect(arrange({}, 'home', ['streak', 'recap'])).toEqual(['recap', 'streak'])
   })
 
+  it('registers the saved-energy chart in the Stats Body part', () => {
+    expect(PAGES.stats.find(c => c.id === 'energy')).toMatchObject({ group: 'body', label: 'Energy per workout' })
+  })
+
   it('moves a card among its neighbours and stops at the edge', () => {
     const s = {}
     expect(moveCard(s, 'home', 'streak', -1)).toBe(true)
@@ -37,7 +41,7 @@ describe('page layout (Home and Stats, #1119)', () => {
   it('on Stats a card stays inside its own part', () => {
     const s = {}
     expect(moveCard(s, 'stats', 'recent', 1)).toBe(false) // last of Overview
-    expect(moveCard(s, 'stats', 'bodyweight', -1)).toBe(false) // alone in Body
+    expect(moveCard(s, 'stats', 'bodyweight', -1)).toBe(false) // first of Body
     expect(moveCard(s, 'stats', 'muscles', -1)).toBe(true)
     const lifts = orderedCards(s, 'stats').filter(c => c.group === 'lifts').map(c => c.id)
     expect(lifts).toEqual(['muscles', 'progress', 'strength'])

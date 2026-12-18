@@ -2416,3 +2416,11 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
   proposal shows the ticked-change before/after forecast, warns when the target is still short,
   blocks apply when the raw projected duration is over the session limit.
 - Coach prompt explains the energy reason and that strength changes do not earn kcal claims.
+## 2026-12-18 — Device pass on Android: Stats energy card and delta sign
+
+- Register the `energy` card in `PAGES.stats` so `Arranged` actually draws it; the first APK
+  reachability pass caught the chart missing because unknown layout ids are ignored.
+- Show the minus sign on a negative change from the previous available energy point.
+- Device checks passed for Settings → Units (kcal/kJ, Energy goal), Stats Body, the energy
+  tooltip (date, kcal/kJ, estimate, body weight) and Finish's Active energy tile; the finished
+  workout saved `energy` with `source: estimate`, `basis: active`, `method: met-v1`.

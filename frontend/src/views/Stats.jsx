@@ -1026,7 +1026,7 @@ export default function Stats() {
           <b>{formatEnergy(energy.last.kcal, S, { approx: energy.last.source === 'estimate' })}</b>
           <span className="small dim">{t('{0} of {1} workouts have an energy estimate.', energy.withEnergy, energy.total)}</span>
         </div>
-        {energy.delta != null && energy.delta !== 0 && <div className="small dim">{energy.delta > 0 ? '+' : ''}{fmtNum(Math.abs(energy.delta))} {unitText(energyUnit)} {t('since previous')}</div>}
+        {energy.delta != null && energy.delta !== 0 && <div className="small dim">{energy.delta > 0 ? '+' : energy.delta < 0 ? '−' : ''}{fmtNum(Math.abs(energy.delta))} {unitText(energyUnit)} {t('since previous')}</div>}
         <div className="chart"><LineChart points={energy.points} h={160} unit={unitText(energyUnit)} ariaLabel={t('Energy per workout')} /></div>
         <div className="small dim">{t('Estimated from body weight, duration and activity type; excludes resting energy.')}</div>
       </> : <div className="empty small">{t('No energy data in this range')}</div>}
