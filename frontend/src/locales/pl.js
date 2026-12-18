@@ -6688,4 +6688,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Spalone kalorie",
+    "{0} of {1} workouts": "{0} z {1} treningów",
+    "at {0}": "przy {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Spalone kalorie to energia aktywna: odczyt z zegarka, gdy był, a w innym razie szacunek z czasu, masy ciała i rodzaju ćwiczenia.",
+
 };

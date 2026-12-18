@@ -6654,4 +6654,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Calo đã đốt",
+    "{0} of {1} workouts": "{0} trên {1} buổi tập",
+    "at {0}": "ở mức {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Calo đã đốt là năng lượng vận động: số đo của đồng hồ nếu có, nếu không thì ước tính từ thời gian, cân nặng và loại bài tập.",
+
 };

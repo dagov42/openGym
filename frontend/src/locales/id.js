@@ -6652,4 +6652,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Kalori terbakar",
+    "{0} of {1} workouts": "{0} dari {1} latihan",
+    "at {0}": "pada {0}",
+    "{0} kcal": "{0} kkal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Kalori terbakar adalah energi aktif: bacaan jam tangan bila ada, kalau tidak, perkiraan dari waktu, berat badan, dan jenis latihan.",
+
 };

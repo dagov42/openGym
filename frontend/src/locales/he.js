@@ -6610,4 +6610,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "קלוריות שנשרפו",
+    "{0} of {1} workouts": "{0} מתוך {1} אימונים",
+    "at {0}": "במשקל {0}",
+    "{0} kcal": "{0} קק״ל",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "קלוריות שנשרפו הן אנרגיה פעילה: קריאת השעון במקום שנמדדה, ואחרת הערכה לפי הזמן, משקל הגוף וסוג התרגיל.",
+
 };

@@ -6766,4 +6766,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "ক্যালরি খরচ",
+    "{0} of {1} workouts": "{1}টির মধ্যে {0}টি ওয়ার্কআউট",
+    "at {0}": "{0} ওজনে",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "খরচ হওয়া ক্যালরি হলো সক্রিয় শক্তি: ঘড়ির মাপ থাকলে সেটি, না থাকলে সময়, শরীরের ওজন ও ব্যায়ামের ধরন থেকে অনুমান।",
+
 };

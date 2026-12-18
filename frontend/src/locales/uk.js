@@ -6685,4 +6685,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Спалено калорій",
+    "{0} of {1} workouts": "{0} з {1} тренувань",
+    "at {0}": "при вазі {0}",
+    "{0} kcal": "{0} ккал",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Спалені калорії — це активна енергія: показник годинника, якщо він був, інакше оцінка за часом, вагою тіла та видом вправи.",
+
 };

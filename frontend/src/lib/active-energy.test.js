@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { activeKcal, bodyKgFor, FALLBACK_KG, MAX_HOURS, MET, cleanEnergySnapshot, energyOf, estimateWorkoutEnergy, reestimateWorkoutEnergy, weightForEnergy } from './active-energy.js'
+import { activeKcal, activeKcalParts, burnedKcal, exerciseKcal, bodyKgFor, FALLBACK_KG, MAX_HOURS, MET, cleanEnergySnapshot, energyOf, estimateWorkoutEnergy, reestimateWorkoutEnergy, weightForEnergy } from './active-energy.js'
 import { healthRecords } from './health-connect.js'
 
 // #724, D#917: a workout logged on the phone reached Apple Health and Health Connect with no
@@ -39,6 +39,34 @@ describe('activeKcal', () => {
   it('is null without a real start and end', () => {
     expect(activeKcal(workout([strength], { end: at(17) }), 80)).toBeNull()
     expect(activeKcal(workout([strength], { start: undefined }), 80)).toBeNull()
+  })
+})
+
+describe('report calories from saved energy', () => {
+  const S = { unit: 'kg', workouts: [], bodyweight: [] }
+  it('splits cardio entries and keeps the same total as activeKcal', () => {
+    const w = workout([strength, treadmill(20, { rpe: 8 })])
+    const parts = activeKcalParts(w, 80)
+    expect(parts.kcal).toBe(activeKcal(w, 80))
+    expect(Object.keys(parts.byEntry)).toEqual(['1'])
+    expect(parts.byEntry[1]).toBe(Math.round((MET.walking * (0.6 + 0.08 * 8) - 1) * 80 * (20 / 60)))
+    expect(activeKcalParts(workout([strength], { start: undefined }), 80)).toEqual({ kcal: null, byEntry: {} })
+  })
+  it('reads a saved estimate, and marks only non-estimates as measured', () => {
+    const w = workout([strength], { bw: 80, energy: { kcal: 123, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 80, weightSource: 'workout' } })
+    expect(burnedKcal(S, w)).toMatchObject({ kcal: 123, measured: false, kg: 80, weight: 80, fromWorkout: true })
+    expect(burnedKcal(S, { ...w, energy: { ...w.energy, kcal: 500, source: 'health' } })).toMatchObject({ kcal: 500, measured: true })
+    expect(burnedKcal(S, { ...w, energy: { ...w.energy, kcal: 500, basis: 'total' } })).toBeNull()
+  })
+  it('falls back to the live estimate for an old workout without a snapshot', () => {
+    const w = workout([strength], { bw: 80 })
+    expect(burnedKcal(S, w)).toMatchObject({ kcal: activeKcal(w, 80), measured: false, kg: 80 })
+    expect(burnedKcal(S, workout([strength], { start: undefined }))).toBeNull()
+  })
+  it('gives cardio entries their own estimated kcal, but not for a measured total', () => {
+    const w = workout([strength, treadmill(20)], { bw: 80 })
+    expect(exerciseKcal(S, w)[1]).toBeGreaterThan(0)
+    expect(exerciseKcal(S, { ...w, energy: { kcal: 500, source: 'health', basis: 'active', bodyKg: 80 } })).toEqual({})
   })
 })
 

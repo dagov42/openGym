@@ -6688,4 +6688,11 @@ export default {
   "Weight for reps": "Peso para repetições",
   "Reps at a weight": "Repetições com um peso",
   "Hold duration": "Duração da sustentação",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Calorias queimadas",
+    "{0} of {1} workouts": "{0} de {1} treinos",
+    "at {0}": "com {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "As calorias queimadas são energia ativa: a leitura do relógio quando houve uma, senão uma estimativa a partir do tempo, do peso corporal e do tipo de exercício.",
+
 };

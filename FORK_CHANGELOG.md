@@ -2476,3 +2476,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #2130 (the first of the stacked Notes PRs): bold, italic, strike-through and bullet lists render in notes through the shared `note-format.js` parser and `NoteText`, with raw markers left literal when they do not close. React output only, no HTML.
 - Coach payload, Strava, CSV/text exports, PDF and print, Workout, Focus, Journal, routine editor and trainer screens show formatted notes or strip the markers for plain-text outputs. The MCP reads set and routine notes as plain text.
 - The formatting contract is covered by `api/test/note-format.test.js` plus the changed frontend/API/MCP tests; #2131 and #2132 stay in the roadmap as the next stacked PRs.
+
+## 2026-12-18 — Calories burned in the performance report
+
+- Port #1764: the report has a Calories burned card with the change against the prior stretch, an estimate/measured marker and a coverage line when only some workouts have energy; workout rows and one-workout PDFs show their figure, and cardio entries show their own estimated kcal.
+- Adapted to this fork's saved energy snapshots: active snapshots are used first, total-basis snapshots never become active calories, and an older workout without a snapshot falls back to the same estimate as the app's energy code. The report keeps the snapshot's body weight.
+- Locale strings added to 28 packs; pt-BR inherits and the fingerprint test is refreshed. Tests: report, active-energy, pt-BR locale and Stats 68 passed.

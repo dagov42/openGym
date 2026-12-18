@@ -6690,4 +6690,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Elégetett kalória",
+    "{0} of {1} workouts": "{0} / {1} edzés",
+    "at {0}": "{0} testsúlynál",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Az elégetett kalória aktív energia: az óra mérése, ha volt ilyen, különben becslés az idő, a testsúly és a gyakorlat fajtája alapján.",
+
 };

@@ -6685,4 +6685,11 @@ export default {
   "Weight for reps": "Вес на повторы",
   "Reps at a weight": "Повторы с весом",
   "Hold duration": "Длительность удержания",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Сожжено калорий",
+    "{0} of {1} workouts": "{0} из {1} тренировок",
+    "at {0}": "при весе {0}",
+    "{0} kcal": "{0} ккал",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Сожжённые калории — это активная энергия: показание часов, если оно было, иначе оценка по времени, весу тела и виду упражнения.",
+
 };

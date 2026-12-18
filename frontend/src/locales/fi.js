@@ -6610,4 +6610,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Kulutetut kalorit",
+    "{0} of {1} workouts": "{0}/{1} treenistä",
+    "at {0}": "painolla {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Kulutetut kalorit ovat aktiivista energiaa: kellon lukema, jos se mitattiin, muuten arvio ajasta, kehonpainosta ja liikkeen tyypistä.",
+
 };

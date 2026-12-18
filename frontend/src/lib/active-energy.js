@@ -61,15 +61,26 @@ export function bodyKgFor(S, w) {
  * with its minutes logged counts those minutes at its own MET (and effort); the rest of the
  * session counts at strength training's MET, or the session's own type when nothing was lifted.
  */
-export function activeKcal(w, kg, { planned = null } = {}) {
+export function activeKcal(w, kg, opts) {
+  return activeKcalParts(w, kg, opts).kcal
+}
+
+/**
+ * activeKcal with the cardio part split out: `byEntry` maps an entry's index in `w.entries` to its
+ * own estimated kcal (cardio entries only). Strength time has no split.
+ */
+export function activeKcalParts(w, kg, { planned = null } = {}) {
   const start = Number(w?.start), end = Number(w?.end)
-  if (!(start > 0) || !(end > start) || !(kg > 0)) return null
+  if (!(start > 0) || !(end > start) || !(kg > 0)) return { kcal: null, byEntry: {} }
   const hours = Math.min(MAX_HOURS, (end - start) / 3600e3)
-  const done = (w.entries || []).filter(e => (e.sets || []).some(hasCompletedWork))
+  const all = w.entries || []
+  const done = all.filter(e => (e.sets || []).some(hasCompletedWork))
+  const byEntry = {}
   let cardioHours = 0, kcal = 0
   for (const e of done) {
     if (modeForEntry(e) !== 'cardio') continue
     const met = metOf(exerciseType(e))
+    let own = 0
     for (const s of e.sets || []) {
       if (isWarmupRow(s) || !hasCompletedWork(s)) continue
       const h = Math.max(0, Number(s.min) || 0) / 60
@@ -77,14 +88,16 @@ export function activeKcal(w, kg, { planned = null } = {}) {
       const take = Math.min(h, hours - cardioHours)
       if (take <= 0) break
       cardioHours += take
-      kcal += (met * effortFactor(s.rpe) - 1) * kg * take
+      own += (met * effortFactor(s.rpe) - 1) * kg * take
     }
+    kcal += own
+    if (own > 0) byEntry[all.indexOf(e)] = Math.max(0, Math.round(own))
   }
   const type = done.length ? sessionType(w) : (planned || sessionType(w))
   const lifted = done.some(e => exerciseType(e) === 'strength_training')
   const base = metOf(lifted ? 'strength_training' : type)
   kcal += (base - 1) * kg * Math.max(0, hours - cardioHours)
-  return Math.max(0, Math.round(kcal))
+  return { kcal: Math.max(0, Math.round(kcal)), byEntry }
 }
 
 /**
@@ -134,4 +147,26 @@ export function energyOf(S, w, { fallback = true } = {}) {
   const stored = cleanEnergySnapshot(w?.energy)
   if (stored) return stored
   return fallback ? estimateWorkoutEnergy(S, w) : null
+}
+
+/** A workout's reportable active calories from its saved snapshot (or a legacy estimate). */
+export function burnedKcal(S, w) {
+  const energy = energyOf(S, w)
+  if (!energy || energy.basis !== 'active') return null
+  const kg = Number(energy.bodyKg) > 0 ? energy.bodyKg : bodyKgFor(S, w)
+  const weight = Math.round(S?.unit === 'lb' ? kg * LB_PER_KG : kg)
+  const own = Number(w?.bw) > 0 ? (S?.unit === 'lb' ? Number(w.bw) / LB_PER_KG : Number(w.bw)) : null
+  return {
+    kcal: Math.max(0, Math.round(energy.kcal)),
+    measured: energy.source !== 'estimate',
+    kg, weight,
+    fromWorkout: energy.weightSource === 'workout' || (own != null && Math.abs(own - kg) < 1e-6),
+  }
+}
+
+/** Cardio entries' own estimated kcal, only when the workout's total is an estimate. */
+export function exerciseKcal(S, w) {
+  const burn = burnedKcal(S, w)
+  if (!burn || burn.measured) return {}
+  return activeKcalParts(w, burn.kg).byEntry
 }

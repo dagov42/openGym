@@ -6684,4 +6684,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Sudeginta kalorijų",
+    "{0} of {1} workouts": "{0} iš {1} treniruočių",
+    "at {0}": "esant {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Sudegintos kalorijos yra aktyvioji energija: laikrodžio rodmuo, jei jis buvo, kitu atveju įvertis pagal laiką, kūno svorį ir pratimo rūšį.",
+
 };

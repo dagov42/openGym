@@ -6688,4 +6688,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "소모 칼로리",
+    "{0} of {1} workouts": "운동 {1}회 중 {0}회",
+    "at {0}": "체중 {0}",
+    "{0} kcal": "{0}kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "소모 칼로리는 활동 에너지입니다. 시계로 측정한 값이 있으면 그 값을, 없으면 시간, 체중, 운동 종류로 추정한 값을 씁니다.",
+
 };

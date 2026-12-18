@@ -6699,4 +6699,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "แคลอรีที่เผาผลาญ",
+    "{0} of {1} workouts": "{0} จาก {1} เซสชัน",
+    "at {0}": "ที่น้ำหนัก {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "แคลอรีที่เผาผลาญคือพลังงานจากการเคลื่อนไหว (active energy): ค่าจากนาฬิกาถ้ามี ไม่เช่นนั้นเป็นค่าประมาณจากเวลา น้ำหนักตัว และประเภทการออกกำลังกาย",
+
 };

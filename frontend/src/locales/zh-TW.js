@@ -6681,4 +6681,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "消耗熱量",
+    "{0} of {1} workouts": "{1} 次訓練中的 {0} 次",
+    "at {0}": "體重 {0}",
+    "{0} kcal": "{0} 大卡",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "消耗熱量是活動能量：有手錶測得的數值就用它，否則依時間、體重和運動類型估算。",
+
 };

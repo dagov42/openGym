@@ -6627,4 +6627,11 @@ export default {
   "Weight for reps": "Weight for reps",
   "Reps at a weight": "Reps at a weight",
   "Hold duration": "Hold duration",
+    // --- performance report: calories burned (#1763) ---
+    "Calories burned": "Forbrændte kalorier",
+    "{0} of {1} workouts": "{0} af {1} træninger",
+    "at {0}": "ved {0}",
+    "{0} kcal": "{0} kcal",
+    "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Forbrændte kalorier er aktiv energi: urets måling, hvor der er en, ellers et skøn ud fra tid, kropsvægt og slags øvelse.",
+
 };
