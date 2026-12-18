@@ -6683,4 +6683,9 @@ export default {
   "That would go past the session time limit.": "Isto passaria do limite de tempo da sessão.",
 
   "Goal {0} · max {1} min · {2} kg": "Objetivo {0} · máx. {1} min · {2} kg",
+
+  "New goal": "Novo objetivo",
+  "Weight for reps": "Peso para repetições",
+  "Reps at a weight": "Repetições com um peso",
+  "Hold duration": "Duração da sustentação",
 };

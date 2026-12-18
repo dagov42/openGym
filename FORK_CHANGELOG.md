@@ -2437,3 +2437,11 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
   old track in half.
 - Correct Russian `Normal` from the adverb «Обычно» to «Обычный»; `Compact` was already
   «Компактный». Add the Goals toggle class to its UI test.
+## 2026-12-18 — Goals empty state and form localization
+
+- Do not give the Goals list the `is-compact` frame when there are no visible goals; the empty
+  bounding div was painting a stray line under the toolbar.
+- Translate the Add goal sheet title and the four goal-type option labels in all locale packs
+  (`New goal`, `Weight for reps`, `Reps at a weight`, `Hold duration`), using literal `t()` calls
+  so the source-strings check sees them. Russian forms are «Новая цель», «Вес на повторы»,
+  «Повторы с весом» and «Длительность удержания».

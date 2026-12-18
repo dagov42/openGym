@@ -4413,6 +4413,10 @@ export const PT_BR_OVERRIDES = {
   "Start the workout timer before adjusting its energy.": "Inicie o cronômetro do treino antes de ajustar a energia.",
   "That would go past the session time limit.": "Isso passaria do limite de tempo da sessão.",
   "Goal {0} · max {1} min · {2} kg": "Meta {0} · máx. {1} min · {2} kg",
+  "New goal": "Nova meta",
+  "Weight for reps": "Peso para repetições",
+  "Reps at a weight": "Repetições com um peso",
+  "Hold duration": "Duração da sustentação",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,

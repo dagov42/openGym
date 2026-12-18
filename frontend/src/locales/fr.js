@@ -6682,4 +6682,9 @@ export default {
   "That would go past the session time limit.": "That would go past the session time limit.",
 
   "Goal {0} · max {1} min · {2} kg": "Goal {0} · max {1} min · {2} kg",
+
+  "New goal": "New goal",
+  "Weight for reps": "Weight for reps",
+  "Reps at a weight": "Reps at a weight",
+  "Hold duration": "Hold duration",
 };

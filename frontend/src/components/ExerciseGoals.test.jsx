@@ -43,3 +43,17 @@ it('opens the actual Goals route, toggles density, filters, and opens the select
   expect(useUI.getState().sheets).toHaveLength(1)
   expect(host.textContent).not.toContain('Activity — last 12 months')
 })
+
+it('does not paint the compact list frame when there are no goals', () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  const S = structuredClone(DEF)
+  S.exerciseGoals = {}
+  S.goalView = 'compact'
+  useStore.setState({ S, user: null })
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+  act(() => root.render(<MemoryRouter initialEntries={['/stats?view=goals']}><Stats /></MemoryRouter>))
+  const list = host.querySelector('.exercise-goal-list')
+  expect(list).not.toBeNull()
+  expect(list.classList.contains('is-compact')).toBe(false)
+  expect(host.textContent).toContain('Choose an exercise and set your first goal.')
+})

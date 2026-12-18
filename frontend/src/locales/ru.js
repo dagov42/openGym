@@ -6680,4 +6680,9 @@ export default {
   "That would go past the session time limit.": "Это превысит лимит времени тренировки.",
 
   "Goal {0} · max {1} min · {2} kg": "Цель {0} · макс. {1} мин · {2} кг",
+
+  "New goal": "Новая цель",
+  "Weight for reps": "Вес на повторы",
+  "Reps at a weight": "Повторы с весом",
+  "Hold duration": "Длительность удержания",
 };

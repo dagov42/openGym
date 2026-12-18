@@ -14,7 +14,13 @@ import './exercise-goals.css'
 
 const update = fn => useStore.getState().update(fn)
 const nameOf = g => exerciseNameFor(EXIDX[g.exerciseId] || { n: g.exerciseName || g.exerciseId })
-const typeOptions = () => Object.entries(GOAL_TYPES).map(([value, label]) => ({ value, label: t(label) }))
+const goalTypeLabel = value => ({
+  e1rm: () => t('Estimated 1RM'),
+  weight: () => t('Weight for reps'),
+  reps: () => t('Reps at a weight'),
+  time: () => t('Hold duration'),
+}[value] || (() => GOAL_TYPES[value] || value))()
+const typeOptions = () => Object.entries(GOAL_TYPES).map(([value]) => ({ value, label: goalTypeLabel(value) }))
 const show = (g, n, unit) => n == null ? '–' : fmtNum(goalValue(g, n, unit))
 const goalDate = (date, timestamp) => fmtDate(date || isoOf(new Date(timestamp)), false, true)
 const achievementsOf = g => Array.isArray(g.achievements) ? g.achievements : []
@@ -79,7 +85,7 @@ function GoalForm({ existing, close }) {
     close()
   }
   return <div className="exercise-goal-form">
-    <h2>{t(existing ? 'Edit goal' : 'New goal')}</h2>
+    <h2>{existing ? t('Edit goal') : t('New goal')}</h2>
     <Section>
       <Row title={t('Exercise')} value={exercise ? nameOf(draft) : t('Choose exercise')} accessory={existing ? 'none' : 'chevron'} className="lrow-stack-value" onClick={existing ? undefined : () => { const picker = exercisePicker(ex => { setExercise(ex.id); picker.close() }) }} />
       {!existing ? <SelectRow title={t('Goal type')} value={type} options={typeOptions()} onChange={value => { setType(value); setTarget(null) }} /> : <Row title={t('Goal type')} value={description(draft, S.unit)} />}
@@ -159,7 +165,7 @@ export default function ExerciseGoals() {
       <Row title={t('Current strength')}><Switch aria-label={t('Current strength')} checked={S.goalE1rmIndicator !== false} onChange={v => update(s => { s.goalE1rmIndicator = v })} /></Row>
       <Button onClick={() => { setStatus('active'); setType('all'); setSort('added') }}>{t('Reset filters')}</Button>
     </div></Section>}
-    <div className={'exercise-goal-list' + (compact ? ' is-compact' : '')} aria-live="polite">
+    <div className={'exercise-goal-list' + (compact && shown.length ? ' is-compact' : '')} aria-live="polite">
       {shown.map(({ goal, name, progress }) => <button key={goal.id} className="exercise-goal" data-goal-type={goal.type} aria-label={cardLabel(goal, name, progress, S.unit, S.goalE1rmIndicator !== false)} onClick={() => useUI.getState().openSheet(close => <GoalDetail id={goal.id} close={close} />)}>
         <div className="exercise-goal-top"><div className="exercise-goal-title"><b>{name}</b>{targetNameOf(goal) && <span className="exercise-goal-name small muted">{targetNameOf(goal)}</span>}<span className="small muted">{description(goal, S.unit)}</span></div><div className="exercise-goal-numbers"><b>{show(goal, progress.best?.y, S.unit)} {goalUnit(goal, S.unit)}</b><span className="small muted">{t('Goal')}: {show(goal, goal.target, S.unit)} {goalUnit(goal, S.unit)}</span><GoalStatus goal={goal} progress={progress} unit={S.unit} /></div></div>
         <GoalBar goal={goal} progress={progress} unit={S.unit} indicator={S.goalE1rmIndicator !== false} />
