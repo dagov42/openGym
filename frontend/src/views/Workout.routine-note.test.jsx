@@ -110,3 +110,38 @@ describe('notes show their formatting in the workout', () => {
     expect(strip(cards()[0].querySelector('.wk-rnote-b'))).toBe('<span>Rules:<ul class="note-ul"><li>a</li><li><strong class="note-b">b</strong></li><li>c</li><li>d</li></ul></span>')
   })
 })
+
+describe('a link never sits inside the folded routine note button', () => {
+  it('open or folded, no anchor in the button', () => {
+    const l = { id: 'l', name: 'Links', ex: [], note: 'Rules https://x.y/a\n- a\n- b\n- c' }
+    mount({ routines: [l], entries: [entry('0025', 'l')] })
+    const card = cards()[0]
+    expect(card.tagName).toBe('BUTTON')
+    expect(card.querySelector('a')).toBeNull()
+    act(() => card.click())
+    expect(cards()[0].getAttribute('aria-expanded')).toBe('true')
+    expect(cards()[0].textContent).toContain('https://x.y/a')
+    expect(cards()[0].querySelector('a')).toBeNull()
+  })
+
+  it('a short routine note keeps its link; the button variant does not', () => {
+    const short = { id: 's', name: 'Short', ex: [], note: 'See [form](https://x.y)' }
+    mount({ routines: [short], entries: [entry('0025', 's')] })
+    expect(cards()[0].tagName).toBe('DIV')
+    expect(cards()[0].querySelector('a.note-a')).not.toBeNull()
+    act(() => root.unmount()); container.remove()
+    const long = { id: 'l', name: 'Long', ex: [], note: '[form](https://x.y)\n- a\n- b\n- c\n- d' }
+    mount({ routines: [long], entries: [entry('0025', 'l')] })
+    expect(cards()[0].tagName).toBe('BUTTON')
+    expect(cards()[0].querySelector('a')).toBeNull()
+  })
+})
+
+describe('a link in the exercise note (.exnote)', () => {
+  it('is not inside a button', () => {
+    mount({ routines: [], entries: [{ ...entry('0025'), note: 'Form video https://x.y/a' }] })
+    const a = container.querySelector('.exnote a.note-a')
+    expect(a).not.toBeNull()
+    expect(a.closest('button, [role="button"]')).toBeNull()
+  })
+})

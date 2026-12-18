@@ -2482,3 +2482,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #1764: the report has a Calories burned card with the change against the prior stretch, an estimate/measured marker and a coverage line when only some workouts have energy; workout rows and one-workout PDFs show their figure, and cardio entries show their own estimated kcal.
 - Adapted to this fork's saved energy snapshots: active snapshots are used first, total-basis snapshots never become active calories, and an older workout without a snapshot falls back to the same estimate as the app's energy code. The report keeps the snapshot's body weight.
 - Locale strings added to 28 packs; pt-BR inherits and the fingerprint test is refreshed. Tests: report, active-energy, pt-BR locale and Stats 68 passed.
+
+## 2026-12-18 — Tappable links in notes, second formatting PR
+
+- Port #2131 on top of #2130: notes render [text](https://...) and bare http(s) URLs as safe links, opening through the shared cleanUrl/openExternal path. Only http and https are linked; lookalike text, empty labels, control characters and nested links stay literal. Link scans are bounded on long notes.
+- Links stay out of tappable rows and clamped summaries. Text exports, Coach data, Strava, webhooks and MCP keep the link text without markup. Short routine notes get links too.
+- Tests: API note parser/integrations 41 passed; frontend NoteText, note colour, day notes and routine notes 38 passed.
