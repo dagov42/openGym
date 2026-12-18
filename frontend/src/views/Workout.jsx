@@ -2,6 +2,8 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'r
 import { sessionRoutineNotes } from '../lib/routine-note.js'
 import SwipeCards from '../components/SwipeCards.jsx'
 import NoteText from '../components/NoteText.jsx'
+import { parseNote } from '../../../api/coach/core/note-format.js'
+import { tappable } from '../lib/use-sheet-keyboard.js'
 import { plainNote } from '../../../api/coach/core/note-format.js'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -173,6 +175,11 @@ const viewOf = (col, value) => (col.view && value != null && value !== '' ? col.
 // A column that reads its value from the whole row (cardio distance, #887: speed × time on a row
 // logged by speed) has `get`; the others read their own field.
 const valueOf = (col, s) => (col.get ? col.get(s) : s?.[col.f])
+
+const noteHasLink = text => {
+  const walk = nodes => nodes.some(c => typeof c === 'object' && c && (c.type === 'a' || (Array.isArray(c.children) && walk(c.children))))
+  return parseNote(text).some(b => b.type === 'ul' ? b.items.some(walk) : walk(b.children))
+}
 
 /* ---------- one exercise block (reps: weight×reps · time: a held duration · cardio: duration+speed) ---------- */
 // `compact` shrinks the block for a superset member; `dense` (compact view) goes further and
@@ -1006,16 +1013,18 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const noteClass = 'exnote' + (dense ? ' dense' : '')
   const hasNotes = !!(cfg.note || standingNote || gymNote || pinnedNote || entry.note)
   const noteLines = hasNotes && <div className={'exnotes' + (dense ? ' dense' : '')}>
-    {cfg.note && <div className={noteClass}><Icon name="clipboard" className="exnote-i" /><span><NoteText text={cfg.note} /></span></div>}
-    {standingNote && <div className={noteClass}><Icon name="info" className="exnote-i" /><span><NoteText text={standingNote} /></span></div>}
-    {gymNote && <div className={'exnote gym-pin' + (dense ? ' dense' : '')} title={t('Pinned at {0}', gymNote.gym.name || t('My gym'))}><Icon name="mapPin" className="exnote-i" /><span><NoteText text={gymNote.text} /></span></div>}
+    {cfg.note && <div className={noteClass}><Icon name="clipboard" className="exnote-i" /><NoteText text={cfg.note} /></div>}
+    {standingNote && <div className={noteClass}><Icon name="info" className="exnote-i" /><NoteText text={standingNote} /></div>}
+    {gymNote && <div className={'exnote gym-pin' + (dense ? ' dense' : '')} title={t('Pinned at {0}', gymNote.gym.name || t('My gym'))}><Icon name="mapPin" className="exnote-i" /><NoteText text={gymNote.text} /></div>}
     {pinnedNote && <div className={noteClass} style={{ color: 'var(--gold-ink)' }}>
       <Icon name="pin" className="exnote-i" />
-      <span>{t('From {0}:', fmtDate(pinnedNote.d, true))} <NoteText text={pinnedNote.note} /></span>
+      {t('From {0}:', fmtDate(pinnedNote.d, true))} <NoteText text={pinnedNote.note} />
     </div>}
-    {entry.note && <button type="button" className={noteClass + ' exnote-btn'} aria-label={inEx(t('Edit note') + ': ' + entry.note)} onClick={() => exerciseNoteSheet(entryIdx)}>
-      <Icon name="note" className="exnote-i" /><span><NoteText inline text={entry.note} /></span><Icon name="pencil" className="exnote-edit-ic" />
-    </button>}
+    {entry.note && (noteHasLink(entry.note)
+      ? <div className={noteClass}><Icon name="note" className="exnote-i" /><NoteText text={entry.note} /></div>
+      : <div className={noteClass + ' exnote-btn'} aria-label={inEx(t('Edit note') + ': ' + entry.note)} {...tappable(() => exerciseNoteSheet(entryIdx))}>
+          <Icon name="note" className="exnote-i" /><NoteText text={entry.note} links={false} /><Icon name="pencil" className="exnote-edit-ic" />
+        </div>)}
   </div>
   return <>
     {/* Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
