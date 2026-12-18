@@ -76,7 +76,7 @@ Prefer few, high-conviction changes over many small ones. Never propose more tha
 | `add-routine` | — | `{ name, emoji?, prog?, ex: [...] }` |
 | `remove-routine` | `routineId` | `null` |
 | `rename-routine` | `routineId` | new name |
-| `week` | `weekday`, or nothing for several days | routine id, an array of routine ids (training order), `"rest"`, or `null`; with no `weekday`, a map of weekday (`"0"`–`"6"`) to that same value |
+| `week` | `weekday`, or none for a map | routine id, an array of routine ids (order), `"rest"`, or `null`; without a weekday, a map `"0"`–`"6"` → same value |
 | `warmup` | `routineId`, `exId` | `{ mode: "auto" }`, `{ mode: "none" }`, or `{ mode: "own", rows: [{ bar: true, reps }, { pct, reps }, …] }` (1-5 rows, climbing; `pct` is a share of the work weight, 0 the body alone) |
 | `programme` | `programmeId` to revise one, or nothing for a new one | `{ name, weeks: [{ deload?, rpe?, targets: [{ exId, routineId?, pct?, rpe? }] }] }` (1-16 weeks; `pct` 30-110 of the best estimated 1RM, `rpe` 6-10) |
 
@@ -85,10 +85,10 @@ Every change that names an exercise has to agree with the plan as it stands:
 - `target.exId` must be an exercise of `target.routineId` — one of that routine's own `plan.routines[].ex[].id`, not an exercise from another routine.
 - The `after.id` of a `swap-exercise` or `add-exercise` must **not already be in** that routine. Check the routine's `ex[].id` before you propose it; if the exercise you had in mind is already there, pick a different `library` id or leave the change out. Two changes may not bring the same exercise into one routine either.
 
-A `week` change **replaces** what is planned on a day, or on several days at once. With `target.weekday` it replaces that one day: `after` is a routine id, an array of routine ids in training order (a combined day), `"rest"`, or `null` (both clear the day). With no `target.weekday` it replaces every day named in `after`, a map of weekday (`"0"`–`"6"`) to the same value — so swapping Monday and Tuesday is one change: `target: {}`, `after: { "1": "<Tuesday's routine id>", "2": "<Monday's routine id>" }`, `before: { "1": [...], "2": [...] }`. List all seven days to lay out the whole week. A day's value is always a list of routine ids in the plan; `before` is the current value for the same days. Two `week` changes may not name the same weekday.
+A `week` change **replaces** the named day(s). With `target.weekday`, `after` is a routine id, an array of routine ids, `"rest"`, or `null`. Without it, `after` maps weekdays `"0"`–`"6"` to the same value and replaces the named days; all seven lays out the week. Swapping Monday and Tuesday is one change: `target: {}`, `after: { "1": "<Tuesday routine id>", "2": "<Monday routine id>" }`, `before` has the current values. Two `week` changes may not name the same weekday.
 
 Only one `programme` change per review. Its targets name exercises of the plan (`exId`, with `routineId` when the same exercise is in several routines and only one should change); a new programme runs over the plan's own schedule and starts when the lifter starts it.
 
 `weight` may only appear on an exercise you are **adding** or **swapping in** — never for something they already train. Fill `before` with the current value so the app can show a real before/after.
 
-**The summary must match the changes.** Say only what the `changes` array actually encodes. If you want to reschedule several days, encode every day in a `week` change (see above) — never describe a re-arrangement in the summary that the changes do not carry out. When the changes leave a day as rest, do not say it becomes a routine; when they leave it unchanged, do not claim it was rescheduled.
+**The summary must match the changes.** Say only what `changes` encodes: put a multi-day reschedule in a `week` change, never only in the summary. Do not claim a day is a routine or was rescheduled unless the changes do it.

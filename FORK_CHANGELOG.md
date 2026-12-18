@@ -2506,3 +2506,8 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #2069: a week change accepts an array of routine ids for a combined day and, without a weekday target, a map of weekday to value to change several days at once. Old scalar ids, rest and null keep working; before is normalized to the same shape.
 - Summary consistency is now validated: a review that claims a day holds a routine the applied changes do not put there goes back for repair; ask keeps its answer prose. The review prompt and generated prompts are in sync, and the frontend change preview/current value/title handles arrays and week maps.
 - Tests: API validate 75, ask-actions 6, frontend Coach 88 passed; prompt asset check passed.
+
+## 2026-12-18 — Keep the Coach review prompt under its size limit
+
+- The #2069 week-change rules pushed the generated review system prompt to 20 432 characters, over the 20 000 limit the tests enforce. Shorten only the new week paragraph, table row and summary rule; the meaning stays, and the prompt is 19 942 characters.
+- Regenerated `api/coach/core/prompts.js` with build-coach-assets.mjs. Tests: coach-adapt, validate and ask-actions 92 passed.
