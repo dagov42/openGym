@@ -128,3 +128,20 @@ test('weekdaysOf', () => {
   expect(weekdaysOf([7]).problem).toBeTruthy()
   expect(weekdaysOf('monday').problem).toBeTruthy()
 })
+
+describe('warmup_rest_sec', () => {
+  const slot = (S, ex) => updateRoutine(S, 'r1', { exercises: [{ exercise: '0025', ...ex }] }).routine.ex[0]
+  test('seconds, 0 for no timer, "default" for the profile rule; omitted keeps what the slot had', () => {
+    const S = base()
+    expect(slot(S, { warmup_rest_sec: 45 })).toMatchObject({ warmupRestSec: 45 })
+    const off = slot(S, { warmup_rest_sec: 0 })
+    expect(off.warmupRestOff).toBe(true); expect('warmupRestSec' in off).toBe(false)
+    expect(slot(S, {}).warmupRestOff).toBe(true)
+    const back = slot(S, { warmup_rest_sec: 'default' })
+    expect('warmupRestOff' in back || 'warmupRestSec' in back).toBe(false)
+  })
+  test('out of range is a problem, nothing saved', () => {
+    const r = updateRoutine(base(), 'r1', { exercises: [{ exercise: '0025', warmup_rest_sec: -5 }] })
+    expect(r.problems?.[0]?.field).toMatch(/warmup_rest_sec/)
+  })
+})

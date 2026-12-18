@@ -71,6 +71,16 @@ function slotOf(S, ex, base, unit, at, problems) {
   if (sec != null) slot.sec = Math.round(sec)
   const rest = check('rest_sec', ex?.rest_sec, 0, ROUTINE_LIMITS.maxRestSec)
   if (rest != null) { if (rest > 0) slot.restSec = Math.round(rest); else delete slot.restSec }
+  // The rest between this exercise's warm-up sets: seconds, 0 for no timer, "default" for the
+  // profile's rule. The last warm-up still rests the work rest.
+  if (ex?.warmup_rest_sec === 'default') { delete slot.warmupRestSec; delete slot.warmupRestOff }
+  else {
+    const warmRest = check('warmup_rest_sec', ex?.warmup_rest_sec, 0, ROUTINE_LIMITS.maxRestSec)
+    if (warmRest != null) {
+      if (warmRest > 0) { slot.warmupRestSec = Math.round(warmRest); delete slot.warmupRestOff }
+      else { slot.warmupRestOff = true; delete slot.warmupRestSec }
+    }
+  }
   // Hold each rep (lib/rep-hold.js), the exercise sheet's stepper: seconds, 0 takes it away.
   const hold = check('hold_sec', ex?.hold_sec, 0, REP_HOLD_MAX)
   if (hold != null) {
@@ -214,7 +224,7 @@ function placeOnWeekdays(S, id, days) {
 
 /**
  * A new routine into `S` (mutated). `input`: { name, exercises: [{ exercise, sets?, reps? | seconds?,
- * weight?, rest_sec?, note? }], weekdays?, unit? }. → { routine } or { problems } (S untouched).
+ * weight?, rest_sec?, warmup_rest_sec?, note? }], weekdays?, unit? }. → { routine } or { problems } (S untouched).
  */
 export function createRoutine(S, input, { id } = {}) {
   const problems = []

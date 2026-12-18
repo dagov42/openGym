@@ -16,6 +16,8 @@ import {
 import { queueView, queueNext, pinState } from '../../frontend/src/lib/queue.js'
 import { exOr, registerCustom, allExercises, searchScore, CATEGORIES } from '../../frontend/src/lib/exercises.js'
 import { isWarmupRow, isFailureSet } from '../../frontend/src/lib/workout-model.js'
+import { restSecFor, warmupRestSecFor, warmupTiersOf } from '../../frontend/src/lib/supersetFlow.js'
+import { pyramidRestFor } from '../../frontend/src/lib/pyramid.js'
 import {
   bestSetOf, best1RM, e1rmSeries, DEFAULT_FORMULA, REP_CAP
 } from '../../frontend/src/lib/onerm.js'
@@ -173,6 +175,17 @@ export const listRoutines = {
   }
 }
 
+// How an exercise rests between its warm-up sets: its own time or none, else the profile's
+// rule. The last warm-up always rests the work rest.
+function warmupRestOf(S, cfg) {
+  if (cfg.warmupRestOff === true) return { rule: 'off', source: 'exercise' }
+  if (Number(cfg.warmupRestSec) > 0) return { rule: 'fixed', sec: Math.round(cfg.warmupRestSec), source: 'exercise' }
+  const tiers = warmupTiersOf(S.warmupRestTiers)
+  if (tiers) return { rule: 'by_load', light_sec: tiers.light, mid_sec: tiers.mid, heavy_sec: tiers.heavy, bands: 'light < 60 % of the work weight (and the bare bar), mid 60–79 %, heavy 80 % and up', capped_at_work_rest: true, source: 'profile' }
+  if (typeof S.warmupRestSec === 'number' && Number.isFinite(S.warmupRestSec)) return S.warmupRestSec > 0 ? { rule: 'fixed', sec: Math.round(S.warmupRestSec), source: 'profile' } : { rule: 'off', source: 'profile' }
+  return { rule: 'work', source: 'profile' }
+}
+
 /** get_routine — the full exercise list for one routine, including set/rep targets. */
 export const getRoutine = {
   name: 'get_routine',
@@ -231,6 +244,8 @@ export const getRoutine = {
           // The exercise's own rest (issue #10). Absent means it inherits the global rest
           // timer; a superset rests once, taking the longest its members ask for.
           rest_sec: cfg.restSec > 0 ? cfg.restSec : undefined,
+          // Between its warm-up sets (rep exercises).
+          warmup_rest: mode === 'reps' ? warmupRestOf(S, cfg) : undefined,
           policy: policyFor(cfg, r, mode, profileRule(S)),
           policy_override: cfg.prog || null,
           superset_group: cfg.sg || null,
@@ -765,8 +780,11 @@ export const previewSession = {
           // This week's target of a running programme, when it speaks to this exercise.
           programme: plan.prog ? { week: plan.prog.week, weeks: plan.prog.weeks, pct_1rm: plan.prog.pct, target_rpe: plan.prog.rpe, deload: plan.prog.deload === true } : undefined
         },
-        opening_sets: rows.map(s => ({
+        opening_sets: rows.map((s, j) => ({
           phase: isWarmupRow(s) ? 'warmup' : 'work',
+          // A warm-up's rest as the workout will time it; the last warm-up rests the work rest.
+          ...(isWarmupRow(s) ? { rest_sec_effective: warmupRestSecFor({ target: cfg, sets: rows }, j,
+            restSecFor([{ target: cfg, sets: rows }], [0], S.restSec, { idx: 0, sec: pyramidRestFor(cfg, rows, j) }), S.warmupRestSec, S.warmupRestTiers) } : {}),
           type: s.type || 'straight',
           ...(isFailureSet(s) ? { failure: true } : {}),
           label: setLabel(cfg.id, { ...s, done: undefined }, { ...cfg, id: cfg.id }),

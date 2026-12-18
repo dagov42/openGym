@@ -6617,4 +6617,9 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Les calories cremades són energia activa: la lectura del rellotge quan n'hi ha, o si no una estimació a partir del temps, el pes corporal i el tipus d'exercici.",
 
+  "By warm-up weight": "Segons el pes de l’escalfament",
+  "Lighter warm-ups rest less, never longer than the work sets.": "Els escalfaments més lleugers descansen menys, mai més que les sèries efectives.",
+  "Light warm-ups (under 60%)": "Escalfaments lleugers (menys del 60 %)",
+  "Medium warm-ups (60–79%)": "Escalfaments mitjans (60–79 %)",
+  "Heavy warm-ups (80% and up)": "Escalfaments pesants (80 % o més)",
 };

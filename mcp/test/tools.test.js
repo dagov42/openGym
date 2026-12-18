@@ -1139,6 +1139,32 @@ describe('preview_session', () => {
     }
   })
 
+  test('warm-up rows carry their effective rest, and get_routine names the rule', () => {
+    const rows = [25, 50, 70, 85, 95].map(wp => ({ wp, r: 3 }))
+    only({ id: '0043', sets: 2, reps: 5, weight: 100, restSec: 180, warmup: 'own', warmupRows: rows }, { prog: 'off' })
+    try {
+      S.warmupRestTiers = { on: true }
+      _seedStateForTests(S)
+      const warm = r => r.exercises[0].opening_sets.filter(x => x.phase === 'warmup')
+      expect(warm(call('preview_session')).map(x => x.rest_sec_effective)).toEqual([45, 45, 60, 90, 180])
+      expect(call('preview_session').exercises[0].opening_sets.filter(x => x.phase === 'work').every(x => !('rest_sec_effective' in x))).toBe(true)
+      expect(call('get_routine', { routine_id: 'r-preview' }).exercises[0].warmup_rest).toMatchObject({ rule: 'by_load', light_sec: 45, mid_sec: 60, heavy_sec: 90, source: 'profile' })
+      S.warmupRestTiers = { on: false, light: 30 }
+      S.warmupRestSec = 60
+      _seedStateForTests(S)
+      expect(warm(call('preview_session')).map(x => x.rest_sec_effective)).toEqual([60, 60, 60, 60, 180])
+      expect(call('get_routine', { routine_id: 'r-preview' }).exercises[0].warmup_rest).toEqual({ rule: 'fixed', sec: 60, source: 'profile' })
+      S.routines[0].ex[0].warmupRestOff = true
+      _seedStateForTests(S)
+      expect(warm(call('preview_session')).map(x => x.rest_sec_effective)).toEqual([0, 0, 0, 0, 180])
+      expect(call('get_routine', { routine_id: 'r-preview' }).exercises[0].warmup_rest).toEqual({ rule: 'off', source: 'exercise' })
+    } finally {
+      delete S.warmupRestTiers
+      delete S.warmupRestSec
+      _seedStateForTests(S)
+    }
+  })
+
   test('triple progression previews its per-set aims and failure plan', () => {
     only({ id: '0025', sets: 3, setsMax: 5, reps: 12, repsMin: 8, weight: 50, lastToFailure: true }, { prog: 'triple' })
     const e = call('preview_session').exercises[0]

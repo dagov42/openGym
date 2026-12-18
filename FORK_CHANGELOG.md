@@ -2488,3 +2488,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #2131 on top of #2130: notes render [text](https://...) and bare http(s) URLs as safe links, opening through the shared cleanUrl/openExternal path. Only http and https are linked; lookalike text, empty labels, control characters and nested links stay literal. Link scans are bounded on long notes.
 - Links stay out of tappable rows and clamped summaries. Text exports, Coach data, Strava, webhooks and MCP keep the link text without markup. Short routine notes get links too.
 - Tests: API note parser/integrations 41 passed; frontend NoteText, note colour, day notes and routine notes 38 passed.
+
+## 2026-12-18 — Warm-up rest by load
+
+- Port #2009: Settings > Workout > Rest between warm-ups gains By warm-up weight: light under 60 %, mid 60–79 %, heavy 80 % and up, with editable default 45/60/90 s. Every tier is capped at the exercise work rest, and the last warm-up still rests the work rest.
+- The profile setting is S.warmupRestTiers; an exercise's own warm-up rest or no timer still wins. The timing covers the workout, auto holds and MCP preview_session; get_routine explains the rule, and create_routine/update_routine accept warmup_rest_sec (seconds, 0, or default).
+- Tests: supersetFlow, auto-holds, routine-write, Settings/Workout and MCP warm-up rest tests pass.

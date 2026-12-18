@@ -119,7 +119,7 @@ import { refillAfter, restartOnRedo } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet } from './lib/workout-model.js'
 import { earnedSkills, withEarned, newlyHad, provedNames } from './lib/skill-tree.js'
 import { restPausePlan, restPauseToSave, RP_BURSTS_MAX } from './lib/rest-pause.js'
-import { ownExerciseRest } from './lib/supersetFlow.js'
+import { ownExerciseRest, warmupTiersOf } from './lib/supersetFlow.js'
 import { entryTimes } from './lib/exercise-time.js'
 import { saveSessionAsRoutine, routineFromSession, routineAdditions, addToRoutine, slotFromEntry } from './lib/session-routines.js'
 import { shareRoutineSheet } from './components/RoutineShare.jsx'
@@ -2769,7 +2769,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
   const st = exView(live, ex.id)
   // No warm-up rest of its own: the profile's (Settings > Workout) when it has one, else the work rest.
   const warmAll = typeof st.warmupRestSec === 'number' ? st.warmupRestSec : null
-  const warmLikeAll = warmAll === null ? t('Like the work sets') : t('Default ({0})', warmAll > 0 ? fmtRest(warmAll) : t('No timer'))
+  const warmTiers = warmupTiersOf(st.warmupRestTiers)
+  const warmLikeAll = warmTiers ? t('Default ({0})', t('By warm-up weight')) : warmAll === null ? t('Like the work sets') : t('Default ({0})', warmAll > 0 ? fmtRest(warmAll) : t('No timer'))
   // And the rest into the next exercise (D#487): the profile's, else like the work sets.
   const nextAll = typeof st.nextRestSec === 'number' ? st.nextRestSec : null
   const nextLikeAll = nextAll === null ? t('Like the work sets') : t('Default ({0})', nextAll > 0 ? fmtRest(nextAll) : t('No timer'))
