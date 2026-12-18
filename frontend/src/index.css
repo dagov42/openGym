@@ -4105,7 +4105,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .ex-day+.ex-day{border-top:var(--hair) solid var(--sep)}
 .ex-day:active{background:var(--press-fill)}
 .ex-day-d{font-size:var(--fs-footnote);color:var(--label-2);white-space:nowrap}
-.ex-day-s{font-size:var(--fs-subhead);text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ex-day-s{font-size:var(--fs-subhead);text-align:start;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ex-day-e{text-align:end}
 /* effort on a day: a dot as full as the chart's (fuller = less left in the tank) and its number */
 .ex-eff{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-caption);color:var(--label-2);white-space:nowrap}
