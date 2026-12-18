@@ -6,15 +6,16 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
-## v1.4.17 (2026-12-15)
+## v1.4.17 (2026-12-18)
 
-**Release date:** 15 December 2026
+**Release date:** 18 December 2026
 **Version:** `1.4.17`
 **Android versionCode:** `20059`
+**APK:** `openGym-1.4.17.apk` (Standard, 180 px animations built in)
+**SHA-256:** `279e9fd845917d36917785bd818038d94b13bb4fb14a4267a60690f84e6567b7`
 
-This release brings the remaining 1.4.7 planning features to the fork: training-max plans,
-routine catch-up, notes and rehab holds, several routines on one date, the All sets picture,
-better failure/back-off controls and the new languages.
+This release brings the remaining 1.4.7 planning features to the fork, plus saved active energy,
+Coach energy tools and a broad Stats and Goals polish pass.
 
 ### Added
 
@@ -89,6 +90,14 @@ better failure/back-off controls and the new languages.
 - **Extra sets now count as work in stats and records:** they add volume, work sets and muscle load, can set PRs and exercise-history points, count toward work-based challenges and exercise goals, and appear in the Coach’s muscle context, while the Workouts and This month tiles still count sessions only.
 - **Plate line target weight:** when the plates cannot make the exact weight, the line now shows the exact per-side target beside the plates, so 59.5 and 60 kg no longer both read as 25 per side.
 
+### Energy and Coach
+
+- **Saved active energy:** every workout now stores an active-kcal estimate with the body weight and source used. Finish, workout details, Health Connect and Apple Health read that snapshot; old workouts are backfilled and edits re-estimate from the saved body weight.
+- **Energy unit and chart:** Settings → Units offers kcal or kJ (display only), and Stats → Body has an Energy per workout chart with its own period, coverage of known snapshots and the change from the previous point.
+- **Coach energy context and weight trend:** the Coach gets a bounded 28-day energy summary, your active-energy target and a 21-day weight trend against your rate corridor. Optional daily calories and macros can be shared from openNutrition behind a separate consent; the link URL, token, fasting and meal notes never leave the device.
+- **Energy-target adapt:** during a workout the Coach can suggest cardio minute changes toward your active-energy goal. The app computes the current and projected estimate, never invents kcal from strength changes, enforces the 3-hour cap and shows the forecast before you apply.
+- **Stats and Goals polish:** long section tabs scroll instead of overlapping, exercise-progress figures align by their first digit without moving the column, Body weight and Energy keep independent chart periods, and the Muscles Done/Planned switch no longer moves the body map. Goals labels fit, an empty compact list has no extra line, and Russian labels read «Обычный», «Компактный», «Новая цель» with translated goal types.
+
 ### По-русски
 
 ### Добавлено
@@ -122,6 +131,14 @@ better failure/back-off controls and the new languages.
 - **Дополнительные подходы:** несколько подходов упражнения вне тренировки. Они видны в истории и истории упражнения, учитываются в восстановлении, синхронизируются и попадают в резервные копии, но не считаются тренировкой и не меняют план.
 - **Дополнительные подходы теперь учитываются как работа в статистике и рекордах:** они добавляют объём, рабочие подходы и нагрузку на мышцы, могут ставить рекорды и точки в истории упражнения, учитываются в рабочих челленджах и целях упражнений и попадают в контекст мышц Coach; плитки «Тренировки» и «В этом месяце» по-прежнему считают только тренировки.
 - **Целевой вес на стороне в plate line:** если блинов не хватает для точного веса, строка теперь показывает точную цель на сторону рядом с блинами, поэтому 59,5 и 60 кг больше не выглядят как одинаковые 25 на сторону.
+
+### Энергия и Coach
+
+- **Сохранённая активная энергия:** каждая тренировка сохраняет оценку активной энергии в ккал с массой тела и источником веса. Finish, карточка тренировки, Health Connect и Apple Health читают этот снимок; старые тренировки дозаполняются, а правки пересчитываются от сохранённого веса.
+- **Единицы и график энергии:** Settings → Units предлагает ккал или кДж (только отображение), а в Stats → Тело появился график «Энергия за тренировку» с собственным периодом, покрытием известных снимков и изменением к предыдущей точке.
+- **Контекст энергии и тренд веса в Coach:** Coach получает ограниченную сводку энергии за 28 дней, цель по активной энергии и 21-дневный тренд веса относительно коридора темпа. Дневные калории и БЖУ из openNutrition можно передать по отдельному согласию; URL, токен, голодание и названия блюд не покидают устройство.
+- **Подстройка под цель по энергии:** во время тренировки Coach может предложить изменение минут кардио под цель по активной энергии. Приложение само считает текущий и будущий прогноз, не выдумывает ккал из силовых изменений, соблюдает лимит 3 часа и показывает прогноз до применения.
+- **Полировка Stats и целей:** длинные вкладки разделов прокручиваются вместо наезда, цифры в истории упражнений выровнены по первой цифре в прежней правой колонке, у веса тела и энергии независимые периоды, а переключатель «Выполнено/Запланировано» в мышцах больше не сдвигает карту тела. Подписи целей помещаются, пустой компактный список не рисует лишнюю линию, а русские подписи — «Обычный», «Компактный», «Новая цель» — и типы целей переведены.
 
 ## v1.4.16 (2026-12-13)
 
