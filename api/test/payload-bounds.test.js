@@ -204,7 +204,10 @@ test('the plan and the log a real app writes pass through exactly as before', ()
   });
   assert.deepEqual(p.window.workouts.at(-1).entries[0].sets[0], { done: true, w: 20, r: 10, rpe: 9.5 });
   assert.deepEqual(p.window.workouts.at(-1).entries[0].target, { sets: 3, reps: 10, sec: undefined, weight: 20 });
-  assert.deepEqual(p.bodyweight, { goal: 80, series: [{ d: D('2026-07-20'), w: 78.5 }] });
+  assert.deepEqual(p.bodyweight, {
+    goal: 80, series: [{ d: D('2026-07-20'), w: 78.5 }],
+    trend: { enough: false, n: 1, windowDays: 21, unit: 'kg' },
+  });
 });
 
 test('the cohort is bounded where it joins the payload, whoever built it', () => {

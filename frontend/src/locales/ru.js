@@ -6657,4 +6657,12 @@ export default {
   "No energy data in this range": "В этом диапазоне нет данных об энергии",
   "{0} of {1} workouts have an energy estimate.": "Оценка энергии есть для {0} из {1} тренировок.",
   "kJ": "кДж",
+
+  "Energy goal": "Цель по энергии",
+  "Enter a positive number in kcal.": "Введите положительное число в ккал.",
+  "Optional targets for active energy. Nothing is inferred from your weight or food.": "Необязательные цели по активной энергии. Они не выводятся из веса или питания.",
+  "Active energy per workout": "Активная энергия за тренировку",
+  "No goal": "Без цели",
+  "Active energy per week": "Активная энергия за неделю",
+  "Both are optional. Leave both empty to clear the goal.": "Оба поля необязательны. Оставьте оба пустыми, чтобы убрать цель.",
 };

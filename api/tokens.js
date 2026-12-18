@@ -47,7 +47,7 @@ export const KEY_CATEGORY = {
   // The equipment profile decides which exercises a plan can use, so it belongs to plans.
   equipProfiles: ['plans'], activeEquipId: ['plans'], equipFilterOn: ['plans'],
   scheduleMode: ['plans'], programmes: ['plans'], programme: ['plans'], planPauses: ['plans'],
-  bodyweight: ['bodyweight'], targetW: ['bodyweight'], rateGoal: ['bodyweight'],
+  bodyweight: ['bodyweight'], targetW: ['bodyweight'], rateGoal: ['bodyweight'], energyGoal: ['bodyweight'],
   measurements: ['measurements'], customMeasurements: ['measurements'], measurementEnabled: ['measurements'],
   dayNotes: ['notes'], exNotes: ['notes'], exGoals: ['plans'], gymNotes: ['notes'], journalFolders: ['notes'],
   recoverySessions: ['workouts'], activities: ['workouts'], extraLogs: ['workouts'],

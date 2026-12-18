@@ -6660,4 +6660,12 @@ export default {
   "No energy data in this range": "Sem dados de energia neste intervalo",
   "{0} of {1} workouts have an energy estimate.": "{0} de {1} treinos têm estimativa de energia.",
   "kJ": "kJ",
+
+  "Energy goal": "Objetivo de energia",
+  "Enter a positive number in kcal.": "Introduz um número positivo em kcal.",
+  "Optional targets for active energy. Nothing is inferred from your weight or food.": "Objetivos opcionais de energia ativa. Não são inferidos do peso ou da comida.",
+  "Active energy per workout": "Energia ativa por treino",
+  "No goal": "Sem objetivo",
+  "Active energy per week": "Energia ativa por semana",
+  "Both are optional. Leave both empty to clear the goal.": "Ambos são opcionais. Deixa ambos vazios para limpar o objetivo.",
 };

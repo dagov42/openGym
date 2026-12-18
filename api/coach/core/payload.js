@@ -15,6 +15,7 @@ import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, i
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
+import { cleanEnergy, bodyweightContext, energyContext } from './energy.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -583,10 +584,12 @@ const targetOf = en => (en.target && typeof en.target === 'object'
 
 /** One older workout as a summary: what was done, the top set, whether targets were hit. */
 function compactWorkout(w, custom) {
+  const energy = cleanEnergy(w.energy);
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
+    ...(energy ? { energy } : {}),
     prs: list(w.prs).length,
     compact: true,
     entries: entriesOf(w).map(en => {
@@ -610,10 +613,12 @@ function compactWorkout(w, custom) {
 
 /** One workout, reduced to what a coach reads. */
 function cleanWorkout(w, custom) {
+  const energy = cleanEnergy(w.energy);
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
+    ...(energy ? { energy } : {}),
     ...(w.rating ? { rating: typeof w.rating === 'number' ? w.rating : text(String(w.rating), 20) } : {}),
     ...(w.note ? { note: String(w.note).slice(0, NOTE_MAX) } : {}),
     prs: list(w.prs).length,
@@ -812,7 +817,9 @@ export function build(S, opts = {}) {
       const since = new Date(on + 'T12:00:00');
       since.setDate(since.getDate() - 28);
       const dated = !!on && Number.isFinite(since.getTime());
-      p.bodyweight = { goal: num(S.targetW) ?? null, ...dailyOf(S), series: dated ? weighIns(S, iso(since), on) : [] };
+      const asOf = dated ? on : iso(new Date(now));
+      p.bodyweight = bodyweightContext(S, asOf, dated ? weighIns(S, iso(since), on) : []);
+      p.energyContext = energyContext(S, { asOf });
     } else {
       p.session = null;
       p.previous = [];
@@ -837,7 +844,9 @@ export function build(S, opts = {}) {
     // Home showed it (Discord, becory, a smart scale through Apple Health).
     const since = new Date(now);
     since.setDate(since.getDate() - 28);
-    p.bodyweight = { goal: num(S.targetW) ?? null, ...dailyOf(S), series: weighIns(S, iso(since), null) };
+    const asOf = iso(new Date(now));
+    p.bodyweight = bodyweightContext(S, asOf, weighIns(S, iso(since), null));
+    p.energyContext = energyContext(S, { asOf });
     // What the Coach may do from the chat (core/ask-actions.js) names exercises by id, so the
     // question gets a library slice, leaning to what the question names. "Only bodyweight" narrows
     // it to exercises that need nothing.
@@ -864,6 +873,11 @@ export function build(S, opts = {}) {
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     const recent = (S.workouts || []).filter(w => w && w.d).slice(-ADAPT_RECENT);
     p.window = { workouts: recent.map(x => compactWorkout(x, custom)) };
+    const asOf = iso(new Date(now));
+    const since = new Date(now);
+    since.setDate(since.getDate() - 28);
+    p.bodyweight = bodyweightContext(S, asOf, weighIns(S, iso(since), null));
+    p.energyContext = energyContext(S, { asOf });
     p.library = swapSlice(S, p.coachProfile?.equipment?.length ? p.coachProfile.equipment : (p.gym?.equipment || []), entry?.id, {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
@@ -876,7 +890,8 @@ export function build(S, opts = {}) {
       workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, custom) : compactWorkout(w, custom)))
     };
     p.aggregates = aggregates(S, workouts, custom);
-    p.bodyweight = { goal: num(S.targetW) ?? null, ...dailyOf(S), series: weighIns(S, p.window.from, null) };
+    p.bodyweight = bodyweightContext(S, iso(new Date(now)), weighIns(S, p.window.from, null));
+    p.energyContext = energyContext(S, { asOf: iso(new Date(now)) });
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     if (opts.cohort) p.cohort = cleanCohort(opts.cohort);
     // A review names mostly what is already trained; 60 candidates is plenty for a swap. But

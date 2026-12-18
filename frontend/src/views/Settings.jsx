@@ -8,6 +8,7 @@ import { useStore, DEF, hasData } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { energyUnitOf } from '../lib/energy.js'
+import { energyGoalSheet } from '../components/EnergyGoalSheet.jsx'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
@@ -1098,6 +1099,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             options={[{ value: 'kcal', label: t('kcal') }, { value: 'kJ', label: t('kJ') }]}
             value={energyUnitOf(S)} onChange={v => update(s => { s.energyUnit = v === 'kJ' ? 'kJ' : 'kcal' })} />
         </Row>
+        <Row icon="bolt" iconTint="var(--teal)" title={t('Energy goal')}
+          subtitle={t('Optional targets for active energy. Nothing is inferred from your weight or food.')}
+          accessory="chevron" onClick={energyGoalSheet} />
         {/* Which formula turns a set into an estimated 1RM (Discord, #155): the exercise page,
             the 1RM chart and records all follow it. Formula names are people, not words. */}
         <SelectRow icon="chart" iconTint="var(--teal)" title={t('1RM formula')}

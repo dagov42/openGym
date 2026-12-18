@@ -2379,3 +2379,13 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 
 Перенесён в [FORK_ROADMAP.md](FORK_ROADMAP.md). Схема версий: [FORK_VERSIONING.md](FORK_VERSIONING.md).
 Здесь остаётся история синхронизаций с upstream и исправлений.
+## 2026-12-18 — Coach gets saved energy, goals and the weight corridor
+
+- Add a shared, allowlisted Coach energy module: 28-day `energyContext` with known-active
+  averages, daily `workoutActiveKcal` / status, coverage, user-only targets and null-safe
+  remainder. `ask`/`review`/`adapt` use the current day; `debrief` pins `asOf` to its workout day.
+- Workout snapshots now ride into `cleanWorkout`/`compactWorkout`; `energyGoal` is a synced optional
+  setting with a Settings → Units sheet, and can be filled by a bodyweight-scoped API token.
+- Add `bodyweight.rateGoal` + a 21-day least-squares `trend` (`perWeek`, `pct`, `unit`, `status`)
+  to Coach payloads. Prompt rules explain estimates, missing snapshots, total-basis exclusion and
+  when not to call a trend. Generated Coach assets are rebuilt.
