@@ -13,6 +13,81 @@ The Standard APK, checksums and GPG signature are attached; Release check and Re
 green. See [CHANGELOG.md](CHANGELOG.md) for the per-release notes. The detailed work log below is
 historical and does not list every later release.
 
+## Кандидаты из upstream PR/issues (проверено 2026-12-18)
+
+Проверены все открытые upstream PR (221) и issues (224); в форке открытых PR/issues нет.
+Многие upstream PR уже перенесены в форк и здесь не повторяются. Кандидаты ниже ещё не
+реализованы в форке. Это бэклог, а не обещания: форк разошёлся с upstream, поэтому PR
+переносить с адаптацией к нашим файлам и тестам, а не merge целиком. После переноса
+отмечать пункт и указывать PR или коммит форка.
+
+### Первые кандидаты
+
+- [ ] **[#2024 — фильтр истории по упражнению и дате](https://github.com/DuarteSantos8/openGym/pull/2024)** — 3 файла, +170/−7. Быстрый и полезный шаг: искать прошлую тренировку по упражнению, диапазону дат или обоим фильтрам.
+- [ ] **[#2130 — форматирование заметок](https://github.com/DuarteSantos8/openGym/pull/2130)** — 41 файл, +598/−56. Жирный, курсив, зачёркивание и списки в заметках. Затем **[#2131 — ссылки](https://github.com/DuarteSantos8/openGym/pull/2131)** (43 файла, +879/−70) и опционально **[#2132 — панель форматирования](https://github.com/DuarteSantos8/openGym/pull/2132)** (86 файлов, +2560/−110). Это стек: брать последовательно.
+- [ ] **[#1764 — калории в Performance report](https://github.com/DuarteSantos8/openGym/pull/1764)** — 35 файлов, +407/−15. Калории за период, по тренировкам и в одном PDF; адаптировать к нашим сохранённым `energy` snapshots, а не к старому live-расчёту.
+- [ ] **[#2009 — отдых между разминочными подходами по нагрузке](https://github.com/DuarteSantos8/openGym/pull/2009)** — 44 файла, +405/−24. 45/60/90 с по проценту рабочего веса, не дольше рабочего отдыха.
+- [ ] **[#1866 — добавлять и убирать мышцы в недельных целях](https://github.com/DuarteSantos8/openGym/pull/1866)** — 37 файлов, +208/−17. Продолжение работы над блоком «Мышцы».
+- [ ] **[#2069 — Coach: перенос нескольких дней и рутин](https://github.com/DuarteSantos8/openGym/pull/2069)** — 8 файлов, +352/−45. `week` change сможет менять несколько дней сразу, summary будет сверяться с планом.
+
+### Быстрые улучшения
+
+- [ ] **[#2031 — языки по алфавиту их собственных названий](https://github.com/DuarteSantos8/openGym/pull/2031)** — 2 файла, +18/−2.
+- [ ] **[#2026 — скрыть 1RM-калькулятор для упражнений на время и дистанцию](https://github.com/DuarteSantos8/openGym/pull/2026)** — 2 файла, +50/−4.
+- [ ] **[#2025 — форматировать дробные числа в подсказках прогрессии](https://github.com/DuarteSantos8/openGym/pull/2025)** — 3 файла, +26/−2.
+- [ ] **[#1958 — сворачивать повторяющиеся блины в тексте загрузки](https://github.com/DuarteSantos8/openGym/pull/1958)** — 3 файла, +34/−5.
+- [ ] **[#1888 — показывать заметки в Compact-режиме тренировки](https://github.com/DuarteSantos8/openGym/pull/1888)** — 3 файла, +69/−14.
+- [ ] **[#1665 — проверять вес и повторы в CSV-импорте](https://github.com/DuarteSantos8/openGym/pull/1665)** — 5 файлов, +202/−55.
+- [ ] **[#1745 — webhook-события `workout.updated` и `workout.deleted`](https://github.com/DuarteSantos8/openGym/pull/1745)** — 11 файлов, +577/−41.
+
+### Крупнее, если дойдут руки
+
+- [ ] **[#2056 — Desktop layout: боковая панель на широких экранах](https://github.com/DuarteSantos8/openGym/pull/2056)** — 47 файлов, +1129/−19. Для веб-версии и планшетов.
+- [ ] **[#1867 — личная восстановляемость мышц](https://github.com/DuarteSantos8/openGym/pull/1867)** — 55 файлов, +1794/−106. Корректировка усталости и обучение на своих оценках восстановления.
+- [ ] **[#1312 — Live workout bar над нижней панелью](https://github.com/DuarteSantos8/openGym/pull/1312)** — 50 файлов, +1111/−66; зависит от upstream #1160.
+- [ ] **[#1703 — Health Connect: пульс и исправления для Samsung Health](https://github.com/DuarteSantos8/openGym/pull/1703)** — 71 файл, +5359/−415. Тяжёлый, но важный для Android; нужен UAT на устройствах.
+- [ ] **[#1243 — пульс Apple Watch кривой по всей тренировке](https://github.com/DuarteSantos8/openGym/pull/1243)** — 55 файлов, +1048/−20 и **[#1355 — пульс по упражнениям в истории и экспортах](https://github.com/DuarteSantos8/openGym/pull/1355)** — 80 файлов, +3072/−48. Второй зависит от первого.
+- [ ] **[#1721 — гантели-кеттлбеллы в Equipment](https://github.com/DuarteSantos8/openGym/pull/1721)** — 69 файлов, +1596/−86. Сколько каких весов есть и шаг прогрессии по ним.
+- [ ] **[#1115 — кардио-интервал по времени, дистанции или калориям](https://github.com/DuarteSantos8/openGym/pull/1115)** — 46 файлов, +1022/−51.
+- [ ] **[#1995 — настраиваемый count-in перед удержаниями и для play](https://github.com/DuarteSantos8/openGym/pull/1995)** — 44 файла, +694/−56.
+- [ ] **[#1993 — иконка статуса синхронизации в заголовке вместо баннера](https://github.com/DuarteSantos8/openGym/pull/1993)** — 90 файлов, +1115/−891.
+- [ ] **[#1905 — Coach: живые стадии, время и отмена ожидания](https://github.com/DuarteSantos8/openGym/pull/1905)** — 45 файлов, +1553/−92.
+- [ ] **[#1903 — CoachSetup: мастер настройки и переключение моделей](https://github.com/DuarteSantos8/openGym/pull/1903)** — 33 файла, +5062/−626.
+- [ ] **[#1896 — Rest timer: presets, compound rest и warning options](https://github.com/DuarteSantos8/openGym/pull/1896)** — 165 файлов, +28923/−879. Большой стек; брать отдельным проходом.
+- [ ] **[#1390](https://github.com/DuarteSantos8/openGym/issues/1390) / [#1393](https://github.com/DuarteSantos8/openGym/issues/1393) — голосовые подсказки** — большая серия PR (#1601, #1602, #1612, #1890, #1891, #1892, #1893, #1894); iOS/Android/Coach. Отдельно решить, нужна ли она форку целиком.
+- [ ] **MCP-кластер:** **[#2084 — supersets в `log_workout`](https://github.com/DuarteSantos8/openGym/pull/2084)** (12 файлов, +301/−16), **[#2075 — `log_measurements`](https://github.com/DuarteSantos8/openGym/pull/2075)** (10 файлов, +505/−12), **[#1350 — более полные read-tools](https://github.com/DuarteSantos8/openGym/pull/1350)** (7 файлов, +357/−26), **[#1843 — оборудование в профиль через MCP](https://github.com/DuarteSantos8/openGym/pull/1843)** (17 файлов, +485/−35).
+
+### Из issues без готового PR
+
+- [ ] **[#2116 — отдельные секундомер и таймер вне тренировки](https://github.com/DuarteSantos8/openGym/issues/2116)** — секундомер, countdown-пресеты и, возможно, интервалы без рутины.
+- [ ] **[#2108 — поиск по рутинам](https://github.com/DuarteSantos8/openGym/issues/2108)** — нужен, когда программ много.
+- [ ] **[#2014 — выбирать зал при старте тренировки](https://github.com/DuarteSantos8/openGym/issues/2014)** — небольшое улучшение для нескольких залов.
+- [ ] **[#1080 — Bluetooth-датчик пульса на Android](https://github.com/DuarteSantos8/openGym/issues/1080)** — сильная идея для Android-форка, но большая нативная работа.
+- [ ] **[#2110 — opt-in синхронизация состава тела из Health Connect / Apple Health](https://github.com/DuarteSantos8/openGym/issues/2110)** — продолжение RENPHO и Health Connect.
+- [ ] **[#1985 — Plan показывает фактический стартовый вес, а не старый вес слота](https://github.com/DuarteSantos8/openGym/issues/1985)** — важно для доверия к прогрессии.
+- [ ] **[#2012 — необязательный потолок повторов для bodyweight linear](https://github.com/DuarteSantos8/openGym/issues/2012)**.
+- [ ] **[#1982 — профильные значения по умолчанию для per-exercise настроек](https://github.com/DuarteSantos8/openGym/issues/1982)** — Weight means, plate loading, default bar.
+- [ ] **[#2043 — разрешить API-токенам менять Notes](https://github.com/DuarteSantos8/openGym/issues/2043)**.
+- [ ] **[#2044 — skill ladders с автоматической прогрессией для калистеники](https://github.com/DuarteSantos8/openGym/issues/2044)**.
+- [ ] **[#1847 — калории как значение кардио-подхода](https://github.com/DuarteSantos8/openGym/issues/1847)** — например, «Row 21 cal».
+- [ ] **[#1292 — свои HTTP-заголовки для OpenAI-совместимого Coach на телефоне](https://github.com/DuarteSantos8/openGym/issues/1292)**.
+- [ ] **[#2114 — необязательное напоминание при старте тренировки](https://github.com/DuarteSantos8/openGym/issues/2114)**.
+- [ ] **[#1558 — opt-in передача видео подходов тренеру](https://github.com/DuarteSantos8/openGym/issues/1558)**.
+- [ ] **[#1583 — карта зала с расположением тренажёров](https://github.com/DuarteSantos8/openGym/issues/1583)**; есть draft **[#2115](https://github.com/DuarteSantos8/openGym/pull/2115)**.
+- [ ] **[#2091 — категории/папки рутин в экране Start](https://github.com/DuarteSantos8/openGym/issues/2091)** — связанный большой блок рутинных папок: #1218, #1219, #1231.
+- [ ] **[#1661 — RIR-политика следующей нагрузки](https://github.com/DuarteSantos8/openGym/issues/1661)**, **[#1660 — продвигать недели программы по завершённым тренировкам](https://github.com/DuarteSantos8/openGym/issues/1660)**, **[#1662 — чек-лист кардио и check-in](https://github.com/DuarteSantos8/openGym/issues/1662)**.
+- [ ] **[#1981 — раскрывать группы мышц в месячном челлендже](https://github.com/DuarteSantos8/openGym/issues/1981)**, **[#2063 — скрывать overtime-счётчик отдыха](https://github.com/DuarteSantos8/openGym/issues/2063)**, **[#2067 — настраиваемые стеки тренажёров с ассистом](https://github.com/DuarteSantos8/openGym/issues/2067)**.
+
+### Баги-кандидаты
+
+- [ ] **[#2129 — rest-pause: верхнее поле Reps трактуется как activation, из-за чего e1RM неверен](https://github.com/DuarteSantos8/openGym/issues/2129)** — проверить первым, это порча данных.
+- [ ] **[#2087 — на self-hosted картинка «Поделиться» показывает `opengym.ch` вместо своего домена](https://github.com/DuarteSantos8/openGym/issues/2087)**.
+- [ ] **[#2077 — Coach ask: schedule-действия приходят в форме, которую валидатор не принимает](https://github.com/DuarteSantos8/openGym/issues/2077)**.
+- [ ] **Таймеры/удержания:** [#2094 — пауза в overtime теряет время при Done](https://github.com/DuarteSantos8/openGym/issues/2094), [#2104 — ручное завершение во время count-in](https://github.com/DuarteSantos8/openGym/issues/2104), [#2103 — PR только по одной стороне](https://github.com/DuarteSantos8/openGym/issues/2103), [#2100 — Quick Add/Free Swap забывают стороны удержания](https://github.com/DuarteSantos8/openGym/issues/2100).
+- [ ] **[#2085 — Android-уведомление показывает цель противоположной стороны во время удержания](https://github.com/DuarteSantos8/openGym/issues/2085)**.
+- [ ] **[#2078 — Cloudflare Access даёт false-positive 401/403](https://github.com/DuarteSantos8/openGym/issues/2078)**, **[#2088 — поиск в Trainer dashboard показывает `[object Object]`](https://github.com/DuarteSantos8/openGym/issues/2088)**.
+- [ ] **[#1699 — неверная анимация Hanging Leg Raise](https://github.com/DuarteSantos8/openGym/issues/1699)**.
+
 ## План фич
 
 Живой список: что делаем, что кандидаты, что сознательно отложено. Порядок важнее дат:
