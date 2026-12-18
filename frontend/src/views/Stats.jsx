@@ -1025,7 +1025,7 @@ export default function Stats() {
       <Segmented className="seg-range" of={t('Energy per workout')} value={energyRange} onChange={setEnergyRange}
         options={rangeOptions()} />
       {energy.points.length ? <>
-        <div className="row between" style={{ alignItems: 'baseline', gap: 8 }}>
+        <div className="row between energy-summary" style={{ alignItems: 'baseline', gap: 8 }}>
           <b>{formatEnergy(energy.last.kcal, S, { approx: energy.last.source === 'estimate' })}</b>
           <span className="small dim">{t('{0} of {1} workouts have an energy estimate.', energy.withEnergy, energy.total)}</span>
         </div>
