@@ -35,6 +35,7 @@ import { DEFAULT_TEMPLATE_ID } from '../lib/structuralBalanceTemplates.js'
 import { WC_DEFAULT } from '../lib/workout-controls.js'
 import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
+import { backfillWorkoutEnergy } from '../lib/energy-backfill.js'
 import { pushSupported, disablePush } from '../lib/push.js'
 
 const KEY = 'gym_state_v1'
@@ -195,6 +196,8 @@ export const DEF = {
   // Cardio speed shown in 'kmh' or 'mph'. null follows the weight unit (lb reads mph). Display
   // only as well: every speed is stored in km/h (lib/speed.js).
   speedUnit: null,
+  // What energy is shown in (lib/energy.js); stored kcal never changes with this choice.
+  energyUnit: 'kcal',
   // Per-exercise bar weight overrides, keyed by exercise id, in the profile unit (see
   // lib/bar.js). Personal equipment, so it syncs with the account but never travels in a
   // shared plan. Logged weights stay the total — this only feeds the plate math.
@@ -790,6 +793,14 @@ export const useStore = create((set, get) => {
   }
   // Boot's last step: from here on changes push, and one made during boot goes now.
   const finishBoot = (extra = {}) => {
+    // One-time in-memory migration after the boot pull/merge has settled. Keeping it out of the
+    // generic persist path leaves ordinary edits and old snapshots untouched until boot; no valid
+    // time or existing energy is never overwritten. The helper stamps only `_f.energy`, not the
+    // whole workout, so an edit from an older client still wins its own fields.
+    if (!sandbox) {
+      const filled = backfillWorkoutEnergy(get().S)
+      if (filled.changed) persist(filled.S, true)
+    }
     set({ ready: true, ...extra })
     if (pushPending && get().user) {
       clearTimeout(pushTm)

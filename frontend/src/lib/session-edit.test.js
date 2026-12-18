@@ -38,6 +38,16 @@ describe('saved workout editing', () => {
     expect(saved.entries[1]).not.toHaveProperty('plan')
   })
 
+  it('re-estimates an estimated snapshot after a set edit using its saved body weight', () => {
+    const state = fixture()
+    state.workouts[0].energy = { kcal: 320, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 80, weightSource: 'weigh-in' }
+    editCompletedSession(state, 'workout')
+    state.active.entries[0].sets.push({ w: 60, r: 5, done: true })
+    const saved = saveWorkoutEdit(state)
+    expect(saved.energy).toMatchObject({ source: 'estimate', bodyKg: 80, weightSource: 'weigh-in' })
+    expect(saved.energy.kcal).not.toBe(320)
+  })
+
   it('rebuilds best weights and PR flags after lowering record work', () => {
     const state = fixture()
     state.workouts.push({ id: 'later', d: '2026-09-02', start: 3000, end: 4000, entries: [entry(30)], prs: [] })

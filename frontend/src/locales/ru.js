@@ -6648,4 +6648,13 @@ export default {
   "Your first set was at {0}. Pick that or earlier.": "Ваш первый подход был в {0}. Выберите это время или раньше.",
   "Start time changed": "Время начала изменено",
   "Start now": "Начать сейчас",
+
+  "Active energy": "Активная энергия",
+  "Estimated from body weight, duration and activity type; excludes resting energy.": "Оценка по массе тела, длительности и типу активности; без расхода в покое.",
+  "No weight logged; using {0}": "Вес не указан; использовано {0}",
+  "Energy unit": "Единица энергии",
+  "Energy per workout": "Энергия за тренировку",
+  "No energy data in this range": "В этом диапазоне нет данных об энергии",
+  "{0} of {1} workouts have an energy estimate.": "Оценка энергии есть для {0} из {1} тренировок.",
+  "kJ": "кДж",
 };

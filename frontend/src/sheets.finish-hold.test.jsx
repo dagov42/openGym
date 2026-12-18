@@ -64,6 +64,7 @@ describe('finishing while a timed hold runs', () => {
 
     expect(S().active).toBeNull()
     expect(S().workouts).toHaveLength(1)
+    expect(S().workouts[0].energy).toMatchObject({ source: 'estimate', basis: 'active', method: 'met-v1' })
     expect(useUI.getState().work).toBeNull()
     expect(() => vi.advanceTimersByTime(60_000)).not.toThrow()
     expect(held).not.toHaveBeenCalled()

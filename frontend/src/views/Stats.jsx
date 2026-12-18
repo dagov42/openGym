@@ -16,6 +16,8 @@ import { groupHidden } from '../lib/page-layout.js'
 import { nameIn } from '../lib/a11y-name.js'
 import { lifetimeTotals, likenessOf } from '../lib/lifetime.js'
 import { LB_KG } from '../lib/units.js'
+import { energySeries } from '../lib/energy-stats.js'
+import { energyUnitOf, formatEnergy } from '../lib/energy.js'
 import CardioWeekCard from '../components/CardioWeek.jsx'
 import WeeklyChecklist from '../components/WeeklyChecklist.jsx'
 import { bwSheet, goalSheet, calendarSheet, dayOverrideSheet, workoutDetailSheet, exerciseHistorySheet, WorkoutRow, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
@@ -622,6 +624,8 @@ export default function Stats() {
 
   const bwPts = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
     .map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
+  const energyUnit = energyUnitOf(S)
+  const energy = energySeries(S.workouts, energyUnit, range === 0 ? null : now - range * 86400000)
   const bw30 = S.bodyweight.filter(b => weighInAt(b) > now - 30 * 86400000)
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
   const workouts = S.workouts
@@ -1013,6 +1017,19 @@ export default function Stats() {
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
       </div>}
       <SeasonDeco spot="stats-web" />
+    </div> }, { id: 'energy', node: (energy.total > 0 || energy.withEnergy > 0) && <div className="card" data-tour="stats-energy">
+      <h2>{t('Energy per workout')}</h2>
+      <Segmented className="seg-range" of={t('Energy per workout')} value={range} onChange={setRange}
+        options={rangeOptions()} />
+      {energy.points.length ? <>
+        <div className="row between" style={{ alignItems: 'baseline', gap: 8 }}>
+          <b>{formatEnergy(energy.last.kcal, S, { approx: energy.last.source === 'estimate' })}</b>
+          <span className="small dim">{t('{0} of {1} workouts have an energy estimate.', energy.withEnergy, energy.total)}</span>
+        </div>
+        {energy.delta != null && energy.delta !== 0 && <div className="small dim">{energy.delta > 0 ? '+' : ''}{fmtNum(Math.abs(energy.delta))} {unitText(energyUnit)} {t('since previous')}</div>}
+        <div className="chart"><LineChart points={energy.points} h={160} unit={unitText(energyUnit)} ariaLabel={t('Energy per workout')} /></div>
+        <div className="small dim">{t('Estimated from body weight, duration and activity type; excludes resting energy.')}</div>
+      </> : <div className="empty small">{t('No energy data in this range')}</div>}
     </div> }]} />
       {statsLinks}
     </section>}

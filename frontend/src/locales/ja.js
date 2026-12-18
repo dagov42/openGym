@@ -6575,4 +6575,13 @@ export default {
   "Your first set was at {0}. Pick that or earlier.": "最初のセットは {0} でした。その時刻かそれより前を選んでください。",
   "Start time changed": "開始時刻を変更しました",
   "Start now": "今すぐ開始",
+
+  "Active energy": "Active energy",
+  "Estimated from body weight, duration and activity type; excludes resting energy.": "Estimated from body weight, duration and activity type; excludes resting energy.",
+  "No weight logged; using {0}": "No weight logged; using {0}",
+  "Energy unit": "Energy unit",
+  "Energy per workout": "Energy per workout",
+  "No energy data in this range": "No energy data in this range",
+  "{0} of {1} workouts have an energy estimate.": "{0} of {1} workouts have an energy estimate.",
+  "kJ": "kJ",
 }

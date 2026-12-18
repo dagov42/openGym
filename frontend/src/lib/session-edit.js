@@ -16,6 +16,7 @@ import { bestWeightForEntry, workoutVolume } from './history.js'
 import { hasCompletedWork } from './workout-model.js'
 import { stampWorkout } from './sync-merge.js'
 import { legacySyncKey, rebuildPrHistory } from './workout-date.js'
+import { estimateWorkoutEnergy, reestimateWorkoutEnergy } from './active-energy.js'
 
 const clone = value => structuredClone(value)
 const list = v => (Array.isArray(v) ? v : [])
@@ -150,6 +151,16 @@ export function saveWorkoutEdit(state, now = Date.now()) {
   if (sameData(savedData(record), savedData(current))) {
     state.active = null
     return current
+  }
+  if (!record.energy) {
+    const fresh = estimateWorkoutEnergy(state, record)
+    if (fresh) record.energy = fresh
+  } else if (record.energy.source === 'estimate') {
+    // Keep the weight the session was estimated with. Only an explicit correction of this
+    // workout's own body weight is a new input; a later weigh-in must not rewrite history.
+    const bwChanged = sessionField(record, 'bw') !== sessionField(current, 'bw')
+    record.energy = bwChanged ? (estimateWorkoutEnergy(state, record) || record.energy)
+      : reestimateWorkoutEnergy(record, current.energy)
   }
   record.vol = workoutVolume(record)
   stampWorkout(record, now)

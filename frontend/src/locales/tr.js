@@ -6651,4 +6651,13 @@ export default {
   "Your first set was at {0}. Pick that or earlier.": "İlk setin {0} saatindeydi. O saati ya da daha öncesini seç.",
   "Start time changed": "Başlangıç saati değiştirildi",
   "Start now": "Şimdi başla",
+
+  "Active energy": "Active energy",
+  "Estimated from body weight, duration and activity type; excludes resting energy.": "Estimated from body weight, duration and activity type; excludes resting energy.",
+  "No weight logged; using {0}": "No weight logged; using {0}",
+  "Energy unit": "Energy unit",
+  "Energy per workout": "Energy per workout",
+  "No energy data in this range": "No energy data in this range",
+  "{0} of {1} workouts have an energy estimate.": "{0} of {1} workouts have an energy estimate.",
+  "kJ": "kJ",
 };

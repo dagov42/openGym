@@ -7,6 +7,7 @@ import RenphoSource from '../components/RenphoSource.jsx'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
+import { energyUnitOf } from '../lib/energy.js'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
@@ -1090,6 +1091,12 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Segmented className="seg-inline"
             options={[{ value: 'kmh', label: unitText('km/h') }, { value: 'mph', label: unitText('mph') }]}
             value={speedUnitOf(S)} onChange={v => update(s => { s.speedUnit = v })} />
+        </Row>
+        {/* Active energy is stored in kcal; kJ is display-only and never changes the snapshot. */}
+        <Row icon="bolt" iconTint="var(--teal)" title={t('Energy unit')}>
+          <Segmented className="seg-inline"
+            options={[{ value: 'kcal', label: t('kcal') }, { value: 'kJ', label: t('kJ') }]}
+            value={energyUnitOf(S)} onChange={v => update(s => { s.energyUnit = v === 'kJ' ? 'kJ' : 'kcal' })} />
         </Row>
         {/* Which formula turns a set into an estimated 1RM (Discord, #155): the exercise page,
             the 1RM chart and records all follow it. Formula names are people, not words. */}

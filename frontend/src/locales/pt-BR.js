@@ -4387,6 +4387,14 @@ export const PT_BR_OVERRIDES = {
   "Your first set was at {0}. Pick that or earlier.": "Sua primeira série foi às {0}. Escolha esse horário ou um anterior.",
   "Start time changed": "Horário de início alterado",
   "Start now": "Começar agora",
+  "Active energy": "Energia ativa",
+  "Estimated from body weight, duration and activity type; excludes resting energy.": "Estimativa por peso corporal, duração e tipo de atividade; exclui o gasto em repouso.",
+  "No weight logged; using {0}": "Sem peso registrado; usando {0}",
+  "Energy unit": "Unidade de energia",
+  "Energy per workout": "Energia por treino",
+  "No energy data in this range": "Sem dados de energia neste período",
+  "{0} of {1} workouts have an energy estimate.": "{0} de {1} treinos têm estimativa de energia.",
+  "kJ": "kJ",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,

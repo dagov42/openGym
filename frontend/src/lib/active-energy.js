@@ -5,9 +5,10 @@
 //
 // Active energy leaves out what the body burns at rest anyway (Apple Health adds that as resting
 // energy on its own), so each MET counts minus the 1 MET of sitting still.
-import { exerciseType, sessionType } from './health-connect.js'
+import { exerciseType, sessionType } from './workout-type.js'
 import { hasCompletedWork, isWarmupRow, modeForEntry } from './workout-model.js'
 import { bodyweightAt } from './relative-strength.js'
+import { isPaused } from './workout-pause.js'
 
 const LB_PER_KG = 2.2046226218
 
@@ -40,14 +41,19 @@ const effortFactor = rpe => {
  * The body weight (kg) a workout is worked out with: the one the workout logged, else the weigh-in
  * nearest its day (any distance, an old one beats a guess), else FALLBACK_KG.
  */
-export function bodyKgFor(S, w) {
+export function weightForEnergy(S, w) {
   const toKg = v => (S?.unit === 'lb' ? v / LB_PER_KG : v)
   // A typo (800 instead of 80, a weight in grams) is no body weight: the next best is taken.
   const sane = v => Number.isFinite(v) && v >= MIN_BODY_KG && v <= MAX_BODY_KG
   const own = toKg(Number(w?.bw))
-  if (sane(own)) return own
+  if (sane(own)) return { kg: own, source: 'workout' }
   const near = toKg(bodyweightAt(S?.bodyweight, Number(w?.start), Infinity))
-  return sane(near) ? near : FALLBACK_KG
+  return sane(near) ? { kg: near, source: 'weigh-in' } : { kg: FALLBACK_KG, source: 'fallback' }
+}
+
+/** The body weight (kg) a workout is worked out with; use weightForEnergy for its source. */
+export function bodyKgFor(S, w) {
+  return weightForEnergy(S, w).kg
 }
 
 /**
@@ -79,4 +85,53 @@ export function activeKcal(w, kg, { planned = null } = {}) {
   const base = metOf(lifted ? 'strength_training' : type)
   kcal += (base - 1) * kg * Math.max(0, hours - cardioHours)
   return Math.max(0, Math.round(kcal))
+}
+
+/**
+ * The complete, saved energy snapshot. `end` comes from a finished workout; the live estimate
+ * passes `now` and settles on pausedAt while paused (resumeWorkout has already moved start on,
+ * so pausedMs must not be subtracted again). Returns null when no honest estimate can be made.
+ */
+export function estimateWorkoutEnergy(S, w, { planned = null, now = null } = {}) {
+  const weight = weightForEnergy(S, w)
+  const end = Number(w?.end) > 0 ? w.end
+    : now != null ? (isPaused(w) ? Math.min(Number(now), Number(w.pausedAt)) : Number(now)) : null
+  const kcal = activeKcal({ ...w, end }, weight.kg, { planned })
+  if (kcal == null) return null
+  return { kcal, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: weight.kg, weightSource: weight.source }
+}
+
+/** Recompute an estimate after a workout edit, keeping the saved body-weight snapshot. A
+ * measured/manual snapshot is never replaced by this path. */
+export function reestimateWorkoutEnergy(w, previous) {
+  if (!previous || previous.source !== 'estimate' || previous.basis !== 'active' || previous.method !== 'met-v1') return previous
+  const kg = Number(previous.bodyKg)
+  if (!(kg > 0)) return previous
+  const kcal = activeKcal(w, kg)
+  return kcal == null ? previous : { ...previous, kcal }
+}
+
+const ENERGY_SOURCES = new Set(['estimate', 'health', 'manual'])
+const ENERGY_BASES = new Set(['active', 'total'])
+const WEIGHT_SOURCES = new Set(['workout', 'weigh-in', 'fallback'])
+
+/** Read a stored snapshot strictly enough that old or synced junk cannot reach the UI. */
+export function cleanEnergySnapshot(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const kcal = Number(raw.kcal)
+  if (!Number.isFinite(kcal) || kcal < 0 || kcal > 100000) return null
+  if (!ENERGY_SOURCES.has(raw.source) || !ENERGY_BASES.has(raw.basis)) return null
+  const method = typeof raw.method === 'string' && raw.method.trim() ? raw.method.trim().slice(0, 40) : ''
+  const out = { kcal: Math.round(kcal), source: raw.source, basis: raw.basis, ...(method ? { method } : {}) }
+  const kg = Number(raw.bodyKg)
+  if (Number.isFinite(kg) && kg >= MIN_BODY_KG && kg <= MAX_BODY_KG) out.bodyKg = kg
+  if (WEIGHT_SOURCES.has(raw.weightSource)) out.weightSource = raw.weightSource
+  return out
+}
+
+/** The stored snapshot, or a temporary estimate for a legacy record that has none yet. */
+export function energyOf(S, w, { fallback = true } = {}) {
+  const stored = cleanEnergySnapshot(w?.energy)
+  if (stored) return stored
+  return fallback ? estimateWorkoutEnergy(S, w) : null
 }

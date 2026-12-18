@@ -8,6 +8,26 @@
   per-bell and set row level.
 - Tests: finish-compare and dumbbells suites.
 
+## 2026-12-18 — Saved workout energy, units and the energy chart
+
+- Every new workout now carries a saved `energy` snapshot: estimated active kcal, its basis/source,
+  method, and the body weight + weight source used. Live kcal no longer counts a paused workout;
+  Coach's running-session minutes follow the same elapsed-time rule.
+- Finish, workout detail, Health export and the live kcal tile read the snapshot. Finish gets an
+  Active energy tile with an estimate note and a fallback-weight hint; Health never writes total
+  energy as active energy.
+- Old workouts are backfilled once after boot with only `_f.energy` stamped, so an older client's
+  real edits still win their fields and the snapshot survives a merge. Editing sets/cardio/RPE or
+  duration re-estimates with the saved body weight; correcting the workout's own `bw` uses the new
+  value; manual/measured snapshots are never replaced.
+- New Energy unit setting (`kcal`/`kJ`) is display-only and syncs like other settings. kJ is not
+  added to Health or any stored value; adding it means no weight conversion.
+- Stats gains an Energy per workout chart after Body weight: one point per stored workout, missing
+  snapshots are gaps, coverage shows with-energy/total, and delta compares the last two points.
+- Extracted workout/session classification into `workout-type.js`, breaking the active-energy ↔
+  Health import cycle. Backfill, estimator, energy units/stats and Health saved-energy paths have
+  dedicated tests; the full frontend suite passes.
+
 ## 2026-12-17 — Typo checks, copied hold sides and best-set ranking (#2096, #2101, #2102, #2105)
 
 - Typo warnings read only completed history rows for the historical best, and compare the same

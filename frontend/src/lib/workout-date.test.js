@@ -263,6 +263,16 @@ describe('setWorkoutDuration', () => {
     expect(setWorkoutDuration(list, list[0], 30)).toBeNull()
     expect(setWorkoutDuration(list, { id: 'gone' }, 45)).toBeNull()
   })
+  it('re-estimates an energy snapshot with its old body weight, never a manual one', () => {
+    const base = w('a', '2026-01-01', '18:00', 60, [entry('0025', 60)])
+    const snapshot = { kcal: 90, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 80, weightSource: 'weigh-in' }
+    const estimated = { ...base, energy: snapshot }
+    const manual = { ...base, id: 'b', energy: { ...snapshot, source: 'manual', kcal: 123 } }
+    const out = setWorkoutDuration([estimated, manual], estimated, 120, 4242)
+    expect(out[0].energy.bodyKg).toBe(80)
+    expect(out[0].energy.kcal).toBeGreaterThan(90)
+    expect(out[1].energy).toEqual(manual.energy)
+  })
   it('a record from before ids keeps the key the sync knows it by', () => {
     const legacy = { d: '2026-01-01', start: 5000, end: 5000 + 600000, entries: [], prs: [] }
     const out = setWorkoutDuration([legacy], legacy, 20)

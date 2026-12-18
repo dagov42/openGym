@@ -158,7 +158,9 @@ import { activityDays, activitiesOn, mergeImportedActivities } from './lib/activ
 import { activitySheet, ActivityRow } from './components/ActivitySheet.jsx'
 import { ExtraSetsSheet, ExtraSetsRow } from './components/ExtraSets.jsx'
 import { extraLogsForExercise, extraLogsOn, workState } from './lib/extra-sets.js'
-import { activeKcal, bodyKgFor } from './lib/active-energy.js'
+import { activeKcal, bodyKgFor, energyOf, estimateWorkoutEnergy } from './lib/active-energy.js'
+import { plannedType } from './lib/workout-type.js'
+import { formatEnergy } from './lib/energy.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
@@ -4229,12 +4231,12 @@ function WorkoutDetail({ w, close }) {
   }
   // The session's estimate, the same number the health stores get. Imported workouts without
   // a start/end simply have none.
-  const kcal = activeKcal(w, bodyKgFor(st, w))
+  const energy = energyOf(st, w)
   const groups = sessionSections(w.entries)
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : []), ...(workoutGymLabel(st, w) ? [workoutGymLabel(st, w)] : []), ...(kcal ? [t('≈ {0} kcal', kcal)] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtWeight(w.bw, st.unit)] : []), ...(workoutGymLabel(st, w) ? [workoutGymLabel(st, w)] : []), ...(energy ? [formatEnergy(energy.kcal, st, { approx: energy.source === 'estimate' })] : [])].join(' · ')}</div>
     {/* Ended by itself (lib/forgotten-workout.js): said so, with Reopen for 24 hours. */}
     <AutoEndedNote w={w} close={close} />
     {(() => { const gv = w.gym?.id ? gymView(st, w.gym.id) : st; const changed = (w.entries || []).filter(e => calChangedSince(e, calOf(gv, e.id))); return changed.length ? <div className="small" style={{ color: 'var(--gold-ink)', marginBottom: 10 }}>{t('Some exercises were logged with an older calibration. Their historical values are kept.')}</div> : null })()}
@@ -5374,6 +5376,16 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], offers = [], close 
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v v-sm">{fmtVol(sessionVolume(w, st), st.unit)}</div></div>
       <div className="tile wide"><div className="l">{t('Sets')}</div><div className="v v-sm">{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
       <div className="tile narrow"><div className="l">{t('PRs')}</div><div className="v v-sm">{prs.length || '–'}</div></div>
+      {(() => {
+        const energy = energyOf(st, w)
+        if (!energy) return null
+        return <div className="tile wide">
+          <div className="l">{t('Active energy')}</div>
+          <div className="v v-sm">{formatEnergy(energy.kcal, st, { approx: energy.source === 'estimate' })}</div>
+          <div className="ss">{energy.source === 'estimate' ? t('Estimated from body weight, duration and activity type; excludes resting energy.') : null}</div>
+          {energy.weightSource === 'fallback' && <div className="ss">{t('No weight logged; using {0}', fmtWeight(energy.bodyKg, 'kg'))}</div>}
+        </div>
+      })()}
     </div>
     {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
       {prs.map(id => <div key={id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 'var(--fs-footnote)', marginTop: 2, flex: 'none' }} /><span>{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></span></div>)}
@@ -5476,6 +5488,10 @@ function doFinishWorkout({ end: endAt, auto } = {}) {
     nameFor: ids => deriveSessionName(ids.map(id => (st.routines || []).find(r => r && r.id === id)?.name).filter(Boolean)),
   })
   w.vol = workoutVolume(w)
+  // A saved energy snapshot is a fact about this session: resolve the weight once here, before
+  // the record is filed, and never derive the finished value from future weigh-ins again.
+  const energy = estimateWorkoutEnergy(st, w, { planned: plannedType(A.entries) })
+  if (energy) w.energy = energy
   // A run/walk session's step up its ladder was only noted when the run ended (store/useCircuit.js);
   // it is taken below, with the save, and the saved workout does not carry it.
   if (Array.isArray(w.circuits)) w.circuits = withoutAdvances(w.circuits)

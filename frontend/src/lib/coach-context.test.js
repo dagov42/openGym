@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { todayForCoach } from './coach-context.js'
+import { pauseWorkout, resumeWorkout } from './workout-pause.js'
 
 const set = (w, r, done = true) => ({ w, r, done })
 const active = {
@@ -18,5 +19,13 @@ describe('the running session the Coach is given', () => {
   it('nothing when there is no session, or it is an edit of a past one', () => {
     expect(todayForCoach({})).toBeNull()
     expect(todayForCoach({ active: { ...active, editingWorkoutId: 'w0' } })).toBeNull()
+  })
+
+  it('reports the active time, not the wall time through a pause', () => {
+    const a = { ...active }
+    pauseWorkout(a, 1 + 10 * 60000)
+    expect(todayForCoach({ active: a }, 1 + 25 * 60000).minutes).toBe(10)
+    resumeWorkout(a, 1 + 15 * 60000)
+    expect(todayForCoach({ active: a }, 1 + 30 * 60000).minutes).toBe(25)
   })
 })

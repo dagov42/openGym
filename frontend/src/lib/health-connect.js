@@ -6,13 +6,13 @@
 // carries a client id of its own (a workout's id, a weigh-in's day), so writing it again replaces
 // it instead of adding a second one, and anything openGym wrote can be found and removed again.
 import { workoutText } from './workout-text.js'
-import { modeForEntry, hasCompletedWork } from './workout-model.js'
 import { isoOf, weightDecimals } from './format.js'
 import { readingsOf, readingAt, cleanTime } from './weigh-ins.js'
-import { EXIDX } from './exercises.js'
-import { activeKcal, bodyKgFor } from './active-energy.js'
+import { activeKcal, bodyKgFor, energyOf } from './active-energy.js'
 import { workoutSegments } from './health-segments.js'
 import { getVersion } from './i18n-core.js'
+import { exerciseType, sessionType, plannedType, SESSION_TYPES } from './workout-type.js'
+export { exerciseType, sessionType, plannedType, SESSION_TYPES }
 
 const LB_PER_KG = 2.2046226218
 // Health Connect refuses a title or notes over 1000 characters (ExerciseSessionRecord).
@@ -81,82 +81,6 @@ export const FUTURE_SLACK_MS = DAY_MS
 /** Whether a time (ms) is one both health stores take: finite, 2001 or later, not far ahead. */
 export const healthTime = (t, now = Date.now()) => Number.isFinite(t) && t >= EPOCH_MS && t <= now + FUTURE_SLACK_MS
 
-// The session type Health Connect (and Apple Health) files a workout under. A workout with any
-// strength work in it is strength training: ten minutes on the treadmill before the squats do not
-// make it a walk. One that is all cardio takes the type of what was done when the catalogue says
-// (the machine, else the move's name: a run, a row, burpees and jacks as HIIT), stretching at the
-// end of a run leaves it a run, and cardio of two kinds is mixed cardio (#799).
-// The native side maps each name to its ExerciseSessionRecord.EXERCISE_TYPE_* constant, and to an
-// HKWorkoutActivityType on the iPhone and the watch (AppleHealthPlugin, WorkoutManager).
-const CARDIO_TYPES = {
-  '3666': 'walking',                // walking on incline treadmill
-  '0685': 'running', '0684': 'running', '3656': 'running',
-  '2138': 'biking_stationary', '0798': 'biking_stationary',
-  '2141': 'elliptical', '2331': 'elliptical',
-  '2311': 'stair_climbing_machine',
-}
-export const SESSION_TYPES = ['strength_training', 'walking', 'running', 'biking_stationary', 'biking', 'elliptical', 'stair_climbing_machine',
-  'rowing', 'jump_rope', 'hiit', 'mixed_cardio', 'yoga', 'flexibility', 'other_workout']
-
-// Catalogue cardio by its name, first match wins: the treadmill before the bike ("run on treadmill"
-// is filed with the stationary bike), the bike before the run ("assault bike run").
-const BY_NAME = [
-  [/treadmill/, n => (/walk/.test(n) ? 'walking' : 'running')],
-  [/\b(bike|bicycle|cycl\w*|aquabike)\b/, (n, ex) => (ex.eq === 'stationary bike' ? 'biking_stationary' : 'biking')],
-  [/jump rope|skip rope|\bskipping\b/, () => 'jump_rope'],
-  [/\brow(ing)?\b/, () => 'rowing'],
-  [/\b(walk\w*|marching)\b/, () => 'walking'],
-  [/\b(run|running|jog|sprints?|trot)\b/, () => 'running'],
-  [/burpee|jacks?\b|mountain climber|squat thrust|battling rope|tuck jump|star jump|hiit|circuit|tabata/, () => 'hiit'],
-]
-const CARDIO_EQ = { 'elliptical machine': 'elliptical', 'stepmill machine': 'stair_climbing_machine' }
-
-/** What one exercise counts as for the session type: one of SESSION_TYPES. */
-export function exerciseType(entry) {
-  const id = String(entry?.id ?? '')
-  if (CARDIO_TYPES[id]) return CARDIO_TYPES[id]
-  const ex = EXIDX[id]
-  if (ex?.cat === 'yoga') return 'yoga'
-  if (ex?.cat === 'stretching' || ex?.cat === 'mobility') return 'flexibility'
-  // Cardio by the catalogue, whether it is logged as minutes or as reps (burpees count reps, #717).
-  if (ex && (ex.cat === 'cardio' || ex.cat === 'plyometrics' || ex.bp === 'cardio')) {
-    if (CARDIO_EQ[ex.eq]) return CARDIO_EQ[ex.eq]
-    const n = String(ex.n || '').toLowerCase()
-    const hit = BY_NAME.find(([re]) => re.test(n))
-    return hit ? hit[1](n, ex) : 'mixed_cardio'
-  }
-  // A custom exercise logged as cardio: nothing says which.
-  return modeForEntry(entry) === 'cardio' ? 'other_workout' : 'strength_training'
-}
-
-const CALM = new Set(['yoga', 'flexibility'])
-
-function typeOf(entries) {
-  if (!entries.length) return 'other_workout'
-  const types = new Set(entries.map(exerciseType))
-  if (types.has('strength_training')) return 'strength_training'
-  // The stretches after a run or a row: still that run. Only stretching: yoga if any yoga.
-  const moving = [...types].filter(x => !CALM.has(x))
-  if (!moving.length) return types.has('yoga') ? 'yoga' : 'flexibility'
-  if (moving.length === 1) return moving[0]
-  // Two kinds of cardio, or cardio the catalogue does not place next to one it does.
-  return moving.includes('other_workout') ? 'other_workout' : 'mixed_cardio'
-}
-
-/** The type of a finished workout, from the exercises with something done in them. */
-export function sessionType(w) {
-  return typeOf((w?.entries || []).filter(e => (e.sets || []).some(hasCompletedWork)))
-}
-
-/**
- * The type a workout is set to be, before anything is done (the watch's workout session, #799).
- * Null for one with nothing in it yet: the watch keeps its strength training then.
- */
-export function plannedType(entries) {
-  const planned = (entries || []).filter(e => e && e.id != null)
-  return planned.length ? typeOf(planned) : null
-}
-
 // Cut to TEXT_MAX, never through a surrogate pair (an emoji in a long title).
 const clip = s => {
   if (s.length <= TEXT_MAX) return s
@@ -176,7 +100,7 @@ function sessionNotes(w, opts) {
  * its start) is left out rather than given made-up times: Health Connect needs both. So is one the
  * stores would refuse (see EPOCH_MS above): before 2001, ahead of the clock, longer than a week.
  */
-export function sessionRecord(w, { unit, nameOf, speedUnit, kg = null, segments = false, heartRate = false, customEx = [], now = Date.now() }) {
+export function sessionRecord(w, { unit, nameOf, speedUnit, kg = null, energy = null, segments = false, heartRate = false, customEx = [], now = Date.now() }) {
   const start = Number(w?.start), end = Number(w?.end)
   if (!w?.id || !healthTime(start, now) || !healthTime(end, now) || !(end > start) || end - start > MAX_SESSION_MS) return null
   const long = end - start > ENERGY_SPAN_MS
@@ -190,7 +114,14 @@ export function sessionRecord(w, { unit, nameOf, speedUnit, kg = null, segments 
   // The estimated active energy (lib/active-energy.js), only when the hub lets openGym write it:
   // `kg` is then the body weight to work it out with.
   // A workout longer than a day: no calories (nor segments), see ENERGY_SPAN_MS.
-  const kcal = kg > 0 && !long ? activeKcal(w, kg) : null
+  // A saved active-energy snapshot wins; an old record without one still gets the live fallback.
+  // A total-energy snapshot must not be written as active energy, and must not fall through to
+  // a fresh estimate either.
+  const savedObj = energy && typeof energy === 'object' ? energy : null
+  const saved = savedObj ? Number(savedObj.kcal) : Number.isFinite(energy) ? energy : NaN
+  const savedUsable = savedObj ? (savedObj.basis === 'active' && Number.isFinite(saved) && saved >= 0) : Number.isFinite(saved) && energy != null
+  const hasSaved = savedObj || energy != null
+  const kcal = long ? null : hasSaved ? (savedUsable ? saved : null) : kg > 0 ? activeKcal(w, kg) : null
   if (Number.isFinite(kcal) && kcal > 0 && kcal <= MAX_KCAL) rec.kcal = kcal
   // Health Connect (Android) takes the sets as segments of a strength session (lib/health-segments.js).
   // Only there: Apple Health has no such thing, and an iPhone's records stay as they were written.
@@ -272,7 +203,8 @@ const KEPT_BY = ['unit', 'nameOf', 'speedUnit', 'kcal', 'segments', 'heartRate',
 function keptSession(S, w, o, now) {
   const was = kept.get(w)
   if (was && KEPT_BY.every(k => was.o[k] === o[k])) return was.rec
-  const rec = sessionRecord(w, { ...o, kg: o.kcal ? bodyKgFor(S, w) : null, now })
+  const savedEnergy = o.kcal ? energyOf(S, w) : null
+  const rec = sessionRecord(w, { ...o, kg: o.kcal ? bodyKgFor(S, w) : null, energy: savedEnergy, now })
   // One left out may be ahead of the clock, and written once its time comes: never kept.
   if (rec) { kept.set(w, { rec, o }); keys.set(rec, recordKey(rec)) }
   return rec

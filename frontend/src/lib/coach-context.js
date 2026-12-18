@@ -8,6 +8,7 @@
 // otherwise be answered without the workout it is about. Only the numbers go: exercise ids,
 // planned or extra, targets and logged sets — no notes, media or device bookkeeping.
 import { isWarmupRow } from './workout-model.js'
+import { elapsedMs } from './workout-pause.js'
 
 const SET_KEYS = ['w', 'r', 'sec', 'min', 'speed', 'rir', 'rpe', 'partial']
 
@@ -18,7 +19,7 @@ export function todayForCoach(S, now = Date.now()) {
   return {
     d: a.d || null,
     name: a.name || null,
-    minutes: a.start ? Math.max(0, Math.round((now - a.start) / 60000)) : null,
+    minutes: a.start ? Math.max(0, Math.round(elapsedMs(a, now) / 60000)) : null,
     ...(Number.isInteger(a.cur) ? { current: a.cur } : {}),
     entries: a.entries.filter(Boolean).map(e => ({
       id: e.id,

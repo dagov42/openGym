@@ -24,6 +24,8 @@ import { exerciseMuscleSnapshot } from './muscles.js'
 import { fromSpeed, speedUnitOf, KMH_PER_MPH } from './speed.js'
 import { clampIncline, inclineFits } from './incline.js'
 import { LOG_LIMITS } from './log-limits.js'
+import { estimateWorkoutEnergy } from './active-energy.js'
+import { plannedType } from './workout-type.js'
 
 const LB_TO_KG = 0.45359237
 // The importer's bounds (import-csv.js MAX_KG / MAX_REPS): nobody lifts 2 t or does 1,000 reps.
@@ -323,6 +325,8 @@ export function buildLoggedWorkout(S, input, { now = Date.now(), unit: fallbackU
   // finish-workout's whitelist keeps `target`, which a timed hold and a dumbbell meaning need to
   // read back; volume as Finish stores it (warm-ups out, "each" counted per bell).
   workout.vol = workoutVolume(workout)
+  const energy = estimateWorkoutEnergy(S, workout, { planned: plannedType(entries) })
+  if (energy) workout.energy = energy
   return { workout, past, customEx, resolved }
 }
 

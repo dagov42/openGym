@@ -6590,4 +6590,13 @@ export default {
   "Your first set was at {0}. Pick that or earlier.": "Dit første sæt var kl. {0}. Vælg det eller tidligere.",
   "Start time changed": "Starttidspunkt ændret",
   "Start now": "Start nu",
+
+  "Active energy": "Active energy",
+  "Estimated from body weight, duration and activity type; excludes resting energy.": "Estimated from body weight, duration and activity type; excludes resting energy.",
+  "No weight logged; using {0}": "No weight logged; using {0}",
+  "Energy unit": "Energy unit",
+  "Energy per workout": "Energy per workout",
+  "No energy data in this range": "No energy data in this range",
+  "{0} of {1} workouts have an energy estimate.": "{0} of {1} workouts have an energy estimate.",
+  "kJ": "kJ",
 };

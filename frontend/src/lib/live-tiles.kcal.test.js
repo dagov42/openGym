@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { kcalSoFar } from './live-tiles.js'
 import { MET } from './active-energy.js'
+import { pauseWorkout, resumeWorkout } from './workout-pause.js'
 
 // The live tile must use the same estimate as the saved workout: a walk is walking from the
 // first minute, not strength training's MET for every session.
@@ -21,5 +22,13 @@ describe('kcalSoFar', () => {
 
   it('has nothing before the workout starts', () => {
     expect(kcalSoFar(S, { start, entries: [walk] }, start)).toBeNull()
+  })
+
+  it('stands still through a pause and keeps the active time after resuming', () => {
+    const A = { start, entries: [walk] }
+    pauseWorkout(A, start + 7 * 60000)
+    expect(kcalSoFar(S, A, start + 10 * 60000)).toBe(Math.round((MET.walking - 1) * 75 * (7 / 60)))
+    resumeWorkout(A, start + 10 * 60000)
+    expect(kcalSoFar(S, A, start + 17 * 60000)).toBe(Math.round((MET.walking - 1) * 75 * (14 / 60)))
   })
 })

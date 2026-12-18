@@ -20,6 +20,8 @@ import { hasIncline, hasLevel } from './incline.js'
 import { activeGym, gymLabel, gymsOf } from './gym-inventory.js'
 import { sanitizeHr } from './heart-rate.js'
 import { activeKcal, bodyKgFor } from './active-energy.js'
+import { formatEnergy } from './energy.js'
+import { isPaused } from './workout-pause.js'
 import { plannedType } from './health-connect.js'
 import { TILES } from './live-layout.js'
 import { recordBaseline, recordHint, recordHintText, recordHintsOn } from './set-records.js'
@@ -83,7 +85,10 @@ export function hrZone (bpm, S, now = Date.now()) {
 export function kcalSoFar (S, A, now = Date.now()) {
   const start = num(A?.start)
   if (!start || now <= start) return null
-  const end = now - (num(A?.pausedMs) || 0)
+  // resumeWorkout already moved `start` on by each pause, so the raw clock is right after a
+  // resume. While paused, hold it at pausedAt; subtracting pausedMs here subtracted the pause a
+  // second time and let the tile keep climbing during the pause.
+  const end = isPaused(A) ? Math.min(now, num(A?.pausedAt)) : now
   if (end <= start) return null
   const v = activeKcal({ ...A, end }, bodyKgFor(S, A), { planned: plannedType(A?.entries) })
   return v > 0 ? v : null
@@ -202,7 +207,7 @@ export function sessionValues (S, A, keys, ctx = {}) {
         case 'volume': { const v = num(sessionVolume(A, S)); if (v > 0) put(k, stripBidi(fmtVol(Math.round(v), S?.unit === 'lb' ? 'lb' : 'kg'))); break }
         case 'hr': { const h = heart(); if (h) put(k, t('{0} bpm', h.bpm)); break }
         case 'hrZone': { const h = heart(); const z = h && hrZone(h.bpm, S, now); if (z) put(k, t('Zone {0}', z)); break }
-        case 'kcal': { const v = kcalSoFar(S, A, now); if (v) put(k, `${v} kcal`); break }
+        case 'kcal': { const v = kcalSoFar(S, A, now); if (v) put(k, formatEnergy(v, S)); break }
         case 'gym': { if (gymsOf(S).length) put(k, gymLabel(activeGym(S))); break }
         case 'workout': put(k, A.name || ''); break
         default: break
