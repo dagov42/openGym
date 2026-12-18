@@ -2445,7 +2445,8 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
   (`New goal`, `Weight for reps`, `Reps at a weight`, `Hold duration`), using literal `t()` calls
   so the source-strings check sees them. Russian forms are «Новая цель», «Вес на повторы»,
   «Повторы с весом» and «Длительность удержания».
-## 2026-12-18 — Left-align exercise set figures in Stats
+## 2026-12-18 — Keep exercise figures right-anchored, aligned by first digit
 
-- Align the exercise-progress history figures on their left edge instead of the right edge:
-  `130×5`, `130×7`, `120×10` and `120×5` now share the same column start under the chart.
+- Keep the exercise-progress numeric column at its old right edge, with a 6ch reserved block
+  and left-aligned text inside it. `130×5`, `130×7`, `120×10` and `120×5` now share
+  the same first-digit start without moving the column back next to the date.
