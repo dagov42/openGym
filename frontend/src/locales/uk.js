@@ -6697,4 +6697,7 @@ export default {
     "{0} kcal": "{0} ккал",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Спалені калорії — це активна енергія: показник годинника, якщо він був, інакше оцінка за часом, вагою тіла та видом вправи.",
 
+    "Add a muscle": "Додати м’яз",
+    "Neck exercises count towards Traps.": "Вправи для шиї зараховуються до трапецій.",
+
 };

@@ -6747,4 +6747,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Förbrända kalorier är aktiv energi: klockans mätning där det finns en, annars en uppskattning från tid, kroppsvikt och typ av övning.",
 
+    "Add a muscle": "Lägg till en muskel",
+    "Neck exercises count towards Traps.": "Nackövningar räknas under trapezius.",
+
 };

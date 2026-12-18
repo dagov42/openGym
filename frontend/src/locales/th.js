@@ -6711,4 +6711,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "แคลอรีที่เผาผลาญคือพลังงานจากการเคลื่อนไหว (active energy): ค่าจากนาฬิกาถ้ามี ไม่เช่นนั้นเป็นค่าประมาณจากเวลา น้ำหนักตัว และประเภทการออกกำลังกาย",
 
+    "Add a muscle": "เพิ่มกล้ามเนื้อ",
+    "Neck exercises count towards Traps.": "ท่าบริหารคอนับรวมในกล้ามเนื้อทราปีเซียส",
+
 };

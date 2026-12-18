@@ -6699,4 +6699,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Les calories brûlées sont l'énergie active : la mesure de la montre quand il y en a une, sinon une estimation d'après la durée, le poids de corps et le type d'exercice.",
 
+    "Add a muscle": "Ajouter un muscle",
+    "Neck exercises count towards Traps.": "Les exercices du cou comptent pour les trapèzes.",
+
 };

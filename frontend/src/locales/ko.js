@@ -6700,4 +6700,7 @@ export default {
     "{0} kcal": "{0}kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "소모 칼로리는 활동 에너지입니다. 시계로 측정한 값이 있으면 그 값을, 없으면 시간, 체중, 운동 종류로 추정한 값을 씁니다.",
 
+    "Add a muscle": "근육 추가",
+    "Neck exercises count towards Traps.": "목 운동은 승모근으로 집계됩니다.",
+
 };

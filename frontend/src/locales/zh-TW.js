@@ -6693,4 +6693,7 @@ export default {
     "{0} kcal": "{0} 大卡",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "消耗熱量是活動能量：有手錶測得的數值就用它，否則依時間、體重和運動類型估算。",
 
+    "Add a muscle": "新增肌肉",
+    "Neck exercises count towards Traps.": "頸部訓練計入斜方肌。",
+
 };

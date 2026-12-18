@@ -6666,4 +6666,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Calo đã đốt là năng lượng vận động: số đo của đồng hồ nếu có, nếu không thì ước tính từ thời gian, cân nặng và loại bài tập.",
 
+    "Add a muscle": "Thêm một nhóm cơ",
+    "Neck exercises count towards Traps.": "Bài tập cổ được tính vào cơ thang.",
+
 };

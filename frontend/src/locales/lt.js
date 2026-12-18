@@ -6696,4 +6696,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Sudegintos kalorijos yra aktyvioji energija: laikrodžio rodmuo, jei jis buvo, kitu atveju įvertis pagal laiką, kūno svorį ir pratimo rūšį.",
 
+    "Add a muscle": "Pridėti raumenį",
+    "Neck exercises count towards Traps.": "Kaklo pratimai skaičiuojami prie trapecinių raumenų.",
+
 };

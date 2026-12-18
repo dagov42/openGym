@@ -6665,4 +6665,7 @@ export default {
     "{0} kcal": "{0} کیلوکالری",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "کالری سوخته انرژی فعال است: عدد ساعت در جایی که اندازه‌گیری شده، وگرنه تخمینی از زمان، وزن بدن و نوع تمرین.",
 
+    "Add a muscle": "افزودن یک عضله",
+    "Neck exercises count towards Traps.": "تمرین‌های گردن جزو ذوزنقه حساب می‌شوند.",
+
 };

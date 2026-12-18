@@ -6700,4 +6700,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Yakılan kalori aktif enerjidir: ölçüm varsa saatin okuması, yoksa süre, vücut ağırlığı ve egzersiz türünden yapılan tahmin.",
 
+    "Add a muscle": "Kas ekle",
+    "Neck exercises count towards Traps.": "Boyun egzersizleri trapez kasına sayılır.",
+
 };

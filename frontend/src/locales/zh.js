@@ -6700,4 +6700,7 @@ export default {
     "{0} kcal": "{0} 千卡",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "消耗热量是活动能量：有手表测得的数值就用它，否则根据时间、体重和运动类型估算。",
 
+    "Add a muscle": "添加肌肉",
+    "Neck exercises count towards Traps.": "颈部训练计入斜方肌。",
+
 };

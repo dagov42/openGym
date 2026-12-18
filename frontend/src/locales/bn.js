@@ -6778,4 +6778,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "খরচ হওয়া ক্যালরি হলো সক্রিয় শক্তি: ঘড়ির মাপ থাকলে সেটি, না থাকলে সময়, শরীরের ওজন ও ব্যায়ামের ধরন থেকে অনুমান।",
 
+    "Add a muscle": "একটি পেশি যোগ করুন",
+    "Neck exercises count towards Traps.": "ঘাড়ের ব্যায়াম ট্র্যাপসে গণনা হয়।",
+
 };

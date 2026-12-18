@@ -6622,4 +6622,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Kulutetut kalorit ovat aktiivista energiaa: kellon lukema, jos se mitattiin, muuten arvio ajasta, kehonpainosta ja liikkeen tyypistä.",
 
+    "Add a muscle": "Lisää lihas",
+    "Neck exercises count towards Traps.": "Niskaliikkeet lasketaan epäkkäisiin.",
+
 };

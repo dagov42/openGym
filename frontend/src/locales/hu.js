@@ -6702,4 +6702,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Az elégetett kalória aktív energia: az óra mérése, ha volt ilyen, különben becslés az idő, a testsúly és a gyakorlat fajtája alapján.",
 
+    "Add a muscle": "Izom hozzáadása",
+    "Neck exercises count towards Traps.": "A nyakgyakorlatok a trapézizomhoz számítanak.",
+
 };

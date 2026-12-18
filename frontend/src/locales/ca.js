@@ -6622,4 +6622,7 @@ export default {
   "Light warm-ups (under 60%)": "Escalfaments lleugers (menys del 60 %)",
   "Medium warm-ups (60–79%)": "Escalfaments mitjans (60–79 %)",
   "Heavy warm-ups (80% and up)": "Escalfaments pesants (80 % o més)",
+    "Add a muscle": "Afegeix un múscul",
+    "Neck exercises count towards Traps.": "Els exercicis de coll compten per als trapezis.",
+
 };

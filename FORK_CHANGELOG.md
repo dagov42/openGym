@@ -2494,3 +2494,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #2009: Settings > Workout > Rest between warm-ups gains By warm-up weight: light under 60 %, mid 60–79 %, heavy 80 % and up, with editable default 45/60/90 s. Every tier is capped at the exercise work rest, and the last warm-up still rests the work rest.
 - The profile setting is S.warmupRestTiers; an exercise's own warm-up rest or no timer still wins. The timing covers the workout, auto holds and MCP preview_session; get_routine explains the rule, and create_routine/update_routine accept warmup_rest_sec (seconds, 0, or default).
 - Tests: supersetFlow, auto-holds, routine-write, Settings/Workout and MCP warm-up rest tests pass.
+
+## 2026-12-18 — Choose the muscles in weekly targets
+
+- Port #1866: the Weekly sets per muscle editor can remove a muscle and add any other counted muscle (traps, serratus, forearms, obliques, lower back, adductors, hip flexors, shins). Added muscles start at 4–12 sets and keep saved ranges when removed and re-added; Back to the defaults clears the list and ranges.
+- The optional S.weeklyMuscles setting stores only differences from the defaults. Stats Muscles (Completed and Planned) and the Home line follow it, while the existing Count main muscles only switch still chooses whether supporting muscles count.
+- Two new strings in 28 locale packs; pt-BR inherits and its fingerprint is updated. Tests: muscle-targets, WeeklySets, Stats redesign, pt-BR 43 passed.

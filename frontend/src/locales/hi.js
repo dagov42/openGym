@@ -6699,4 +6699,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "खर्च की गई कैलोरी सक्रिय ऊर्जा है: जहाँ घड़ी ने मापा वहाँ उसकी रीडिंग, नहीं तो समय, शरीर के वज़न और व्यायाम के प्रकार से अनुमान।",
 
+    "Add a muscle": "एक मांसपेशी जोड़ें",
+    "Neck exercises count towards Traps.": "गर्दन के व्यायाम ट्रैप्स में गिने जाते हैं।",
+
 };

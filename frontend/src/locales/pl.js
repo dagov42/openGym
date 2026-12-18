@@ -6700,4 +6700,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Spalone kalorie to energia aktywna: odczyt z zegarka, gdy był, a w innym razie szacunek z czasu, masy ciała i rodzaju ćwiczenia.",
 
+    "Add a muscle": "Dodaj mięsień",
+    "Neck exercises count towards Traps.": "Ćwiczenia na szyję liczą się do czworobocznych.",
+
 };

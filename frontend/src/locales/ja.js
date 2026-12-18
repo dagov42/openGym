@@ -6624,4 +6624,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "消費カロリーはアクティブエネルギーです。時計の測定値があればそれを、なければ時間・体重・種目の種類からの推定値を使います。",
 
+    "Add a muscle": "筋肉を追加",
+    "Neck exercises count towards Traps.": "首のエクササイズは僧帽筋に数えられます。",
+
 }

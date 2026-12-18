@@ -6665,4 +6665,7 @@ export default {
     "{0} kcal": "{0} kcal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Spálené kalorie jsou aktivní energie: údaj z hodinek, pokud byl změřen, jinak odhad z času, tělesné hmotnosti a druhu cvičení.",
 
+    "Add a muscle": "Přidat sval",
+    "Neck exercises count towards Traps.": "Cviky na krk se počítají do trapézů.",
+
 };

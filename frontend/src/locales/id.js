@@ -6664,4 +6664,7 @@ export default {
     "{0} kcal": "{0} kkal",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "Kalori terbakar adalah energi aktif: bacaan jam tangan bila ada, kalau tidak, perkiraan dari waktu, berat badan, dan jenis latihan.",
 
+    "Add a muscle": "Tambah otot",
+    "Neck exercises count towards Traps.": "Latihan leher dihitung sebagai trapezius.",
+
 };

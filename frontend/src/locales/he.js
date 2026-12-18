@@ -6622,4 +6622,7 @@ export default {
     "{0} kcal": "{0} קק״ל",
     "Calories burned is active energy: a watch's reading where one was taken, else an estimate from time, body weight and the kind of exercise.": "קלוריות שנשרפו הן אנרגיה פעילה: קריאת השעון במקום שנמדדה, ואחרת הערכה לפי הזמן, משקל הגוף וסוג התרגיל.",
 
+    "Add a muscle": "הוספת שריר",
+    "Neck exercises count towards Traps.": "תרגילי צוואר נספרים לטרפזים.",
+
 };
