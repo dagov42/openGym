@@ -973,9 +973,9 @@ export function validateDebrief(data) {
 // What the Coach may do to the unfinished part of today's session (the `adapt` job). Its own
 // closed list, applied by frontend/src/lib/coach-adapt.js one handler per type. None of them can
 // reach a set already logged, the routine behind the session, or anything outside it.
-export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note'];
+export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note', 'cardio'];
 export const MAX_ADAPT_CHANGES = 6;
-const ADAPT_ON_ENTRY = ['swap', 'sets', 'reps', 'weight', 'skip', 'move', 'rest', 'note'];
+const ADAPT_ON_ENTRY = ['swap', 'sets', 'reps', 'weight', 'skip', 'move', 'rest', 'note', 'cardio'];
 
 const isWarmRow = s => s && s.warmup === true;
 const openWork = en => (en?.sets || []).filter(s => !isWarmRow(s) && !s.done);
@@ -1047,6 +1047,15 @@ export function validateAdapt(data, today, ctx = {}) {
         if (!isInt(c.reps, 1, 100)) { errors.push(`${where}.reps must be a whole number of reps (1-100)`); return; }
         out.reps = c.reps;
         break;
+      case 'cardio': {
+        const isCardio = (en.sets || []).some(s => s && s.min != null) || en.mode === 'cardio'
+        if (!isCardio) { errors.push(`${where}.cardio is only for an existing cardio exercise`); return; }
+        if (!isInt(c.min, 1, 180)) { errors.push(`${where}.min must be whole minutes (1-180)`); return; }
+        if (c.speed != null && (!isNum(c.speed) || c.speed <= 0 || c.speed > MAX_SPEED)) { errors.push(`${where}.speed is outside the supported range`); return; }
+        out.min = c.min;
+        if (isNum(c.speed) && c.speed > 0 && c.speed <= MAX_SPEED) out.speed = c.speed;
+        break;
+      }
       case 'weight': {
         const pct = isNum(c.pct) ? Math.round(c.pct) : NaN;
         if (!(pct >= -50 && pct <= 10) || pct === 0) { errors.push(`${where}.pct must change the weight of the open sets by -50 to +10 percent`); return; }

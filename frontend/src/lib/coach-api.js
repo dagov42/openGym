@@ -143,7 +143,19 @@ const _requestAdapt = async ({ entry, reason, text } = {}) => {
   const st = S()
   const today = todayForCoach(st)
   if (!today) throw Object.assign(new Error(t('There’s no workout running.')), { code: 'invalid' })
-  const body = { today, entry, reason: reason || 'other', text: String(text || '').trim(), activeId: st.active?.id || null }
+  const reasonOut = reason || 'other'
+  const body = { today, entry, reason: reasonOut, text: String(text || '').trim(), activeId: st.active?.id || null }
+  if (reasonOut === 'energy' && !DEMO) {
+    const target = Number(st.energyGoal?.sessionActiveKcal)
+    if (!(target > 0)) throw Object.assign(new Error(t('Set an active energy goal in Settings first.')), { code: 'invalid' })
+    const { projectWorkoutEnergy } = await import('./energy-projection.js')
+    const p = projectWorkoutEnergy(st, st.active, [], { now: Date.now(), targetKcal: target })
+    if (p.beforeKcal == null) throw Object.assign(new Error(t('Start the workout timer before adjusting its energy.')), { code: 'invalid' })
+    body.energyTarget = {
+      targetKcal: target, currentKcal: p.beforeKcal, currentMinutes: p.beforeMinutes,
+      maxMinutes: p.maxMinutes, ...(p.bodyKg ? { bodyKg: p.bodyKg, weightSource: p.weightSource } : {}),
+    }
+  }
   if (DEMO) return (await demo()).demoAdapt(st, body)
   const nutrition = await nutritionForCoach(st)
   return LOCAL() ? (await local()).localAdapt(st, body, nutrition)

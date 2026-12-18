@@ -6594,4 +6594,15 @@ export default {
   "Food and nutrition": "Food and nutrition",
   "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.",
   "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.",
+
+  "Adjust to energy goal": "Adjust to energy goal",
+  "{0}: {1} min a set": "{0}: {1} min a set",
+  "Now {0}; with these changes {1}": "Now {0}; with these changes {1}",
+  "That is still short of your {0} goal.": "That is still short of your {0} goal.",
+  "Set an active energy goal in Settings first.": "Set an active energy goal in Settings first.",
+  "Start the workout timer before adjusting its energy.": "Start the workout timer before adjusting its energy.",
+
+  "That would go past the session time limit.": "That would go past the session time limit.",
+
+  "Goal {0} · max {1} min · {2} kg": "Goal {0} · max {1} min · {2} kg",
 };

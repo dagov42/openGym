@@ -265,6 +265,7 @@ export function enqueue(uid, opts) {
     // proposal for this workout from one for a workout that has ended).
     focus: opts.kind === 'adapt' && opts.focus && typeof opts.focus === 'object' ? { entry: opts.focus.entry, reason: opts.focus.reason } : null,
     activeId: opts.kind === 'adapt' && typeof opts.activeId === 'string' ? opts.activeId.slice(0, 64) : null,
+    energyTarget: opts.kind === 'adapt' && opts.energyTarget && typeof opts.energyTarget === 'object' ? opts.energyTarget : null,
     lang: payloadLib.langTag(opts.lang),              // the language the app was showing (#303)
     state: 'queued',
     startedAt: Date.now()
@@ -390,6 +391,7 @@ async function execute(job) {
     focus: job.focus,
     vitals: job.vitals,
     nutrition: job.nutrition,
+    energyTarget: job.energyTarget,
     routines: job.routines,
     web: useWeb,
     // The app says which language it is in. A scheduled review has no app behind it: a profile

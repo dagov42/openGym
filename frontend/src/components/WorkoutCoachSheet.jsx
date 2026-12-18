@@ -10,14 +10,17 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
 import { fmtRest } from '../lib/duration.js'
+import { fmtNum } from '../lib/format.js'
 import { exTitle, appendLog } from '../lib/coach.js'
 import { useCoachStatus, requestAdapt, resolvePending, jobErrorText, isDeclined } from '../lib/coach-api.js'
 import { adaptFor, markAdaptStale, applyAdapt, adaptLogEntry, revertAdaptUndo } from '../lib/coach-adapt.js'
+import { projectWorkoutEnergy } from '../lib/energy-projection.js'
+import { formatEnergy } from '../lib/energy.js'
 import Icon from './Icon.jsx'
 import { Button, Check, TextField } from './ui.jsx'
 import '../coach.css'
 
-export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other']
+export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other', 'energy']
 const REASON = {
   pain: () => ['warning', t('It hurts')],
   busy: () => ['clock', t('Machine’s taken')],
@@ -25,6 +28,7 @@ const REASON = {
   great: () => ['bolt', t('Feeling great')],
   tired: () => ['moon', t('Running on empty')],
   other: () => ['chat', t('Something else')],
+  energy: () => ['bolt', t('Adjust to energy goal')],
 }
 
 /** One change as a line a tired person reads between sets. */
@@ -39,6 +43,7 @@ export function adaptTitle(c) {
     case 'skip': return t('Skip the rest of {0}', ex)
     case 'move': return c.place === 'next' ? t('Do {0} next', ex) : t('Do {0} last', ex)
     case 'rest': return c.rest > 0 ? t('{0}: rest {1}', ex, fmtRest(c.rest)) : t('{0}: no rest timer', ex)
+    case 'cardio': return t('{0}: {1} min a set', ex, c.min)
     case 'note': return t('{0}: note', ex)
     default: return c.type
   }
@@ -54,6 +59,11 @@ export function AdaptProposal({ p, onDone }) {
   const [accepted, setAccepted] = useState(() => new Set(marked.filter(c => !c.stale).map(c => c.id)))
   const toggle = id => setAccepted(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
   const ids = [...accepted].filter(id => marked.some(c => c.id === id && !c.stale))
+  const energyPreview = useMemo(() => {
+    const targetKcal = p.focus?.energyTarget?.targetKcal
+    if (!live || !(targetKcal > 0)) return null
+    return projectWorkoutEnergy(S, S.active, marked.filter(c => !c.stale && accepted.has(c.id)), { now: Date.now(), targetKcal })
+  }, [S, p, marked, accepted])
 
   const finish = () => { try { onDone?.() } catch { /* the sheet may be gone */ } }
   const apply = () => {
@@ -93,6 +103,14 @@ export function AdaptProposal({ p, onDone }) {
       <h2 className="pcard-h">{tn('{0} suggestion', '{0} suggestions', marked.length)}</h2>
       {!!p.summary && <p className="pcard-sum">{p.summary}</p>}
       {!live && <p className="pcard-sum" style={{ fontSize: 'var(--fs-footnote)', color: 'var(--gold-ink)' }}>{t('That workout is over, so these can’t be applied any more.')}</p>}
+      {energyPreview?.beforeKcal != null && <p className="pcard-sum small">
+        {t('Goal {0} · max {1} min · {2} kg', formatEnergy(energyPreview.targetKcal, S, { approx: false }), energyPreview.maxMinutes, fmtNum(energyPreview.bodyKg))}
+        <br />
+        {t('Now {0}; with these changes {1}', formatEnergy(energyPreview.beforeKcal, S), formatEnergy(energyPreview.projectedKcal, S))}
+        {energyPreview.overMaxMinutes > 0
+          ? <span> {t('That would go past the session time limit.')}</span>
+          : energyPreview.feasible === false && <span> {t('That is still short of your {0} goal.', formatEnergy(energyPreview.targetKcal, S, { approx: false }))}</span>}
+      </p>}
     </div>
     {marked.map(c => <div key={c.id} className={'pcard-chg' + (c.stale ? ' stale' : '')}>
       <div className="grow">
@@ -104,7 +122,7 @@ export function AdaptProposal({ p, onDone }) {
     </div>)}
     <div className="pcard-note">{t('Logged sets and your routine stay as they are. The Coach is not a doctor or a physiotherapist. If something hurts, ask a professional.')}</div>
     <div className="pcard-ft">
-      {live && <Button variant="primary" icon="check" onClick={apply} disabled={!ids.length}>
+      {live && <Button variant="primary" icon="check" onClick={apply} disabled={!ids.length || energyPreview?.overMaxMinutes > 0}>
         {ids.length ? tn('Apply {0} change', 'Apply {0} changes', ids.length) : t('Apply nothing')}
       </Button>}
       <Button onClick={dismiss}>{live ? t('Not now') : t('Dismiss')}</Button>

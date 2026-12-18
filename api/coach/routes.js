@@ -158,7 +158,8 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           today,
           focus: { entry, reason: typeof body.reason === 'string' ? body.reason.slice(0, 16) : 'other' },
           activeId: typeof body.activeId === 'string' ? body.activeId.slice(0, 64) : null,
-          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null,
+          energyTarget: body.energyTarget && typeof body.energyTarget === 'object' && !Array.isArray(body.energyTarget) ? body.energyTarget : null
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }

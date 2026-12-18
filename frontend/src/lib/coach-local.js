@@ -122,10 +122,11 @@ export const localAsk = async (S, text, today, vitals, routines, nutrition) => {
 }
 
 // An exercise of the running session, and why it needs a rethink (the `adapt` job).
-export const localAdapt = async (S, { today, entry, reason, text, activeId } = {}, nutrition) => {
+export const localAdapt = async (S, { today, entry, reason, text, activeId, energyTarget } = {}, nutrition) => {
   const d = await loadCoachDevice()
   return start(S, 'adapt', {
     today: today || null, focus: { entry, reason }, activeId: typeof activeId === 'string' ? activeId : null,
+    energyTarget: energyTarget || null,
     note: text ? String(text).slice(0, coachLimits(d).maxMessageLen) : null, nutrition: nutrition || null,
   })
 }
@@ -219,7 +220,7 @@ async function run(S, kind, opts, d, adapter) {
   const useWeb = kind === 'ask' && !!HTTP_PROVIDERS[d.provider]?.web && S.coach?.web === true
   const payload = payloadLib.build(S, {
     handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus,
-    vitals: opts.vitals || null, nutrition: opts.nutrition || null, web: useWeb, routines: opts.routines || null,
+    vitals: opts.vitals || null, nutrition: opts.nutrition || null, energyTarget: opts.energyTarget || null, web: useWeb, routines: opts.routines || null,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
   const model = d.model || HTTP_PROVIDERS[d.provider].defaultModel

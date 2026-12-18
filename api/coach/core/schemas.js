@@ -191,7 +191,7 @@ export const ADAPT_SCHEMA = {
         type: 'object',
         properties: {
           type: STR, entry: INT, exId: STR, to: STR,
-          sets: INT, reps: INT, sec: INT, weight: { type: 'number' }, pct: INT, rest: INT, place: STR,
+          sets: INT, reps: INT, sec: INT, min: INT, speed: { type: 'number' }, mode: STR, weight: { type: 'number' }, pct: INT, rest: INT, place: STR,
           why: STR
         },
         required: ['type', 'why']

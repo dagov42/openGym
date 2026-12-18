@@ -2402,3 +2402,17 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
   drop it before failing an oversized payload. The consent sheet explains the extra scope.
 - Refresh coalescing is now per range, so a 28-day Coach request cannot join another in-flight
   14-day fetch and believe it covered the wider window.
+## 2026-12-18 — Energy-target adapt uses the app's own projection
+
+- Add `projectWorkoutEnergy(S, active, changes, constraints)`: it clones the running session,
+  applies validated adapt changes, and uses the same met-v1 estimator. Open cardio minutes add
+  projected time and kcal; strength set/rep/weight changes add no invented energy. It reports
+  before/after kcal and minutes, raw time over the 3-hour cap, target gap and feasibility.
+- `adapt` can now carry `focus.reason: 'energy'` plus a bounded app-computed
+  `focus.energyTarget`. The energy chip computes the current projection and target; if there is
+  no goal or timer, it explains why it cannot run.
+- Add the `cardio` adapt change (`min`, optional `speed`) to the schema, validator, apply handler,
+  history log and proposal title. Only open rows of an existing cardio entry can change. The
+  proposal shows the ticked-change before/after forecast, warns when the target is still short,
+  blocks apply when the raw projected duration is over the session limit.
+- Coach prompt explains the energy reason and that strength changes do not earn kcal claims.

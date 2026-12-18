@@ -15,7 +15,7 @@ import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, i
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
-import { cleanEnergy, bodyweightContext, energyContext } from './energy.js';
+import { cleanEnergy, cleanEnergyTarget, bodyweightContext, energyContext } from './energy.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -717,7 +717,7 @@ export function workoutMeta(S, workoutId) {
  */
 export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt'];
 // Why someone asks the Coach about an exercise in the middle of a workout (the `adapt` job).
-export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other'];
+export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other', 'energy'];
 export const ADAPT_RECENT = 3;
 
 export function build(S, opts = {}) {
@@ -869,9 +869,11 @@ export function build(S, opts = {}) {
     p.today = today;
     const at = Number.isInteger(opts.focus?.entry) ? opts.focus.entry : -1;
     const entry = today && at >= 0 ? today.entries[at] : null;
+    const energyTarget = cleanEnergyTarget(opts.energyTarget);
     p.focus = entry ? {
       entry: at, exId: entry.id, name: entry.name,
-      reason: ADAPT_REASONS.includes(opts.focus.reason) ? opts.focus.reason : 'other'
+      reason: ADAPT_REASONS.includes(opts.focus.reason) ? opts.focus.reason : 'other',
+      ...(energyTarget ? { energyTarget } : {}),
     } : null;
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     const recent = (S.workouts || []).filter(w => w && w.d).slice(-ADAPT_RECENT);

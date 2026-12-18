@@ -6,6 +6,7 @@ tempData();
 const { cleanEnergy, cleanEnergyGoal, cleanNutrition, weightTrend, rateStatus, energyContext } = await import('../coach/core/energy.js');
 const payload = await import('../coach/core/payload.js');
 const { handleFor } = await import('../coach/handle.js');
+const { validateAdapt } = await import('../coach/core/validate.js');
 const at = (d) => ({ kcal: 320, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 80, weightSource: 'weigh-in' });
 
 test('Coach energy snapshots are allowlisted and bounded', () => {
@@ -125,4 +126,29 @@ test('payload carries energy on workouts, goals and the trend, with debrief pinn
   const debrief = payload.build(S, { kind: 'debrief', handle: handleFor('u'), workoutId: 'w1', now: Date.parse(next + 'T12:00:00Z') });
   assert.equal(debrief.energyContext.asOf, day);
   assert.equal(debrief.session.energy.kcal, 320);
+});
+
+test('adapt can change cardio minutes but not turn strength into a fake kcal claim', () => {
+  const today = { entries: [{ i: 0, id: '3666', sets: [{ min: 20, speed: 5, done: false }] }] };
+  const cardio = validateAdapt({ coach_contract: 1, summary: 'Adjust the cardio.', changes: [
+    { type: 'cardio', entry: 0, exId: '3666', min: 30, speed: 6, why: 'Makes the goal reachable.' },
+  ] }, today);
+  assert.equal(cardio.ok, true);
+  assert.equal(cardio.proposal.changes[0].min, 30);
+  assert.equal(cardio.proposal.changes[0].speed, 6);
+  const strength = validateAdapt({ coach_contract: 1, summary: 'Try this.', changes: [
+    { type: 'cardio', entry: 0, exId: '0001', min: 30, why: 'A kcal claim.' },
+  ] }, { entries: [{ i: 0, id: '0001', sets: [{ w: 60, r: 8, done: false }] }] });
+  assert.equal(strength.ok, false);
+});
+
+test('adapt payload carries only a bounded app-computed energy target', () => {
+  const S = sampleState({ coach: { ...sampleState().coach, share: { nutrition: false } } });
+  const today = { entries: [{ i: 0, id: '0001', target: { mode: 'reps' }, sets: [{ w: 20, r: 10, done: false }] }] };
+  const p = payload.build(S, {
+    kind: 'adapt', handle: handleFor('u'), today, focus: { entry: 0, reason: 'energy' },
+    energyTarget: { targetKcal: 400, currentKcal: 210, currentMinutes: 25, maxMinutes: 180, bodyKg: 80, weightSource: 'weigh-in', url: 'secret' },
+  });
+  assert.deepEqual(p.focus.energyTarget, { targetKcal: 400, currentKcal: 210, currentMinutes: 25, maxMinutes: 180, bodyKg: 80, weightSource: 'weigh-in' });
+  assert.equal(p.focus.reason, 'energy');
 });

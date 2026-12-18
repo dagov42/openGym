@@ -35,6 +35,22 @@ export function cleanEnergyGoal(raw) {
   return s == null && w == null ? null : { sessionActiveKcal: s, weeklyActiveKcal: w };
 }
 
+/** The app-computed current forecast and target for the `energy` adapt flow. */
+export function cleanEnergyTarget(raw) {
+  if (!isMap(raw)) return null;
+  const targetKcal = num(raw.targetKcal);
+  if (targetKcal == null || targetKcal <= 0 || targetKcal > 100000) return null;
+  const out = { targetKcal: Math.round(targetKcal) };
+  for (const [key, cap] of [['currentKcal', 100000], ['currentMinutes', 1440], ['maxMinutes', 4320]]) {
+    const v = num(raw[key]);
+    if (v != null && v >= 0 && v <= cap) out[key] = Math.round(v);
+  }
+  const kg = num(raw.bodyKg);
+  if (kg != null && kg >= 20 && kg <= 400) out.bodyKg = kg;
+  if (WEIGHT_SOURCES.has(raw.weightSource)) out.weightSource = raw.weightSource;
+  return out;
+}
+
 const rateGoalOf = raw => {
   if (!isMap(raw) || !['lose', 'gain', 'hold'].includes(raw.dir)) return null;
   const lo = Math.abs(Number(raw.lo) || 0), hi = Math.abs(Number(raw.hi) || 0);

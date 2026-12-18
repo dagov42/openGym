@@ -25,7 +25,7 @@ import { exView, inEntryUnit } from './ex-unit.js'
 import { isAssisted, EXIDX } from './exercises.js'
 import { joinSessionNoProg } from './session-noprog.js'
 
-export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note']
+export const ADAPT_TYPES = ['swap', 'sets', 'reps', 'weight', 'add', 'skip', 'move', 'rest', 'note', 'cardio']
 
 const openWorkIdx = entry => (entry?.sets || []).map((s, i) => (!isWarmupRow(s) && !hasCompletedWork(s) ? i : -1)).filter(i => i >= 0)
 const hasLogged = entry => (entry?.sets || []).some(s => hasCompletedWork(s))
@@ -62,6 +62,7 @@ export function markAdaptStale(S, p) {
     if (c.before != null && beforeValue(entry, c) !== c.before) return { ...c, stale: true }
     if (c.type === 'move' && (hasLogged(entry) || entry.sg)) return { ...c, stale: true }
     if (c.type === 'swap' && !EXIDX[c.to]) return { ...c, stale: true }
+    if (c.type === 'cardio' && modeOf(entry) !== 'cardio') return { ...c, stale: true }
     return { ...c, stale: false }
   })
 }
@@ -124,6 +125,17 @@ const HANDLERS = {
     const last = work[work.length - 1]
     if (!last) return
     for (let n = open.length; n < want; n++) entry.sets.push(isSideSet(last) ? syncSideAggregate({ ...strip(last), sides: { L: strip(last.sides.L), R: strip(last.sides.R) } }) : strip(last))
+  },
+  cardio(s, entry, c) {
+    if (modeOf(entry) !== 'cardio') return
+    for (const i of openWorkIdx(entry)) {
+      const row = entry.sets[i]
+      entry.sets[i] = {
+        ...row,
+        ...(c.min > 0 ? { min: c.min } : {}),
+        ...(c.speed > 0 ? { speed: c.speed } : {}),
+      }
+    }
   },
   reps(s, entry, c) {
     for (const i of openWorkIdx(entry)) {
@@ -257,7 +269,7 @@ export function adaptLogEntry(p, acceptedIds, { dismissed = false } = {}) {
     // Each change as it was shown (its numbers too), so the history can show it again.
     decisions: (p.changes || []).map(c => ({
       id: c.id, type: c.type, why: String(c.why || '').slice(0, 300), exId: c.exId || null, to: c.to || null,
-      ...Object.fromEntries(['sets', 'before', 'reps', 'sec', 'pct', 'rest', 'place'].filter(k => c[k] != null).map(k => [k, c[k]])),
+      ...Object.fromEntries(['sets', 'before', 'reps', 'sec', 'min', 'speed', 'pct', 'rest', 'place'].filter(k => c[k] != null).map(k => [k, c[k]])),
       status: accepted.has(c.id) ? 'accepted' : 'rejected',
     })),
   }

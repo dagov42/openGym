@@ -6669,4 +6669,15 @@ export default {
   "Food and nutrition": "Питание и еда",
   "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "До 28 дней дневных калорий, белков, углеводов и жиров из вашей связи openNutrition. Никаких названий блюд, заметок, фото, голодания или токенов. Выключено, пока вы не включите.",
   "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Питание из openNutrition: до 28 дней дневных ккал, белков, углеводов и жиров. Без названий блюд, заметок, фото, голодания и токенов.",
+
+  "Adjust to energy goal": "Подстроить под цель по энергии",
+  "{0}: {1} min a set": "{0}: {1} мин в подходе",
+  "Now {0}; with these changes {1}": "Сейчас {0}; с этими изменениями {1}",
+  "That is still short of your {0} goal.": "До вашей цели {0} это всё ещё не дотягивает.",
+  "Set an active energy goal in Settings first.": "Сначала задайте цель по активной энергии в настройках.",
+  "Start the workout timer before adjusting its energy.": "Запустите таймер тренировки, прежде чем корректировать энергию.",
+
+  "That would go past the session time limit.": "Это превысит лимит времени тренировки.",
+
+  "Goal {0} · max {1} min · {2} kg": "Цель {0} · макс. {1} мин · {2} кг",
 };

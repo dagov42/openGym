@@ -4405,6 +4405,14 @@ export const PT_BR_OVERRIDES = {
   "Food and nutrition": "Comida e nutrição",
   "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "Até 28 dias de calorias, proteínas, carboidratos e gorduras diárias da sua conexão openNutrition. Nunca nomes de refeições, notas, fotos, jejum ou tokens. Desligado até você ligar.",
   "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Nutrição do openNutrition: até 28 dias de kcal, proteínas, carboidratos e gorduras diárias. Sem nomes de refeições, notas, fotos, jejum ou tokens.",
+  "Adjust to energy goal": "Ajustar à meta de energia",
+  "{0}: {1} min a set": "{0}: {1} min por série",
+  "Now {0}; with these changes {1}": "Agora {0}; com estas mudanças {1}",
+  "That is still short of your {0} goal.": "Isso ainda fica abaixo da sua meta de {0}.",
+  "Set an active energy goal in Settings first.": "Defina primeiro uma meta de energia ativa nas configurações.",
+  "Start the workout timer before adjusting its energy.": "Inicie o cronômetro do treino antes de ajustar a energia.",
+  "That would go past the session time limit.": "Isso passaria do limite de tempo da sessão.",
+  "Goal {0} · max {1} min · {2} kg": "Meta {0} · máx. {1} min · {2} kg",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,
