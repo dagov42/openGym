@@ -620,7 +620,7 @@ issues/PR и roadmap.
 
 - **Настройки жестов** — отдельный экран не нужен: #897 закрыт правилом скорости и посадки листа
   (`frontend/src/lib/sheet-dismiss.js`), #921 — отключённым shake-to-undo
-  (`frontend/src/ios/App/App/AppDelegate.swift`), свайпы строк уже имеют переключатель.
+  (`frontend/ios/App/App/AppDelegate.swift`), свайпы строк уже имеют переключатель.
 
 ### Данные и доверие
 

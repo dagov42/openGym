@@ -26,8 +26,8 @@
 > maintainer. Releases here are the fork's own APKs, not the upstream store apps. Upstream remains
 > the original project and keeps its own website, stores, community spaces and sponsors.
 >
-> This fork does not collect donations, sponsorship or payments. It has no paid tier and no paid
-> support.
+> This fork has no paid tier and no paid support. The app keeps the project's plain YooMoney
+> support link in Settings → About; it unlocks nothing.
 
 ## Для пользователей из России
 
@@ -76,6 +76,7 @@ This fork keeps the upstream feature set and adds:
 - **History and data:** **History search**, the **What's new** sheet, recent routines in the Start picker, **Save to device** through the system file picker, and a locker number on saved gym cards.
 - **Sharing:** share links use the origin of your own openGym instance and accept `/r#…` links from it.
 - **Phone:** Health Connect receives the measured heart-rate samples beside each workout, in addition to reading heart rate and weigh-ins back.
+- **Energy:** every workout saves its active-energy estimate, Finish and workout details show it, and Stats has an energy-per-workout chart with its own period. Settings offers kcal or kJ and optional session and weekly active-energy goals; Coach can use the saved energy and weight trend, and adjust open cardio rows toward the energy goal.
 - **Polish:** `?` opens the shortcut list and `/` focuses the current search, updates download in the background, sessions show an estimated length, and Russian exercise names use sentence case with proper names capitalised.
 
 **Planning**
@@ -145,7 +146,7 @@ This fork keeps the upstream feature set and adds:
   everything as one JSON file, or your workouts and body data as a spreadsheet (CSV).
 - Share a plan as a small file or print it as a PDF.
 - Optional admin dashboard with invite-only signup and an activity log.
-- 25 languages, including right-to-left Arabic and Persian, and Traditional Chinese. Exercise names and
+- 31 languages, including right-to-left Arabic, Persian and Hebrew, and Traditional Chinese. Exercise names and
   instructions are translated for most of them.
 
 **On the phone**
@@ -175,6 +176,9 @@ This fork keeps the upstream feature set and adds:
 - [Integrations](docs/INTEGRATIONS.md) in one place: Apple Health, Health Connect (Garmin, Fitbit,
   Withings and friends come in through them), imports, and signed webhooks to Home Assistant, n8n or
   ntfy when you finish a workout, set a record or weigh in.
+- [Sister apps](docs/dev/SISTER_APPS.md): link openNutrition read-only to show nutrition in reports,
+  the month story and your fasting window, or to give the Coach an optional 28-day food summary
+  with its own consent.
 
 The full list of what changed release by release is in the [changelog](CHANGELOG.md).
 
@@ -248,7 +252,7 @@ it has no App Store, Google Play, F-Droid or watch release of its own.
 
 | | Get it |
 |---|---|
-| **Android** | The signed **Standard** APK (`openGym-X.Y.Z.apk`, animations at 180 px, about 229 MB) from the [fork's latest release](https://github.com/dagov42/openGym/releases/latest). It updates itself. There is no Plus or HD APK in this fork. |
+| **Android** | The signed **Standard** APK (`openGym-X.Y.Z.apk`, animations at 180 px, about 231 MB) from the [fork's latest release](https://github.com/dagov42/openGym/releases/latest). It updates itself. There is no Plus or HD APK in this fork. |
 | **iPhone, iPad, Apple Watch, Wear OS, Google Play, F-Droid** | Not published by this fork. The [upstream project](https://github.com/DuarteSantos8/openGym) maintains its own store releases; those are not this fork's builds. |
 
 Every APK sits next to its `.sha256`, and the release also carries `SHA256SUMS` with a GPG

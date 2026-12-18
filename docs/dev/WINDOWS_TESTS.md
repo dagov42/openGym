@@ -4,15 +4,15 @@ Status of the fork's test suite on a Windows developer machine. CI (Linux) remai
 of truth; this file records what Windows skips, normalises, or may flake on, so a red run here
 can be judged against a known list.
 
-Last measured: 2026-11-17, Node 24.16.0, Windows 10.0.19045, branch `integration`.
+Last measured: 2026-12-18, Node 24.16.0, Windows 10.0.19045, branch `p2/renpho`.
 
 ## Current result
 
 | Suite | Command | Tests | Failed | Skipped |
 |---|---|---|---|---|
-| frontend | `cd frontend && npx vitest run` | 10,237 | 0 stable (1 flake, see below) | 11 |
-| api | `cd api && npm test` | 1,098 | 0 (confirmed, exit 0) | 5 + conditional mode asserts |
-| mcp | `cd mcp && npm test` | 172 | 0 | 1 |
+| frontend | `cd frontend && npx vitest run` | 11,560 | 0 stable (1 flake, see below) | 11 |
+| api | `cd api && npm test` | 1,190 | 0 | 5 |
+| mcp | `cd mcp && npm test` | 177 | 0 | 1 |
 
 The frontend's only failure in the last full run was `src/views/GymReminder.test.jsx` ("search
 asks once you pause typing"), which passes in isolation — a timing flake under full parallel
@@ -75,7 +75,8 @@ Re-run a flake alone before treating it as a regression.
   timers; a robust fix is a fake-timer rewrite (`advanceTimersByTimeAsync`) of the debounce/TTL/
   clock assertions, which is invasive and risks weakening what they prove. Until then, re-run a
   flake alone before treating it as a regression.
-- Commit the config pin, `.gitattributes`, and the Windows test fixes together, then re-measure.
+- The config pin, `.gitattributes` and the earlier Windows fixes are in the repository; this file
+  records the current baseline.
 
 ## Rules
 

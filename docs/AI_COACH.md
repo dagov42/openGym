@@ -336,6 +336,7 @@ up to six changes to the **unfinished part of that session**, as cards you tick:
 | `skip` | drops what is left of it |
 | `move` | do it next, or last (only one not started) |
 | `rest` | its rest between sets, today |
+| `cardio` | an open cardio set's minutes, with optional speed |
 
 It is a job kind of its own (`adapt`, `POST /api/coach/adapt`, `api/coach/prompts/adapt.md`) with
 its own closed list, checked by `validateAdapt` against the session it was asked about: a change
@@ -350,6 +351,11 @@ shapes, so a provider that closes every object for a strict schema (#804) can st
 
 The running session is sent the way a question sends it (`today`): exercise ids, targets and the
 sets' numbers, no notes, no media, and never the form videos of a set.
+
+With an **Adjust to energy goal** request (available when Settings → Units has an active-energy
+goal), the card uses the app's own projection of the running session: the current active kcal and
+minutes, the target, and the three-hour limit. The Coach can change open cardio rows; strength
+changes do not add invented kcal. The before/after forecast is shown before anything is applied.
 
 ### Warm-ups and programmes
 
@@ -379,10 +385,12 @@ All built in `api/coach/core/context.js` and `payload.js`, by name, bounded, and
 - the warm-up choice of every exercise and the warm-up setting (`meta.warmups`);
 - `plan.programmes`: the six most recent programmes and which one runs, in which week;
 - body weight as one value per day, as Settings → Daily weigh-in value picks it, with how many
-  weigh-ins the day had;
+  weigh-ins the day had, plus the 21-day weight trend and its status against your rate goal;
+- `energy`: saved active-energy estimates over the last 28 days (known days, coverage, units and
+  the user-set session and weekly active-energy goals), with missing snapshots left missing;
 - `rotation`: the routine loop and what is next, when the plan runs as one.
 
-Three more, each with its own switch under **Coach menu → What the Coach sees** (and on the
+Four more, each with its own switch under **Coach menu → What the Coach sees** (and on the
 consent screen), stored as `S.coach.share`:
 
 | Switch | Default | What goes |
@@ -390,9 +398,11 @@ consent screen), stored as `S.coach.share`:
 | Strength trends (`records`) | on | estimated 1RMs (Epley, work sets of 1-12 reps) of the ten most trained lifts: best, best of the last 4 weeks, of the 8 before, the trend |
 | Body measurements (`measurements`) | on | per field, the latest value and the one about eight weeks earlier (not blood pressure) |
 | Health (`health`) | **off** | daily check-ins of the last 14 days, the phone's vitals summary (sleep, resting heart rate, HRV, steps: latest and usual; sent with the question, never synced) and the latest blood pressure |
+| Food and nutrition (`nutrition`) | **off** | up to 28 days of daily kcal, protein, carbs and fat, targets and complete-day averages from your openNutrition link; never meal names, notes, photos, fasting or tokens |
 
-Reviews and chat questions read them; a new plan and a debrief do not. Consent version 3 asks
-everyone once more, because these are new.
+Reviews, chat questions, debriefs and adapt sessions can carry the optional blocks that apply to
+them; a new plan does not. Turning on nutrition asks for a fresh consent scoped to
+`nutrition-v1`; an earlier yes for the rest of the Coach does not cover it.
 
 ### What the Coach can do from the chat
 
@@ -487,10 +497,10 @@ archive.
 
 ## What actually leaves your server
 
-`api/coach/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
+`api/coach/core/payload.js` is built as an allowlist: every field is copied in **by name**, nothing
 is spread and nothing is passed through, so a field added to the state blob next year cannot
-ride along by accident. The five categories it can send — the same list the consent screen
-renders from, so the screen cannot drift from the payload — are:
+ride along by accident. The categories it can send — the same list the consent screen renders
+from, so the screen cannot drift from the payload — are:
 
 | Category | What it covers |
 | --- | --- |
@@ -500,7 +510,8 @@ renders from, so the screen cannot drift from the payload — are:
 | `profile` | the intake answers you gave the Coach, including any limitations |
 | `cohort` (optional) | only with comparison on and your own opt-in: anonymous medians from the other people sharing — never their data, and never yours to them beyond the same medians |
 | `prefs` | unit, language, effort scale |
-| `records`, `measurements`, `health` (switchable) | see "What the Coach reads" above; health is off until switched on |
+| `energy` | saved active-energy estimates, coverage and the user-set session and weekly active-energy goals |
+| `records`, `measurements`, `health`, `nutrition` (switchable) | see "What the Coach reads" above; health and nutrition are off until switched on |
 
 ### Asking before it goes
 
@@ -516,6 +527,10 @@ it back. Switching on automatic reviews asks too, and withdrawing the server's p
 them off. The demo, and a model on your own machine or network (localhost, private and Tailscale
 addresses, `*.local`/`*.lan`), never ask: nothing goes to a third party. `GET /api/coach/disclosure`
 names the host for this, never the rest of the URL.
+
+Turning on **Food and nutrition** is a separate consent, scoped to `nutrition-v1`, so an earlier
+answer for the Coach does not cover food. It sends daily totals and targets, and leaves the
+openNutrition address, token, fasting window, meal names, meal notes and photos on the device.
 
 A review reads a training block, not a training career: the window is capped at **12 weeks or 60
 sessions**. Your profile is identified by a stable pseudonym that is never the user id and never
@@ -543,11 +558,11 @@ pins them against the originals over a table of configs, so the copies cannot dr
 
 ## What comes back, and what it is allowed to do
 
-The prompt asks for a shape and the model usually obliges. `api/coach/validate.js` is where
+The prompt asks for a shape and the model usually obliges. `api/coach/core/validate.js` is where
 "usually" stops mattering, and it — not the prompt — is the security boundary. Nothing reaches
 you that has not:
 
-- **matched the closed list of change types.** Twenty of them, each with an apply
+- **matched the closed list of change types.** Each has an apply
   implementation on the client to match. A hostile note in your own free text can talk a model
   into saying anything at all; it cannot invent a change type, and a change type that is not on
   the list does nothing. There is no default case anywhere.

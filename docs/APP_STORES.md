@@ -1,5 +1,9 @@
 # openGym in Google Play and the App Store
 
+> **Fork note:** `dagov42/openGym` publishes only the signed Standard Android APK from
+> [its releases page](https://github.com/dagov42/openGym/releases). Its release procedure is in
+> [FORK_VERSIONING.md](../FORK_VERSIONING.md); the store and watch sections below follow upstream.
+
 openGym ships to phones three ways, and to watches two more, all from the same code and the same version number:
 
 | | Where | Who installs updates | Built where |

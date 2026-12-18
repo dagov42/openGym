@@ -2,6 +2,10 @@
 
 Short answers, with a link to the long one.
 
+> **Using the fork `dagov42/openGym`?** This fork publishes only the signed Standard Android APK
+> from [its releases page](https://github.com/dagov42/openGym/releases). The App Store, Google
+> Play, watch and F-Droid details below describe the upstream project's builds.
+
 ### What does it cost?
 
 Nothing. openGym is open source under the AGPL: no subscription, no paid tier, no ads. If you'd like

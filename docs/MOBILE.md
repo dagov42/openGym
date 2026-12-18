@@ -1,5 +1,9 @@
 # The phone app (Android and iOS)
 
+> **Fork note:** `dagov42/openGym` publishes only the signed Standard Android APK from
+> [its releases page](https://github.com/dagov42/openGym/releases). The iPhone, Apple Watch,
+> Wear OS, Google Play and F-Droid sections below describe upstream builds.
+
 **Just want the app?** See [getting the app](#getting-the-app): the App Store (and the public
 TestFlight beta) on an iPhone, the APK on Android. Then read
 [how the phone app works](#how-the-phone-app-works) and
@@ -244,7 +248,12 @@ that.
   Since v1.4.5 each set of a strength session is an `ExerciseSegment` too (its move from
   `src/lib/health-segments.js`, else weightlifting, with its reps, ending at the set's tick); a
   segment Health Connect refuses leaves the session without segments rather than unwritten.
-- **Permissions.** The manifest declares `WRITE_EXERCISE`, `WRITE_WEIGHT` and, since v1.4.3,
+  Since v1.4.17 the session also carries its saved active-energy estimate as active calories, never
+  total energy. A workout without an active snapshot falls back to the live estimate; a
+  total-basis snapshot is left out. Health Connect asks once for the extra permission; refusing it
+  still writes the session without calories.
+- **Permissions.** The manifest declares `WRITE_EXERCISE`, `WRITE_WEIGHT`,
+  `WRITE_ACTIVE_CALORIES_BURNED` for active energy and, since v1.4.3,
   `READ_HEART_RATE` and `READ_WEIGHT` (see "Reading back" below), and since v1.4.5 `READ_BODY_FAT`,
   `READ_LEAN_BODY_MASS`, `READ_BONE_MASS`, `READ_BODY_WATER_MASS` (#1014) and `READ_BASAL_METABOLIC_RATE` for the body-composition
   switch, shown under Body measurements and kept in `opengym-health.json` only (on the iPhone: body

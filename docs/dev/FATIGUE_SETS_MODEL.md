@@ -61,7 +61,7 @@ claim is disputed (https://www.globalperformanceinsights.com/post/has-the-acute-
 - **Keep** `1-exp(-v)` scale and `0.25/0.5` thresholds (`recovery-view.js`), so
   no UI/locale changes. Keep chronological accumulation, 30-day scan bound,
   future-date clamp, deleted-snapshot handling, and `strengthOf()` untouched.
-- **Preserved invariants** (checked by `scripts/fatigue-monotonic-probe.mjs`):
+- **Preserved invariants** (checked by `frontend/scripts/fatigue-monotonic-probe.mjs`):
   rest never increases fatigue; deleting a workout never increases fatigue;
   out-of-scan imports are irrelevant. Stimuli stay non-negative and causal, so
   the probe passes unchanged.

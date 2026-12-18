@@ -15,6 +15,7 @@ serve. The openGym side is in `frontend/src/lib/sister-nutrition.js` (openNutrit
 | Nutrition in the performance report | Stats / History → Performance report (PDF), section "Nutrition" | linked + switch "Performance report" | cached |
 | Nutrition in the month story | Stats → Your month, card "Fuel" | linked + switch "Your month" | cached |
 | Fasting window on Home | Home, under today's session | linked + switch "Fasting window on Home" | cached |
+| Food and nutrition for the Coach | Coach menu → What the Coach sees → Food and nutrition | linked + that switch + a fresh `nutrition-v1` consent | yes |
 | Runs and matches from Apple Health / Health Connect | Settings → Integrations → Apple Health / Health Connect → "Runs, rides and matches from other apps" | yes | no (on the phone) |
 | Sport in the week streak | Settings → Look & Home → "Sport counts for the streak" | yes | no |
 | Sport in the recovery map | Stats → Muscles, Home recovery hint | on whenever there are activities (`S.activityRecovery === false` turns it off) | no |
@@ -120,6 +121,11 @@ simply does not send them and the cards leave those lines out):
 How often: when a screen that shows it opens and the last read is older than 30 minutes, the
 report sheet for its range, the month story for its month. The answer is cached on the device
 (400 days at most). The Home line only trusts an answer younger than six hours.
+
+The optional Coach block refreshes the last 28 days and sends daily kcal, protein, carbs, fat,
+targets and complete-day averages. It needs both the **Food and nutrition** switch and its own
+`nutrition-v1` consent. The link address, token or hint, fasting details, meal names, notes, meal
+counts and photos stay local.
 
 ### CORS
 

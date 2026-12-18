@@ -3,6 +3,11 @@
 Pick the part that matches what you're doing. If you just have a question, try the
 [FAQ](FAQ.md) first.
 
+This documentation ships with the fork `dagov42/openGym`. Some guides also describe the upstream
+project's iPhone, watch, Google Play and F-Droid builds; this fork publishes only the signed
+Standard Android APK from its [releases page](https://github.com/dagov42/openGym/releases). See the
+[README](../README.md) for what this fork ships.
+
 ## Using the app
 
 | Guide | Read it when |
@@ -20,8 +25,8 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | [Backup to WebDAV](WEBDAV_BACKUP.md) | You want a daily copy in your own Nextcloud or WebDAV folder, and to restore it on a new phone |
 | [Calendar feed](CALENDAR.md) | Your planned sessions (and finished workouts) should show up in Apple, Google or Outlook calendar |
 
-The [live demo](https://opengym.ch/demo/) is the real app with example data, nothing
-to install.
+The upstream project's [live demo](https://opengym.ch/demo/) is the real app with example data,
+nothing to install; this fork does not host a separate demo.
 
 ## Hosting it
 
@@ -54,8 +59,10 @@ All settings live in `.env`; [`.env.example`](../.env.example) explains each one
 | [scripts/](../scripts/README.md) | You want to know which build script does what |
 | [CLAUDE.md](../CLAUDE.md) | The same project context in the form Claude Code sessions start from |
 | [HTTP API](API.md) | You're touching routes; the OpenAPI spec is the source of truth |
-| [Roadmap](../ROADMAP.md) | You want to know what's planned and where your idea fits |
+| [Fork roadmap](../FORK_ROADMAP.md) | You want the fork's current plan and where an idea fits |
+| [Upstream roadmap](../ROADMAP.md) | You want upstream's historical plan; it is not this fork's plan |
 | [Changelog](../CHANGELOG.md) | You want to know what changed in a release |
+| [Fork changelog](../FORK_CHANGELOG.md) | You want the detailed history of the fork's changes |
 
 Design notes for specific features, kept next to the code they describe:
 
