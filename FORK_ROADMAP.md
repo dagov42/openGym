@@ -8,11 +8,10 @@ own order and version policy.
 - Fork versioning: [FORK_VERSIONING.md](FORK_VERSIONING.md)
 - Specs index: `docs/superpowers/specs/2026-11-16-feature-plan-index.md`
 
-Current release: **v1.4.13**, tagged `v1.4.13` and published as a GitHub release. Tests and
-Release check are green; the Standard APK, checksums and GPG signature are attached. The P2 batch
-from 2026-12-09/10 (guided warm-up, exercise goals, module parts, Japanese/Chinese catalogue,
-fixed warm-up weights, finish extras) is on `main` but not yet released. Next decision: ship
-1.4.14 or take a stabilization/tech-debt pass first.
+Current release: **v1.4.17** (2026-12-18), tagged `v1.4.17` and published as a GitHub release.
+The Standard APK, checksums and GPG signature are attached; Release check and Release files are
+green. See [CHANGELOG.md](CHANGELOG.md) for the per-release notes. The detailed work log below is
+historical and does not list every later release.
 
 ## План фич
 
@@ -165,7 +164,7 @@ P0-прогон 2026-12-09: #1863 не воспроизведён; #1841, #1852,
       сохраняется без разблокировки и пишется в подход при возвращении. В роадмапе отдельным
       пунктом не значилось, но это прямое продолжение кардио-таймера.
 
-#### Unreleased after v1.4.13 (2026-12-10)
+#### Released in v1.4.14 (2026-12-11)
 
 - [x] **Guided warm-up** — пошаговая разминка рутины, подсказки по мышцам, таймер/повторы,
       пропуск и восстановление (#706, upstream PR).

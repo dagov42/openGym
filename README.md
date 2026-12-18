@@ -329,16 +329,24 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 
 ## Roadmap
 
-The fork's plan is in [FORK_ROADMAP.md](FORK_ROADMAP.md); its releases are on the
+The fork's forward plan is in [FORK_ROADMAP.md](FORK_ROADMAP.md); released versions are on the
 [fork's releases page](https://github.com/dagov42/openGym/releases). Upstream's own roadmap is not
-this fork's plan.
+this fork's plan. This table is the recent release history, latest first.
 
-| Release | When | Theme |
+| Release | Released | Highlights |
 |---|---|---|
-| v1.4.6 | Nov 2026 | Fork release based on this codebase; Android key changed after it |
-| v1.4.8.1 | 17 Nov 2026 | Update check refresh and four-part version comparison |
+| v1.4.17 | 18 Dec 2026 | Saved active energy, Coach energy and nutrition context, energy-target adapt, Stats and Goals polish |
+| v1.4.16 | 13 Dec 2026 | Stable update-download progress |
+| v1.4.15 | 13 Dec 2026 | Machine calibration, duplicate cleanup, weekly plan balance, backup preview, setup check |
+| v1.4.14 | 11 Dec 2026 | Guided warm-ups, exercise goals, routine alternatives, training phases, Japanese and Chinese |
+| v1.4.13 | 9 Dec 2026 | Training, plan editor, units and translations quality pass; static stretches and rest presets |
+| v1.4.12 | 6 Dec 2026 | Monthly challenges, RIR progression, archived routines, partial reps |
+| v1.4.11 | 25 Nov 2026 | Gym clubs with maps, cards and lockers |
+| v1.4.10 | 20 Nov 2026 | Background update download, keyboard shortcuts, session length, Russian catalogue and UI |
 | v1.4.9 | 18 Nov 2026 | History search, What's new, recent routines, Save to device |
-| v1.4.10 | next | Background update download, keyboard shortcuts, session length, Collapse sets |
+| v1.4.8.1 | 17 Nov 2026 | Update check refresh and four-part version comparison |
+| v1.4.8 | 17 Nov 2026 | Coach timeout, iPhone photos, assisted-machine progress and workout fixes |
+| v1.4.6 | 15 Nov 2026 | First fork release based on upstream 1.4.5; Android key changed after it |
 
 ## Community
 
