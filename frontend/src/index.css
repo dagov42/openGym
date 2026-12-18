@@ -4008,12 +4008,12 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 
 /* The Muscles card: one line of controls, the week or the period's note, the map, the bars, the key. */
 .mus-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
-.mus-ctl>.seg{flex:1 1 150px;margin:0;min-width:0}
+.mus-ctl>.seg{flex:0 1 auto;margin:0;min-width:0}
 .mus-ctl>.seg button span{white-space:nowrap}
 .mus-ctl>.menu-btn{flex:none;margin-inline-start:auto}
-.mus-week{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.mus-week{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin:2px 0 8px}
 .mus-week .small{font-weight:600}
-.mus-cap{margin:2px 0 8px;min-height:28px}
+.mus-cap{display:flex;align-items:center;gap:8px;margin:2px 0 8px;min-height:36px}
 .mus-hard.on{color:var(--gold-ink)}
 .mus-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
 .mus-key .slegend{margin:0}

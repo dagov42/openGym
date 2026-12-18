@@ -2450,3 +2450,8 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Keep the exercise-progress numeric column at its old right edge, with a 6ch reserved block
   and left-aligned text inside it. `130×5`, `130×7`, `120×10` and `120×5` now share
   the same first-digit start without moving the column back next to the date.
+
+## 2026-12-18 — Stable Muscles controls when switching Done/Planned
+
+- Stop the Completed/Planned segmented control growing into the freed space when the period menu is absent; its width now follows its labels in both modes.
+- Give the `.mus-week` navigation row and the `.mus-cap` caption row the same 36px minimum height and margins, so the body map and bars no longer jump vertically on mode switch.
