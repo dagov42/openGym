@@ -16,6 +16,7 @@ it('opens the actual Goals route, toggles density, filters, and opens the select
   useStore.setState({ S, user: null })
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   act(() => root.render(<MemoryRouter initialEntries={['/stats?view=goals']}><Stats /></MemoryRouter>))
+  expect(host.querySelector('.exercise-goal-toolbar .seg').classList.contains('seg-scroll')).toBe(true)
   expect(host.querySelectorAll('.exercise-goal')).toHaveLength(2)
   expect(host.querySelector('.is-compact')).not.toBeNull()
   expect(host.querySelector('.exercise-goal').getAttribute('aria-label')).toMatch(/Best since starting.*Goal.*0% of gap closed.*Waiting for first set/)

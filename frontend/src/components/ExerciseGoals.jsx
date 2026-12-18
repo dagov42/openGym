@@ -149,7 +149,7 @@ export default function ExerciseGoals() {
   return <section className="exercise-goals">
     <div className="row between"><h2>{t('Your goals')}</h2><Button size="sm" variant="tinted" icon="plus" onClick={() => editGoal()}>{t('Add goal')}</Button></div>
     <div className="row between exercise-goal-toolbar">
-      <Segmented value={compact ? 'compact' : 'normal'} onChange={v => update(s => { s.goalView = v })} options={[{ value: 'normal', label: t('Normal') }, { value: 'compact', label: t('Compact') }]} />
+      <Segmented className="seg-scroll" value={compact ? 'compact' : 'normal'} onChange={v => update(s => { s.goalView = v })} options={[{ value: 'normal', label: t('Normal') }, { value: 'compact', label: t('Compact') }]} />
       <Button size="sm" aria-expanded={filtersOpen} aria-controls="exercise-goal-filters" onClick={() => update(s => { s.goalFiltersOpen = !filtersOpen })}>{t('Sort / filter')}{type !== 'all' || status !== 'active' ? ' ·' : ''}</Button>
     </div>
     {filtersOpen && <Section className="exercise-goal-filters"><div id="exercise-goal-filters">

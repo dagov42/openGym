@@ -2430,3 +2430,10 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
   and the row scrolls sideways on a narrow phone. Equal-fifths sizing squeezed the Russian
   "Упражнения" into its neighbours and made the highlight cut across words.
 - Add a regression assertion for the scroll-safe Stats tab row.
+## 2026-12-18 — Goals density toggle and Russian adjective forms
+
+- Use the scroll segmented control for the Goals Normal/Compact toggle so each Russian label
+  keeps its own width and the highlight follows the selected segment instead of splitting the
+  old track in half.
+- Correct Russian `Normal` from the adverb «Обычно» to «Обычный»; `Compact` was already
+  «Компактный». Add the Goals toggle class to its UI test.
