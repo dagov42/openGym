@@ -101,7 +101,8 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           kind: 'review',
           lang: body.lang,
           note: body.note ? String(body.note).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null,
-          vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null
+          vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null,
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }
@@ -112,7 +113,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const user = guard(req, res); if (!user) return;
       const body = await readBody(req);
       try {
-        const job = jobs.enqueue(user.id, { kind: 'debrief', lang: body.lang, workoutId: body.workoutId ? String(body.workoutId).slice(0, 40) : null });
+        const job = jobs.enqueue(user.id, { kind: 'debrief', lang: body.lang, workoutId: body.workoutId ? String(body.workoutId).slice(0, 40) : null, nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }
     },
@@ -131,6 +132,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           note: text.slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING),
           today: body.today && typeof body.today === 'object' && !Array.isArray(body.today) ? body.today : null,
           vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null,
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null,
           routines: Array.isArray(body.routines) ? body.routines.slice(0, 8) : null
         });
         json(res, 202, { job });
@@ -155,7 +157,8 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           note: typeof body.text === 'string' && body.text.trim() ? body.text.trim().slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null,
           today,
           focus: { entry, reason: typeof body.reason === 'string' ? body.reason.slice(0, 16) : 'other' },
-          activeId: typeof body.activeId === 'string' ? body.activeId.slice(0, 64) : null
+          activeId: typeof body.activeId === 'string' ? body.activeId.slice(0, 64) : null,
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }

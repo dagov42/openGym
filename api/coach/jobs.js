@@ -29,6 +29,7 @@ import { handleFor } from './handle.js';
 import { fetchFor } from './node-fetch.js';
 import { privilegeRefusal, unprivilegedIds } from './adapters/spawn.js';
 import { cohortForPayload, invalidate as invalidateCohort } from './cohort.js';
+import { cleanNutrition } from './core/energy.js';
 
 // The prompt assembly, the plan fingerprint and the invoke→parse→validate→repair loop all
 // live in ./core now, where the phone can import them too. Re-exported so nothing that
@@ -255,6 +256,9 @@ export function enqueue(uid, opts) {
     // The phone's health summary (sleep, heart rate, steps), only sent when the person shares
     // health with the Coach. In memory like `today`; the payload builder bounds it (cleanVitals).
     vitals: (opts.kind === 'ask' || opts.kind === 'review') && opts.vitals && typeof opts.vitals === 'object' ? opts.vitals : null,
+    // openNutrition's bounded daily block, sent only for an explicit user-initiated Coach job.
+    // In memory like vitals, never written to the user's file or the job log.
+    nutrition: ['review', 'ask', 'debrief', 'adapt'].includes(opts.kind) && opts.nutrition && typeof opts.nutrition === 'object' ? cleanNutrition(opts.nutrition) : null,
     // Library routines the app found for a question (core/routine-library.js cleanHits bounds them).
     routines: opts.kind === 'ask' && Array.isArray(opts.routines) ? opts.routines.slice(0, 8) : null,
     // An adapt job's exercise and reason, and the session it belongs to (so the phone can tell a
@@ -385,6 +389,7 @@ async function execute(job) {
     today: job.today,
     focus: job.focus,
     vitals: job.vitals,
+    nutrition: job.nutrition,
     routines: job.routines,
     web: useWeb,
     // The app says which language it is in. A scheduled review has no app behind it: a profile
@@ -397,7 +402,20 @@ async function execute(job) {
   // The payload is paid for with the instance's key, and it is built from state the client
   // wrote. The builder bounds each field; a payload that is still bigger than any real training
   // history makes is refused here, before a provider is called, rather than sent and billed.
-  const size = JSON.stringify(payload).length;
+  let size = JSON.stringify(payload).length;
+  // Food is the optional block with the worst ratio of size to value. If it pushes an otherwise
+  // valid request over the hard cap, send the training answer without it and say it was omitted
+  // rather than failing the whole job or silently cutting a day mid-object.
+  if (size > payloadLib.MAX_PAYLOAD_CHARS && payload.energyContext?.nutrition) {
+    payload.energyContext.nutrition = null;
+    payload.energyContext.nutritionOmitted = 'payload-too-large';
+    size = JSON.stringify(payload).length;
+  }
+  if (size > payloadLib.MAX_PAYLOAD_CHARS && Array.isArray(payload.energyContext?.days) && payload.energyContext.days.length > 7) {
+    payload.energyContext.days = payload.energyContext.days.slice(-7);
+    payload.energyContext.daysTruncated = 7;
+    size = JSON.stringify(payload).length;
+  }
   if (size > payloadLib.MAX_PAYLOAD_CHARS) {
     return finish(job, { outcome: 'failed', errorClass: 'toolarge', detail: `payload of ${Math.round(size / 1000)}k characters` });
   }

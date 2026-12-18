@@ -2389,3 +2389,16 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Add `bodyweight.rateGoal` + a 21-day least-squares `trend` (`perWeek`, `pct`, `unit`, `status`)
   to Coach payloads. Prompt rules explain estimates, missing snapshots, total-basis exclusion and
   when not to call a trend. Generated Coach assets are rebuilt.
+## 2026-12-18 — Bounded openNutrition block in Coach, with its own consent
+
+- Add `nutrition` as an optional Coach category, off by default, described by the same list
+  that gates the payload. Turning it on asks for a fresh provider consent scoped to
+  `nutrition-v1`; an older provider yes does not cover food.
+- `nutritionForCoach` lives next to the other device bridges, refreshes the exact 28-day range,
+  then sends only allowlisted daily kcal/protein/carbs/fat, targets and complete-day averages.
+  URL, token/hint, fasting, meal names, notes and protein-meal counts stay local.
+- Pass the block through local and server review/ask/debrief/adapt jobs (in memory only), clean
+  it again at enqueue and in the shared payload builder, pin debrief to its workout day, and
+  drop it before failing an oversized payload. The consent sheet explains the extra scope.
+- Refresh coalescing is now per range, so a 28-day Coach request cannot join another in-flight
+  14-day fetch and believe it covered the wider window.

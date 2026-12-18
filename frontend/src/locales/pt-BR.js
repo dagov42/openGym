@@ -4402,6 +4402,9 @@ export const PT_BR_OVERRIDES = {
   "No goal": "Sem meta",
   "Active energy per week": "Energia ativa por semana",
   "Both are optional. Leave both empty to clear the goal.": "Ambos são opcionais. Deixe os dois vazios para limpar a meta.",
+  "Food and nutrition": "Comida e nutrição",
+  "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "Até 28 dias de calorias, proteínas, carboidratos e gorduras diárias da sua conexão openNutrition. Nunca nomes de refeições, notas, fotos, jejum ou tokens. Desligado até você ligar.",
+  "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Nutrição do openNutrition: até 28 dias de kcal, proteínas, carboidratos e gorduras diárias. Sem nomes de refeições, notas, fotos, jejum ou tokens.",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,

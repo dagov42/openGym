@@ -14,6 +14,8 @@ import { useStore } from '../store/useStore.js'
 import { todayForCoach } from './coach-context.js'
 import { shareOf } from '../../../api/coach/core/categories.js'
 import { useUI } from '../store/useUI.js'
+import { nutritionForCoach } from './coach-nutrition.js'
+export { nutritionForCoach } from './coach-nutrition.js'
 
 const POLL_MS = 3000        // a job is running: often enough to feel live
 const IDLE_MS = 60000       // a Coach screen is open but nothing is running
@@ -75,7 +77,8 @@ export const isDeclined = e => e?.code === 'declined'
 export async function ensureAiConsent() {
   if (DEMO) return true
   const { consentTarget, hasAiConsent, allowAi } = await import('./coach-consent.js')
-  const target = consentTarget(await disclosure(), coachVia())
+  const scope = shareOf(S()).nutrition ? 'nutrition-v1' : ''
+  const target = consentTarget(await disclosure(), coachVia(), scope)
   if (!target || target.local || await hasAiConsent(target)) return true
   const { askAiConsent } = await import('../components/CoachConsentSheet.jsx')
   if (await askAiConsent(target)) { await allowAi(target); return true }
@@ -94,13 +97,29 @@ async function vitalsForCoach(st) {
     return h?.vitals ? vitalsSummary(h.vitals) : null
   } catch { return null }
 }
-const _requestReview = async note => DEMO ? (await demo()).demoReview(S()) : LOCAL() ? (await local()).localReview(S(), note, await vitalsForCoach(S())) : api('/api/coach/review', { method: 'POST', body: JSON.stringify({ note: note || '', lang: getLang(), vitals: await vitalsForCoach(S()) }) })
+
+const _requestReview = async note => {
+  if (DEMO) return (await demo()).demoReview(S())
+  const st = S()
+  const [vitals, nutrition] = await Promise.all([vitalsForCoach(st), nutritionForCoach(st)])
+  return LOCAL() ? (await local()).localReview(st, note, vitals, nutrition)
+    : api('/api/coach/review', { method: 'POST', body: JSON.stringify({ note: note || '', lang: getLang(), vitals, nutrition }) })
+}
 export const requestReview = (...a) => asked(_requestReview)(...a).then(track)
 const _requestPlan = async intake => DEMO ? (await demo()).demoPlan(S(), intake) : LOCAL() ? (await local()).localPlan(S(), intake) : api('/api/coach/plan', { method: 'POST', body: JSON.stringify({ intake, lang: getLang() }) })
 export const requestPlan = (...a) => asked(_requestPlan)(...a).then(track)
 const _refinePlan = async text => DEMO ? (await demo()).demoRefine(S()) : LOCAL() ? (await local()).localRefine(S(), text) : api('/api/coach/plan', { method: 'POST', body: JSON.stringify({ refine: text, lang: getLang() }) })
 export const refinePlan = (...a) => asked(_refinePlan)(...a).then(track)
-const _requestDebrief = async workoutId => DEMO ? (await demo()).demoDebrief(S(), workoutId) : LOCAL() ? (await local()).localDebrief(S(), workoutId) : api('/api/coach/debrief', { method: 'POST', body: JSON.stringify({ workoutId: workoutId || null, lang: getLang() }) })
+const _requestDebrief = async workoutId => {
+  if (DEMO) return (await demo()).demoDebrief(S(), workoutId)
+  const st = S()
+  const all = (st.workouts || []).filter(w => w && w.d)
+  const w = (workoutId && all.find(x => x.id === workoutId)) || all[all.length - 1]
+  const to = w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) ? w.d : undefined
+  const nutrition = await nutritionForCoach(st, { to })
+  return LOCAL() ? (await local()).localDebrief(st, workoutId, nutrition)
+    : api('/api/coach/debrief', { method: 'POST', body: JSON.stringify({ workoutId: workoutId || null, lang: getLang(), nutrition }) })
+}
 export const requestDebrief = (...a) => asked(_requestDebrief)(...a).then(track)
 // A question in the chat, answered in words (the `ask` job). The session running here goes along
 // (lib/coach-context.js): the server never holds it.
@@ -112,9 +131,9 @@ async function routinesForCoach(st, text) {
 const _askCoach = async text => {
   if (DEMO) return (await demo()).demoAsk(S(), text)
   const st = S()
-  const [vitals, routines] = await Promise.all([vitalsForCoach(st), routinesForCoach(st, text)])
-  return LOCAL() ? (await local()).localAsk(st, text, todayForCoach(st), vitals, routines)
-    : api('/api/coach/ask', { method: 'POST', body: JSON.stringify({ text, today: todayForCoach(st), lang: getLang(), vitals, routines }) })
+  const [vitals, routines, nutrition] = await Promise.all([vitalsForCoach(st), routinesForCoach(st, text), nutritionForCoach(st)])
+  return LOCAL() ? (await local()).localAsk(st, text, todayForCoach(st), vitals, routines, nutrition)
+    : api('/api/coach/ask', { method: 'POST', body: JSON.stringify({ text, today: todayForCoach(st), lang: getLang(), vitals, routines, nutrition }) })
 }
 export const askCoach = (...a) => asked(_askCoach)(...a).then(track)
 // "Ask the Coach" on an exercise mid-workout (the `adapt` job): `entry` is its index in the running
@@ -125,7 +144,10 @@ const _requestAdapt = async ({ entry, reason, text } = {}) => {
   const today = todayForCoach(st)
   if (!today) throw Object.assign(new Error(t('There’s no workout running.')), { code: 'invalid' })
   const body = { today, entry, reason: reason || 'other', text: String(text || '').trim(), activeId: st.active?.id || null }
-  return DEMO ? (await demo()).demoAdapt(st, body) : LOCAL() ? (await local()).localAdapt(st, body) : api('/api/coach/adapt', { method: 'POST', body: JSON.stringify({ ...body, lang: getLang() }) })
+  if (DEMO) return (await demo()).demoAdapt(st, body)
+  const nutrition = await nutritionForCoach(st)
+  return LOCAL() ? (await local()).localAdapt(st, body, nutrition)
+    : api('/api/coach/adapt', { method: 'POST', body: JSON.stringify({ ...body, lang: getLang(), nutrition }) })
 }
 export const requestAdapt = (...a) => asked(_requestAdapt)(...a).then(track)
 // An automatic review, if one is due (lib/coach-schedule.js asks while the app is open). Only a
@@ -135,7 +157,8 @@ export const requestAdapt = (...a) => asked(_requestAdapt)(...a).then(track)
 export async function scheduledReview() {
   if (DEMO || !LOCAL()) return null
   const { consentTarget, hasAiConsent } = await import('./coach-consent.js')
-  const target = consentTarget(await disclosure(), 'device')
+  const scope = shareOf(S()).nutrition ? 'nutrition-v1' : ''
+  const target = consentTarget(await disclosure(), 'device', scope)
   if (target && !target.local && !await hasAiConsent(target)) return null
   return (await local()).localScheduled(S())
 }

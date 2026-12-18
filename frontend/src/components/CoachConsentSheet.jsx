@@ -50,6 +50,7 @@ function ConsentSheet({ target, onAnswer }) {
     </p>
     <div className="ob-consent">
       {sharedLines().map(line => <div key={line} className="ob-consent-row"><Icon name="check" /><div><span>{line}</span></div></div>)}
+      {target.scopeVersion === 'nutrition-v1' && <div className="ob-consent-row"><Icon name="check" /><div><span>{t('Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.')}</span></div></div>}
     </div>
     <div className="ob-fine">
       <div>{t('Your name, email and sign-in stay put. {0} handles the rest under its own privacy terms.', target.name)}</div>

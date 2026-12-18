@@ -22,6 +22,8 @@ import { runPipeline } from '../../../api/coach/core/pipeline.js'
 import { waitingProposal } from '../../../api/coach/core/pending.js'
 import { isDue, FINAL_FAILURES, RETRY_AFTER_MS } from '../../../api/coach/core/due.js'
 import { HTTP_PROVIDERS, baseUrlFor, phoneMayCall } from '../../../api/coach/core/providers.js'
+import { shareOf } from '../../../api/coach/core/categories.js'
+import { nutritionForCoach } from './coach-nutrition.js'
 import anthropic from '../../../api/coach/core/adapters/anthropic.js'
 import openai from '../../../api/coach/core/adapters/openai.js'
 import gemini from '../../../api/coach/core/adapters/gemini.js'
@@ -103,9 +105,9 @@ export async function localStatus() {
   return { job, pending: (await loadCoachDevice()).pending || null, cap: await capState(), lastError, last, maxMessageLen: coachLimits(d).maxMessageLen }
 }
 
-export const localReview = async (S, note, vitals) => {
+export const localReview = async (S, note, vitals, nutrition) => {
   const d = await loadCoachDevice()
-  return start(S, 'review', { note: note ? String(note).slice(0, coachLimits(d).maxMessageLen) : null, vitals: vitals || null })
+  return start(S, 'review', { note: note ? String(note).slice(0, coachLimits(d).maxMessageLen) : null, vitals: vitals || null, nutrition: nutrition || null })
 }
 export const localPlan = (S, intake) => start(S, 'create', { intake: intake || null })
 export const localRefine = async (S, text) => {
@@ -113,18 +115,18 @@ export const localRefine = async (S, text) => {
   const pendingCreate = d.pending && d.pending.kind === 'create' ? d.pending : null
   return start(S, 'create', { refine: String(text || '').slice(0, coachLimits(d).maxMessageLen), previous: pendingCreate?.bundle || null, iteration: (pendingCreate?.iteration || 1) + 1 })
 }
-export const localDebrief = (S, workoutId) => start(S, 'debrief', { workoutId: workoutId || null })
-export const localAsk = async (S, text, today, vitals, routines) => {
+export const localDebrief = (S, workoutId, nutrition) => start(S, 'debrief', { workoutId: workoutId || null, nutrition: nutrition || null })
+export const localAsk = async (S, text, today, vitals, routines, nutrition) => {
   const d = await loadCoachDevice()
-  return start(S, 'ask', { note: String(text || '').slice(0, coachLimits(d).maxMessageLen), today: today || null, vitals: vitals || null, routines: routines || null })
+  return start(S, 'ask', { note: String(text || '').slice(0, coachLimits(d).maxMessageLen), today: today || null, vitals: vitals || null, routines: routines || null, nutrition: nutrition || null })
 }
 
 // An exercise of the running session, and why it needs a rethink (the `adapt` job).
-export const localAdapt = async (S, { today, entry, reason, text, activeId } = {}) => {
+export const localAdapt = async (S, { today, entry, reason, text, activeId } = {}, nutrition) => {
   const d = await loadCoachDevice()
   return start(S, 'adapt', {
     today: today || null, focus: { entry, reason }, activeId: typeof activeId === 'string' ? activeId : null,
-    note: text ? String(text).slice(0, coachLimits(d).maxMessageLen) : null,
+    note: text ? String(text).slice(0, coachLimits(d).maxMessageLen) : null, nutrition: nutrition || null,
   })
 }
 
@@ -149,7 +151,10 @@ export async function localScheduled(S, now = new Date()) {
   if (cap.limit > 0 && cap.used >= cap.limit) return null
   const tz = deviceZone()
   if (!isDue(S.coach, S, wallClock(now), d.reviewedAt || 0, tz)) return null
-  try { return await start(S, 'review', { scheduled: true }) } catch { return null }
+  try {
+    const nutrition = shareOf(S).nutrition ? await nutritionForCoach(S, { now: now.getTime() }) : null
+    return await start(S, 'review', { scheduled: true, nutrition })
+  } catch { return null }
 }
 // The phone's own clock, in the shape the server's userNow() hands the tick.
 export function wallClock(now) {
@@ -214,7 +219,7 @@ async function run(S, kind, opts, d, adapter) {
   const useWeb = kind === 'ask' && !!HTTP_PROVIDERS[d.provider]?.web && S.coach?.web === true
   const payload = payloadLib.build(S, {
     handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId, today: opts.today, focus: opts.focus,
-    vitals: opts.vitals || null, web: useWeb, routines: opts.routines || null,
+    vitals: opts.vitals || null, nutrition: opts.nutrition || null, web: useWeb, routines: opts.routines || null,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
   const model = d.model || HTTP_PROVIDERS[d.provider].defaultModel

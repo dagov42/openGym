@@ -80,6 +80,16 @@ describe('the remembered answer', () => {
     expect(await hasAiConsent(openai)).toBe(true)
   })
 
+  it('does not let an old provider yes cover the new nutrition scope', async () => {
+    const nutrition = consentTarget({ provider: 'openai', host: 'api.openai.com' }, 'device', 'nutrition-v1')
+    await allowAi(openai)
+    expect(await hasAiConsent(openai)).toBe(true)
+    expect(await hasAiConsent(nutrition)).toBe(false)
+    await allowAi(nutrition)
+    expect(await hasAiConsent(nutrition)).toBe(true)
+    expect((await aiConsents()).find(c => c.key === nutrition.key)).toMatchObject({ scopeVersion: 'nutrition-v1' })
+  })
+
   it('survives a restart on the phone even when the WebView lost its storage', async () => {
     mocks.MOBILE = true
     await allowAi(openai)

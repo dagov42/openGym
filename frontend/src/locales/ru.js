@@ -6665,4 +6665,8 @@ export default {
   "No goal": "Без цели",
   "Active energy per week": "Активная энергия за неделю",
   "Both are optional. Leave both empty to clear the goal.": "Оба поля необязательны. Оставьте оба пустыми, чтобы убрать цель.",
+
+  "Food and nutrition": "Питание и еда",
+  "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "До 28 дней дневных калорий, белков, углеводов и жиров из вашей связи openNutrition. Никаких названий блюд, заметок, фото, голодания или токенов. Выключено, пока вы не включите.",
+  "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Питание из openNutrition: до 28 дней дневных ккал, белков, углеводов и жиров. Без названий блюд, заметок, фото, голодания и токенов.",
 };

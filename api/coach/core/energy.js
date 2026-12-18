@@ -92,11 +92,72 @@ export function bodyweightContext(S, asOf, series) {
 
 const nutritionStatusOf = (day) => (!day ? 'missing' : day.partial === true ? 'partial' : 'complete');
 
+const round1 = v => Math.round(v * 10) / 10;
+const avgOf = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+const cleanMacro = (v, cap) => { const n = num(v); return n != null && n >= 0 && n <= cap ? round1(n) : null; };
+
+/** Allowlist the user's own openNutrition summary. Client and server both call this. */
+export function cleanNutrition(raw, { from, to } = {}) {
+  if (!isMap(raw) || raw.source !== 'opennutrition' || !Array.isArray(raw.days)) return null;
+  const seen = new Set();
+  const days = [];
+  for (const d of raw.days) {
+    if (!isMap(d) || typeof d.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) continue;
+    if ((from && d.date < from) || (to && d.date > to) || seen.has(d.date)) continue;
+    seen.add(d.date);
+    const out = {
+      date: d.date,
+      kcal: cleanMacro(d.kcal, 100000), protein: cleanMacro(d.protein, 10000),
+      carbs: cleanMacro(d.carbs, 10000), fat: cleanMacro(d.fat, 10000),
+      partial: d.partial === true,
+    };
+    if (isMap(d.target)) {
+      const kcal = num(d.target.kcal), protein = num(d.target.protein);
+      if ((kcal != null && kcal > 0) || (protein != null && protein > 0)) {
+        out.target = {
+          ...(kcal != null && kcal > 0 ? { kcal: round1(Math.min(kcal, 100000)) } : {}),
+          ...(protein != null && protein > 0 ? { protein: round1(Math.min(protein, 10000)) } : {}),
+        };
+      }
+    }
+    if (out.kcal == null && out.protein == null && out.carbs == null && out.fat == null) continue;
+    days.push(out);
+  }
+  days.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const limited = days.slice(-28);
+  const complete = limited.filter(d => !d.partial);
+  const averages = {
+    days: complete.length,
+    kcal: avgOf(complete.map(d => d.kcal).filter(v => v != null)),
+    protein: avgOf(complete.map(d => d.protein).filter(v => v != null)),
+    carbs: avgOf(complete.map(d => d.carbs).filter(v => v != null)),
+    fat: avgOf(complete.map(d => d.fat).filter(v => v != null)),
+    kcalTarget: avgOf(complete.filter(d => d.target?.kcal > 0).map(d => d.target.kcal)),
+    proteinTarget: avgOf(complete.filter(d => d.target?.protein > 0).map(d => d.target.protein)),
+  };
+  const out = { source: 'opennutrition', asOf: num(raw.asOf), stale: raw.stale === true };
+  if (typeof raw.error === 'string' && /^[a-z][a-z0-9-]{0,23}$/.test(raw.error)) out.error = raw.error;
+  if (from && to) {
+    let calendarDays = 0;
+    for (let d = from; d <= to; d = addDays(d, 1)) calendarDays++;
+    out.coverage = {
+      calendarDays,
+      logged: limited.length,
+      complete: complete.length,
+      partial: limited.length - complete.length,
+    };
+  }
+  out.averages = averages;
+  out.days = limited;
+  return out;
+}
+
 /** A bounded 28-day energy/nutrition window. Missing snapshots are never turned into zero. */
 export function energyContext(S, { asOf, nutrition = null } = {}) {
   if (!asOf || !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return null;
   const days = 28;
   const from = addDays(asOf, -(days - 1));
+  const cleanNut = cleanNutrition(nutrition, { from, to: asOf });
   const workouts = (Array.isArray(S?.workouts) ? S.workouts : [])
     .filter(w => w && typeof w.d === 'string' && w.d >= from && w.d <= asOf);
   const byDay = new Map();
@@ -106,11 +167,7 @@ export function energyContext(S, { asOf, nutrition = null } = {}) {
   }
   const dates = Array.from({ length: days }, (_, i) => addDays(from, i));
   const nutDays = new Map();
-  if (nutrition && Array.isArray(nutrition.days)) {
-    for (const day of nutrition.days) {
-      if (day && typeof day.date === 'string' && day.date >= from && day.date <= asOf) nutDays.set(day.date, day);
-    }
-  }
+  if (cleanNut?.days) for (const day of cleanNut.days) nutDays.set(day.date, day);
   const outDays = dates.map(date => {
     const rows = byDay.get(date) || [];
     const known = rows.filter(e => e && e.basis === 'active');
@@ -147,7 +204,7 @@ export function energyContext(S, { asOf, nutrition = null } = {}) {
       averageActiveKcal: active.length ? Math.round(activeKcal / active.length) : null,
       coverage: !workouts.length ? 'none' : active.length === workouts.length ? 'complete' : active.length ? 'partial' : 'none',
     },
-    nutrition: nutrition || null,
+    nutrition: cleanNut,
     days: outDays,
   };
 }

@@ -728,6 +728,9 @@ export function build(S, opts = {}) {
   const custom = customOf(S);
   // The one clock the payload reads, so a test can pin it.
   const now = Number.isFinite(opts.now) ? opts.now : Date.now();
+  // The switch is part of the consent, not just a client-side convenience: never trust a caller
+  // to have omitted the food block after nutrition was switched off.
+  const nutrition = shareOf(S).nutrition ? opts.nutrition || null : null;
   const p = {
     coach_contract: CONTRACT,
     task: TASKS.includes(opts.kind) ? opts.kind : 'create',
@@ -819,7 +822,7 @@ export function build(S, opts = {}) {
       const dated = !!on && Number.isFinite(since.getTime());
       const asOf = dated ? on : iso(new Date(now));
       p.bodyweight = bodyweightContext(S, asOf, dated ? weighIns(S, iso(since), on) : []);
-      p.energyContext = energyContext(S, { asOf });
+      p.energyContext = energyContext(S, { asOf, nutrition });
     } else {
       p.session = null;
       p.previous = [];
@@ -846,7 +849,7 @@ export function build(S, opts = {}) {
     since.setDate(since.getDate() - 28);
     const asOf = iso(new Date(now));
     p.bodyweight = bodyweightContext(S, asOf, weighIns(S, iso(since), null));
-    p.energyContext = energyContext(S, { asOf });
+    p.energyContext = energyContext(S, { asOf, nutrition });
     // What the Coach may do from the chat (core/ask-actions.js) names exercises by id, so the
     // question gets a library slice, leaning to what the question names. "Only bodyweight" narrows
     // it to exercises that need nothing.
@@ -877,7 +880,7 @@ export function build(S, opts = {}) {
     const since = new Date(now);
     since.setDate(since.getDate() - 28);
     p.bodyweight = bodyweightContext(S, asOf, weighIns(S, iso(since), null));
-    p.energyContext = energyContext(S, { asOf });
+    p.energyContext = energyContext(S, { asOf, nutrition });
     p.library = swapSlice(S, p.coachProfile?.equipment?.length ? p.coachProfile.equipment : (p.gym?.equipment || []), entry?.id, {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
@@ -891,7 +894,7 @@ export function build(S, opts = {}) {
     };
     p.aggregates = aggregates(S, workouts, custom);
     p.bodyweight = bodyweightContext(S, iso(new Date(now)), weighIns(S, p.window.from, null));
-    p.energyContext = energyContext(S, { asOf: iso(new Date(now)) });
+    p.energyContext = energyContext(S, { asOf: iso(new Date(now)), nutrition });
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     if (opts.cohort) p.cohort = cleanCohort(opts.cohort);
     // A review names mostly what is already trained; 60 candidates is plenty for a swap. But

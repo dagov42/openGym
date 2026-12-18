@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tempData, sampleState, D } from './helpers.mjs';
 
 tempData();
-const { cleanEnergy, cleanEnergyGoal, weightTrend, rateStatus, energyContext } = await import('../coach/core/energy.js');
+const { cleanEnergy, cleanEnergyGoal, cleanNutrition, weightTrend, rateStatus, energyContext } = await import('../coach/core/energy.js');
 const payload = await import('../coach/core/payload.js');
 const { handleFor } = await import('../coach/handle.js');
 const at = (d) => ({ kcal: 320, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 80, weightSource: 'weigh-in' });
@@ -40,7 +40,7 @@ test('energyContext keeps missing snapshots null and averages only known active 
   };
   const ctx = energyContext(S, {
     asOf: '2026-12-18',
-    nutrition: { days: [{ date: '2026-12-17', kcal: 2300, partial: true }, { date: '2026-12-15', kcal: 2000, partial: false }] },
+    nutrition: { source: 'opennutrition', asOf: 1797552000000, days: [{ date: '2026-12-17', kcal: 2300, partial: true }, { date: '2026-12-15', kcal: 2000, partial: false }] },
   });
   assert.equal(ctx.schema, 'opengym.energy-context.v1');
   assert.equal(ctx.window.days, 28);
@@ -65,6 +65,46 @@ test('energyContext keeps missing snapshots null and averages only known active 
   assert.equal(d15.workoutActiveKcal, 0);
   assert.equal(d15.intakeMinusWorkoutActiveKcal, 2000);
   assert.equal(ctx.days.length, 28);
+  assert.equal(ctx.nutrition.coverage.calendarDays, 28);
+  assert.equal(ctx.nutrition.coverage.complete, 1);
+  assert.equal(ctx.nutrition.coverage.partial, 1);
+  assert.equal(ctx.nutrition.averages.days, 1);
+  assert.equal(ctx.nutrition.averages.kcal, 2000);
+});
+
+test('cleanNutrition allowlists macros and averages only complete days', () => {
+  const n = cleanNutrition({
+    source: 'opennutrition', asOf: 1797552000000, stale: true, error: 'unreachable', url: 'https://secret', token: 'on_secret',
+    days: [
+      { date: '2026-12-17', kcal: 2300, protein: 130, carbs: 235, fat: 75, partial: false, note: 'secret meal', proteinMeals: 3, extra: 'x' },
+      { date: '2026-12-18', kcal: 900, protein: 40, partial: true },
+      { date: '2026-12-19', kcal: -5 },
+    ],
+  }, { from: '2026-12-01', to: '2026-12-28' });
+  assert.equal(n.url, undefined);
+  assert.equal(n.token, undefined);
+  assert.equal(n.error, 'unreachable');
+  assert.equal(n.stale, true);
+  assert.equal(n.days[0].note, undefined);
+  assert.equal(n.days[0].proteinMeals, undefined);
+  assert.equal(n.days.length, 2);
+  assert.deepEqual(n.coverage, { calendarDays: 28, logged: 2, complete: 1, partial: 1 });
+  assert.equal(n.averages.days, 1);
+  assert.equal(n.averages.kcal, 2300);
+  assert.equal(n.averages.protein, 130);
+});
+
+test('payload only carries nutrition while the Coach food switch is on', () => {
+  const raw = { source: 'opennutrition', asOf: 1797552000000, days: [{ date: D('2026-07-20'), kcal: 2300, protein: 130 }] };
+  const S = sampleState({ coach: { ...sampleState().coach, share: { nutrition: true } } });
+  const now = Date.parse(D('2026-07-21') + 'T12:00:00Z');
+  const p = payload.build(S, { kind: 'review', handle: handleFor('u'), now, nutrition: raw });
+  assert.equal(p.energyContext.nutrition.days.length, 1);
+  assert.equal(p.energyContext.nutrition.days[0].kcal, 2300);
+
+  S.coach.share.nutrition = false;
+  const off = payload.build(S, { kind: 'review', handle: handleFor('u'), now, nutrition: raw });
+  assert.equal(off.energyContext.nutrition, null);
 });
 
 test('payload carries energy on workouts, goals and the trend, with debrief pinned to its day', () => {

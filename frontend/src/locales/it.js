@@ -6677,4 +6677,8 @@ export default {
   "No goal": "No goal",
   "Active energy per week": "Active energy per week",
   "Both are optional. Leave both empty to clear the goal.": "Both are optional. Leave both empty to clear the goal.",
+
+  "Food and nutrition": "Food and nutrition",
+  "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.": "Up to 28 days of daily calories, protein, carbs and fat from your openNutrition link. Never meal names, notes, photos, fasting or tokens. Off until you switch it on.",
+  "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.": "Nutrition from openNutrition: up to 28 days of daily kcal, protein, carbs and fat. No meal names, notes, photos, fasting or tokens.",
 };

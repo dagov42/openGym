@@ -54,13 +54,16 @@ export function isLocalHost(host) {
  * `via` is 'server' (the paired or signed-in server runs it with its admin's provider) or
  * 'device' (this phone, with its own key). Null when there is nothing to ask about.
  */
-export function consentTarget(info, via) {
+export function consentTarget(info, via, scopeVersion = '') {
   if (!info || !info.provider || NOWHERE.has(info.provider)) return null
   const provider = String(info.provider)
   const host = info.host ? String(info.host).toLowerCase() : null
   const own = provider !== 'compatible' && (!host || !OWN_HOSTS[provider] || host === OWN_HOSTS[provider])
   const name = (own && PROVIDER_NAMES[provider]) || host || info.providerLabel || provider
-  return { key: `${via}|${provider}|${host || ''}`, via, provider, host, name, local: isLocalHost(host) }
+  return {
+    key: `${via}|${provider}|${host || ''}${scopeVersion ? `|${scopeVersion}` : ''}`,
+    via, provider, host, name, local: isLocalHost(host), ...(scopeVersion ? { scopeVersion } : {}),
+  }
 }
 
 /* ---------- the remembered answers ---------- */
@@ -88,8 +91,8 @@ export async function hasAiConsent(target) {
 }
 export async function allowAi(target) {
   const c = await load()
-  const { key, via, provider, host, name } = target
-  await save({ list: { ...c.list, [key]: { via, provider, host, name, at: new Date().toISOString() } } })
+  const { key, via, provider, host, name, scopeVersion } = target
+  await save({ list: { ...c.list, [key]: { via, provider, host, name, ...(scopeVersion ? { scopeVersion } : {}), at: new Date().toISOString() } } })
 }
 export async function withdrawAi(key) {
   const c = await load()
