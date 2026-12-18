@@ -2456,3 +2456,7 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Stop the Completed/Planned segmented control growing into the freed space when the period menu is absent; its width now follows its labels in both modes.
 - Give the `.mus-week` navigation row and the `.mus-cap` caption row the same 36px minimum height and margins, so the body map and bars no longer jump vertically on mode switch.
 - Give the controls row a shared 34px minimum height as well (the period button is 33.41px, the segmented control 32px), so the remaining 1.42px map jump disappears.
+
+## 2026-12-18 — Independent ranges for Body weight and Energy
+
+- Give the Energy per workout card its own `energyRange` state instead of sharing the Body weight `range`. Switching the weight chart period no longer changes the energy chart period; add a regression test and verify the two controls independently.

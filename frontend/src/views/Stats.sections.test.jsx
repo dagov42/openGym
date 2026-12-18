@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({ S: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
 vi.mock('../sheets.jsx', () => ({
-  bwSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {}, exerciseHistorySheet: () => {},
+  bwSheet: () => {}, goalSheet: () => {}, calendarSheet: () => {}, workoutDetailSheet: () => {}, exerciseHistorySheet: () => {}, weighInsSheet: () => {},
   WorkoutRow: () => null, bwDeltaColor: () => 'inherit',
 }))
 vi.mock('../components/LineChart.jsx', () => ({ default: () => null }))
@@ -96,4 +96,18 @@ describe('Stats sections (P5)', () => {
     // unpinned, the spy reads the page again (here every part sits at the top, so the last wins)
     expect(index().at(-1).getAttribute('aria-pressed')).toBe('true')
   })
+})
+
+it('keeps the body-weight and energy chart ranges independent', () => {
+  mocks.S = {
+    body: 'male', effort: 'none', unit: 'kg', targetW: null, bodyweight: [{ d: '2026-12-18', w: 82 }],
+    routines: [], exWeights: {}, workouts: [{ ...workout, energy: { kcal: 320, source: 'estimate', basis: 'active', method: 'met-v1', bodyKg: 82, weightSource: 'weigh-in' } }],
+  }
+  host = document.createElement('div'); document.body.appendChild(host)
+  root = createRoot(host)
+  act(() => root.render(<Stats />))
+  const byName = name => [...host.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === name)
+  act(() => byName('Body weight: 1M').click())
+  expect(byName('Body weight: 1M').className).toContain('on')
+  expect(byName('Energy per workout: 3M').className).toContain('on')
 })

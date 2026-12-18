@@ -597,6 +597,7 @@ export default function Stats() {
   const photoUser = useStore(s => s.user)
   const photoConfig = useStore(s => s.config)
   const [range, setRange] = useState(90)
+  const [energyRange, setEnergyRange] = useState(90)
   // Plan's "Weekly muscle volume" row lands here (/stats?focus=weekly-volume): the Muscles card
   // opens on Planned and scrolls into view. The router is a HashRouter, so the query sits in the
   // hash; the scroll waits a frame for the page's own scroll-to-top on navigation to happen first.
@@ -627,7 +628,7 @@ export default function Stats() {
   const bwPts = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
     .map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
   const energyUnit = energyUnitOf(S)
-  const energy = energySeries(S.workouts, energyUnit, range === 0 ? null : now - range * 86400000)
+  const energy = energySeries(S.workouts, energyUnit, energyRange === 0 ? null : now - energyRange * 86400000)
   const bw30 = S.bodyweight.filter(b => weighInAt(b) > now - 30 * 86400000)
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
   const workouts = S.workouts
@@ -1021,7 +1022,7 @@ export default function Stats() {
       <SeasonDeco spot="stats-web" />
     </div> }, { id: 'energy', node: (energy.total > 0 || energy.withEnergy > 0) && <div className="card" data-tour="stats-energy">
       <h2>{t('Energy per workout')}</h2>
-      <Segmented className="seg-range" of={t('Energy per workout')} value={range} onChange={setRange}
+      <Segmented className="seg-range" of={t('Energy per workout')} value={energyRange} onChange={setEnergyRange}
         options={rangeOptions()} />
       {energy.points.length ? <>
         <div className="row between" style={{ alignItems: 'baseline', gap: 8 }}>
