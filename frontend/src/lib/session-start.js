@@ -135,8 +135,13 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
       prog: { deload: true },
     }
   }
+  // "Your last session" also carries how many work sets were actually logged, not the routine's
+  // count. Its own warm-ups stay separate; only completed work rows shape the next opening.
+  const carryingLast = startsFromLast(st) && !noProg && !slot && !cycle && modeOf(cfg) === 'reps'
+  const carriedLastEntry = carryingLast ? lastEntryFor(st, cfg.id, routine?.id) : null
+  const carriedSetCount = carriedLastEntry ? previousWorkSetCount(carriedLastEntry) : 0
   // What the rows are built from: the routine's own, with a deload week's fewer sets.
-  const rowCfg = cycle ? { ...cfg, sets: plan.sets } : cfg
+  const rowCfg = cycle ? { ...cfg, sets: plan.sets } : carriedSetCount > 0 ? { ...cfg, sets: carriedSetCount } : cfg
   const policyKind = plan.kind
   if (slot) plan = programmePlan(st, cfg, plan, slot, step)
   const planReps = !startsFromLast(st) || plan.kind === 'programme'
@@ -184,7 +189,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // untouched (they ramp toward the top weight, not the first work step).
   let autoSteps = null
   let steppedCount = null
-  if (autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
+  if (!carryingLast && autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
     const last = lastEntryFor(st, cfg.id, routine?.id)
     const previous = previousWorkWeights(last)
     const previousCount = previousWorkSetCount(last)
@@ -253,6 +258,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   if (plan.reps != null) target.reps = plan.reps
   if (plan.sec != null) target.sec = plan.sec
   if (plan.sets != null) target.sets = plan.sets
+  if (carriedSetCount > 0) target.sets = carriedSetCount
   if (steppedCount != null) target.sets = steppedCount
   // Triple progression's per-set aim (progression.js readSession grades by it). Only a session
   // whose prescription set it carries one: a config that picked one up from a copied target

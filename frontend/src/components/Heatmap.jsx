@@ -76,7 +76,7 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
     cols.push(<div key={wk} className="hm-col">{cells}</div>)
   }
 
-  const [less, more] = counts ? (legend || ['', '']) : [t(metric === 'vol' ? 'Less volume' : 'Less time'), t(metric === 'vol' ? 'More volume' : 'More time')]
+  const [less, more] = counts ? (legend || ['', '']) : [t('Less'), t('More')]
   return <>
     {!counts && <Segmented value={metric} onChange={changeMetric}
       options={[{ value: 'time', label: t('Time') }, { value: 'vol', label: t('Volume') }]} />}

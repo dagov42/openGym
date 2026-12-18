@@ -337,4 +337,26 @@ describe('"Your last session" for an exercise with progression off', () => {
     const [e] = start(st, ['A'])
     expect(work(e).map(s => [s.w, s.r])).toEqual([[50, 10], [50, 10]])
   })
+
+  it('inherits the previous work-set count and weights instead of a generated ladder', () => {
+    const st = state([{ id: 'A', name: 'A', ex: [{ id: BENCH, sets: 3, reps: 10, weight: 50, prog: 'off', autoSteps: true }] }], { startFrom: 'last' })
+    const logged = [[50, 9], [60, 9], [60, 9], [60, 9]]
+    st.workouts.push({ id: 'worked', d: '2026-08-01', routineIds: ['A'], entries: [{
+      id: BENCH, sets: logged.map(([w, r]) => ({ w, r, done: true })),
+    }] })
+    const [e] = start(st, ['A'])
+    expect(work(e).map(s => [s.w, s.r])).toEqual(logged)
+    expect(e.target.sets).toBe(logged.length)
+    expect(e.target.pyramid).toBeUndefined()
+  })
+
+  it('inherits the previous count even with working steps switched off', () => {
+    const st = state([{ id: 'A', name: 'A', ex: [{ id: BENCH, sets: 3, reps: 10, weight: 50, prog: 'off', autoSteps: false }] }], { startFrom: 'last' })
+    st.workouts.push({ id: 'worked', d: '2026-08-01', routineIds: ['A'], entries: [{
+      id: BENCH, sets: [[60, 8], [60, 8], [60, 8], [60, 8]].map(([w, r]) => ({ w, r, done: true })),
+    }] })
+    const [e] = start(st, ['A'])
+    expect(work(e).map(s => [s.w, s.r])).toEqual([[60, 8], [60, 8], [60, 8], [60, 8]])
+    expect(e.target.sets).toBe(4)
+  })
 })

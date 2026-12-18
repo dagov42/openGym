@@ -10,7 +10,7 @@ let root, host
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; host = null })
 
-it('changes shading and legend by metric while retaining day actions and history', () => {
+it('changes shading by metric with one Less/More legend, while retaining day actions and history', () => {
   const now = new Date(), workouts = [1, 2, 3, 4].map((n, i) => {
     const d = new Date(now); d.setDate(d.getDate() - n)
     return { d: isoOf(d), start: +d, end: +d + n * 60000, vol: (4 - i) * 100 }
@@ -19,9 +19,11 @@ it('changes shading and legend by metric while retaining day actions and history
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   act(() => root.render(<Heatmap S={S} onDay={onDay} onMetricChange={onMetricChange} />))
   const first = () => [...host.querySelectorAll('.hm-c[title]')].find(e => e.title.startsWith(workouts[0].d))
+  const legend = () => host.querySelector('.hm-legend').textContent
+  expect(legend()).toMatch(/\bLess\b.*\bMore\b/)
   expect(first().classList.contains('l1')).toBe(true)
   act(() => [...host.querySelectorAll('button')].find(e => e.textContent === 'Volume').click())
-  expect(first().classList.contains('l4')).toBe(true); expect(host.textContent).toContain('More volume')
+  expect(first().classList.contains('l4')).toBe(true); expect(legend()).toMatch(/\bLess\b.*\bMore\b/)
   expect(onMetricChange).toHaveBeenCalledWith('vol')
   act(() => first().click()); expect(onDay).toHaveBeenCalledWith(workouts[0].d)
   expect(S).toEqual(before)
@@ -63,7 +65,7 @@ it('leaves malformed history out of the activity map', () => {
 it('honors a saved volume preference on the next render', () => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   act(() => root.render(<Heatmap S={{ workouts: [], unit: 'kg', heatmapMetric: 'vol' }} />))
-  expect(host.textContent).toContain('More volume')
+  expect(host.textContent).toContain('More')
   expect([...host.querySelectorAll('button')].find(e => e.textContent === 'Volume').getAttribute('aria-pressed')).toBe('true')
 })
 
@@ -110,7 +112,7 @@ it.each([0, 1])('retains week start %i when switching the activity metric', week
   expect(lastColumn()[0].title.slice(0, 10)).toBe(firstDay)
   expect(new Date(firstDay + 'T12:00:00').getDay()).toBe(weekStart)
   expect(dayLabels()).toEqual(labels)
-  expect(host.textContent).toContain('More volume')
+  expect(host.textContent).toContain('More')
 })
 
 // #949: the progress-photo gallery draws photo counts per day with the same chart, no Time/Volume switch.

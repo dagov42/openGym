@@ -2511,3 +2511,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 
 - The #2069 week-change rules pushed the generated review system prompt to 20 432 characters, over the 20 000 limit the tests enforce. Shorten only the new week paragraph, table row and summary rule; the meaning stays, and the prompt is 19 942 characters.
 - Regenerated `api/coach/core/prompts.js` with build-coach-assets.mjs. Tests: coach-adapt, validate and ask-actions 92 passed.
+
+## 2026-12-18 — Fix last-session carries and activity legend wording
+
+- "Your last session" now carries the number of completed work sets and their exact weights from the previous workout. With progression off it opens the same rows; automatic working steps no longer replace them with a generated ascending ladder. The count also follows the previous workout when working steps are switched off.
+- The Activity heatmap uses the same generic Less / More legend for both Time and Volume instead of Less time / Less volume and More time / More volume.
+- Tests: session-start suites, auto-steps and Heatmap 150 passed.
