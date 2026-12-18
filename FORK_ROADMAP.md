@@ -30,7 +30,7 @@ historical and does not list every later release.
 - [x] **[#1764 — калории в Performance report](https://github.com/DuarteSantos8/openGym/pull/1764)** — 35 файлов, +407/−15. Калории за период, по тренировкам и в одном PDF; адаптировать к нашим сохранённым `energy` snapshots, а не к старому live-расчёту.
 - [x] **[#2009 — отдых между разминочными подходами по нагрузке](https://github.com/DuarteSantos8/openGym/pull/2009)** — 44 файла, +405/−24. 45/60/90 с по проценту рабочего веса, не дольше рабочего отдыха.
 - [x] **[#1866 — добавлять и убирать мышцы в недельных целях](https://github.com/DuarteSantos8/openGym/pull/1866)** — 37 файлов, +208/−17. Продолжение работы над блоком «Мышцы».
-- [ ] **[#2069 — Coach: перенос нескольких дней и рутин](https://github.com/DuarteSantos8/openGym/pull/2069)** — 8 файлов, +352/−45. `week` change сможет менять несколько дней сразу, summary будет сверяться с планом.
+- [x] **[#2069 — Coach: перенос нескольких дней и рутин](https://github.com/DuarteSantos8/openGym/pull/2069)** — 8 файлов, +352/−45. `week` change сможет менять несколько дней сразу, summary будет сверяться с планом.
 
 ### Быстрые улучшения
 

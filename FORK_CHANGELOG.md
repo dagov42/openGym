@@ -2500,3 +2500,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #1866: the Weekly sets per muscle editor can remove a muscle and add any other counted muscle (traps, serratus, forearms, obliques, lower back, adductors, hip flexors, shins). Added muscles start at 4–12 sets and keep saved ranges when removed and re-added; Back to the defaults clears the list and ranges.
 - The optional S.weeklyMuscles setting stores only differences from the defaults. Stats Muscles (Completed and Planned) and the Home line follow it, while the existing Count main muscles only switch still chooses whether supporting muscles count.
 - Two new strings in 28 locale packs; pt-BR inherits and its fingerprint is updated. Tests: muscle-targets, WeeklySets, Stats redesign, pt-BR 43 passed.
+
+## 2026-12-18 — Coach week changes can reschedule several days or routines
+
+- Port #2069: a week change accepts an array of routine ids for a combined day and, without a weekday target, a map of weekday to value to change several days at once. Old scalar ids, rest and null keep working; before is normalized to the same shape.
+- Summary consistency is now validated: a review that claims a day holds a routine the applied changes do not put there goes back for repair; ask keeps its answer prose. The review prompt and generated prompts are in sync, and the frontend change preview/current value/title handles arrays and week maps.
+- Tests: API validate 75, ask-actions 6, frontend Coach 88 passed; prompt asset check passed.
