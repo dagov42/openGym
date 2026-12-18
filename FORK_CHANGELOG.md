@@ -2424,3 +2424,9 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Device checks passed for Settings → Units (kcal/kJ, Energy goal), Stats Body, the energy
   tooltip (date, kcal/kJ, estimate, body weight) and Finish's Active energy tile; the finished
   workout saved `energy` with `source: estimate`, `basis: active`, `method: met-v1`.
+## 2026-12-18 — Stats section tabs for long translations
+
+- Use the segmented control's scroll variant for the Stats index: each tab takes its label width
+  and the row scrolls sideways on a narrow phone. Equal-fifths sizing squeezed the Russian
+  "Упражнения" into its neighbours and made the highlight cut across words.
+- Add a regression assertion for the scroll-safe Stats tab row.
