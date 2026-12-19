@@ -183,7 +183,7 @@ public class WorkoutCardTest {
         st.getJSONObject("g").put("lk", "detailed");
         st.getJSONObject("g").put("sx", new JSONArray("[\"sets\",\"hr\",\"kcal\"]"));
         st.getJSONObject("tv").put("sets", "2/8");
-        assertEquals("2/8", WorkoutCard.chips(st, true).getString(0));
+        assertEquals("2/8", WorkoutCard.chips(st, true).get(0));
     }
 
     @Test
