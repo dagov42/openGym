@@ -12,6 +12,7 @@ const T = await import('./live-tiles.js')
 const J = await import('./live-adjust.js')
 const LL = await import('./live-layout.js')
 const G = await import('./live-glance.js')
+const { setLang } = await import('./i18n.js')
 
 const set = (over = {}) => ({ w: 60, r: 8, done: false, ...over })
 const entry = (id, sets, over = {}) => ({ id, target: { mode: 'reps', restSec: 120 }, sets, ...over })
@@ -244,5 +245,25 @@ describe('the buttons, from any surface', () => {
     const calls = handlersFor(box)
     await new Promise(r => setTimeout(r, 1))
     expect(calls).toEqual([['finish']])
+  })
+})
+
+describe('live weight units follow the workout language', () => {
+  it('uses кг in the weight tile, the big line and the adjust lists in Russian', async () => {
+    await setLang('ru')
+    try {
+      const A = { id: 'w', start: 1, cur: 0, entries: [entry('0289', [set({ w: 80, r: 8 })])] }
+      const St = S(A, { liveWidget: { buttons: { adjust: true } } })
+      expect(T.setValues(St, A, 0, 0, ['weight']).weight).toBe('80 кг')
+      const adj = J.adjustFor(St, A, 0, 0, ['w'])
+      expect(adj.w.t[adj.w.i]).toBe('80 кг')
+      const live = LA.buildLiveActivity(St)
+      expect(live.state.cur.tv.weight).toBe('80 кг')
+      expect(live.state.cur.tv.reps).toBe('8')
+      expect(live.state.cur.adj.w.t[live.state.cur.adj.w.i]).toBe('80 кг')
+      expect(G.glanceView(live.attributes, live.state, 'lock', Date.now()).big).toBe('80 кг × 8')
+    } finally {
+      await setLang('en')
+    }
   })
 })

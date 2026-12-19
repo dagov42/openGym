@@ -2536,3 +2536,4 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Energy uses non-breaking spaces around the value and unit; live clip keeps NBSP and narrow NBSP. Live actions get full accessibility names alongside short visible Russian labels.
 - Russian wording updated: Барабаны таймера, Завершать автоматически при выходе из зала, Виджет тренировки, Тестовое уведомление, - вес / + вес / - повтор / + повтор.
 - Tests: full frontend 1062 files / 11 668 passed; API 1 211 passed, 5 skipped; MCP 178 passed, 1 skipped; Android debug unit tests passed; static checks 6/6 and native localization check passed.
+- Follow-up after the device pass: live weight tiles, target tags, hold/carry lines and adjust lists now localize the unit through unitText, so Russian notifications show 80 кг and 130 уд/мин instead of 80 kg. Verified in the real Android notification on device after rebuild.

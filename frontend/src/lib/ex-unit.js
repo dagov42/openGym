@@ -20,6 +20,7 @@
 // stored numbers in the profile unit, which is what they are.
 import { convertExact, convertStep, exUnitPin, mapEntryWeights, mapSetWeights, mapTargetWeights, EXACT_STORE, EXACT_VIEW } from './units.js'
 import { snapDown } from './warmup-snap.js'
+import { unitText } from './format.js'
 
 export { exUnitPin }
 
@@ -211,3 +212,5 @@ export function inEntryUnit(s, idx, fn) {
 
 /** " (lb)" after a line of sets of an exercise shown in a unit other than the profile's, else "". */
 export const exUnitTag = (S, exId) => (exConverted(S, exId) ? ` (${exUnitOf(S, exId)})` : '')
+/** The same tag for a user-facing line where the unit must follow the workout language. */
+export const exUnitTagText = (S, exId) => (exConverted(S, exId) ? ` (${unitText(exUnitOf(S, exId))})` : '')
