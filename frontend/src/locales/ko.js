@@ -6712,4 +6712,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
 "Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
+  "Reps is the total: {0} in the first set, then the bursts.": "반복 수는 합계예요: 첫 세트 {0}회, 그다음 버스트.",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "반복 수는 버스트를 포함한 합계라 첫 세트에는 {0}회만 남아요. 첫 세트를 더해 주세요.",
 };

@@ -6712,4 +6712,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
 "Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
+  "Reps is the total: {0} in the first set, then the bursts.": "次数是总数：第一组 {0} 次，然后是短休冲刺。",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "次数是含冲刺的总数，所以第一组只剩 {0} 次。请把第一组加进去。",
 };

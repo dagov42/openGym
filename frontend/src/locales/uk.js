@@ -6709,4 +6709,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
 "Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
+  "Reps is the total: {0} in the first set, then the bursts.": "Повтори — це сума: {0} у першому підході, далі добивки.",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "Повтори рахуються разом із добивками, тож на перший підхід лишається лише {0}. Додайте до них перший підхід.",
 };

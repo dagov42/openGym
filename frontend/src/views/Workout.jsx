@@ -82,7 +82,7 @@ import { bindWatchActions, markDiscarded, watchTickRest, applyRestStep, restAtFo
 import { bestSetFor } from '../lib/exercise-history.js'
 import { bindLiveActions } from '../lib/live-activity.js'
 import { bindWidgetActions } from '../lib/widget-logger.js'
-import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, nextSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited } from '../lib/workout-model.js'
+import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, nextSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited, activationOf } from '../lib/workout-model.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
@@ -242,6 +242,20 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const swipeHint = useUI(s => (s.swipeHint?.idx === entryIdx ? s.swipeHint : null))
   const setFlash = useUI(s => (s.setFlash?.idx === entryIdx ? s.setFlash : null))
   const optsId = useId()
+  // Per-side weight edits have their own gesture: a limb's weight may be edited independently of
+  // the other limb, and this block is a separate component from the plain field's ActiveWorkout.
+  const weightGesture = useRef(null)
+  const weightGestureFor = (key, e, i, side) => {
+    const mask = (e.sets || []).map(s => (s.done ? '1' : '0')).join('')
+    const g = weightGesture.current
+    if (g && g.key === key && g.mask === mask && g.rows === (e.sets || []).length) return g.opts
+    const opts = {
+      prev: side ? e.sets[i]?.sides?.[side]?.w : e.sets[i]?.w,
+      original: (e.sets || []).map(row => (side ? { L: row.sides?.L?.w, R: row.sides?.R?.w } : row.w)),
+    }
+    weightGesture.current = { key, mask, rows: (e.sets || []).length, opts }
+    return opts
+  }
   const entry = S.active.entries[entryIdx]
   // The set whose form video plays under its row (SetVideo.jsx), by index; one at a time.
   const [videoAt, setVideoAt] = useState(null)
@@ -1204,6 +1218,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
                 <button className="iconbtn" aria-label={subSay(s, i, isClusterSet(s) ? t('Mini-set {0}', ci + 1) : t('Burst {0}', ci + 1), t('Remove'))} onClick={() => removeCluster(i, ci)}><Icon name="xmark" /></button>
               </div>
             ))}
+            {(() => { const act = activationOf(s); return act && <div className={'act-note small' + (act.low ? ' warn' : ' dim')} role={act.low ? 'status' : undefined}>
+              {act.low ? t('Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.', act.reps) : t('Reps is the total: {0} in the first set, then the bursts.', act.reps)}
+            </div> })()}
             {wc.setShortcuts && <div className="setextra">
               {!isRestPauseSet(s) && <button className="chip add" aria-label={inSet(s, i, t('+ Drop'))} onClick={() => addDropRow(i)}><Icon name="arrowDown" />{t('+ Drop')}</button>}
               {!isDropSet(s) && <button className="chip add" aria-label={inSet(s, i, isClusterSet(s) ? t('+ Mini-set') : t('+ Burst'))} onClick={() => addBurstRow(i)}><Icon name="bolt" />{isClusterSet(s) ? t('+ Mini-set') : t('+ Burst')}</button>}

@@ -6634,4 +6634,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
 "Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
+  "Reps is the total: {0} in the first set, then the bursts.": "החזרות הן הסך הכול: {0} בסט הראשון, ואז הפרצים.",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "החזרות הן הסך הכול כולל הפרצים, אז נשארו רק {0} לסט הראשון. הוסיפו אליו את הסט הראשון.",
 };

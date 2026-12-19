@@ -6731,4 +6731,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
 "Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
+  "Reps is the total: {0} in the first set, then the bursts.": "Wdh. ist die Summe: {0} im ersten Satz, dann die Nachschläge.",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "Wdh. ist die Summe samt Nachschlägen, für den ersten Satz bleiben also nur {0}. Zähl den ersten Satz dazu.",
 };

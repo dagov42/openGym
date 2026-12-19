@@ -6709,4 +6709,6 @@ export default {
 "Not a whole weight. Remove or replace it.": "Не целый вес. Удалите или замените его.",
 "No list yet, so dumbbell lifts use the standard whole-weight steps.": "Пока списка нет, гантели используют стандартную целую сетку.",
 "Fill in the standard 1 to 50 kg rack": "Заполнить стандартный набор от 1 до 50 кг",
+  "Reps is the total: {0} in the first set, then the bursts.": "Повторы — это сумма: {0} в первом подходе, затем добивки.",
+  "Reps is the total, bursts included, so only {0} are left for the first set. Add the first set to it.": "Повторы считаются вместе с добивками, поэтому на первый подход остаётся только {0}. Прибавьте к ним первый подход.",
 };
