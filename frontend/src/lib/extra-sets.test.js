@@ -7,10 +7,11 @@ import {
 import { EXDB, EXIDX } from './exercises.js'
 import { fatigueOf } from './recovery.js'
 import { historyRows } from './history-rows.js'
-import { lastEntryFor } from './history.js'
+import { doneUnits, lastEntryFor } from './history.js'
 import { streakInfo } from './streak.js'
 import { buildHistoryIndex, filterHistoryIndex } from './history-search.js'
 import { mergeStampedMap } from './sync-merge.js'
+import { exerciseMuscleSnapshot, musclesOf } from './muscles.js'
 
 const reps = EXDB.find(ex => ex.bp !== 'cardio' && !ex.hd)
 const timed = EXDB.find(ex => ex.hd)
@@ -136,3 +137,28 @@ describe('extra sets: recovery and isolation', () => {
     expect(extraLogsForExercise(S, reps.id)).toHaveLength(1)
   })
 })
+
+describe('extra sets: per-side work and deleted custom muscles', () => {
+  it('marks both limbs done in transient work while the stored row stays flag-free', () => {
+    const S = { extraLogs: { a: { ...log({ sets: [{ sides: { L: { w: 10, r: 5 }, R: { w: 12, r: 6 } } }] }), _ts: 1 } } }
+    const w = extraWorkoutsOf(S)[0]
+    expect(w.entries[0].sets[0].sides).toEqual({ L: { w: 10, r: 5, done: true }, R: { w: 12, r: 6, done: true } })
+    expect(doneUnits(w.entries[0].sets[0])).toBe(2)
+    expect(readExtraLog(log({ sets: [{ sides: { L: { w: 10, r: 5 }, R: { w: 12, r: 6 } } }] })).sets[0].sides.L.done).toBeUndefined()
+  })
+  it('keeps a deleted custom exercise’s muscle snapshot after reading and as transient work', () => {
+    const ex = { id: 'custom-1', n: 'Home press', bp: 'chest', muscleWeights: { chest: 1, triceps: 0.5 } }
+    const snap = exerciseMuscleSnapshot(ex)
+    const stored = readExtraLog({ d: '2026-11-02', exId: ex.id, n: ex.n, sets: [{ w: 20, r: 8 }], muscleSnapshot: snap })
+    expect(stored.muscleSnapshot).toMatchObject(snap)
+    const w = extraWorkout(stored, {})
+    expect(w.entries[0].muscleSnapshot).toMatchObject(snap)
+    expect(musclesOf(w.entries[0]).chest).toBeGreaterThan(0)
+    // A live custom exercise still wins over an old snapshot.
+    const live = { ...ex, bp: 'quadriceps', muscleWeights: { quadriceps: 1 } }
+    const liveEntry = extraWorkout(stored, { customEx: [live] }).entries[0]
+    expect(musclesOf(liveEntry).quadriceps).toBeGreaterThan(0)
+    expect(musclesOf(liveEntry).chest || 0).toBe(0)
+  })
+})
+

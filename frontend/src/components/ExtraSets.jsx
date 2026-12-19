@@ -4,7 +4,8 @@ import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
 import { exerciseNameText, fmtClock, fmtDate, todayISO, uid, unitText } from '../lib/format.js'
 import { NOTE_MAX } from '../lib/history.js'
-import { isCardio, isHold, isOneLimb } from '../lib/exercises.js'
+import { EXIDX, isCardio, isHold, isOneLimb } from '../lib/exercises.js'
+import { exerciseMuscleSnapshot } from '../lib/muscles.js'
 import { weightIncrement } from '../lib/progression.js'
 import { exView } from '../lib/ex-unit.js'
 import { loadRulesFor, allowedLoad } from '../lib/load-rules.js'
@@ -128,12 +129,14 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
     }
     saving.current = true
     const ex = extraExercise(S, exId)
+    const muscleSnapshot = ex && !Object.hasOwn(EXIDX, ex.id) ? exerciseMuscleSnapshot(ex) : had?.muscleSnapshot
     const nextId = id || 'x' + uid()
     update(s => {
       s.extraLogs = withExtraLog(s.extraLogs, nextId, {
         d, exId, sets: sets.map(s => readExtraSet(s, mode)),
         ...(at ? { at } : {}), note: note.trim().slice(0, NOTE_MAX),
         ...(ex ? { n: exerciseNameText(ex) } : had?.n ? { n: had.n } : {}), src: had?.src || 'manual',
+        ...(muscleSnapshot && Object.keys(muscleSnapshot).length ? { muscleSnapshot } : {}),
       })
     })
     close()
