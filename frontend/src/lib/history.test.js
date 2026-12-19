@@ -1367,6 +1367,22 @@ describe('pinnedNoteFor', () => {
     expect(pinnedNoteFor(S, '9999')).toBeNull()
     expect(pinnedNoteFor({}, '0025')).toBeNull()
   })
+
+  it('does not bring an older pin back after a newer workout logged the exercise without one', () => {
+    const workouts = [
+      { d: '2026-08-01', entries: [{ id: '0025', note: 'go narrower', notePin: true }] },
+      { d: '2026-08-08', entries: [{ id: '0025', note: 'just a diary line' }] },
+    ]
+    expect(pinnedNoteFor({ workouts }, '0025')).toBeNull()
+  })
+
+  it('lets only the latest workout decide, even when the exercise appears in repeated slots', () => {
+    const earlier = { d: '2026-01-01', entries: [{ id: '0025', note: 'Old pin', notePin: true }] }
+    const pinnedLater = { d: '2026-01-02', entries: [{ id: '0025' }, { id: '0025', note: ' Grip wide ', notePin: true }] }
+    expect(pinnedNoteFor({ workouts: [earlier, pinnedLater] }, '0025')).toEqual({ note: 'Grip wide', d: '2026-01-02' })
+    const unpinnedLater = { d: '2026-01-02', entries: [{ id: '0025' }, { id: '0025', note: 'Session only' }] }
+    expect(pinnedNoteFor({ workouts: [earlier, unpinnedLater] }, '0025')).toBeNull()
+  })
 })
 
 describe('exNoteFor', () => {
