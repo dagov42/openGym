@@ -32,14 +32,15 @@ const BTN = {
 }
 const btnLabel = (k, tl, labels) => (k === 'log' ? labels?.done || t('Log set') : k === 'stopAuto' ? labels?.stopAuto || t('Stop auto') : tl?.['a.' + k] || '')
 
-function Buttons ({ list, tl, labels, paused, effort = '', logWords = true, primaryLast = true, className = 'gl-btns' }) {
+function Buttons ({ list, tl, ta, labels, paused, effort = '', logWords = true, primaryLast = true, className = 'gl-btns' }) {
   if (!list.length) return null
   const order = primaryLast ? [...list.filter(k => k !== 'log' && k !== 'finish'), ...list.filter(k => k === 'log' || k === 'finish')] : list
   return <div className={className}>
     {order.map(k => {
       const d = BTN[k] || {}
       const primary = k === 'log' || k === 'finish'
-      const label = k === 'pause' && paused ? tl?.['a.resume'] || t('Resume') : btnLabel(k, tl, labels)
+      const visible = k === 'pause' && paused ? tl?.['a.resume'] || t('Resume') : btnLabel(k, tl, labels)
+      const label = k === 'pause' && paused ? visible : ta?.['a.' + k] || visible
       // Log set says its words only when it is the only button (glanceView logWords); the effort
       // button says where the set stands ("RIR 2"), as on the phone.
       const words = primary && (k !== 'log' || logWords)
@@ -54,14 +55,14 @@ function Buttons ({ list, tl, labels, paused, effort = '', logWords = true, prim
 }
 
 /** iOS's − and + beside the numbers they change: "− 80 kg + × − 8 +". */
-function Steps ({ steps, tl, sub }) {
+function Steps ({ steps, tl, ta, sub }) {
   if (!steps?.length) return null
   return <div className="gl-steps">
     {steps.map((x, i) => <span key={x.f} className="gl-step">
       {i > 0 && <span className="gl-step-x">×</span>}
-      <span className="gl-btn gl-step-btn" role="img" aria-label={tl?.['a.' + x.f + 'Down'] || ''}><Icon name="minus" /></span>
+      <span className="gl-btn gl-step-btn" role="img" aria-label={ta?.['a.' + x.f + 'Down'] || tl?.['a.' + x.f + 'Down'] || ''}><Icon name="minus" /></span>
       <span className="gl-step-v">{x.t}</span>
-      <span className="gl-btn gl-step-btn" role="img" aria-label={tl?.['a.' + x.f + 'Up'] || ''}><Icon name="plus" /></span>
+      <span className="gl-btn gl-step-btn" role="img" aria-label={ta?.['a.' + x.f + 'Up'] || tl?.['a.' + x.f + 'Up'] || ''}><Icon name="plus" /></span>
     </span>)}
     {sub && <span className="gl-sub gl-step-sub">{sub}</span>}
   </div>
@@ -133,13 +134,13 @@ export function GlanceLock ({ view, live, now = Date.now(), stillSrc }) {
           </div>
           {view.clock && <div className="gl-elapsed"><Icon name="stopwatch" />{clockValue(view.clock, now)}</div>}
         </div>}
-    {stepped && <Steps steps={view.steps} tl={st.tl} sub={view.sub} />}
+    {stepped && <Steps steps={view.steps} tl={st.tl} ta={st.ta} sub={view.sub} />}
     {!timed && !stepped && !stillSrc && view.big && <div className="gl-bigrow"><span className={'gl-big' + (view.big.length > 14 ? ' gl-big-long' : '')}>{view.big}</span>{view.sub && <span className="gl-sub">{view.sub}</span>}</div>}
     <Chips chips={view.chips} hs={st.hs} note={view.note} />
-    <div className="gl-foot">
+    {(view.progress != null || view.buttons.length > 0) && <div className="gl-foot">
       {view.progress != null ? <span className="gl-bar"><i style={{ width: Math.round(view.progress * 100) + '%' }} /></span> : <span className="gl-fill" />}
-      <Buttons list={view.buttons} tl={st.tl} labels={live.attributes.labels} paused={view.paused} effort={effort} logWords={view.logWords} />
-    </div>
+      <Buttons list={view.buttons} tl={st.tl} ta={st.ta} labels={live.attributes.labels} paused={view.paused} effort={effort} logWords={view.logWords} />
+    </div>}
   </div>
 }
 
@@ -172,11 +173,11 @@ export function GlanceIsland ({ view, pill, live, now = Date.now(), stillSrc }) 
           : elapsed ? <div className="gl-elapsed"><Icon name="stopwatch" />{clockValue(view.clock, now)}</div>
             : !stepped && view.big && <div className="gl-isl-big">{view.big}</div>}
       </div>
-      {stepped ? <Steps steps={view.steps} tl={st.tl} /> : (timed || elapsed) && view.big && <div className="gl-sub gl-strong">{view.big}</div>}
-      <div className="gl-foot">
+      {stepped ? <Steps steps={view.steps} tl={st.tl} ta={st.ta} /> : (timed || elapsed) && view.big && <div className="gl-sub gl-strong">{view.big}</div>}
+      {(islandChips(view).length > 0 || view.buttons.length > 0) && <div className="gl-foot">
         <Chips chips={islandChips(view)} hs={st.hs} />
-        <Buttons list={view.buttons} tl={st.tl} labels={live.attributes.labels} paused={view.paused} effort={effort} logWords={view.logWords} />
-      </div>
+        <Buttons list={view.buttons} tl={st.tl} ta={st.ta} labels={live.attributes.labels} paused={view.paused} effort={effort} logWords={view.logWords} />
+      </div>}
     </div>
   </div>
 }
@@ -216,9 +217,9 @@ export function GlanceNotification ({ view, live, now = Date.now(), stillSrc }) 
 export function buttonWords (view, live, surface) {
   const st = live.state
   if (surface === 'android' && (view.phase === 'rest' || view.phase === 'switch')) return [t('Pause'), '+ 15s', t('Skip')]
-  const steps = (view.steps || []).flatMap(x => [st.tl?.['a.' + x.f + 'Down'], st.tl?.['a.' + x.f + 'Up']])
+  const steps = (view.steps || []).flatMap(x => [st.ta?.['a.' + x.f + 'Down'] || st.tl?.['a.' + x.f + 'Down'], st.ta?.['a.' + x.f + 'Up'] || st.tl?.['a.' + x.f + 'Up']])
   const list = view.buttons.filter(k => k !== 'log' && k !== 'finish').concat(view.buttons.filter(k => k === 'log' || k === 'finish'))
-  return [...steps, ...list.map(k => (k === 'restAdd' ? '+15 s' : k === 'pause' && view.paused ? st.tl?.['a.resume'] || t('Resume') : btnLabel(k, st.tl, live.attributes.labels)))].filter(Boolean)
+  return [...steps, ...list.map(k => (k === 'restAdd' ? '+15 s' : k === 'pause' && view.paused ? st.tl?.['a.resume'] || t('Resume') : st.ta?.['a.' + k] || btnLabel(k, st.tl, live.attributes.labels)))].filter(Boolean)
 }
 
 /**

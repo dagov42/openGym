@@ -123,6 +123,7 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         var g: Glance?
         var tv: [String: String]?
         var tl: [String: String]?
+        var ta: [String: String]?
         var hs: String?
         var paused: Bool?
 
@@ -141,6 +142,8 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         }
 
         func label(_ k: String) -> String { tl?[k] ?? "" }
+        /// Full action names for VoiceOver; falls back to the visible label.
+        func accessibleLabel(_ k: String) -> String { ta?[k] ?? tl?[k] ?? "" }
 
         /// A rest is counting down or held.
         var resting: Bool { restEndsAt != nil || restLeft != nil }

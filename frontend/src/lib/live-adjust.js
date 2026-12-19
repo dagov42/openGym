@@ -10,8 +10,8 @@
 import { fmtNum, cleanNum } from './format.js'
 import { modeOf, repStep, EFFORT, effortOf } from './history.js'
 import { weightIncrement, stepWeight } from './progression.js'
-import { ownedWeightsFor, stepOwned } from './dumbbells.js'
-import { shownWeight, exUnitOf } from './ex-unit.js'
+import { shownWeight, exUnitOf, exView, viewTarget, storedWeight } from './ex-unit.js'
+import { loadRulesFor } from './load-rules.js'
 import { isSideSet, syncSideAggregate } from './workout-model.js'
 
 export const LADDER = 12
@@ -23,16 +23,26 @@ const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 /** The weights − and + walk through from `w`, lightest first, and where `w` sits in them. */
 export function weightLadder (S, cfg, w, n = LADDER) {
-  const owned = ownedWeightsFor(S, cfg)
-  const step = weightIncrement(cfg, S.unit)
-  const tap = (v, dir) => { const c = cleanNum(v, step); return owned ? stepOwned(owned, c, dir) : stepWeight(c, step, dir) }
-  const start = Math.max(0, num(Number(w)) || 0)
+  // Work in the exercise's own unit, then hand the absolute stored values back to the native
+  // surface. A kg-pinned dumbbell on an lb profile therefore walks and labels kg, while the saved
+  // value stays in the profile's unit.
+  const V = exView(S, cfg.id)
+  const vcfg = viewTarget(S, cfg.id, cfg)
+  const rules = loadRulesFor(V, vcfg)
+  const step = weightIncrement(vcfg, V.unit)
+  const startView = Math.max(0, num(Number(shownWeight(S, cfg.id, w))) || 0)
+  const tap = (v, dir) => {
+    if (rules) return dir > 0 ? rules.up(v) ?? v : rules.down(v) ?? v
+    const c = cleanNum(v, step)
+    return stepWeight(c, step, dir)
+  }
   const down = [], up = []
-  let v = start
+  let v = startView
   for (let i = 0; i < n; i++) { const x = tap(v, -1); if (!(x < v)) break; down.unshift(x); v = x }
-  v = start
+  v = startView
   for (let i = 0; i < n; i++) { const x = tap(v, 1); if (!(x > v)) break; up.push(x); v = x }
-  return { v: [...down, start, ...up], i: down.length }
+  const back = x => (x === startView ? Number(w) || 0 : storedWeight(S, cfg.id, x))
+  return { v: [...down, startView, ...up].map(back), i: down.length }
 }
 
 // The set's own numbers: a per-side row by its first open side, as the workout screen shows it.

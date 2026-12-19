@@ -100,7 +100,8 @@ import { setTagOf, setTagName } from './lib/set-tags.js'
 import { StrengthLevelBlock } from './components/StrengthLevel.jsx'
 import { exerciseHistory } from './lib/exercise-history.js'
 import { relativeSeries } from './lib/relative-strength.js'
-import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, ownsDumbbells, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
+import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, rawDumbbellsOf, ownsDumbbells, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, parseWeightList } from './lib/dumbbells.js'
+import { loadRulesFor, allowedLoad } from './lib/load-rules.js'
 import { nextStep } from './lib/weight-step.js'
 import { policyFor, profileRule, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, DEFAULT_SEC_INCREMENT, normalizeSecRange, dupReps } from './lib/progression.js'
 import { normalizeRepRange } from './lib/rep-range.js'
@@ -1079,12 +1080,13 @@ function DbLoadPicker({ ex, cfg, value, onChange }) {
 // or space separated (lib/dumbbells.js parseWeightList). Folded away behind one button until
 // wanted, so the single field stays the simple way in.
 const decimalComma = () => { try { return new Intl.NumberFormat(dateLocale()).format(1.5).includes(',') } catch { return false } }
-function WeightListPaste({ unit, onAdd }) {
+function WeightListPaste({ unit, onAdd, whole = false }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   if (!open) return <Button variant="ghost" icon="list" onClick={() => setOpen(true)} style={{ marginBottom: 8 }}>{t('Add several at once')}</Button>
   const add = () => {
-    const ws = parseWeightList(text, decimalComma())
+    const parsed = parseWeightList(text, decimalComma())
+    const ws = whole ? parsed.filter(w => Number.isInteger(w)) : parsed
     if (!ws.length) { toast(t('Enter a valid weight')); return }
     onAdd(ws)
     setText('')
@@ -1292,7 +1294,11 @@ export const plateInventorySheet = () => ui().openSheet(close => <PlateInventory
 // quick fill writes the usual rack for the unit to edit from. Every change is stamped.
 function DumbbellInventorySheet({ close }) {
   const [st, unit, switcher] = useListUnit()
+  // rawList keeps legacy fractional entries visible until the user removes them; list is the
+  // usable whole-weight rack used by progression and stepping.
+  const rawList = rawDumbbellsOf(st)
   const list = dumbbellsOf(st)
+  const bad = rawList.filter(w => !Number.isInteger(w))
   const [draft, setDraft] = useState(null)
   const save = ws => update(s => { s.dumbbells = withDumbbells({ unit, dumbbells: s.dumbbells }, ws) })
   const none = ownsNoDumbbells(st)
@@ -1300,8 +1306,8 @@ function DumbbellInventorySheet({ close }) {
   const preset = presetWeights(unit)
   const add = () => {
     const w = cleanWeights([draft])[0]
-    if (!w) { toast(t('Enter a valid weight')); return }
-    save([...list, w])
+    if (!w || !Number.isInteger(w)) { toast(t('Enter a valid weight')); return }
+    save([...rawList, w])
     setDraft(null)
   }
   return <>
@@ -1319,22 +1325,23 @@ function DumbbellInventorySheet({ close }) {
       </Row>
     </div>
     {!none && <>
-      {list.length > 0
+      {rawList.length > 0
         ? <div className="chips" style={{ flexWrap: 'wrap', overflow: 'visible', touchAction: 'auto', marginBottom: 12 }}>
-          {list.map(w => <button key={w} className="chip on nocap" aria-label={t('Remove {0}', fmtPlate(w) + ' ' + unitText(unit))}
-            onClick={() => save(list.filter(x => x !== w))}>{fmtPlate(w)} <Icon name="xmark" /></button>)}
+          {rawList.map(w => <button key={w} className={'chip nocap ' + (Number.isInteger(w) ? 'on' : '')} title={bad.includes(w) ? t('Not a whole weight. Remove or replace it.') : undefined} aria-label={t('Remove {0}', fmtPlate(w) + ' ' + unitText(unit))}
+            onClick={() => save(rawList.filter(x => x !== w))}>{fmtPlate(w)} <Icon name="xmark" /></button>)}
         </div>
-        : <div className="small dim" style={{ marginBottom: 12 }}>{t('No list yet, so dumbbell lifts step by their increment as usual.')}</div>}
+        : <div className="small dim" style={{ marginBottom: 12 }}>{t('No list yet, so dumbbell lifts use the standard whole-weight steps.')}</div>}
+      {bad.length > 0 && <div className="small" role="alert" style={{ color: 'var(--gold-ink)', marginBottom: 10 }}>{t('Not a whole weight. Remove or replace it.')} {bad.map(w => fmtPlate(w) + ' ' + unitText(unit)).join(', ')}</div>}
       <div className="row" style={{ gap: 8, marginBottom: 12 }}>
         <NumberField className="input" decimal value={draft ?? ''} onChange={v => setDraft(v)}
           aria-label={t('Weight ({0})', unitText(unit))} placeholder={t('Weight ({0})', unitText(unit))} onKeyDown={e => { if (e.key === 'Enter') add() }} />
         <Button icon="plus" onClick={add} style={{ flex: '0 0 auto', width: 'auto' }}>{t('Add')}</Button>
       </div>
-      <WeightListPaste unit={unit} onAdd={ws => save([...list, ...ws])} />
+      <WeightListPaste unit={unit} whole onAdd={ws => save([...rawList, ...ws])} />
       <Button onClick={() => save(preset)} style={{ marginBottom: 8 }}>
-        {t('Fill in {0} to {1} {2}, every {3}', fmtPlate(preset[0]), fmtPlate(preset.at(-1)), unitText(unit), fmtPlate(preset[1] - preset[0]))}
+        {unit === 'kg' ? t('Fill in the standard 1 to 50 kg rack') : t('Fill in {0} to {1} {2}, every {3}', fmtPlate(preset[0]), fmtPlate(preset.at(-1)), unitText(unit), fmtPlate(preset[1] - preset[0]))}
       </Button>
-      {list.length > 0 && <Button variant="danger" onClick={() => save([])} style={{ marginBottom: 8 }}>{t('Clear the list')}</Button>}
+      {rawList.length > 0 && <Button variant="danger" onClick={() => save([])} style={{ marginBottom: 8 }}>{t('Clear the list')}</Button>}
     </>}
     <Button variant="primary" onClick={close}>{t('Done')}</Button>
   </>
@@ -2798,6 +2805,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
   // A cardio exercise gets Cardio as a third choice, and a slot that picked Reps or Time says so
   // in its `mode` (modeOf reads it before the body part).
   const mode = modeOf({ ...c, id: ex.id })
+  // Routine-editor weights follow the same dumbbell rack as a live set; other equipment keeps
+  // its increment. 0 remains "not set"; a failed input does not write a draft value.
+  const weightRules = loadRulesFor(st, { ...c, id: ex.id })
+  const weightStep = (v, _step, dir) => { const cur = Number(v) || 0; return dir > 0 ? weightRules.up(cur) ?? cur : weightRules.down(cur) ?? cur }
+  const setWeight = v => { if (weightRules && !allowedLoad(weightRules, v)) { toast(t('Enter a valid weight')); return } setC(x => ({ ...x, weight: v })) }
   const cardio = cardioEx && mode === 'cardio'
   const [showOther, setShowOther] = useState(false)
   // Both default from the dataset and are then whatever the config says — see isBw.
@@ -3075,13 +3087,13 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         {/* A carry or a sled (Reddit, #1011): metres per set, and the load. */}
         <Stepper label={t('Sets')} value={c.sets} step={1} min={1} max={PLAN_MAX_SETS} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
         <Stepper label={t('Metres')} value={c.m} step={5} decimal={false} onChange={v => setC(x => ({ ...x, m: v }))} />
-        {!bw && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
+        {!bw && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onStep={weightRules ? weightStep : undefined} onChange={setWeight} />}
       </> : mode === 'time' ? <>
         <Stepper label={t('Sets')} value={c.sets} step={1} min={1} max={PLAN_MAX_SETS} decimal={false} onChange={v => setC(x => ({ ...x, sets: v }))} />
         {!timeRanged && <Stepper label={t('Seconds')} value={c.sec} step={5} decimal={false} onChange={v => setC(x => ({ ...x, sec: v }))} />}
         {/* A bodyweight hold's load is the "Added" row below — showing both put two fields on
             one value. */}
-        {!bw && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
+        {!bw && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onStep={weightRules ? weightStep : undefined} onChange={setWeight} />}
       </> : <>
         {/* Rest-pause trains as one set, the activation set and its bursts (lib/rest-pause.js), so
             "Sets" has nothing left to mean and only invites a mismatch. */}
@@ -3097,7 +3109,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         </>}
         {/* On bodyweight work the weight stepper is the click #32 is about, so it is not here
             until there is a belt to describe — see the added-weight row below. */}
-        {!bw && !pyramid && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onChange={v => setC(x => ({ ...x, weight: v }))} />}
+        {!bw && !pyramid && <Stepper label={t('Weight ({0})', unitText(st.unit))} value={c.weight} step={2.5} onStep={weightRules ? weightStep : undefined} onChange={setWeight} />}
       </>}
     </div>
     {/* Pyramid sets: a row per set, each with its own reps or Max, rest and weight. A set left
@@ -3123,12 +3135,15 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         </div>
         {/* Bodyweight work has its one "Added" load below instead. */}
         {!bw && <div className="row cfgrow" style={{ marginBottom: 4 }}>
-          <Stepper label={t('Weight ({0})', unitText(st.unit))} of={t('Set {0}', i + 1)} value={(c.pyramidWeight || [])[i] || 0} step={2.5}
-            onChange={v => setC(x => {
-              const weight = Array.from({ length: x.pyramid.length }, (_, j) => (x.pyramidWeight || [])[j] || 0)
-              weight[i] = v
-              return { ...x, pyramidWeight: weight }
-            })} />
+          <Stepper label={t('Weight ({0})', unitText(st.unit))} of={t('Set {0}', i + 1)} value={(c.pyramidWeight || [])[i] || 0} step={2.5} onStep={weightRules ? weightStep : undefined}
+            onChange={v => {
+              if (weightRules && !allowedLoad(weightRules, v)) { toast(t('Enter a valid weight')); return }
+              setC(x => {
+                const weight = Array.from({ length: x.pyramid.length }, (_, j) => (x.pyramidWeight || [])[j] || 0)
+                weight[i] = v
+                return { ...x, pyramidWeight: weight }
+              })
+            }} />
         </div>}
         <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
           <Button size="sm" variant={p === PYRAMID_MAX ? 'primary' : 'plain'} aria-pressed={p === PYRAMID_MAX} aria-label={nameIn(t('Set {0}', i + 1), t('Max'))}
@@ -3386,8 +3401,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
         reps, with its explanation underneath. */}
     {bw && <>
       <div className="row cfgrow" style={{ marginBottom: 8 }}>
-        <Stepper label={t('Added ({0})', unitText(st.unit))} value={c.weight || 0} step={2.5}
-          onChange={v => setC(x => ({ ...x, weight: v }))} />
+        <Stepper label={t('Added ({0})', unitText(st.unit))} value={c.weight || 0} step={2.5} onStep={weightRules ? weightStep : undefined}
+          onChange={setWeight} />
       </div>
       <div className="small dim" style={{ marginBottom: 18 }}>
         {t('For dips or pull-ups with a belt. Progression then follows the weight.')}

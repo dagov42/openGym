@@ -18,5 +18,5 @@ export function energyValue(kcal, S, unit = energyUnitOf(S)) {
 export function formatEnergy(kcal, S, { approx = true, unit = energyUnitOf(S) } = {}) {
   const v = energyValue(kcal, S, unit)
   if (v == null) return ''
-  return (approx ? '≈ ' : '') + fmtNum(v) + ' ' + unitText(unit)
+  return (approx ? '≈\u00a0' : '') + fmtNum(v) + '\u00a0' + unitText(unit)
 }

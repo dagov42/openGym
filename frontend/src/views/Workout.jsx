@@ -93,7 +93,8 @@ import { isPaused, canPause, pauseWorkout, resumeWorkout, liveStartAt } from '..
 import GuidedWarmup from './GuidedWarmup.jsx'
 import { applyGuidedWarmupAction, pendingGuidedWarmup } from '../lib/guided-warmup-session.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
-import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
+import { entryDbLoad, bellsIn } from '../lib/dumbbells.js'
+import { loadRulesFor, allowedLoad } from '../lib/load-rules.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
 import { gymNoteFor } from '../lib/journal.js'
 import { exView, viewEntry, inEntryUnit, shownWeight, exUnitOf, viewTarget, storedWeight, gridInProfileUnit } from '../lib/ex-unit.js'
@@ -489,9 +490,14 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   // With the dumbbells you own listed (issue #376), + and − walk from bell to bell — 9, 11, 13 —
   // instead of along the increment's grid; an off-list weight goes to the nearest bell that way.
   // A machine's own stack (#688) is walked the same way: 5, 11.3, 18.1.
-  const owned = mode === 'reps' ? ownedWeightsFor(S, cfg) : null
-  // From the weight on screen: a stored 44.996 lb steps as the 45 it shows.
-  const stepLoad = (v, step, dir) => { const c = cleanNum(v, step); return owned ? stepOwned(owned, c, dir) : stepWeight(c, step, dir) }
+  const load = mode === 'reps' ? loadRulesFor(S, cfg) : null
+  // From the weight on screen: a stored 44.996 lb steps as the 45 it shows. Owned bells, stacks
+  // and the standard dumbbell rack share the same rules; other lifts keep their increment.
+  const stepLoad = (v, step, dir) => {
+    if (load) { const c = Number(v) || 0; return dir > 0 ? load.up(c) ?? c : load.down(c) ?? c }
+    const c = cleanNum(v, step)
+    return stepWeight(c, step, dir)
+  }
   // The weight column says what a dumbbell weight means when the exercise has said (#474): one
   // bell or both together. A one-arm exercise holds one bell, so its plain heading is already true.
   const bells = !bw && bellsIn(cfg) === 2 ? meaning : 'as'
@@ -561,7 +567,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     <div className={'stp ' + cls + (wc.steppers ? '' : ' plain')} role="group" aria-label={inSet(s, i, col.hd)}>
       {wc.steppers && <button aria-label={inSet(s, i, nameIn(col.hd, t('Decrease')))} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>}
       <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, valueOf(col, s)) ?? ''} aria-label={inSet(s, i, col.hd)}
-        onChange={v => onField(i, col.f, col.store ? col.store(v) : v)} /></span>
+        onChange={v => {
+          if (col.f === 'w' && load && !allowedLoad(load, v)) { useUI.getState().toast(t('Enter a valid weight')); return }
+          onField(i, col.f, col.store ? col.store(v) : v)
+        }} /></span>
       {wc.steppers && <button aria-label={inSet(s, i, nameIn(col.hd, t('Increase')))} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>}
     </div>
   )
@@ -951,7 +960,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const miniStepper = (value, step, dec, onChange, snapWeightStep = false, say = x => x) => (
     <div className="stp mini" role="group" aria-label={say() || undefined}>
       <button aria-label={say(t('Decrease'))} onClick={() => onChange(snapWeightStep ? stepLoad(value, step, -1) : Math.max(0, Math.round(((value || 0) - step) * 100) / 100))}><Icon name="minus" /></button>
-      <span className="val"><NumberField decimal={dec} value={value ?? ''} onChange={onChange} aria-label={say() || undefined} /></span>
+      <span className="val"><NumberField decimal={dec} value={value ?? ''} onChange={v => {
+        if (snapWeightStep && load && !allowedLoad(load, v)) { useUI.getState().toast(t('Enter a valid weight')); return }
+        onChange(v)
+      }} aria-label={say() || undefined} /></span>
       <button aria-label={say(t('Increase'))} onClick={() => onChange(snapWeightStep ? stepLoad(value, step, 1) : Math.max(0, Math.round(((value || 0) + step) * 100) / 100))}><Icon name="plus" /></button>
     </div>
   )
@@ -1910,8 +1922,10 @@ function ActiveWorkout() {
   const addWarmup = idx => mutEntry(idx, e => {
     const m = modeOf({ ...(e.target || {}), id: e.id })
     const V = exView(S, e.id)
-    // A warm-up of a dumbbell lift lands on a bell you own when the profile lists them (#376).
-    const ramp = (m === 'reps' && ownedWeightsFor(V, { ...(e.target || {}), id: e.id })) || defaultIncrement(e.id, V.unit)
+    // A warm-up of a dumbbell lift lands on the same load grid as its work rows.
+    const c = { ...(e.target || {}), id: e.id }
+    const rules = m === 'reps' ? loadRulesFor(V, c) : null
+    const ramp = rules ? (w => rules.floor(w)) : defaultIncrement(e.id, V.unit)
     const at = e.sets.findIndex(x => !isWarmupRow(x))
     e.sets = insertWarmupRow(e.sets, m, { ...(e.target || {}), id: e.id }, ramp, barFloor(V, e.id))
     // A warm-up added by hand is part of your setup, so the block keeps its length next time.

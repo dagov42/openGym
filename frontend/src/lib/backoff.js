@@ -110,7 +110,12 @@ export function applyBackoff(rows, step, pct = 0, grid = null, sideGrid = grid) 
     if (isWarmupRow(row)) return row
     k++
     if (k === 0) return row
-    const w = pct > 0 ? backoffPctAt(top, pct, step, grid) : backoffAt(top, k, step)
+    let w
+    if (pct > 0) w = backoffPctAt(top, pct, step, grid)
+    else if (typeof grid === 'function' || Array.isArray(grid)) {
+      w = top
+      for (let n = 0; n < k && w > 0; n++) w = snapDown(Math.max(0, w - 1e-6), grid) || w
+    } else w = backoffAt(top, k, step)
     if (isSideSet(row)) {
       const next = setPlannedSideWeight(row, w, isSideSet(first) ? first : row)
       const listed = typeof sideGrid === 'function' || (Array.isArray(sideGrid) && sideGrid.length > 0)

@@ -167,14 +167,23 @@ public class WorkoutCardTest {
     public void onlyButtonsThatMeanSomethingNowAndThreeAtMost() throws Exception {
         JSONObject st = laid();
         // No rep list (no reps buttons asked for), Log set first, the − + pair kept together.
-        assertEquals(java.util.Arrays.asList("log", "wDown", "wUp"), WorkoutCard.buttons(st, NOW, 3));
-        assertEquals(java.util.Arrays.asList("log", "wDown", "wUp", "next", "pause"), WorkoutCard.buttons(st, NOW, 8));
+        assertEquals(java.util.Arrays.asList("log", "next", "pause"), WorkoutCard.buttons(st, NOW, 3));
+        assertEquals(java.util.Arrays.asList("log", "next", "pause", "wDown", "wUp"), WorkoutCard.buttons(st, NOW, 8));
         st.remove("unitStarts");
         assertFalse(WorkoutCard.buttons(st, NOW, 8).contains("next"));
         st.put("restEndsAt", NOW + 60_000);
         assertEquals(java.util.Arrays.asList("log", "restAdd", "restSkip"), WorkoutCard.buttons(st, NOW, 3));
         st.remove("cur");
         assertEquals(java.util.Arrays.asList("finish"), WorkoutCard.buttons(st, NOW, 3));
+    }
+
+    @Test
+    public void detailedSessionChipsPutTheSetCounterFirst() throws Exception {
+        JSONObject st = laid();
+        st.getJSONObject("g").put("lk", "detailed");
+        st.getJSONObject("g").put("sx", new JSONArray("[\"sets\",\"hr\",\"kcal\"]"));
+        st.getJSONObject("tv").put("sets", "2/8");
+        assertEquals("2/8", WorkoutCard.chips(st, true).getString(0));
     }
 
     @Test

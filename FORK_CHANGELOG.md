@@ -2526,3 +2526,13 @@ Lift goals (#1265), watch-драфты (#1279–#1301). Их логичнее з
 - Port #1958: runs of the same plate collapse to a count in load text, per-side text and add/strip hints: (10) 45 + 25, +(4) 45. Different plates keep their order.
 - Port #1888: Compact workout view keeps routine, standing, gym-pinned, last-session pinned and today notes above the sets. Notes render through NoteText; today's note is a 44 px edit button in both view modes, with links disabled inside the button.
 - Tests: language ordering, one-rep-max modes, progression guidance in en/es, plate text/moves, Workout and compact notes, Settings pages: 405 passed. Static checks 6/6.
+
+## 2026-12-19 — Whole-number dumbbells and live widget fixes
+
+- Standard dumbbells without an inventory now use the lazy whole-kg rack 1–10 by 1, then 12–50+ by 2. lb stays whole with its existing desired increment; total mode doubles each standard rung while one-arm lifts do not. Explicit inventories remain finite, with only whole displayed weights as candidates. Fractional legacy inventory entries stay visible to repair but no longer act as candidates.
+- Added the shared load-rules adapter and wired it through progression, deloads, RPE/RIR, training max, programme percentages, session-start, drops/back-off/warm-up grids, repeated workouts, Workout/Focus/manual validation, live actions and ExtraSets. New sessions normalize old off-grid opens, holds and last-session rows; history itself is untouched.
+- Editor quick fill uses the standard 1 to 50 kg rack; fractional single input and bulk paste are rejected for dumbbells while machine stacks keep their decimals. The exercise editor and routine weight/pyramid fields follow the same validation.
+- Live Detailed now shows done/total and progress, with no progress or 0/0 when there are no sets. Clean and Detailed differ meaningfully. Action priority puts Next, Pause and rest actions ahead of adjustments; on Android the three notification actions are Log set, Next and Pause when all are enabled, and hidden adjustments get an honest note.
+- Energy uses non-breaking spaces around the value and unit; live clip keeps NBSP and narrow NBSP. Live actions get full accessibility names alongside short visible Russian labels.
+- Russian wording updated: Барабаны таймера, Завершать автоматически при выходе из зала, Виджет тренировки, Тестовое уведомление, - вес / + вес / - повтор / + повтор.
+- Tests: full frontend 1062 files / 11 668 passed; API 1 211 passed, 5 skipped; MCP 178 passed, 1 skipped; Android debug unit tests passed; static checks 6/6 and native localization check passed.

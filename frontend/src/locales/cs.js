@@ -6667,5 +6667,14 @@ export default {
 
     "Add a muscle": "Přidat sval",
     "Neck exercises count towards Traps.": "Cviky na krk se počítají do trapézů.",
-
+"Decrease weight": "Decrease weight",
+"Increase weight": "Increase weight",
+"Decrease the number of reps": "Decrease the number of reps",
+"Increase the number of reps": "Increase the number of reps",
+"Weight and reps use only the space left after the main actions. If there is no room, this setting explains why, and the weight can still be changed in the app.": "Weight and reps use only the space left after the main actions. If there is no room, this setting explains why, and the weight can still be changed in the app.",
+"Adds sets done, a progress bar and up to four extras.": "Adds sets done, a progress bar and up to four extras.",
+"Adds sets done, a progress bar, the record hint and up to four extras.": "Adds sets done, a progress bar, the record hint and up to four extras.",
+"Not a whole weight. Remove or replace it.": "Not a whole weight. Remove or replace it.",
+"No list yet, so dumbbell lifts use the standard whole-weight steps.": "No list yet, so dumbbell lifts use the standard whole-weight steps.",
+"Fill in the standard 1 to 50 kg rack": "Fill in the standard 1 to 50 kg rack",
 };

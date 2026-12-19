@@ -41,7 +41,7 @@ export const rirTargetOf = cfg => {
  * `targetRir` at `targetReps`, clamped to the last load's -20%..+7.5% window and then rounded
  * to `step`. Null when there is no usable exposure or no load to return.
  */
-export function rirNextLoad({ weight, reps, rir, targetReps, targetRir = RIR_DEFAULT, step = 2.5 }) {
+export function rirNextLoad({ weight, reps, rir, targetReps, targetRir = RIR_DEFAULT, step = 2.5, rules = null }) {
   const w = num(weight), r = num(reps), have = num(rir), target = num(targetReps), reserve = num(targetRir)
   if (!(w > 0) || !(r > 0) || !Number.isFinite(have) || have < 0 || !Number.isFinite(target) || target <= 0 || !Number.isFinite(reserve) || reserve < 0) return null
   const e1rm = w * (1 + (r + have) / 30)
@@ -49,7 +49,16 @@ export function rirNextLoad({ weight, reps, rir, targetReps, targetRir = RIR_DEF
   if (!Number.isFinite(raw) || raw <= 0) return null
   const low = w * RIR_DELOAD_FACTOR
   const high = w * RIR_RAISE_FACTOR
-  const rounded = roundTo(Math.min(high, Math.max(low, raw)), step)
+  let rounded
+  if (rules) {
+    const want = Math.min(high, Math.max(low, raw))
+    const candidates = rules.around(want, high, false).filter(x => x >= low - 1e-9)
+    if (!candidates.length) return null
+    rounded = candidates.reduce((best, v) => {
+      const d = Math.abs(v - raw), bd = Math.abs(best - raw)
+      return d < bd - 1e-9 || (Math.abs(d - bd) <= 1e-9 && v > best) ? v : best
+    })
+  } else rounded = roundTo(Math.min(high, Math.max(low, raw)), step)
   if (!(rounded > 0) || !Number.isFinite(rounded)) return null
   return {
     weight: rounded,

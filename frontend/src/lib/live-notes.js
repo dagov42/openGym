@@ -77,8 +77,8 @@ export function optionNotes (S, G, { os = null, island = false, surface = 'lock'
   const android = surfaces[0] === 'android'
   if (!own) {
     if (G.buttons.adjust) out.adjust = roomNote(set, 'wUp') || roomNote(set, 'rUp')
-    // Android's Less weight and More weight are the whole point there (the row says so itself).
-    if (android) out.adjust = null
+    // Adjustments no longer push navigation out of the Android notification; if they are cut
+    // by a full row, roomNote above now reports it honestly instead of suppressing the note.
     if (G.buttons.nextEx) out.nextEx = roomNote(set, 'next')
     if (G.buttons.pause) out.pause = roomNote(set, 'pause')
     // With the effort button there, the button says it ("RIR 2") and no chip is owed.

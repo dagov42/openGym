@@ -27,6 +27,7 @@ import { rirNextLoad, rirOf, rirTargetOf } from './rir.js'
 import { isPyramid, PYRAMID_MAX, MAX_PYRAMID_SETS } from './pyramid.js'
 import { backoffAt } from './backoff.js'
 import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround, dbLoadFor, bellsIn } from './dumbbells.js'
+import { loadRulesFor } from './load-rules.js'
 import { bodyweightFor } from './bw-load.js'
 import { todayISO } from './format.js'
 import { best1RM } from './onerm.js'
@@ -212,7 +213,7 @@ const positiveGridAround = (ideal, step, maxWeight, strictLower) => {
  */
 // `owned`, when given, is the sorted list of weights the lifter can load (a dumbbell inventory,
 // lib/dumbbells.js): candidates come from it instead of from the step's grid.
-export function selectDeloadCandidate({ currentWeight, targetWeight, targetReps, step, factor = DELOAD_FACTOR, reps, repsMin, perSide = false, owned = null }) {
+export function selectDeloadCandidate({ currentWeight, targetWeight, targetReps, step, factor = DELOAD_FACTOR, reps, repsMin, perSide = false, owned = null, rules = null }) {
   const current = Number(currentWeight)
   const baseWeight = Number(targetWeight)
   const baseReps = Number(targetReps)
@@ -230,7 +231,7 @@ export function selectDeloadCandidate({ currentWeight, targetWeight, targetReps,
   repValues.forEach(candidateReps => {
     const ideal = target1RM / (1 + (perSide ? candidateReps / 2 : candidateReps) / 30)
     const allowCurrent = repsMin != null && candidateReps < upper
-    const grid = owned ? ownedAround(ideal, owned, current, !allowCurrent) : positiveGridAround(ideal, step, current, !allowCurrent)
+    const grid = rules ? rules.around(ideal, current, !allowCurrent) : owned ? ownedAround(ideal, owned, current, !allowCurrent) : positiveGridAround(ideal, step, current, !allowCurrent)
     if (allowCurrent && !grid.includes(current)) grid.push(current)
     grid.forEach(candidateWeight => {
       const epley = epley1RM(candidateWeight, perSide ? candidateReps / 2 : candidateReps)
@@ -618,16 +619,20 @@ export function nextPrescription(S, cfg, routine) {
   // own stack listed (#688) walks that list the same way.
   // A timed range climbs the owned bells too (timeDouble, below); every other timed rule has no load to step.
   const owned = (mode === 'reps' || policy === 'timeDouble') && !assisted ? ownedWeightsFor(S, cfg) : null
-  const harder = (weight, step) => (assisted ? Math.max(0, addStep(weight, -step, inc))
-    : owned ? ownedUp(owned, weight, step > inc ? 2 : 1) ?? weight
-      : addStep(weight, step, inc))
-  const easier = weight => (assisted ? addStep(weight, inc, inc) : owned ? ownedDeload(owned, weight, DELOAD_FACTOR) : deloadTo(weight, inc))
-  // At the heaviest bell there is nothing to raise to: the weight holds and the line says why.
-  const topped = weight => !!owned && ownedUp(owned, weight) == null
+  const load = (mode === 'reps' || policy === 'timeDouble') && !assisted ? loadRulesFor(S, cfg) : null
+  // `rungs` is the number of loads to climb; a double jump is two rungs, which is not the same
+  // as adding twice the increment on a changing rack such as 9 → 10 → 12.
+  const harder = (weight, rungs = 1) => (assisted ? Math.max(0, addStep(weight, -rungs * inc, inc))
+    : load ? load.up(weight, rungs) ?? weight
+      : addStep(weight, rungs * inc, inc))
+  const easier = weight => (assisted ? addStep(weight, inc, inc) : load ? load.deload(weight, DELOAD_FACTOR) : deloadTo(weight, inc))
+  // At the heaviest bell or stack there is nothing to raise to: the weight holds and the line says
+  // why. The standard rack has no top.
+  const topped = weight => !!load?.capped && load.up(weight) == null
   // A machine's own stack (#688) walks the same way; only the line at the top says which it is.
-  const onStack = !!owned && ownedKindFor(S, cfg) === 'stack'
+  const onStack = load?.source === 'stack'
   // Logged as both bells together (#2107), the owned list holds pairs: the top is two bells, not one.
-  const pairs = !onStack && !!owned && dbLoadFor(S, cfg) === 'total' && bellsIn(cfg) === 2
+  const pairs = !onStack && !!load?.pairs
   const toppedOut = (weight, extra = {}) => ({ policy, kind: 'hold', weight, ...extra, why: onStack
     ? ['That’s the whole stack: {0} {1} is the heaviest it goes, so the weight stays.', weight, unit]
     : pairs
@@ -639,7 +644,7 @@ export function nextPrescription(S, cfg, routine) {
   // routine has none yet (issue #216) — see sessionsFor.
   // 5/3/1 and accumulation / intensification run on their own training max: they read the whole
   // history and skip the plan-changed restart below.
-  if (isTmPolicy(policy) && mode === 'reps') return tmPrescription(S, cfg, policy, { inc, unit, owned, assisted })
+  if (isTmPolicy(policy) && mode === 'reps') return tmPrescription(S, cfg, policy, { inc, unit, owned, rules: load, assisted })
   const sessions = sessionsFor(S, cfg.id, cfg, routine?.id).filter(s => s.mode === mode)
   const last = sessions[sessions.length - 1]
   // Triple progression starts a cycle at the base sets and the bottom of the range, so its first
@@ -658,14 +663,14 @@ export function nextPrescription(S, cfg, routine) {
     return restPausePrescription({
       cfg, sessions, policy, step: repStep(cfg),
       weightless: climbsReps(cfg) && !((last?.weight || 0) > 0),
-      harder: weight => (topped(weight) ? weight : harder(weight, inc)),
+      harder: weight => (topped(weight) ? weight : harder(weight)),
       easier,
     })
   }
   if (policy === 'ladder' && mode === 'reps') return ladderPrescription(S, cfg, last, policy)
   if (policy === 'ladder' && mode === 'time' && !last) return ladderHoldPrescription(S, cfg, last, policy, inc)
   if (policy === 'undulating' && mode === 'reps') {
-    const out = undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted })
+    const out = undulatingPrescription(S, cfg, { policy, inc, unit, owned, rules: load, assisted })
     if (out) return out
   }
   if (!last) {
@@ -742,7 +747,7 @@ export function nextPrescription(S, cfg, routine) {
     const nowBw = bodyweight ? bodyweightFor({ d: todayISO() }, S) : 0
     if (bodyweight && !(last.weight > 0)) return { policy, kind: 'hold', weight: 0, reps: cfg.reps || undefined, why: ['Bodyweight work with no added load. Progress in reps, or add a weight to use RIR load selection.'] }
     const effective = bodyweight ? lastBw + last.weight : last.weight
-    const next = rirNextLoad({ weight: effective, reps: last.low, rir: last.rir, targetReps, targetRir, step: inc })
+    const next = rirNextLoad({ weight: effective, reps: last.low, rir: last.rir, targetReps, targetRir, step: inc, rules: load })
     if (!next) return { policy, kind: 'hold', weight: last.weight, reps: targetReps, why: ['No loadable next weight was found. Keep the target.'] }
     const suggested = bodyweight ? Math.max(0, next.weight - nowBw) : next.weight
     // A mental stop is not a physical regression: never hand back less weight for it.
@@ -769,15 +774,15 @@ export function nextPrescription(S, cfg, routine) {
     // The weight steps by the exercise's own load step (the increment is seconds here), or to the
     // next bell the lifter owns.
     const wStep = defaultIncrement(cfg.id, unit)
-    const heavier = weight => (owned ? ownedUp(owned, weight) ?? weight : addStep(weight, wStep, wStep))
-    const lighter = weight => (owned ? ownedDeload(owned, weight, DELOAD_FACTOR) : deloadTo(weight, wStep))
+    const heavier = weight => (load ? load.up(weight) ?? weight : addStep(weight, wStep, wStep))
+    const lighter = weight => (load ? load.deload(weight, DELOAD_FACTOR) : deloadTo(weight, wStep))
     // The goal the last session was held to, inside today's range (a session from before the range
     // was set starts where it stands).
     const aim = Math.min(top, Math.max(bottom, last.goal || bottom))
     if (last.ok && aim >= top) {
       if (topped(w)) return toppedOut(w, { sec: top })
       const up = heavier(w)
-      const by = owned ? Math.round((up - w) * 100) / 100 : wStep
+      const by = load ? Math.round((up - w) * 100) / 100 : wStep
       return { policy, kind: 'up', weight: up, sec: bottom, why: ['Held the top of the range in every set. {0} {1} more, back to {2}s.', by, unit, bottom] }
     }
     if (last.ok) {
@@ -877,7 +882,7 @@ export function nextPrescription(S, cfg, routine) {
       reps: target.reps,
       repsMin: policy === 'double' || policy === 'steady' ? target.repsMin : undefined,
       perSide: isPerSide(target),
-      owned
+      rules: load
     })
     if (!candidate) return null
     const held = candidate.weight >= w
@@ -940,7 +945,7 @@ export function nextPrescription(S, cfg, routine) {
     }
     if (n < setsMax) return out('up', w, [...got.map(() => top), bottom], ['{0} reps in every set! Add a set at {1} reps.', top, bottom])
     if (topped(w)) return toppedOut(w, { reps: top, sets: n, rowReps: got.map(() => top) })
-    return out('up', harder(w, inc), startRows(bottom), assisted
+    return out('up', harder(w), startRows(bottom), assisted
       ? ['Top of the range on all {0} sets. {1} {2} less help, back to {3} sets of {4}.', n, inc, unit, setsMin, bottom]
       : ['Top of the range on all {0} sets. {1} {2} more, back to {3} sets of {4}.', n, inc, unit, setsMin, bottom])
   }
@@ -954,8 +959,8 @@ export function nextPrescription(S, cfg, routine) {
     const aim = Math.min(top, Math.max(bottom, last.goal || bottom))
     if (last.ok && aim >= top) {
       if (topped(w)) return toppedOut(w, { reps: top })
-      const up = harder(w, inc)
-      const by = owned ? Math.round((up - w) * 100) / 100 : inc
+      const up = harder(w)
+      const by = load ? Math.round((up - w) * 100) / 100 : inc
       return {
         policy, kind: 'up', weight: up, reps: bottom,
         why: assisted
@@ -991,8 +996,8 @@ export function nextPrescription(S, cfg, routine) {
     }
     if (last.ok) {
       if (topped(w)) return toppedOut(w, { rest })
-      const up = harder(w, inc)
-      const by = owned ? Math.round((up - w) * 100) / 100 : inc
+      const up = harder(w)
+      const by = load ? Math.round((up - w) * 100) / 100 : inc
       return { policy, kind: 'up', weight: up, rest: start, why: assisted
         ? ['Clean at your shortest rest. {0} {1} less help, rest back to {2}s.', inc, unit, start]
         : ['Clean at your shortest rest. {0} {1} more, rest back to {2}s.', by, unit, start] }
@@ -1022,9 +1027,9 @@ export function nextPrescription(S, cfg, routine) {
     // actually reaches the top of the range (issue #278).
     if (last.ok && last.low >= top) {
       if (topped(w)) return toppedOut(w, { reps: top })
-      const up = harder(w, inc)
+      const up = harder(w)
       // Over owned bells the step is whatever the next one is: 9 → 11 is 2 kg, 18 → 19 is 1.
-      const by = owned ? Math.round((up - w) * 100) / 100 : inc
+      const by = load ? Math.round((up - w) * 100) / 100 : inc
       return {
         policy, kind: 'up', weight: up, reps: bottom,
         why: assisted
@@ -1053,9 +1058,9 @@ export function nextPrescription(S, cfg, routine) {
     // earned a double jump.
     const dbl = policy === 'greyskull' && last.goal > 0 && last.amrap >= last.goal * 2
     if (topped(w)) return toppedOut(w)
-    const up = harder(w, dbl ? inc * 2 : inc)
+    const up = harder(w, dbl ? 2 : 1)
     // Over owned bells the jump is the distance to the bell it lands on.
-    const step = owned ? Math.round((up - w) * 100) / 100 : dbl ? inc * 2 : inc
+    const step = load ? Math.round((up - w) * 100) / 100 : dbl ? inc * 2 : inc
     return {
       policy, kind: 'up', weight: up,
       why: dbl
@@ -1130,7 +1135,7 @@ function ladderHoldPrescription(S, cfg, last, policy, inc) {
   return { policy, kind: 'up', ...weight, sec: goal + step, why: ['Held every set for the full time. Target goes up by {0}s.', step] }
 }
 
-function undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted }) {
+function undulatingPrescription(S, cfg, { policy, inc, unit, owned, rules, assisted }) {
   if (assisted) return null
   const all = sessionsFor(S, cfg.id, cfg, null).filter(s => s.mode === 'reps')
   const day = dupDayIndex(all)
@@ -1144,7 +1149,8 @@ function undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted }) 
   }
   const ideal = max / (1 + ((perSide ? reps / 2 : reps) + DUP_RIR) / 30)
   let weight
-  if (owned) {
+  if (rules) weight = rules.nearest(ideal)
+  else if (owned) {
     const near = ownedAround(ideal, owned, Math.max(...owned))
     weight = near.length ? near.reduce((a, b) => (Math.abs(b - ideal) < Math.abs(a - ideal) ? b : a)) : owned[0]
   } else weight = Math.max(inc, snapWeight(ideal, inc))
@@ -1166,11 +1172,11 @@ function undulatingPrescription(S, cfg, { policy, inc, unit, owned, assisted }) 
 // A training-max rule's prescription, or the first session's baseline when there is no TM yet
 // (nothing in the plan, no stamped session, no estimated 1RM). An assistance machine has no
 // training max to speak of: its load is the help it gives.
-function tmPrescription(S, cfg, policy, { inc, unit, owned, assisted }) {
+function tmPrescription(S, cfg, policy, { inc, unit, owned, rules, assisted }) {
   if (assisted) return { policy, kind: 'off' }
   const sessions = sessionsFor(S, cfg.id, cfg, null).filter(s => s.mode === 'reps')
   const stride = repStep(cfg)
-  const input = { cfg, sessions, best1RM: cfg.id ? best1RM(S, cfg.id)?.est ?? null : null, step: inc, unit, owned, stride }
+  const input = { cfg, sessions, best1RM: cfg.id ? best1RM(S, cfg.id)?.est ?? null : null, step: inc, unit, owned, rules, stride }
   const plan = policy === 'wendler'
     ? wendlerPrescription(input)
     : accumulationPrescription({ ...input, range: normalizeRepRange(cfg.reps || 12, cfg.repsMin, stride) })

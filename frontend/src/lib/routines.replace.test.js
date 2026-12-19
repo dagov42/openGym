@@ -185,14 +185,14 @@ describe('history after a replace', () => {
 
   it('opens a replacement that has history elsewhere at its own weight when the rep schemes differ', () => {
     const st = twoRoutines(10)
-    // Routine B's dumbbells: 30, then 32.5, and 35 next.
-    expect(work(buildCombinedEntries(st, ['B']).entries[0]).map(s => s.w)).toEqual([35, 35, 35])
+    // Routine B's dumbbells: 30, then 32, and 34 next on the standard kg rack.
+    expect(work(buildCombinedEntries(st, ['B']).entries[0]).map(s => s.w)).toEqual([34, 34, 34])
 
     st.routines[0].ex[0] = replaceSlotExercise(st.routines[0].ex[0], DB_BENCH, st, 'A')
     expect(st.routines[0].ex[0]).toEqual({ id: DB_BENCH, sets: 3, mode: 'reps', reps: 8, weight: 30 })
     const [db] = buildCombinedEntries(st, ['A']).entries
     // Routine A's 3 × 8, at what the dumbbells were last lifted at — not the bench's 80.
-    expect(work(db).map(s => [s.w, s.r])).toEqual([[32.5, 8], [32.5, 8], [32.5, 8]])
+    expect(work(db).map(s => [s.w, s.r])).toEqual([[32, 8], [32, 8], [32, 8]])
     expect(db.plan.why[0]).toBe('First time in this routine, so starting from its own target.')
   })
 
@@ -200,7 +200,7 @@ describe('history after a replace', () => {
     const st = twoRoutines(8)
     st.routines[0].ex[0] = replaceSlotExercise(st.routines[0].ex[0], DB_BENCH, st, 'A')
     const [db] = buildCombinedEntries(st, ['A']).entries
-    expect(work(db).map(s => [s.w, s.r])).toEqual([[35, 8], [35, 8], [35, 8]])
+    expect(work(db).map(s => [s.w, s.r])).toEqual([[34, 8], [34, 8], [34, 8]])
   })
 
   it('keeps the slot\'s weight for a replacement that has never been logged', () => {

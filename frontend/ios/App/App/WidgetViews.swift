@@ -1051,7 +1051,7 @@ struct LiveButtonsView: View {
     @ViewBuilder
     private func button(_ k: String, accent: Color) -> some View {
         let wid = attributes.wid
-        let label = Text(state.label("a." + k))
+        let label = Text(state.accessibleLabel("a." + k))
         switch k {
         case "log":
             if let c = state.cur { LiveDoneButton(attributes: attributes, cur: c, words: logWords) }
@@ -1173,18 +1173,20 @@ struct GlanceModel {
     /// A clock counts down in this moment (a rest or a hold), drawn by Text(timerInterval:).
     var timed: Bool { phase == .hold || phase == .rest || phase == .between }
 
-    static let priority = ["log", "wDown", "wUp", "rDown", "rUp", "effort", "restAdd", "restSkip", "next", "pause", "warm", "addSet", "finish"]
+    static let priority = ["log", "restAdd", "restSkip", "next", "pause", "warm", "addSet", "effort", "wDown", "wUp", "rDown", "rUp", "finish"]
 
     init(_ a: WorkoutActivityAttributes, _ s: WorkoutActivityAttributes.ContentState, room: Int) {
         let g = s.g ?? WorkoutActivityAttributes.Glance()
         let total = max(0, s.total)
         let done = min(total, max(0, s.done))
-        if g.lk == "detailed" { progress = total > 0 ? Double(done) / Double(total) : 0 }
+        if g.lk == "detailed", total > 0 { progress = Double(done) / Double(total) }
         let detailRoom = g.lk == "clean" ? 2 : 4
         func chipsOf(_ set: WorkoutActivityAttributes.SetInfo?) -> [GlanceChip] {
             var list: [GlanceChip] = []
+            let sx = g.sx ?? []
+            if sx.contains("sets"), let v = s.tv?["sets"], !v.isEmpty { list.append(GlanceChip(k: "sets", t: v)) }
             for k in set?.ck ?? [] { if let v = set?.tv?[k], !v.isEmpty { list.append(GlanceChip(k: k, t: v)) } }
-            for k in g.sx ?? [] { if let v = s.tv?[k], !v.isEmpty { list.append(GlanceChip(k: k, t: v)) } }
+            for k in sx where k != "sets" { if let v = s.tv?[k], !v.isEmpty { list.append(GlanceChip(k: k, t: v)) } }
             return Array(list.prefix(detailRoom))
         }
         guard let cur = s.cur else {
@@ -1360,7 +1362,7 @@ struct GlanceSteps: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.circle)
             .tint(accent)
-            .accessibilityLabel(Text(state.label("a." + f + (dir < 0 ? "Down" : "Up"))))
+            .accessibilityLabel(Text(state.accessibleLabel("a." + f + (dir < 0 ? "Down" : "Up"))))
         }
     }
 }
@@ -1448,10 +1450,12 @@ struct GlanceLockView: View {
                 GlanceChips(chips: g.chips, hs: state.hs, note: g.note)
                     .transition(.identity)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 10) {
-                if let p = g.progress { ProgressBar(value: p, accent: accent) } else { Spacer(minLength: 0) }
-                LiveButtonsView(attributes: attributes, state: state, acts: g.shown, logWords: g.logWords)
+            if g.progress != nil || !g.shown.isEmpty {
+                Spacer(minLength: 0)
+                HStack(spacing: 10) {
+                    if let p = g.progress { ProgressBar(value: p, accent: accent) } else { Spacer(minLength: 0) }
+                    LiveButtonsView(attributes: attributes, state: state, acts: g.shown, logWords: g.logWords)
+                }
             }
         }
         .padding(14)

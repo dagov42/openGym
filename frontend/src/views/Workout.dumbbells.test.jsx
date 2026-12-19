@@ -80,15 +80,14 @@ describe('stepper over owned dumbbells', () => {
     expect(weightOf()).toBe('8')
   })
 
-  it('keeps the increment without a list', () => {
+  it('walks the standard whole-kg rack without a list, ignoring the fractional increment', () => {
     mount([entry('0294', [work(9)], { inc: 2 })], {})
     tap('Increase')
-    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(11)
+    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(10)
     tap('Increase')
-    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(13)
+    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(12)
     tap('Decrease')
-    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(11)
-    // From an even weight the grid takes over again: 10 + 2 = 12, which no rack above holds.
+    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(10)
     act(() => useStore.setState(st => { const S = clone(st.S); S.active.entries[0].sets[0].w = 10; return { S } }))
     tap('Increase')
     expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(12)

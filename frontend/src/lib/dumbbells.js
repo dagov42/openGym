@@ -175,20 +175,30 @@ export function currentDbLoad(S, exId) {
 
 // ---- dumbbell inventory (issue #376) ---------------------------------------------------------
 
-/** The quick lists the inventory editor offers, per unit: 2–50 kg in 2s, 5–100 lb in 5s. */
-export const DB_PRESETS = { kg: { from: 2, to: 50, step: 2 }, lb: { from: 5, to: 100, step: 5 } }
+/** The quick lists the inventory editor offers: the standard kg rack 1–10, then even 12–50; 5–100 lb. */
+export const DB_PRESETS = { kg: { from: 1, to: 50, step: 1, after: 10, afterStep: 2 }, lb: { from: 5, to: 100, step: 5 } }
 export const presetWeights = unit => {
   const p = DB_PRESETS[unit === 'lb' ? 'lb' : 'kg']
   const out = []
-  for (let w = p.from; w <= p.to + 1e-9; w += p.step) out.push(tidy(w))
+  if (p.after == null) { for (let w = p.from; w <= p.to + 1e-9; w += p.step) out.push(tidy(w)) }
+  else {
+    for (let w = p.from; w <= p.after + 1e-9; w += p.step) out.push(tidy(w))
+    for (let w = p.after + p.afterStep; w <= p.to + 1e-9; w += p.afterStep) out.push(tidy(w))
+  }
   return out
 }
 /** Sorted, de-duplicated, positive weights out of anything list-shaped. */
 export const cleanWeights = list => [...new Set((Array.isArray(list) ? list : [])
   .map(Number).filter(w => Number.isFinite(w) && w > 0 && w < 10000).map(tidy))].sort((a, b) => a - b)
 
-/** The dumbbells this profile owns for its unit, lightest first; [] when it has not said. */
-export const dumbbellsOf = S => cleanWeights(S?.dumbbells?.[unitOf(S)]?.weights)
+/** The raw dumbbell inventory, including legacy fractional entries for the editor to flag. */
+export const rawDumbbellsOf = S => cleanWeights(S?.dumbbells?.[unitOf(S)]?.weights)
+/**
+ * The usable dumbbells this profile owns for its unit, lightest first; [] when it has not said.
+ * Fractional legacy entries stay in rawDumbbellsOf for the editor to repair, but never become
+ * automatic candidates or transitions: a 12.5 kg bell is not silently treated as 12 or 14.
+ */
+export const dumbbellsOf = S => rawDumbbellsOf(S).filter(w => Number.isInteger(w))
 /** Whether this profile has listed its dumbbells for its unit. */
 export const ownsDumbbells = S => dumbbellsOf(S).length > 0
 

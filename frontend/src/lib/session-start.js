@@ -9,6 +9,7 @@ import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement,
 import { dropGrid } from './plates.js'
 import { backoffStepOf, backoffPctOf, backoffRepsOf, applyBackoff, applyBackoffReps } from './backoff.js'
 import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
+import { loadRulesFor } from './load-rules.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
 import { programmeSlot, pctWeight, programmeStatus } from './programmes.js'
@@ -102,6 +103,17 @@ export function buildPlannedEntry(stored, cfg, routine, opts) {
   return inExUnit(stored, cfg, (st, c) => planEntry(st, c, routine, opts))
 }
 
+const snapLoad = (load, w) => (load && Number(w) > 0 ? load.snap(Number(w)) : w)
+const snapLoadRow = (load, row) => {
+  if (!load || !row || typeof row !== 'object') return row
+  const out = { ...row }
+  if (out.w != null && Number(out.w) > 0) out.w = snapLoad(load, out.w)
+  if (out.wf != null && Number(out.wf) > 0) out.wf = snapLoad(load, out.wf)
+  if (Array.isArray(out.drops)) out.drops = out.drops.map(d => (d && typeof d === 'object' ? { ...d, ...(d.w != null && Number(d.w) > 0 ? { w: snapLoad(load, d.w) } : {}) } : d))
+  if (out.sides && typeof out.sides === 'object') out.sides = Object.fromEntries(Object.entries(out.sides).map(([k, v]) => [k, v && typeof v === 'object' ? snapLoadRow(load, v) : v]))
+  return out
+}
+
 function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // What a dumbbell weight means for this exercise today (lib/dumbbells.js): the history it
   // progresses from is read in that meaning, so a switch from "40 total" to per bell opens at
@@ -114,6 +126,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
   // default for its optional load.
   const step = modeOf(cfg) === 'reps' ? weightIncrement(cfg, st.unit) : defaultIncrement(cfg.id, st.unit)
+  const load = loadRulesFor(st, cfg)
   // A running programme's target for this exercise this week (lib/programmes.js) replaces the
   // policy's prescription: the weight from the %1RM, the reps from the routine, so neither the
   // policy nor "Your last session" moves numbers the programme set.
@@ -143,12 +156,12 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // What the rows are built from: the routine's own, with a deload week's fewer sets.
   const rowCfg = cycle ? { ...cfg, sets: plan.sets } : carriedSetCount > 0 ? { ...cfg, sets: carriedSetCount } : cfg
   const policyKind = plan.kind
-  if (slot) plan = programmePlan(st, cfg, plan, slot, step)
+  if (slot) plan = programmePlan(st, cfg, plan, slot, step, load)
   const planReps = !startsFromLast(st) || plan.kind === 'programme'
   const fromLast = !noProg && policyKind === 'off' && !slot && startsFromLast(st)
   // Warm-ups ramp over the dumbbells you own when the profile lists them (issue #376): a rung
   // lands on the heaviest bell under it, never on a weight in between that no rack holds.
-  const ramp = (modeOf(cfg) === 'reps' && ownedWeightsFor(st, cfg)) || step
+  const ramp = load ? (w => load.floor(w)) : step
   // Back-off sets step down from the top set by the exercise's own step (lib/backoff.js).
   const backoffStep = modeOf(cfg) === 'reps' && backoffStepOf(cfg, st.unit) ? step : 0
   // Warm-ups carried from the last session ("Your last session") are final: they go in front
@@ -296,6 +309,12 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // policy that decided reps), so the workout card can say where the number came from. Written
   // only when true, and never saved with the finished workout.
   // An exercise with progression off that opened at last time's numbers (fromLast) says so too.
+  if (load) {
+    sets = sets.map(row => snapLoadRow(load, row))
+    if (Number(target.weight) > 0) target.weight = snapLoad(load, target.weight)
+    if (Array.isArray(target.rowWeights)) target.rowWeights = target.rowWeights.map(w => snapLoad(load, w))
+    if (Array.isArray(target.pyramidWeight)) target.pyramidWeight = target.pyramidWeight.map(w => snapLoad(load, w))
+  }
   const carried = !planReps && (plan.kind !== 'off' || fromLast) && plan.reps == null && modeOf(cfg) === 'reps'
     && rows.some(s => !isWarmupRow(s) && s.r !== cfg.reps)
   // `planned` is what the routine asked for, kept apart from the target the prescription moved,
@@ -325,13 +344,14 @@ function inExUnit(stored, cfg, build) {
  * policy's weight stands. A deload week without a %1RM takes the policy's weight down by the
  * deload factor. The reps and sets are left to the routine, the RPE rides along to be shown.
  */
-export function programmePlan(st, cfg, plan, slot, step) {
+export function programmePlan(st, cfg, plan, slot, step, rules = null) {
   const reps = modeOf(cfg) === 'reps' && !isBw(cfg) && !isAssisted(cfg)
   const owned = reps ? ownedWeightsFor(st, cfg) : null
-  let weight = reps && slot.pct != null ? pctWeight(st, cfg.id, slot.pct, { step, owned, floor: barFloor(st, cfg.id) }) : null
+  const load = reps ? rules || loadRulesFor(st, cfg) : null
+  let weight = reps && slot.pct != null ? pctWeight(st, cfg.id, slot.pct, { step, owned, rules: load, floor: barFloor(st, cfg.id) }) : null
   if (weight == null && slot.deload && reps) {
     const base = plan.weight ?? cfg.weight
-    if (base > 0) weight = deloadTo(base, step, DELOAD_FACTOR)
+    if (base > 0) weight = load ? load.deload(base, DELOAD_FACTOR) : deloadTo(base, step, DELOAD_FACTOR)
   }
   const why = [slot.pct != null && weight != null ? 'Week {0} of {1}: {2}% of your best 1RM' : slot.deload ? 'Week {0} of {1}: deload week' : 'Week {0} of {1}',
     slot.week, slot.weeks, slot.pct]
@@ -400,7 +420,8 @@ function freestyleEntry(st, id, cfg) {
   const past = sessionHistory(st)
   // Freestyle stamps the meaning of a dumbbell weight and reads last time in it, the way
   // buildPlannedEntry does for a planned exercise (lib/dumbbells.js).
-  const step = modeOf(full) === 'reps' ? (ownedWeightsFor(st, full) || weightIncrement(full, st.unit)) : defaultIncrement(id, st.unit)
+  const load = modeOf(full) === 'reps' ? loadRulesFor(st, full) : null
+  const step = load ? (w => load.floor(w)) : (modeOf(full) === 'reps' ? weightIncrement(full, st.unit) : defaultIncrement(id, st.unit))
   const block = ['auto', 'own'].includes(warmupSource(st, full).kind)
   const rows = applyIntensifierPlan(buildSets(historyAs(past, id, dbLoadFor(st, full)), block ? { ...full, warmupSets: 0 } : full, { step, preferLast: true }), full, dropGrid(st, full))
   const sets = block ? withWarmupBlock(st, full, rows, { grid: dropGrid(st, full), floor: barFloor(st, id), unit: st.unit }) : rows

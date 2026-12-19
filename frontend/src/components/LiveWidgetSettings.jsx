@@ -341,7 +341,7 @@ export default function LiveWidgetSettings () {
     <p className="vh" aria-live="polite">{said}</p>
 
     <Section title={t('Look')} footer={G.look === 'clean' ? t('The set, the clock and the buttons, with up to two extras.')
-      : android ? t('Adds a progress bar and up to four extras.') : t('Adds a progress bar, the record hint and up to four extras.')}>
+      : android ? t('Adds sets done, a progress bar and up to four extras.') : t('Adds sets done, a progress bar, the record hint and up to four extras.')}>
       <div className="gl-look">
         <Segmented value={G.look} onChange={v => { set(g => { g.look = v }); jump('look') }}
           options={[{ value: 'clean', label: t('Clean') }, { value: 'detailed', label: t('Detailed') }]} />
@@ -350,7 +350,7 @@ export default function LiveWidgetSettings () {
 
     <Section title={t('During a set')} footer={<>{ownNote && <>{ownNote} </>}{t('Log set is always there. These join it when they make sense, as many as the screen has room for.')}</>}>
       <Opt id="adjust" icon="slider" tint="var(--blue)" title={t('Weight and reps')} note={notes.adjust}
-        sub={android ? t('Less weight and More weight in the notification. They take both free places, so the other buttons step aside.') : t('− and + on the weight and the reps, and a tap to rate the effort.')}
+        sub={android ? t('Weight and reps use only the space left after the main actions. If there is no room, this setting explains why, and the weight can still be changed in the app.') : t('− and + on the weight and the reps, and a tap to rate the effort.')}
         checked={G.buttons.adjust} onChange={sw('buttons', 'adjust')} />
       <Opt id="nextEx" icon="skipForward" tint="var(--indigo, var(--blue))" title={t('Next exercise')} note={notes.nextEx} sub={t('For when someone took your machine.')}
         checked={G.buttons.nextEx} onChange={sw('buttons', 'nextEx')} />

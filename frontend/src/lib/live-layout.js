@@ -63,10 +63,10 @@ export const TILE_KEYS = Object.keys(TILES)
 // runs it in the background: an App Intent on the iPhone, a broadcast on Android.
 export const ACTIONS = {
   log: { label: 'Log set', icon: 'check' },
-  wDown: { label: 'Less weight', icon: 'minus', field: 'w' },
-  wUp: { label: 'More weight', icon: 'plus', field: 'w' },
-  rDown: { label: 'One rep less', icon: 'minus', field: 'r' },
-  rUp: { label: 'One rep more', icon: 'plus', field: 'r' },
+  wDown: { label: 'Less weight', a11y: 'Decrease weight', icon: 'minus', field: 'w' },
+  wUp: { label: 'More weight', a11y: 'Increase weight', icon: 'plus', field: 'w' },
+  rDown: { label: 'One rep less', a11y: 'Decrease the number of reps', icon: 'minus', field: 'r' },
+  rUp: { label: 'One rep more', a11y: 'Increase the number of reps', icon: 'plus', field: 'r' },
   effort: { label: 'Effort', icon: 'gauge', field: 'e' },
   warm: { label: 'Warm-up', icon: 'sunrise' },
   restAdd: { label: '+15 s', icon: 'timer' },

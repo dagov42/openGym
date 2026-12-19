@@ -65,8 +65,9 @@ const round3 = v => Math.round(v * 1000) / 1000
 const snap = (v, step) => (step > 0 ? round3(Math.round(v / step) * step) : Math.round(v * 10) / 10)
 
 /** `pct` % of a TM on what can be loaded: the step's grid, or the owned bell or stack plate nearest it. */
-export function loadAt(tm, pct, step, owned = null) {
+export function loadAt(tm, pct, step, owned = null, rules = null) {
   const ideal = (tm * pct) / 100
+  if (rules) return rules.nearest(ideal)
   if (Array.isArray(owned) && owned.length) {
     const near = ownedAround(ideal, owned, Math.max(...owned))
     return near.length ? near.reduce((a, b) => (Math.abs(b - ideal) < Math.abs(a - ideal) ? b : a)) : owned[0]
@@ -113,7 +114,7 @@ export function wendlerWeekNext(cfg, sessions) {
 }
 
 /** The next 5/3/1 session: the week after the last stamped one, the TM up a step when the cycle starts again. */
-export function wendlerPrescription({ cfg, sessions, best1RM, step, unit, owned = null, stride = 1 }) {
+export function wendlerPrescription({ cfg, sessions, best1RM, step, unit, owned = null, rules = null, stride = 1 }) {
   const i = lastStamped(sessions, 'wendler')
   const last = i >= 0 ? sessions[i] : null
   const start = startTm({ cfg, last, best1RM, step, unit })
@@ -136,7 +137,7 @@ export function wendlerPrescription({ cfg, sessions, best1RM, step, unit, owned 
       : ['5/3/1 starts at week 1 on a training max of {0} {1}, from your plan.', tm, unit]
   }
   const week = WENDLER_CYCLE[wk]
-  const rowWeights = week.map(s => loadAt(tm, s.pct, step, owned))
+  const rowWeights = week.map(s => loadAt(tm, s.pct, step, owned, rules))
   const rowReps = week.map(s => s.reps * stride)
   return { kind, tm, wk, sets: week.length, reps: rowReps[0], weight: rowWeights[0], rowReps, rowWeights, rowAmrap: week.map(s => !!s.amrap), why }
 }
@@ -147,7 +148,7 @@ export function wendlerPrescription({ cfg, sessions, best1RM, step, unit, owned 
  * moves to intensification: `intSets` × `intReps` at `intPct`. After `intWins` good sessions there
  * (in total, not in a row) it is back to accumulation with the TM a step higher.
  */
-export function accumulationPrescription({ cfg, sessions, best1RM, step, unit, owned = null, stride = 1, range }) {
+export function accumulationPrescription({ cfg, sessions, best1RM, step, unit, owned = null, rules = null, stride = 1, range }) {
   const i = lastStamped(sessions, 'accumulation')
   const last = i >= 0 ? sessions[i] : null
   const start = startTm({ cfg, last, best1RM, step, unit })
@@ -157,11 +158,11 @@ export function accumulationPrescription({ cfg, sessions, best1RM, step, unit, o
   const top = range.reps
   const bottom = range.repsMin
   const acc = (tm, aim, kind, why) => {
-    const w = loadAt(tm, p.accPct, step, owned)
+    const w = loadAt(tm, p.accPct, step, owned, rules)
     return { kind, tm, ph: 'acc', sets, reps: aim, weight: w, rowReps: Array(sets).fill(aim), rowWeights: Array(sets).fill(w), why }
   }
   const int = (tm, kind, why) => {
-    const w = loadAt(tm, p.intPct, step, owned)
+    const w = loadAt(tm, p.intPct, step, owned, rules)
     const reps = p.intReps * stride
     return { kind, tm, ph: 'int', sets: p.intSets, reps, weight: w, rowReps: Array(p.intSets).fill(reps), rowWeights: Array(p.intSets).fill(w), why: why(w, reps) }
   }
@@ -191,9 +192,9 @@ export function accumulationPrescription({ cfg, sessions, best1RM, step, unit, o
   if (last.ok && (last.low ?? 0) >= top) return int(tm, 'up', (w, reps) => ['Top of the range in every set. Intensification: {0} reps at {1} {2}.', reps, w, unit])
   if (last.ok) {
     const next = Math.min(top, aim + stride)
-    const w = loadAt(tm, p.accPct, step, owned)
+    const w = loadAt(tm, p.accPct, step, owned, rules)
     return acc(tm, next, 'up', ['Every set clean. Accumulation goes to {0} reps at {1} {2}.', next, w, unit])
   }
-  const w = loadAt(tm, p.accPct, step, owned)
+  const w = loadAt(tm, p.accPct, step, owned, rules)
   return acc(tm, aim, 'hold', ['Not every set made it. Same {0} reps at {1} {2} again.', aim, w, unit])
 }

@@ -250,20 +250,27 @@ final class WorkoutCard {
         int room = "clean".equals(g.optString("lk")) ? 2 : 4;
         JSONObject cur = cur(state);
         JSONArray ck = withSet && cur != null ? cur.optJSONArray("ck") : null;
+        JSONArray sx = g.optJSONArray("sx");
+        JSONObject stv = state.optJSONObject("tv");
+        // The session done/total is the meaningful detailed chip and goes first; the set's own
+        // extras (partner, effort) outrank the remaining session details (heart, zone, calories).
+        if (sx != null && stv != null) for (int i = 0; i < sx.length(); i++) {
+            if ("sets".equals(sx.optString(i, ""))) { String v = stv.optString("sets", ""); if (!v.isEmpty()) out.add(v); }
+        }
         for (int i = 0; ck != null && i < ck.length(); i++) {
             String v = tv(cur, ck.optString(i, ""));
             if (!v.isEmpty()) out.add(v);
         }
-        JSONArray sx = g.optJSONArray("sx");
-        JSONObject stv = state.optJSONObject("tv");
         for (int i = 0; sx != null && stv != null && i < sx.length(); i++) {
-            String v = stv.optString(sx.optString(i, ""), "");
+            String k = sx.optString(i, "");
+            if ("sets".equals(k)) continue;
+            String v = stv.optString(k, "");
             if (!v.isEmpty()) out.add(v);
         }
         return out.size() > room ? new java.util.ArrayList<>(out.subList(0, room)) : out;
     }
 
-    private static final String[] PRIORITY = {"log", "wDown", "wUp", "rDown", "rUp", "effort", "restAdd", "restSkip", "next", "pause", "warm", "addSet", "finish"};
+    private static final String[] PRIORITY = {"log", "restAdd", "restSkip", "next", "pause", "warm", "addSet", "effort", "wDown", "wUp", "rDown", "rUp", "finish"};
 
     private static int rank(String k) {
         for (int i = 0; i < PRIORITY.length; i++) if (PRIORITY[i].equals(k)) return i;

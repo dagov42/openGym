@@ -352,18 +352,18 @@ describe('what a phone leaves out', () => {
     await settle()
     expect(titles()).not.toContain('+15 s on rests')
     const sub = t => rowOf(t).querySelector('.lrow-s').textContent
-    expect(sub('Weight and reps')).toBe('Less weight and More weight in the notification. They take both free places, so the other buttons step aside.')
+    expect(sub('Weight and reps')).toBe('Weight and reps use only the space left after the main actions. If there is no room, this setting explains why, and the weight can still be changed in the app.')
     expect(sub('Record hints')).toBe('“2 more reps for a record”, on the Home Screen widget.')
     expect(sub('Time since start')).toBe('A running clock in the corner while a set is up.')
     expect(host.querySelector('.sect:last-child .sect-f').textContent).toMatch(/Live Update/)
-    expect([...host.querySelectorAll('.sect-f')].map(x => x.textContent)).toContain('Adds a progress bar and up to four extras.')
+    expect([...host.querySelectorAll('.sect-f')].map(x => x.textContent)).toContain('Adds sets done, a progress bar and up to four extras.')
   })
   it('iPhone: +15 s is there, and the note under the last card is the iOS one', async () => {
     await render(<LiveWidgetSettings />)
     await settle()
     expect(titles()).toContain('+15 s on rests')
     expect(host.querySelector('.sect:last-child .sect-f').textContent).toMatch(/iOS 17/)
-    expect([...host.querySelectorAll('.sect-f')].map(x => x.textContent)).toContain('Adds a progress bar, the record hint and up to four extras.')
+    expect([...host.querySelectorAll('.sect-f')].map(x => x.textContent)).toContain('Adds sets done, a progress bar, the record hint and up to four extras.')
   })
 })
 

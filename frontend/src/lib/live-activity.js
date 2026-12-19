@@ -278,7 +278,7 @@ export function fitLive (live) {
     else st.unitStarts.pop()
   }
   if (bytes(live) > LIVE_BUDGET && st.cur) { delete st.cur.adj; delete st.cur.tv; delete st.cur.ck }
-  if (bytes(live) > LIVE_BUDGET) { delete st.g; delete st.tv; delete st.tl }
+  if (bytes(live) > LIVE_BUDGET) { delete st.g; delete st.tv; delete st.tl; delete st.ta }
   return live
 }
 
@@ -296,6 +296,16 @@ function labelsFor (G) {
   tl.elapsed = t('Time since start')
   tl.paused = t('Paused')
   return tl
+}
+
+// Full action names for VoiceOver/web. `tl` stays the visible (short in Russian) text; Android
+// notification actions have one title only, so they keep the visible wording and TalkBack reads it.
+function accessibilityLabelsFor (G) {
+  const ta = {}
+  const all = new Set()
+  for (const k of KINDS) for (const b of workButtons(G, k)) all.add(b)
+  for (const k of all) if (ACTIONS[k]?.a11y) ta['a.' + k] = t(ACTIONS[k].a11y)
+  return ta
 }
 
 /**
@@ -378,6 +388,8 @@ function liveExtras (S, A, needs, ctx) {
   if (needs.sx.length) g.sx = needs.sx
   if (G.show.picture) g.pic = true
   const out = { g, tl: labelsFor(G) }
+  const ta = accessibilityLabelsFor(G)
+  if (Object.keys(ta).length) out.ta = ta
   const tv = sessionValues(S, A, needs.sx, ctx)
   if (Object.keys(tv).length) out.tv = tv
   if (tv.hr) out.hs = heartSource(A, ctx.live)
@@ -722,7 +734,9 @@ export async function startLiveActivitySync ({ useStore, useUI, useCircuit = nul
       // Calories and the like move on by themselves: a fresh look a minute later, while one is shown.
       clearTimeout(beat)
       // Only while one of them is really on show (a heart rate read, calories counted), not merely asked for.
-      if (live && live.state.tv && Object.keys(live.state.tv).length) beat = setTimeout(schedule, 60e3)
+      // The set counter is static until a tick or another change; only values that can move on
+      // their own (heart rate, calories, elapsed) need the once-a-minute heartbeat.
+      if (live && live.state.tv && Object.keys(live.state.tv).some(k => k !== 'sets')) beat = setTimeout(schedule, 60e3)
       // Nothing new yet: a tap's change that lands after this still goes out quickly.
       if (json === last) { tapSoon = quick; return }
       if (live) {

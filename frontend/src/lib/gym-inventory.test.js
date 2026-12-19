@@ -79,6 +79,7 @@ describe('switching gyms', () => {
     S.stackWeights = { [MACHINE]: { unit: 'kg', weights: [10, 20, 30], _ts: 2001 } }
     syncGymInventory(S, migrated(), 2002)
     expect(gym(S, 'big').dumbbells.kg.weights).toHaveLength(12)
+    expect(dumbbellsOf(S)).toHaveLength(11) // the fractional 22.5 stays raw, not a usable candidate
 
     switchGym(S, 'home', 3000)
     expect(S.activeEquipId).toBe('home')
@@ -90,7 +91,7 @@ describe('switching gyms', () => {
     expect(ownedWeightsFor(S, { id: CURL })).toEqual([5, 10, 15, 20])
 
     switchGym(S, 'big', 4000)
-    expect(dumbbellsOf(S)).toHaveLength(12)
+    expect(dumbbellsOf(S)).toHaveLength(11)
     expect(barTypeWeight(S, 'barbell')).toBe(20)
     expect(stackOf(S, MACHINE)).toEqual([10, 20, 30])
     expect(rowLoad('pairs', 60, baseWeightFor(S, BENCH), inventoryFor(S))).toMatchObject({ perSide: 20, plates: [20], missing: 0 })

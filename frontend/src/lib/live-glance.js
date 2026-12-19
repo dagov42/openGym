@@ -60,7 +60,7 @@ export const KIND_BUTTONS = {
 }
 // The order buttons are kept in when a surface has less room than the list: Log set first, then
 // a − + pair together, then the rest. iOS draws Log set last (the primary on the right), Android first.
-const PRIORITY = ['log', 'wDown', 'wUp', 'rDown', 'rUp', 'effort', 'restAdd', 'restSkip', 'next', 'pause', 'warm', 'addSet', 'finish']
+const PRIORITY = ['log', 'restAdd', 'restSkip', 'next', 'pause', 'warm', 'addSet', 'effort', 'wDown', 'wUp', 'rDown', 'rUp', 'finish']
 export const byPriority = list => [...new Set(list)].sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b))
 // Buttons each surface has room for (Apple: Lock Screen about 160 pt tall; Android: three actions).
 export const BUTTON_ROOM = { lock: 4, island: 3, android: 3 }
@@ -207,6 +207,7 @@ export const restButtons = G => byPriority(['log', 'restSkip', ...(G.buttons.add
 /** The session details in order (heart rate, its zone in the detailed look, calories). */
 export function sessionDetails (G) {
   const out = []
+  if (G.look === 'detailed') out.push('sets')
   if (G.show.heart) out.push('hr')
   if (G.show.heart && G.look === 'detailed') out.push('hrZone')
   if (G.show.calories) out.push('kcal')
@@ -282,19 +283,24 @@ export function glanceView (attributes, state, surface = 'lock', now = Date.now(
   const total = Math.max(0, Number(st.total) || 0)
   const done = Math.min(total, Math.max(0, Number(st.done) || 0))
   out.count = `${done}/${total}`
-  if (g.lk === 'detailed') out.progress = total ? done / total : 0
+  if (g.lk === 'detailed' && total > 0) out.progress = done / total
   const room = g.lk === 'clean' ? 2 : 4
   const chipsOf = set => {
     const list = []
+    // The session's done/total is the meaningful difference of the detailed look, so it goes
+    // first. The set's own chips (superset partner, effort) keep their priority over the other
+    // session details (heart, zone, calories), which are still cut by the room cap.
+    const sx = g.sx || []
+    for (const k of sx.filter(k => k === 'sets')) if (st.tv?.[k]) list.push({ k, t: st.tv[k] })
     for (const k of set?.ck || []) if (set.tv?.[k]) list.push({ k, t: set.tv[k] })
-    for (const k of g.sx || []) if (st.tv?.[k]) list.push({ k, t: st.tv[k] })
+    for (const k of sx.filter(k => k !== 'sets')) if (st.tv?.[k]) list.push({ k, t: st.tv[k] })
     return list.slice(0, room)
   }
   if (phase === 'done') {
     out.title = done < total ? (L.openApp || '') : (L.allDone || '')
     out.sub = st.name || ''
     if (elapsedOn) out.clock = { kind: 'elapsed', start: a.start }
-    out.buttons = g.lk ? ['finish'] : []
+    out.buttons = ['finish']
     return out
   }
   out.still = g.pic ? cur.img || null : null

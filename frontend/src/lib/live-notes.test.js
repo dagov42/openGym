@@ -39,7 +39,11 @@ describe('which surfaces a note answers for', () => {
 
 describe('optionNotes', () => {
   it('says nothing while everything that is on shows', () => {
-    for (const ctx of [iphone, plain, android, { os: null, surface: 'lock' }]) expect(said(N.optionNotes(S(), glance(), ctx)), JSON.stringify(ctx)).toEqual({})
+    expect(said(N.optionNotes(S(), glance(), plain))).toEqual({})
+    expect(said(N.optionNotes(S(), glance(), android))).toEqual({})
+    expect(said(N.optionNotes(S(), glance(), { os: null, surface: 'lock' }))).toEqual({})
+    // With the new priority the island gives its single chip place to the set counter, not heart.
+    expect(N.optionNotes(S(), glance(), iphone).heart).toBe('Lock Screen only.')
   })
   it('names every switch of the page, so a row never reads undefined', () => {
     expect(Object.keys(N.optionNotes(S(), glance(), iphone)).sort()).toEqual(['addRest', 'adjust', 'calories', 'effort', 'elapsed', 'heart', 'next', 'nextEx', 'pause', 'picture', 'record'])
@@ -68,15 +72,15 @@ describe('optionNotes', () => {
   describe('buttons', () => {
     it('fits the Lock Screen but not the island: Lock Screen only', () => {
       const g = glance(x => { x.buttons.adjust = true; x.buttons.pause = true })
-      expect(N.optionNotes(S(), g, iphone).pause).toBe('Lock Screen only.')
-      // The same switches on an iPhone without an island: it shows, so nothing to say.
+      expect(N.optionNotes(S(), g, iphone).pause).toBeNull()
+      // Now that navigation is ahead of adjustments, pause also fits on the island.
       expect(N.optionNotes(S(), g, plain).pause).toBeNull()
     })
-    it('Android: Less weight and More weight take both free places, and the others say so', () => {
+    it('Android: navigation takes the three places and the hidden adjustments say so', () => {
       const n = N.optionNotes(S(), glance(x => { x.buttons.adjust = true; x.buttons.pause = true }), android)
-      expect(n.nextEx).toBe('No room on the notification.')
-      expect(n.pause).toBe('No room on the notification.')
-      expect(n.adjust).toBeNull()
+      expect(n.nextEx).toBeNull()
+      expect(n.pause).toBeNull()
+      expect(n.adjust).toBe('No room on the notification.')
     })
     it('a switch that is off has no note', () => {
       const n = N.optionNotes(S(), glance(x => { x.buttons.adjust = true; x.buttons.nextEx = false }), android)
@@ -141,11 +145,13 @@ describe('Per exercise type: where a picked button fits', () => {
   it('comes from the real view: what is drawn has no note, what is cut says where it would fit', () => {
     const n = N.kindButtonNotes(S(), full, 'lift', iphone)
     // − and + sit beside the numbers on an iPhone and take no place in the row.
-    expect([n.wDown, n.wUp, n.rDown, n.rUp, n.effort, n.next]).toEqual([null, null, null, null, null, null])
-    expect(n.pause).toBe('Lock Screen only.')
-    expect(n.warm).toBe('No room on the Lock Screen.')
+    expect([n.wDown, n.wUp, n.rDown, n.rUp, n.next, n.pause]).toEqual([null, null, null, null, null, null])
+    expect(n.effort).toBe('No room on the Lock Screen.')
+    expect(n.warm).toBe('Lock Screen only.')
     expect(n.addSet).toBe('No room on the Lock Screen.')
-    expect(N.kindButtonNotes(S(), full, 'lift', plain).pause).toBeNull()
+    // The island now keeps Log set, Next and Pause; warm-up is the first one dropped there.
+    expect(N.kindButtonNotes(S(), full, 'lift', plain).warm).toBeNull()
+    expect(N.kindButtonNotes(S(), full, 'lift', plain).effort).toBe('No room on the Lock Screen.')
   })
   it('a button the profile cannot draw (no effort scale) frees its place for the next one', () => {
     const n = N.kindButtonNotes(S({ effort: 'none' }), full, 'lift', plain)
@@ -155,8 +161,8 @@ describe('Per exercise type: where a picked button fits', () => {
   })
   it('Android has three places, Log set included', () => {
     const n = N.kindButtonNotes(S(), full, 'lift', android)
-    expect([n.wDown, n.wUp]).toEqual([null, null])
-    for (const k of ['rDown', 'rUp', 'effort', 'next', 'pause', 'warm', 'addSet']) expect(n[k], k).toBe('No room on the notification.')
+    expect([n.next, n.pause]).toEqual([null, null])
+    for (const k of ['rDown', 'rUp', 'effort', 'warm', 'addSet', 'wDown', 'wUp']) expect(n[k], k).toBe('No room on the notification.')
   })
   it('never lists Log set, which is always there', () => {
     expect('log' in N.kindButtonNotes(S(), full, 'lift', iphone)).toBe(false)

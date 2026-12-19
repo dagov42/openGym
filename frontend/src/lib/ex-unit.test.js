@@ -211,11 +211,11 @@ describe('the exercise as it sees the state', () => {
     expect(baseWeightFor(S, SQUAT)).toBe(20)
   })
 
-  it('a kg-pinned dumbbell on a lb profile walks the kg rack, and the step is 2.5 kg', () => {
-    const S = pin('lb', CURL, 'kg', { dumbbells: { kg: { weights: [10, 12.5, 15, 17.5], _ts: 1 }, lb: { weights: [20, 25, 30], _ts: 1 } } })
+  it('a kg-pinned dumbbell on a lb profile walks the kg rack, not the profile unit', () => {
+    const S = pin('lb', CURL, 'kg', { dumbbells: { kg: { weights: [10, 15, 20], _ts: 1 }, lb: { weights: [20, 25, 30], _ts: 1 } } })
     const V = exView(S, CURL)
-    expect(ownedWeightsFor(V, { id: CURL })).toEqual([10, 12.5, 15, 17.5])
-    expect(stepOwned(ownedWeightsFor(V, { id: CURL }), 12.5, 1)).toBe(15)
+    expect(ownedWeightsFor(V, { id: CURL })).toEqual([10, 15, 20])
+    expect(stepOwned(ownedWeightsFor(V, { id: CURL }), 15, 1)).toBe(20)
     expect(ownedWeightsFor(S, { id: CURL })).toEqual([20, 25, 30])
     expect(weightIncrement({ id: CURL }, V.unit)).toBe(2.5)
     expect(stepWeight(12.5, 2.5, 1)).toBe(15)
@@ -260,7 +260,7 @@ describe('building sessions in the pinned unit', () => {
     expect(shownTops).toEqual([135, 140, 145, 150, 155, 160])
   })
 
-  it('a kg-pinned dumbbell on a lb profile goes up by 2.5 kg', () => {
+  it('a kg-pinned dumbbell on a lb profile goes up the standard kg rack', () => {
     let S = pin('lb', CURL, 'kg')
     const cfg = { id: CURL, sets: 2, reps: 10, mode: 'reps', weight: storedWeight(S, CURL, 12.5) }
     const routine = { id: 'r', ex: [cfg] }
@@ -273,7 +273,7 @@ describe('building sessions in the pinned unit', () => {
       const sets = built.sets.map(s => ({ ...s, r: 10, done: true }))
       S = { ...S, workouts: [...S.workouts, { id: 'w' + i, d, start: new Date(d + 'T10:00:00').getTime(), entries: [{ id: CURL, rid: 'r', target: built.target, planned: built.planned, sets }] }] }
     }
-    expect(tops).toEqual([12.5, 15, 17.5, 20])
+    expect(tops).toEqual([12, 14, 16, 18])
   })
 
   it('the config a session is built from comes back as it was stored', () => {

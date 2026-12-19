@@ -14,6 +14,7 @@ import { usesBar, barTypeWeight } from './bar.js'
 import { isBw } from './history.js'
 import { weightIncrement } from './progression.js'
 import { ownedWeightsFor, ownedFloor } from './dumbbells.js'
+import { loadRulesFor } from './load-rules.js'
 
 /** The plate sizes the inventory editor lists, heaviest first, per unit. The kg list has the
  *  2, 1.5 and 1 kg change plates of gyms that stock whole and half kilos (#510, Discord "1 kg /
@@ -286,6 +287,8 @@ export const sameLoad = (a, b) =>
 export function dropGrid(S, cfg) {
   // A dumbbell lift with the bells you own listed (issue #376) drops to the heaviest one at or
   // under the drop: a 20% drop from 21 kg is 16.8, and the rack holds a 15.
+  const rules = loadRulesFor(S, cfg)
+  if (rules) return w => rules.floor(w)
   const owned = ownedWeightsFor(S, cfg)
   if (owned) return w => ownedFloor(owned, w)
   const kind = loadKindFor(S, cfg)

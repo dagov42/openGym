@@ -38,9 +38,10 @@ describe('the inventory', () => {
 
   it('offers the usual racks as quick fills', () => {
     const kg = presetWeights('kg')
-    expect(kg[0]).toBe(2)
+    expect(kg.slice(0, 10)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(kg.slice(10)).toEqual([12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50])
     expect(kg.at(-1)).toBe(50)
-    expect(kg).toHaveLength(25)
+    expect(kg).toHaveLength(30)
     const lb = presetWeights('lb')
     expect([lb[0], lb[1], lb.at(-1)]).toEqual([5, 10, 100])
   })
@@ -116,9 +117,10 @@ describe('progression over owned dumbbells', () => {
     expect(p.why[1]).toBe(3)
   })
 
-  it('without a list, the increment decides as before', () => {
+  it('without a list, the standard kg rack decides, whatever the increment says', () => {
     const S = state([session('2026-10-01', CURL, 21, [8, 8])], { dumbbells: {} })
-    expect(nextPrescription(S, cfg(CURL), null).weight).toBe(23)
+    expect(nextPrescription(S, cfg(CURL), null).weight).toBe(22)
+    expect(nextPrescription(state([session('2026-10-01', CURL, 9, [8, 8])], { dumbbells: {} }), cfg(CURL), null).weight).toBe(10)
   })
 
   it('goes from an off-list weight to the nearest bell up', () => {

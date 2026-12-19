@@ -6,6 +6,8 @@ import { exerciseNameText, fmtClock, fmtDate, todayISO, uid, unitText } from '..
 import { NOTE_MAX } from '../lib/history.js'
 import { isCardio, isHold, isOneLimb } from '../lib/exercises.js'
 import { weightIncrement } from '../lib/progression.js'
+import { exView } from '../lib/ex-unit.js'
+import { loadRulesFor, allowedLoad } from '../lib/load-rules.js'
 import { extraExercise, extraExerciseKind, extraDefaultSet, extraLogName, extraLogsOf, readExtraSet, withExtraLog } from '../lib/extra-sets.js'
 import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import DateField from './DateField.jsx'
@@ -82,6 +84,10 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
   const mode = kind.mode
   const perSide = sets.some(s => s.sides)
   const showWeight = mode === 'reps' && kind.allowed && !kind.bodyweight
+  const V = exId ? exView(S, exId) : S
+  const load = showWeight ? loadRulesFor(V, { id: exId, bodyweight: kind.bodyweight, mode }) : null
+  const loadStep = load ? (v, _step, dir) => { const c = Number(v) || 0; return dir > 0 ? load.up(c) ?? c : load.down(c) ?? c } : null
+  const badLoad = v => !allowedLoad(load, v)
   const chooseExercise = ex => {
     if (!ex) return
     if (isCardio(ex)) { toast(t('Cardio belongs in Log activity')); return }
@@ -178,8 +184,8 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
               const sd = s.sides?.[side] || { w: 0, r: 0, done: false }
               return <div key={side} className={'setrow side' + (sd.done ? ' done' : '')}>
                 <span className="sidetag" aria-hidden="true">{t(side)}</span>
-                {showWeight && <Stepper className="w" value={sd.w || 0} step={weightIncrement({ id: exId }, S.unit)}
-                  onChange={v => setSideField(i, side, 'w', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
+                {showWeight && <Stepper className="w" value={sd.w || 0} step={weightIncrement({ id: exId }, S.unit)} onStep={loadStep || undefined}
+                  onChange={v => { if (badLoad(v)) { toast(t('Enter a valid weight')); return } setSideField(i, side, 'w', v) }} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
                 <Stepper className="r" value={sd.r || 0} decimal={false}
                   onChange={v => setSideField(i, side, 'r', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Reps')} />
                 <Check checked={!!sd.done} label={t('Set {0} done', i + 1) + ' · ' + t(side)} onChange={on => toggleDone(i, on, side)} />
@@ -193,8 +199,8 @@ export function ExtraSetsSheet({ id = null, day = null, prefill = null, close, p
           {mode === 'time'
             ? <Stepper className="w" value={s.sec || 0} step={5} onChange={v => setField(i, 'sec', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Seconds')} />
             : <>
-                {showWeight && <Stepper className="w" value={s.w || 0} step={weightIncrement({ id: exId }, S.unit)}
-                  onChange={v => setField(i, 'w', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
+                {showWeight && <Stepper className="w" value={s.w || 0} step={weightIncrement({ id: exId }, S.unit)} onStep={loadStep || undefined}
+                  onChange={v => { if (badLoad(v)) { toast(t('Enter a valid weight')); return } setField(i, 'w', v) }} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Weight ({0})', unitText(S.unit))} />}
                 <Stepper className="r" value={s.r || 0} decimal={false}
                   onChange={v => setField(i, 'r', v)} ariaLabel={t('Set {0}', i + 1) + ' · ' + t('Reps')} />
               </>}

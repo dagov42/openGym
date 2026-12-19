@@ -25,6 +25,8 @@ describe('clip', () => {
   it('makes one short line of anything, never half an emoji', () => {
     expect(T.clip(null)).toBe('')
     expect(T.clip('  a\n\tb  ')).toBe('a b')
+    expect(T.clip('≈\u00a0320\u00a0kcal\nnext')).toBe('≈\u00a0320\u00a0kcal next')
+    expect(T.clip('0\u00a0kcal')).toBe('0\u00a0kcal')
     const long = '💪'.repeat(80)
     const c = T.clip(long, 10)
     expect(Array.from(c).length).toBe(10)
@@ -131,7 +133,7 @@ describe('the Live Activity with the glance', () => {
     expect(st.cur.kd).toBeUndefined()
     expect(st.cur.tv.weight).toBe('80 kg')
     expect(st.ahead[0].tv.weight).toBe('82.5 kg')
-    expect(st.cur.b).toEqual(['log', 'wDown', 'wUp', 'rDown', 'rUp', 'effort', 'next'])
+    expect(st.cur.b).toEqual(['log', 'next', 'effort', 'wDown', 'wUp', 'rDown', 'rUp'])
     expect(st.cur.adj.r.v[st.cur.adj.r.i]).toBe(8)
     expect(st.cur.adj.w.v[st.cur.adj.w.i]).toBe(80)
     // − and + lists only for the set shown and the one right after it, to stay small.

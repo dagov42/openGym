@@ -13,6 +13,7 @@ import { buildSets, applyIntensifierPlan, modeOf, setsFromRows } from './history
 import { isWarmupRow } from './workout-model.js'
 import { dropGrid } from './plates.js'
 import { weightIncrement, defaultIncrement } from './progression.js'
+import { loadRulesFor } from './load-rules.js'
 
 const sourceEntries = w => (Array.isArray(w?.entries) ? w.entries : []).filter(entry => entry?.sets?.length)
 
@@ -37,12 +38,14 @@ export function repeatSessionEntries(st, w, { exists = id => !!EXIDX[id] } = {})
     // A per-side timed hold logs a left and a right row per set (setsFromRows).
     const done = setsFromRows(setup, (source?.sets || []).filter(row => row?.done && !isWarmupRow(row)).length)
     const cfg = { ...setup, ...(done ? { sets: done } : {}) }
-    const step = modeOf(cfg) === 'reps' ? weightIncrement(cfg, st?.unit) : defaultIncrement(cfg.id, st?.unit)
+    const load = modeOf(cfg) === 'reps' ? loadRulesFor(st, cfg) : null
+    const step = load ? (w => load.floor(w)) : (modeOf(cfg) === 'reps' ? weightIncrement(cfg, st?.unit) : defaultIncrement(cfg.id, st?.unit))
     // Only this entry of this workout is history here, so a later session of the same exercise,
     // or the same exercise twice in one workout, does not seed the rows.
     const only = { ...st, workouts: [{ ...w, entries: [source] }] }
-    const sets = applyIntensifierPlan(buildSets(only, cfg, { step, preferLast: true }), cfg, dropGrid(st, cfg))
-      .map(row => ({ ...row, done: false }))
+    let sets = applyIntensifierPlan(buildSets(only, cfg, { step, preferLast: true }), cfg, dropGrid(st, cfg))
+    if (load) sets = sets.map(row => (row?.w != null && Number(row.w) > 0 ? { ...row, w: load.snap(row.w) } : row))
+    sets = sets.map(row => ({ ...row, done: false }))
     entries.push({ id: cfg.id, ...(sg ? { sg } : {}), target: { ...cfg }, plan: null, sets })
   })
   return { entries: regroup(entries), skipped }

@@ -151,11 +151,11 @@ describe('the page, top to bottom', () => {
     await render(<LiveWidgetSettings />)
     expect(subOf('Weight and reps')).toBe('− and + on the weight and the reps, and a tap to rate the effort.')
     await click(tab('Notification'))
-    expect(subOf('Weight and reps')).toMatch(/^Less weight and More weight in the notification/)
+    expect(subOf('Weight and reps')).toBe('Weight and reps use only the space left after the main actions. If there is no room, this setting explains why, and the weight can still be changed in the app.')
     expect(subOf('Record hints')).toBe('“2 more reps for a record”, on the Home Screen widget.')
     expect(subOf('Time since start')).toBe('A running clock in the corner while a set is up.')
     expect(rowOf('+15 s on rests')).toBeUndefined()
-    expect(host.querySelector('.sect-f').textContent).toBe('Adds a progress bar and up to four extras.')
+    expect(host.querySelector('.sect-f').textContent).toBe('Adds sets done, a progress bar and up to four extras.')
     await click(tab('Dynamic Island'))
     expect(rowOf('+15 s on rests')).toBeTruthy()
   })
@@ -224,10 +224,11 @@ describe('a switch answers in the preview', () => {
     // Lock Screen: Log set, the effort button, Next and Pause fit (− + sit beside the numbers).
     expect(subOf('Pause')).toBe('Pauses the whole workout, clock and all.')
     await click(tab('Dynamic Island'))
-    expect(subOf('Pause')).toBe('Lock Screen only.')
+    expect(subOf('Pause')).toBe('Pauses the whole workout, clock and all.')
     await click(tab('Notification'))
-    expect(subOf('Next exercise')).toBe('No room on the notification.')
-    expect(subOf('Pause')).toBe('No room on the notification.')
+    expect(subOf('Next exercise')).toBe('For when someone took your machine.')
+    expect(subOf('Pause')).toBe('Pauses the whole workout, clock and all.')
+    expect(subOf('Weight and reps')).toBe('No room on the notification.')
   })
   it('a chip cut for room says so', async () => {
     mocks.S.liveWidget = { look: 'clean', show: { calories: true } }
@@ -351,7 +352,7 @@ describe('TestFlight 67 and after: the page itself', () => {
   it('the record hint shares the chips’ line, as the Lock Screen draws it', async () => {
     await render(<LiveWidgetSettings />)
     const line = host.querySelector('.gl-lock .gl-chips')
-    expect([...line.children].map(x => x.className)).toEqual(['gl-chip', 'gl-chip', 'gl-note'])
+    expect([...line.children].map(x => x.className)).toEqual(['gl-chip', 'gl-chip', 'gl-chip', 'gl-note'])
     expect(line.querySelector('.gl-note').textContent).toBe('2 more reps for a record at this weight')
     expect(host.querySelectorAll('.gl-lock .gl-note')).toHaveLength(1)
   })

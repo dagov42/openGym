@@ -104,9 +104,9 @@ describe('what a set is', () => {
   it('buttons follow the kind: − + on the load and the reps of a lift, on the reps of a band or a bodyweight lift, effort beside them', () => {
     const g = G.normalizeGlance({ buttons: { adjust: true, nextEx: false } })
     // TestFlight 67: the reps of a loaded lift (and its effort) could not be changed anywhere.
-    expect(G.workButtons(g, 'lift')).toEqual(['log', 'wDown', 'wUp', 'rDown', 'rUp', 'effort'])
-    expect(G.workButtons(g, 'lift', { bw: true })).toEqual(['log', 'rDown', 'rUp', 'effort'])
-    expect(G.workButtons(g, 'band')).toEqual(['log', 'rDown', 'rUp', 'effort'])
+    expect(G.workButtons(g, 'lift')).toEqual(['log', 'effort', 'wDown', 'wUp', 'rDown', 'rUp'])
+    expect(G.workButtons(g, 'lift', { bw: true })).toEqual(['log', 'effort', 'rDown', 'rUp'])
+    expect(G.workButtons(g, 'band')).toEqual(['log', 'effort', 'rDown', 'rUp'])
     // Effort not shown: no effort button either.
     expect(G.workButtons(G.normalizeGlance({ show: { effort: false }, buttons: { adjust: true, nextEx: false } }), 'lift')).toEqual(['log', 'wDown', 'wUp', 'rDown', 'rUp'])
     expect(G.workButtons(g, 'hold')).toEqual(['log'])
@@ -123,6 +123,20 @@ describe('what a set is', () => {
     expect(G.detailsFor(g, 'hold')).toEqual(['partner'])
     expect(G.detailsFor(G.normalizeGlance({ show: { effort: false, record: false } }), 'lift')).toEqual(['partner'])
     expect(G.detailsFor(G.normalizeGlance({ kinds: { hold: { d: ['notes'] } } }), 'hold')).toEqual(['notes'])
+    expect(G.sessionDetails(G.normalizeGlance(null))[0]).toBe('sets')
+    expect(G.sessionDetails(G.normalizeGlance({ look: 'clean' }))).not.toContain('sets')
+  })
+  it('Detailed carries the real set count and no progress when the session has no sets', () => {
+    const { live, v } = view('strength', { liveWidget: { look: 'detailed' } })
+    expect(v.chips[0]).toMatchObject({ k: 'sets', t: '3/8' })
+    expect(v.progress).toBeCloseTo(3 / 8)
+    const empty = G.glanceView(live.attributes, { ...live.state, cur: null, ahead: [], unitStarts: [], tv: undefined, done: 0, total: 0 }, 'lock', NOW)
+    expect(empty.progress).toBeNull()
+    expect(empty.chips).toEqual([])
+    // Full VoiceOver names live beside the short visible labels in the payload.
+    const live2 = view('strength', { liveWidget: { buttons: { adjust: true } } }).live
+    expect(live2.state.tl['a.wDown']).toBe('Less weight')
+    expect(live2.state.ta['a.wDown']).toBe('Decrease weight')
   })
 })
 
@@ -173,11 +187,14 @@ describe('each kind and moment, on every surface', () => {
   it('the weight buttons are there for a lift, not for a hold or cardio', () => {
     // iOS draws a lift's − + as steppers beside the numbers; Android keeps them as actions.
     expect(view('strength', { liveWidget: on }).v.steps.map(x => x.f)).toEqual(['w', 'r'])
-    expect(view('strength', { liveWidget: on }, 'android').v.buttons).toEqual(expect.arrayContaining(['wDown', 'wUp']))
+    // On Android the adjustable values no longer push Next and Pause out of the three actions.
+    expect(view('strength', { liveWidget: on }, 'android').v.buttons).toEqual(['log', 'next', 'effort'])
+    // Without navigation, the two weight buttons still fill the remaining places.
+    expect(view('strength', { liveWidget: { ...on, buttons: { ...on.buttons, nextEx: false } } }, 'android').v.buttons).toEqual(['log', 'effort', 'wDown'])
     // The samples all have an exercise after their own, so Next exercise shows (Customise, point 9).
     expect(view('hold', { liveWidget: on }).v.buttons).toEqual(['log'])
     expect(view('cardio', { liveWidget: on }).v.buttons).toEqual(['log', 'next'])
-    expect(view('band', { liveWidget: on }).v.buttons).toEqual(expect.arrayContaining(['rDown', 'rUp']))
+    expect(view('band', { liveWidget: { ...on, buttons: { ...on.buttons, nextEx: false } } }).v.buttons).toEqual(expect.arrayContaining(['rDown', 'rUp']))
   })
   it('what’s next off: a rest shows the clock and the workout, not the next set', () => {
     const v = view('rest', { liveWidget: { show: { next: false } } }).v
@@ -302,7 +319,7 @@ describe('TestFlight 67: what the switches change', () => {
   it('everything on: steppers on iOS instead of four − + buttons, the record line goes first, Log set an icon', () => {
     const lock = view('strength', { liveWidget: ALL }).v
     expect(lock.steps.map(x => [x.f, x.t])).toEqual([['w', '80 kg'], ['r', '8']])
-    expect(lock.buttons).toEqual(['log', 'effort', 'next', 'pause'])
+    expect(lock.buttons).toEqual(['log', 'next', 'pause', 'effort'])
     expect(lock.buttons.length).toBeLessThanOrEqual(G.BUTTON_ROOM.lock)
     expect(lock.note).toBe('')
     expect(lock.logWords).toBe(false)
@@ -313,7 +330,7 @@ describe('TestFlight 67: what the switches change', () => {
     expect(isl.buttons.length).toBeLessThanOrEqual(G.BUTTON_ROOM.island)
     const and = view('strength', { liveWidget: ALL }, 'android').v
     expect(and.steps).toEqual([])
-    expect(and.buttons).toEqual(['log', 'wDown', 'wUp'])
+    expect(and.buttons).toEqual(['log', 'next', 'pause'])
   })
   it('the picture alone drops the record line, never the numbers', () => {
     const v = view('strength', { liveWidget: { show: { picture: true, record: true } } }).v

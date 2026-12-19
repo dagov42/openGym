@@ -40,7 +40,9 @@ const numish = v => num(typeof v === 'string' && v.trim() !== '' ? Number(v) : v
 /** `s` as one line of at most `max` characters (whole letters, never half an emoji), or ''. */
 export function clip (s, max = TEXT_MAX) {
   if (s == null) return ''
-  const one = String(s).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim()
+  // Keep the typographic no-break spaces that make "≈ 320 kcal" stay together; tabs/newlines and
+  // ordinary spaces still collapse to one.
+  const one = String(s).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/[^\S\u00a0\u202f]+/g, ' ').trim()
   const chars = Array.from(one)
   return chars.length <= max ? one : chars.slice(0, Math.max(1, max - 1)).join('').trimEnd() + '…'
 }
@@ -202,7 +204,7 @@ export function sessionValues (S, A, keys, ctx = {}) {
         case 'sets': {
           let done = 0, total = 0
           for (const e of A.entries || []) for (const s of e?.sets || []) { total++; if (s?.done) done++ }
-          put(k, `${done}/${total}`)
+          if (total > 0) put(k, `${done}/${total}`)
           break
         }
         case 'volume': { const v = num(sessionVolume(A, S)); if (v > 0) put(k, stripBidi(fmtVol(Math.round(v), S?.unit === 'lb' ? 'lb' : 'kg'))); break }

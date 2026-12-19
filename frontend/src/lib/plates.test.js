@@ -233,7 +233,9 @@ describe('rowLoad', () => {
 describe('dropGrid', () => {
   const barbell = idOf('barbell'), db = idOf('dumbbell')
   test('without a plate inventory of your own: the exercise\'s weight step', () => {
-    expect(dropGrid({ unit: 'kg' }, { id: db, inc: 2 })).toBe(2)
+    const dbDrop = dropGrid({ unit: 'kg' }, { id: db, inc: 2 })
+    expect(typeof dbDrop).toBe('function')
+    expect(dbDrop(10.5)).toBe(10)
     expect(dropGrid({ unit: 'kg' }, { id: barbell, inc: 1.25 })).toBe(1.25)
   })
   test('with your own plates on a bar: the heaviest load at or below the drop that they make', () => {
@@ -254,7 +256,9 @@ describe('dropGrid', () => {
   })
   test('a dumbbell is not plate-loaded, so plates do not decide its drop', () => {
     const S = { unit: 'kg', plates: { kg: { 10: 2, _ts: 1 } } }
-    expect(dropGrid(S, { id: db, inc: 2 })).toBe(2)
+    const dbDrop = dropGrid(S, { id: db, inc: 2 })
+    expect(typeof dbDrop).toBe('function')
+    expect(dbDrop(12)).toBe(12)
   })
 })
 

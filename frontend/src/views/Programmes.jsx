@@ -16,6 +16,7 @@ import { weightIncrement } from '../lib/progression.js'
 import { REST } from '../lib/rotation.js'
 import { starterProgrammeOptions, buildStarterProgramme } from '../lib/starter.js'
 import { exView, viewTarget, exUnitOf } from '../lib/ex-unit.js'
+import { loadRulesFor } from '../lib/load-rules.js'
 import {
   programmesOf, programmeById, programmeStatus, newProgramme, saveProgramme, deleteProgramme, resizeWeeks,
   stepWeek, cleanWeek, currentSchedule, startProgramme, pauseProgramme, resumeProgramme, endProgramme,
@@ -209,7 +210,9 @@ function WeekSheet({ id, index, close }) {
         const pct = w.t?.[cfg.id]?.pct ?? null
         // Worked out and rounded in the lift's own weight unit (#657): 5 lb steps on a lb-pinned bar.
         const unit = exUnitOf(S, cfg.id)
-        const est = pct != null ? pctWeight(exView(S, cfg.id), cfg.id, pct, { step: weightIncrement(viewTarget(S, cfg.id, cfg), unit) }) : null
+        const view = exView(S, cfg.id)
+        const vcfg = viewTarget(S, cfg.id, cfg)
+        const est = pct != null ? pctWeight(view, cfg.id, pct, { step: weightIncrement(vcfg, unit), rules: loadRulesFor(view, vcfg) }) : null
         return <div key={cfg.id} className="lrow prog-lift">
           <span className="lrow-m"><span className="lrow-t">{exerciseNameText(exOr(cfg.id))}</span>
             {pct != null && <span className="lrow-s">{est != null ? t('about {0}', fmtNum(est) + ' ' + unit) : t('Log a set first to work this out')}</span>}</span>

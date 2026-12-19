@@ -400,12 +400,14 @@ const round1 = v => Math.round(v * 10) / 10
  * load: the nearest owned weight when the profile lists them (`owned`), else the nearest multiple
  * of `step`, never under the bar (`floor`). Null without an estimate to take it from.
  */
-export function pctWeight(S, exId, pct, { step = 2.5, owned = null, floor = 0 } = {}) {
+export function pctWeight(S, exId, pct, { step = 2.5, owned = null, rules = null, floor = 0 } = {}) {
   const best = best1RM(S, exId)
   if (!(best?.est > 0) || !(pct > 0)) return null
   const ideal = best.est * pct / 100
   let w
-  if (Array.isArray(owned) && owned.length) {
+  if (rules) {
+    w = rules.nearest(ideal)
+  } else if (Array.isArray(owned) && owned.length) {
     w = owned.reduce((b, x) => (Math.abs(x - ideal) < Math.abs(b - ideal) ? x : b), owned[0])
   } else {
     w = step > 0 ? round1(Math.round(ideal / step) * step) : round1(ideal)
