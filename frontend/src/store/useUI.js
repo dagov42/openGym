@@ -411,8 +411,10 @@ export const useUI = create((set, get) => ({
     pageHiddenAt = document.hidden ? Date.now() : null
     const endsAt = Date.now() + sec * 1000
     // `autoNext`: the hold that counts in once this rest is over (lib/auto-holds.js), for the bar.
-    const next = get().countIn || clock ? null : autoPeek()
-    get().stopCountIn()
+        get().stopCountIn()
+    // The count-in was just stopped, so the rest after a manual tick still sees the auto hold that
+    // follows it. Only a circuit clock (an explicit alternative timer) has no autoNext (#2104).
+    const next = clock ? null : autoPeek()
     set({ timer: { left: sec, total: sec, endsAt, forIdx, ...(forSet != null ? { forSet } : {}), ...(kind === 'switch' ? { kind } : {}), ...(kind !== 'switch' && REST_KINDS.includes(rest) ? { rk: rest } : {}), ...(next ? { autoNext: next.label } : {}), ...(clock ? { clock: true } : {}) } })
     bookRestEnd(endsAt, sec, kind)
     runRest(set, get)
@@ -642,7 +644,8 @@ export const useUI = create((set, get) => ({
     const wk = get().work
     if (!wk || wk.paused) return
     stopWorkTicking()
-    const left = Math.max(1, Math.ceil((wk.endsAt - Date.now()) / 1000))
+    // In overtime the seconds are negative and are kept as they are: a floor of 1 lost them on Done (#2094).
+    const raw = Math.ceil((wk.endsAt - Date.now()) / 1000), left = wk.overtime ? raw : Math.max(1, raw)
     set({ work: { ...wk, left, paused: true } })
     if (MOBILE) disarmRestAlert()
   },
@@ -892,7 +895,7 @@ export function restoreWork(now = Date.now()) {
   if (!(total > 0) || !(saved.endsAt > 0) || !ownerSet(saved.owner)) return drop()
   const wk = { left: total, total, endsAt: saved.endsAt, label: saved.label || '', overtime: !!saved.overtime, ...(saved.alerted ? { alerted: true } : {}), ...(saved.auto ? { auto: true } : {}), owner: saved.owner }
   // A hold paused before the reload stays paused at the seconds it held.
-  if (saved.paused && saved.left > 0) {
+  if (saved.paused && (saved.left > 0 || (wk.overtime && Number.isFinite(saved.left)))) {
     useUI.setState({ work: { ...wk, left: Math.round(saved.left), paused: true } })
     return true
   }
