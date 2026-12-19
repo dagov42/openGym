@@ -40,6 +40,7 @@ function render() {
 }
 const click = target => act(() => target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
 const increase = () => [...container.querySelectorAll('button')].find(b => /Weight.*Increase/.test(b.getAttribute('aria-label') || ''))
+const decrease = () => [...container.querySelectorAll('button')].find(b => /Weight.*Decrease/.test(b.getAttribute('aria-label') || ''))
 const weights = () => useStore.getState().S.active.entries[0].sets.map(s => s.w)
 
 beforeEach(() => {
@@ -76,5 +77,17 @@ describe('one working set without the cascade', () => {
     expect(weights()).toEqual([80, 80, 80])
     expect(useStore.getState().S.active.entries[0].sets[0].weightOrigin).toBe('manual')
   })
-})
 
+  it('does not pick up a ladder row that the stepper merely passes through', () => {
+    setActive(true)
+    useStore.setState(st => {
+      const S = clone(st.S)
+      S.active.entries[0].sets = [row(100), row(95), row(85)]
+      return { S }
+    })
+    render()
+    const btn = decrease()
+    for (let i = 0; i < 4; i++) click(btn)
+    expect(weights()).toEqual([90, 95, 85])
+  })
+})

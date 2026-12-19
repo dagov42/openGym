@@ -1264,12 +1264,25 @@ export { streakWeeks } from './streak.js'
  */
 export const weightCascadeOn = S => S?.weightCascade !== false
 
-export function cascadeWeight(rows, from, value, side, backoffStep = 0) {
+export function cascadeWeight(rows, from, value, side, backoffStep = 0, opts = {}) {
   const source = rows[from]
   if (!source || isWarmupRow(source)) return rows.slice()
   const sides = isSideSet(source) ? (side ? [side] : ['L', 'R']) : null
   const next = rows.slice()
   const stepDown = backoffStep > 0 && value != null
+  // The caller passes the edited row's weight from before the edit (#2156): only later rows
+  // that still hold that same weight are inherited followers. A row with its own load (pyramid,
+  // last time's per-set weights) stays; without `prev` the old "all later undone rows" behaviour
+  // remains for callers outside the live editor.
+  const byPrev = !stepDown && opts != null && Object.prototype.hasOwnProperty.call(opts, 'prev')
+  const sameW = (a, b) => (a == null || a === '' ? b == null || b === '' : Number(a) === Number(b))
+  const original = Array.isArray(opts?.original) ? opts.original : null
+  const inherits = (w, j, key) => {
+    if (!byPrev) return true
+    if (!original) return sameW(w, opts.prev)
+    const orig = original[j]
+    return sameW(key && orig && typeof orig === 'object' ? orig[key] : orig, opts.prev)
+  }
   let k = 0
   const setWeight = row => {
     const out = { ...row }
@@ -1277,9 +1290,9 @@ export function cascadeWeight(rows, from, value, side, backoffStep = 0) {
     else out.w = stepDown ? backoffAt(value, k, backoffStep) : value
     return out
   }
-  const setSideWeight = (row, key) => {
+  const setSideWeight = (row, key, j) => {
     const current = row.sides?.[key]
-    if (!current || current.done === true || current.weightOrigin === WEIGHT_ORIGIN_MANUAL) return row
+    if (!current || current.done === true || current.weightOrigin === WEIGHT_ORIGIN_MANUAL || !inherits(current.w, j, key)) return row
     const nextSide = setWeight(current)
     return syncSideAggregate({ ...row, sides: { ...row.sides, [key]: nextSide } })
   }
@@ -1293,9 +1306,9 @@ export function cascadeWeight(rows, from, value, side, backoffStep = 0) {
     if (sides) {
       if (!isSideSet(row)) continue
       let out = row
-      for (const key of sides) out = setSideWeight(out, key)
+      for (const key of sides) out = setSideWeight(out, key, j)
       next[j] = out
-    } else if (!isSideSet(row) && !row.done && row.weightOrigin !== WEIGHT_ORIGIN_MANUAL) {
+    } else if (!isSideSet(row) && !row.done && row.weightOrigin !== WEIGHT_ORIGIN_MANUAL && inherits(row.w, j)) {
       next[j] = setWeight(row)
     }
   }
