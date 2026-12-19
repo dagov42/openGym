@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCompletedWorkout, sessionEnd, FORGOTTEN_GAP_MS } from './finish-workout.js'
+import { sessionPrs, buildCompletedWorkout, sessionEnd, FORGOTTEN_GAP_MS } from './finish-workout.js'
 import { cascadeWeight, workoutVolume, setsDone } from './history.js'
 import { buildSessionEntries } from './session-start.js'
 import { makeSideSet, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
@@ -461,5 +461,13 @@ describe('guided preparation at the finished-workout boundary', () => {
     expect(setsDone(prepared)).toBe(setsDone(plain))
     expect(prepared.warmup).toMatchObject({ status: 'complete', steps: [{ id: '3905', mode: 'time', sec: 30 }] })
     expect(prepared.warmup).not.toHaveProperty('timer')
+  })
+})
+
+describe('load PRs from a done side (upstream #2103)', () => {
+  it('one done side of an undone row beats the history', () => {
+    const H = { workouts: [{ id: 'a', d: '2026-01-01', entries: [{ id: '1663', sets: [{ w: 20, r: 16, done: true, sides: { L: { w: 20, r: 8, done: true }, R: { w: 20, r: 8, done: true } } }] }] }] }
+    const e = { id: '1663', sets: [{ w: 25, r: 8, done: false, sides: { L: { w: 25, r: 0, done: false }, R: { w: 25, r: 8, done: true } } }] }
+    expect(sessionPrs(H, [e]).prs).toEqual(['1663'])
   })
 })
