@@ -1800,3 +1800,18 @@ describe('timed per-side pairs come off as a pair', () => {
     expect(setSpanAt([{ sec: 30, side: 'L' }, { sec: 30 }], 0)).toEqual([0, 1])
   })
 })
+
+describe('pinned note guards for hand-edited documents', () => {
+  it('ignore malformed note values and non-list histories (#1350)', () => {
+    const S = {
+      workouts: [{ d: '2026-01-01', entries: [{ id: '0025', note: 'Grip wide', notePin: true, sets: [] }] }, null,
+        { d: '2026-01-03', entries: { bad: true } }, { d: '2026-01-02', entries: [{ id: '0025', note: 42, notePin: true, sets: [] }] }],
+      exNotes: { '0025': { text: 'seat 4' } },
+    }
+    // The newest real workout for the exercise still decides: its numeric note is not a reminder.
+    expect(pinnedNoteFor(S, '0025')).toBeNull()
+    // Null workouts and non-list entries are skipped rather than crashing the lookup.
+    expect(pinnedNoteFor({ workouts: [S.workouts[0], null, S.workouts[2]] }, '0025')).toEqual({ note: 'Grip wide', d: '2026-01-01' })
+    expect(exNoteFor(S, '0025')).toBeNull()
+  })
+})

@@ -11,8 +11,11 @@ import {
   fmt, setLabel, exLine, muscleName, policyName, friendlyDuration, ratio, muscleOrder
 } from './labels.js'
 import {
-  modeOf, workoutVolume, setsDone, setUnitsTotal, effectiveRoutine, effectiveRoutineIds, lastEntryFor, workoutAt
+  modeOf, workoutVolume, setsDone, setUnitsTotal, supersetUnits, effectiveRoutine, effectiveRoutineIds, lastEntryFor, workoutAt,
+  pinnedNoteFor, exNoteFor
 } from '../../frontend/src/lib/history.js'
+import { circuitOf, roundsPerStation } from '../../frontend/src/lib/circuit.js'
+import { supersetMeta } from '../../frontend/src/lib/superset-meta.js'
 import { queueView, queueNext, pinState } from '../../frontend/src/lib/queue.js'
 import { exOr, registerCustom, allExercises, searchScore, CATEGORIES } from '../../frontend/src/lib/exercises.js'
 import { isWarmupRow, isFailureSet } from '../../frontend/src/lib/workout-model.js'
@@ -65,6 +68,41 @@ export function withCustomsIndexed(S, build) {
   try { return build() } finally { registerCustom([]) }
 }
 
+
+// How the workout screen groups a routine: consecutive exercises sharing a superset id are one
+// block, done in rounds, under the name it was given (`sgName`, lib/superset-meta.js). A block
+// carrying circuit settings runs in the circuit player; every other block gets set rows.
+// `workSets` (preview_session) are the work sets each exercise opens with, which a progression can
+// raise above the routine's stored `sets` (triple progression adds sets up to `setsMax`).
+function blockList(list, workSets = null) {
+  return supersetUnits(list).map((u, i) => {
+    const circuit = circuitOf(list, u)
+    const group = u.length > 1 || !!circuit
+    return {
+      position: i + 1,
+      name: group ? supersetMeta(list, u).name || null : null,
+      view: circuit ? 'circuit' : 'sets',
+      ...(circuit ? { circuit: circuit.mode } : {}),
+      superset_group: group ? list[u[0]].sg || null : null,
+      rounds: circuit ? (circuit.mode === 'amrap' ? null : roundsPerStation(circuit, u.length)) : Math.max(...u.map(x => (workSets ? workSets[x] : list[x].sets) || 1)),
+      exercise_positions: u.map(x => x + 1)
+    }
+  })
+}
+const blockOf = (blocks, i) => blocks.find(b => b.exercise_positions.includes(i + 1))
+
+// The routine slot's note, the standing note for the exercise and the newest pinned note. Each
+// only when it exists. These are the same reads the Workout card makes.
+function cardNotes(S, cfg) {
+  const standing = exNoteFor(S, cfg.id)
+  const pinned = pinnedNoteFor(S, cfg.id)
+  return {
+    ...(noteOf(cfg.note) ? { note: noteOf(cfg.note) } : {}),
+    ...(standing ? { standing_note: standing } : {}),
+    ...(pinned ? { pinned_note: { text: pinned.note, date: pinned.d } } : {})
+  }
+}
+
 export function entryView(e, S, speedUnit = speedUnitOf(S)) {
   const ex = exerciseOf(e.id, S)
   // Spread id into the cfg the way every call site in the app does (Workout.jsx, Stats.jsx,
@@ -101,6 +139,8 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
     superset_group: e.sg || null
   }
 }
+const noteOf = v => (typeof v === 'string' ? v.trim() : '')
+const notedEntries = w => (Array.isArray(w?.entries) ? w.entries.filter(e => noteOf(e?.note)).length : 0)
 const formVideos = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + setVideosOf(s).length, 0) : 0)
 
 // Best estimate per exercise, mirroring the UI's PR table: every eligible set across history, biggest wins.
@@ -198,6 +238,7 @@ export const getRoutine = {
     if (!S) return noState()
     const r = (S.routines || []).find(x => x.id === routine_id && (include_archived || !inArchive(x)))
     if (!r) { const e = new Error(`no routine with id ${JSON.stringify(routine_id)}`); e.code = 'ENOENT'; throw e }
+    const blocks = blockList(r.ex || [])
     return {
       id: r.id,
       name: r.name,
@@ -209,6 +250,7 @@ export const getRoutine = {
       unit: S.unit || 'kg',
       revision: typeof S._rev === 'number' ? S._rev : null,
       ...routineWarmup(r, true),
+      blocks,
       exercises: (r.ex || []).map((cfg, i) => {
         const ex = exerciseOf(cfg.id, S)
         const mode = modeOf(cfg)
@@ -251,6 +293,9 @@ export const getRoutine = {
           policy: policyFor(cfg, r, mode, profileRule(S)),
           policy_override: cfg.prog || null,
           superset_group: cfg.sg || null,
+          block_position: blockOf(blocks, i).position,
+          block_name: blockOf(blocks, i).name,
+          ...cardNotes(S, cfg),
           summary: exLine(cfg, S.unit || 'kg')
         }
       })
@@ -276,6 +321,8 @@ export const getWeekPlan = {
     const weekdayIds = d => [].concat(S.week?.[d] || []).filter(id => routines.some(x => x.id === id))
     const todayIds = effectiveRoutineIds(S, isoToday, isoToday)
     const view = queueView(S, isoToday)
+    // A pass of the app's own rotation refills itself when complete; a planner's week does not.
+    const managed = !!S.queue?.rotationId && S.queue.rotationId === S.rotation?.id
     // How a date's plan was decided — the same precedence as effectiveRoutineIds, named.
     const plannedBy = (iso, ids) => {
       const ov = S.dayPlan?.[iso]
@@ -300,6 +347,8 @@ export const getWeekPlan = {
       today_routine_names: todayIds.map(nameOf),
       coach_week: view ? {
         label: view.label,
+        kind: managed ? 'rotation' : 'coach',
+        managed,
         starts_on: view.startsOn,
         waiting: view.waiting,
         complete: view.complete,
@@ -378,7 +427,11 @@ export const listWorkouts = {
         prs: (w.prs || []).length,
         bodyweight_at_workout: w.bw || null,
         // The gym (equipment profile) it was done at, since 1.4.4; null before, or with no gyms.
-        gym: gymOf(w)
+        gym: gymOf(w),
+        // The session note, and how many exercises carry a note of their own, so the caller knows
+        // which sessions are worth a get_workout for the words.
+        ...(noteOf(w.note) ? { note: noteOf(w.note) } : {}),
+        ...(notedEntries(w) ? { exercise_notes: notedEntries(w) } : {})
       }))
     }
   }
@@ -735,15 +788,17 @@ export const previewSession = {
       if (!r) { const e = new Error(`no routine with id ${JSON.stringify(routine_id)}`); e.code = 'ENOENT'; throw e }
     } else {
       r = effectiveRoutine(S, iso)
-      if (!r) return { date: iso, routine_id: null, routine_name: null, rest_day: true, note: 'no routine is scheduled for this date (rest day)', exercises: [] }
+      if (!r) return { date: iso, routine_id: null, routine_name: null, rest_day: true, note: 'no routine is scheduled for this date (rest day)', blocks: [], exercises: [] }
     }
 
     const unit = S.unit || 'kg'
     // The same builder the app starts a session with (sheets.jsx beginWorkout → session-start.js):
     // prescription, step, progression-off targets, deload routines and warm-up ramps all come from
     // there, so the preview cannot drift from what the screen shows.
-    const built = withCustomsIndexed(S, () => buildSessionEntries(S, r))
-    const exercises = (r.ex || []).map((cfg, i) => {
+    const { blocks, exercises } = withCustomsIndexed(S, () => {
+      const built = buildSessionEntries(S, r)
+      const blocks = blockList(r.ex || [], built.map(b => b.sets.filter(s => !isWarmupRow(s) && s.side !== 'R').length))
+      return { blocks, exercises: (r.ex || []).map((cfg, i) => {
       const ex = exerciseOf(cfg.id, S)
       const mode = modeOf({ ...cfg, id: cfg.id })
       const plan = built[i].plan
@@ -760,6 +815,10 @@ export const previewSession = {
         id: cfg.id,
         name: ex.n,
         mode,
+        superset_group: cfg.sg || null,
+        block_position: blockOf(blocks, i).position,
+        block_name: blockOf(blocks, i).name,
+        ...cardNotes(S, cfg),
         policy: plan.policy,
         policy_name: policyName(plan.policy),
         planned: {
@@ -794,7 +853,9 @@ export const previewSession = {
           r: Number(s.r) || 0,
           sec: Number(s.sec) || 0,
           min: Number(s.min) || 0,
-          speed: Number(s.speed) || 0
+          speed: Number(s.speed) || 0,
+          // A per-side timed hold opens as a left row and a right row of the same length.
+          ...(s.side === 'L' || s.side === 'R' ? { side: s.side } : {})
         })),
         weight_source: wSrc,
         weight_source_text: SOURCE_TEXT[wSrc],
@@ -815,6 +876,7 @@ export const previewSession = {
           (mode === 'time' && (cfg.sec || 0) > 0 && openSec !== cfg.sec) ||
           (mode === 'cardio' && (cfg.min || 0) > 0 && openMin !== cfg.min)
       }
+      }) }
     })
 
     const differing = exercises.filter(e => e.differs_from_plan)
@@ -828,6 +890,7 @@ export const previewSession = {
       starts_from: startsFromLast(S) ? 'last_session' : 'plan',
       policy: policyFor(null, r, 'reps', profileRule(S)),
       policy_name: policyName(policyFor(null, r, 'reps', profileRule(S))),
+      blocks,
       exercises,
       // Surfaced separately so a coach reading this cannot miss it: these are the exercises
       // where what the routine stores and what the athlete will see are two different numbers.

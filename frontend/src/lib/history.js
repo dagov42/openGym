@@ -629,6 +629,8 @@ export function pinnedNoteFor(S, exId) {
   const editing = S?.active?.editingWorkoutId
   for (let i = workouts.length - 1; i >= 0; i--) {
     const w = workouts[i]
+    // A hand-edited document can hold a workout that is not one, or entries that are not a list.
+    if (!w || typeof w !== 'object' || !Array.isArray(w.entries)) continue
     if (editing != null && (w.id != null ? w.id : `${w.d}|${w.start}`) === editing) continue
     // Combined routines can log the same exercise in more than one slot. If this latest workout
     // with the exercise has no pin, an older pin must not come back as a reminder.
@@ -637,7 +639,7 @@ export function pinnedNoteFor(S, exId) {
       if (!entry || entry.id !== exId) continue
       logged = true
       if (!entry.notePin) continue
-      const note = (entry.note || '').trim()
+      const note = typeof entry.note === 'string' ? entry.note.trim() : ''
       if (note) return { note, d: w.d }
     }
     if (logged) return null
@@ -646,7 +648,10 @@ export function pinnedNoteFor(S, exId) {
 }
 
 /** The standing note for an exercise — the one that is true every session. */
-export const exNoteFor = (S, exId) => ((S?.exNotes || {})[exId] || '').trim() || null
+export const exNoteFor = (S, exId) => {
+  const v = (S?.exNotes || {})[exId]
+  return (typeof v === 'string' && v.trim()) || null
+}
 
 // A freestyle exercise starts with the last target the user actually trained, rather than the
 // generic config sheet defaults used when there is no history. The set rows themselves are still
