@@ -1,6 +1,6 @@
 {
   "name": "gym-api",
-  "version": "1.4.17",
+  "version": "1.4.18",
   "private": true,
   "type": "module",
   "main": "server.js",

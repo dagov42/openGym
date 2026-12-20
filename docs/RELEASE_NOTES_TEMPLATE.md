@@ -53,6 +53,6 @@ One short paragraph about the release.
 - While the work is still in `CHANGELOG.md` under `## Unreleased`, keep the same Russian block
   there too. When the section becomes `## vX.Y.Z`, it is already bilingual.
 
-The current example is the `## v1.4.17` section of [CHANGELOG.md](../CHANGELOG.md), which is also
+The current example is the `## v1.4.18` section of [CHANGELOG.md](../CHANGELOG.md), which is also
 the published release body. Older standalone examples include
 [RELEASE_NOTES_1.4.10.md](RELEASE_NOTES_1.4.10.md).

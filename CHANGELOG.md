@@ -6,6 +6,75 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
+## v1.4.18 (2026-12-20)
+
+**Release date:** 20 December 2026
+**Version:** `1.4.18`
+**Android versionCode:** `20060`
+**APK:** `openGym-1.4.18.apk` (Standard, 180 px animations built in)
+**SHA-256:** `PENDING_SHA256`
+
+This release brings the next batch of planning, history, notes and report improvements to the
+fork, cleans up the Russian localization, and fixes resuming a background Android update.
+
+### Added
+
+- **History filters:** filter workouts by exercise and date together with search, type, month and PR filters; extra sets are included, and the result count follows the filter.
+- **Formatted notes and links:** bold, italic, strikethrough and bullet lists render in notes, and safe web links are tappable. Plain-text exports, Coach payloads and print drop the markup.
+- **Calories burned report:** Performance report totals active calories from saved workout energy, shows per-workout and cardio figures, compares the previous period, and includes calories in the one-workout PDF.
+- **Warm-up rest by load:** warm-up sets can use their own rest by load, 45, 60 or 90 seconds by default and never longer than the work rest, with per-row and per-exercise overrides.
+- **Editable weekly muscle targets:** add or remove muscles in the weekly target editor, keep saved ranges, and make Stats and Home follow the chosen list while the main-muscles-only switch still applies.
+- **Multi-day Coach changes:** a week change can set several routines on one date or several dates at once, and its summary is checked against the structured change before review.
+- **Routine search:** find routines by name in Plan and the Start picker; accents are ignored, matching folders open, and a clear No match state is shown.
+- **Gym choice before starting:** when several gyms exist, choose one for Start and for repeating or building a session; an explicit choice suppresses the location auto-switch for that session.
+- **MCP additions:** log supersets with stable groups, log built-in and custom body measurements in batches with preview, and read session blocks, notes, per-side hold sides and managed rotation state.
+
+### Improved
+
+- **Plan previews and session carryover:** plan lines, Today widget and print/PDF show the weight the next session will open at; starting from the last session carries its completed work-set count and exact weights where appropriate.
+- **Workout and interface details:** the language picker sorts by each language's native name, the 1RM calculator is hidden when the default mode is not reps, fractional progression values are localized, repeated plates and plate moves are condensed, and all exercise notes stay visible in Compact view.
+- **Whole-number dumbbells:** without a custom inventory, weights follow the standard whole-number dumbbell rack, and fractional or off-grid input is rejected in Workout, Focus, Extra sets and the exercise editor.
+- **Russian localization:** screen and notification units are localized, including kg, lb, t, km, mi, time units and the quick-log examples; the parser accepts Russian unit words; reviewed wording and 80 repaired exercise names are included.
+- **Android updater:** a DownloadManager download keeps running in the background; after the app is re-created the progress sheet reconnects, shows live progress and neither deletes the active file nor starts a second transfer.
+
+### Fixed
+
+- **Per-side and session edge cases:** retain per-side weights and timed sides, count a completed side for load PRs, keep rest-pause totals and weight cascades scoped to the intended rows, and preserve overtime and auto-next through count-in pauses.
+- **Plan and note consistency:** a pinned note resurfaces only for the next workout, and plan previews match Start for assisted, bodyweight, dumbbell and today's Coach targets.
+- **Additional fixes:** live widget details no longer overflow or misreport completion, whole-number dumbbell rules are consistent across screens, nutrition refreshes cannot overwrite newer data, and extra-set per-side work and muscle snapshots stay intact.
+
+### По-русски
+
+Этот релиз приносит форку новую партию улучшений планирования, истории, заметок и отчётов,
+наводит порядок в русской локализации и исправляет продолжение фоновой загрузки обновления
+Android.
+
+### Добавлено
+
+- **Фильтры истории:** тренировки можно фильтровать по упражнению и дате вместе с поиском, типом, месяцем и рекордами; дополнительные подходы учитываются, а число результатов меняется вместе с фильтром.
+- **Форматированные заметки и ссылки:** в заметках работают полужирный, курсив, зачёркивание и маркированные списки, а безопасные веб-ссылки открываются по нажатию. В экспорте текстом, данных для Coach и печати разметка убирается.
+- **Отчёт о сожжённых калориях:** Performance report суммирует активные калории из сохранённой энергии тренировок, показывает значения по тренировкам и кардио, сравнивает с прошлым периодом и добавляет калории в PDF одной тренировки.
+- **Отдых разминки по нагрузке:** разминочные подходы могут отдыхать по весу: по умолчанию 45, 60 или 90 секунд и не дольше рабочего отдыха; настройки отдельной строки и упражнения сохраняются.
+- **Редактируемые недельные цели по мышцам:** в редакторе недельных целей можно добавлять и убирать мышцы, сохранённые диапазоны остаются, а Stats и главная следуют новому списку; переключатель только основных мышц по-прежнему работает.
+- **Изменения недели в Coach на несколько дней:** изменение недели может задать несколько программ на одну дату или несколько дат сразу, а его резюме сверяется со структурой перед проверкой.
+- **Поиск программ:** поиск по названию в Plan и выборе старта не учитывает диакритику, раскрывает папки с совпадениями и показывает понятное состояние «Нет совпадений».
+- **Выбор зала перед стартом:** если залов несколько, выберите зал для старта, повторения или собранной тренировки; явный выбор отключает автоматическое переключение по геолокации для этой тренировки.
+- **Дополнения MCP:** суперсеты записываются со стабильными группами, встроенные и пользовательские измерения тела можно писать пакетом до 100 дней с предпросмотром, а чтение возвращает блоки тренировки, заметки, стороны удержаний и состояние управляемой ротации.
+
+### Улучшено
+
+- **Превью плана и перенос прошлой тренировки:** строки плана, виджет «Сегодня» и печать/PDF показывают вес, с которым откроется следующая тренировка; старт от прошлой сессии переносит число завершённых рабочих подходов и точные веса, где это уместно.
+- **Детали тренировки и интерфейса:** языки сортируются по своим названиям, 1RM-калькулятор скрыт, когда режим по умолчанию не повторы, дробные значения прогрессии локализованы, повторяющиеся блины и их перемещения сворачиваются, а все заметки к упражнению остаются видны в компактном режиме.
+- **Гантели только с целым весом:** без собственного инвентаря вес гантелей следует стандартному целому ряду; дробный или отсутствующий в ряду вес отклоняется в тренировке, Focus, дополнительных подходах и редакторе упражнения.
+- **Русская локализация:** единицы на экранах и в уведомлениях переведены, включая кг, фунт, т, км, ми и единицы времени; примеры быстрого ввода и парсер понимают русские обозначения; также вошли вычитанные формулировки и 80 исправленных названий упражнений.
+- **Android-обновление:** загрузка через DownloadManager продолжается в фоне; после пересоздания приложения окно прогресса подключается заново, показывает актуальный прогресс и не удаляет недокачанный файл и не запускает вторую загрузку.
+
+### Исправлено
+
+- **Граничные случаи сторон и тренировки:** веса каждой стороны и стороны с удержанием сохраняются, завершённая сторона учитывается для рекордов нагрузки, суммы rest-pause и каскад веса не выходят за нужные строки, а overtime и autoNext не теряются при паузе count-in.
+- **Согласованность плана и заметок:** закреплённая заметка снова появляется только к следующей тренировке; превью плана совпадает со стартом для assisted, bodyweight, гантелей и сегодняшней цели Coach.
+- **Прочие исправления:** детали Live-виджета больше не переполняются и не показывают неверное завершение, правила целых гантелей согласованы между экранами, обновления питания не перезаписывают новые данные, а работа сторон в дополнительных подходах и снимки мышц сохраняются.
+
 ## v1.4.17 (2026-12-18)
 
 **Release date:** 18 December 2026
