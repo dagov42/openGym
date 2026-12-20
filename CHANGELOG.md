@@ -12,7 +12,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 **Version:** `1.4.19`
 **Android versionCode:** `20061`
 **APK:** `openGym-1.4.19.apk` (Standard, 180 px animations built in)
-**SHA-256:** `PENDING_SHA256`
+**SHA-256:** `32e871d454f3e40b6f590367674de87b785c5c00e709a79f4bf3f0e158fade55`
 
 This patch restores the in-app What's New sheet after the 1.4.18 update and makes its bilingual
 content part of the mandatory release gate.
