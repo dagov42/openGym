@@ -15,7 +15,7 @@ import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipme
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, BW_V, bodyWeightOf, kitOf, knownKit } from './lib/equipment.js'
 import { MACHINE_EQ, profileMachines, machinesOf, machineFields, machinesSummary } from './lib/machine-kinds.js'
 import { machinePickerSheet, NotHereButton } from './components/MachinePicker.jsx'
-import { activeGym, gymsOf, gymLabel, copyInventory, gymHasStack, workoutGymLabel, gymView } from './lib/gym-inventory.js'
+import { activeGym, gymsOf, gymLabel, copyInventory, gymHasStack, workoutGymLabel, gymView, switchGym } from './lib/gym-inventory.js'
 import { calibrationSheet } from './components/CalibrationSheet.jsx'
 import { calOf, calLine, ratioLabel, entryCalLine, calChangedSince } from './lib/machine-calibration.js'
 import { autoGymHere } from './lib/gym-auto.js'
@@ -4469,7 +4469,26 @@ export function DayNoteRow({ iso, note }) {
 // `routineIds` accepts `string | string[] | null` — `[r.id]` for one routine,
 // `effectiveRoutineIds(...)` for today's planned session, `[]` / null for explicit freestyle.
 // `opts.lead`: exercises a last session did not get to (lib/leftovers.js, #985), done first.
+// #2014: several equipment profiles means a real choice before the session is built. The weights,
+// machines and progression the builder reads depend on the active gym, so ask first, preselected
+// with the one already active. One gym, or a start from the watch, keeps the old direct flow.
+function gymStartSheet(routineIds, opts) {
+  const st = S()
+  const active = activeGym(st)
+  menuSheet({
+    title: t('Gym'), subtitle: t('Pick a gym'),
+    items: gymsOf(st).map(g => ({
+      icon: 'house', label: gymLabel(g), on: g.id === active?.id,
+      onClick: () => {
+        if (activeGym(S())?.id !== g.id) update(s => { switchGym(s, g.id) })
+        startFlow(routineIds, { ...opts, gymPicked: true })
+      },
+    })),
+  })
+}
+
 export function startFlow(routineIds, opts = {}) {
+  if (!opts.gymPicked && gymsOf(S()).length > 1) { gymStartSheet(routineIds, opts); return }
   // The daily-form check-in comes first (v1.4.5, lib/daily-form.js): only when switched on
   // (Settings → Workout), never with the Health module off, once a day.
   if (!opts.checked && checkinMode(S(), todayISO())) { dailyCheckinSheet(routineIds, opts); return }
@@ -4499,7 +4518,7 @@ function dailyCheckinSheet(routineIds, opts) {
 }
 // `opts` from the Apple Watch (lib/watch-sync.js): a session started there keeps the watch's id,
 // so the sets ticked on it find it, and its start time, however late the phone hears of it.
-export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null } = {}) {
+export function beginWorkout(routineIds, bw, { id = null, start = null, lead = null, lighter = null, gymPicked = false } = {}) {
   const st = S()
   const built = buildCombinedEntries(st, routineIds)
   const { routineIds: rids, routines } = built
@@ -4534,8 +4553,9 @@ export function beginWorkout(routineIds, bw, { id = null, start = null, lead = n
   }
   useUI.getState().stopRest()
   navToWorkout()
-  // Started inside a gym reminder place linked to an equipment profile: that gym's (#808).
-  autoGymHere()
+  // Started inside a gym reminder place linked to an equipment profile: that gym's (#808), unless
+  // the lifter has just chosen a different gym explicitly at the start.
+  if (!gymPicked) autoGymHere()
   // Today's rows from a coach or planner that did not fit this routine (#972): said, not applied.
   const refused = refusalsFor(st, routines, todayISO(), { modeOf, isPerSide })
   if (refused.length) toast(t('Today’s planned rows for {0} didn’t fit, so the routine’s own are up: {1}', refused[0].routine, refused[0].errors[0]))
