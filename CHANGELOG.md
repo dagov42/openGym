@@ -6,6 +6,46 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
+## v1.4.19 (2026-12-20)
+
+**Release date:** 20 December 2026
+**Version:** `1.4.19`
+**Android versionCode:** `20061`
+**APK:** `openGym-1.4.19.apk` (Standard, 180 px animations built in)
+**SHA-256:** `PENDING_SHA256`
+
+This patch restores the in-app What's New sheet after the 1.4.18 update and makes its bilingual
+content part of the mandatory release gate.
+
+### Fixed
+
+- **What's New and release gate:** the in-app notes show again for 1.4.18 and newer, and release-check now requires matching English and Russian What's New items for the current release.
+- **Release notes in the app:** the 1.4.18 highlights are available again from Settings and from the automatic update sheet, including the history filters, formatted notes and links, calorie report and Android updater highlights below.
+
+### Included from 1.4.18
+
+- **History filters:** filter workouts by exercise and date
+- **Formatted notes and links:** bold, italic, strikethrough and bullet lists render in notes
+- **Calories burned report:** Performance report totals active calories from saved workout energy
+- **Android updater:** a DownloadManager download keeps running in the background
+
+### По-русски
+
+Этот патч возвращает экран «Что нового» после обновления 1.4.18 и делает его двуязычное
+содержание частью обязательной проверки релиза.
+
+### Исправлено
+
+- **Что нового и проверка релиза:** встроенные заметки снова показываются для 1.4.18 и новее, а release-check теперь требует совпадающие английские и русские пункты «Что нового» для текущего релиза.
+- **Заметки о релизе в приложении:** основные изменения 1.4.18 снова доступны в настройках и в автоматическом окне после обновления, включая фильтры истории, форматированные заметки и ссылки, отчёт о калориях и Android-обновление.
+
+### Включено из 1.4.18
+
+- **Фильтры истории:** тренировки можно фильтровать по упражнению и дате
+- **Форматированные заметки и ссылки:** в заметках работают полужирный, курсив, зачёркивание и маркированные списки
+- **Отчёт о сожжённых калориях:** Performance report суммирует активные калории из сохранённой энергии тренировок
+- **Android-обновление:** загрузка через DownloadManager продолжается в фоне
+
 ## v1.4.18 (2026-12-20)
 
 **Release date:** 20 December 2026

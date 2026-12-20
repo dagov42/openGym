@@ -10,6 +10,7 @@
 // versionName and the iOS marketing version, which the store builds may legitimately bump on
 // their own schedule (they are built and signed on the release machine).
 import { appendFileSync, readFileSync } from 'node:fs'
+import { whatsNewReleaseProblems } from './whats-new-release-check.mjs'
 
 const tag = process.argv[2]
 const want = tag ? tag.replace(/^(?:fork-)?v/, '') : null
@@ -42,6 +43,7 @@ if (wearCode != null && Number.isFinite(phoneCode) && phoneCode <= wearCode) {
 if (want) {
   for (const k of ['frontend/package.json', 'api/package.json']) if (found[k] !== want) errors.push(`${k} says ${found[k]}, the tag says ${want}`)
   if (!section) errors.push(`CHANGELOG.md has no "## v${want}" section (the release notes come from there)`)
+  if (section) errors.push(...whatsNewReleaseProblems(tag, changelog))
   if (found['Android versionName'] !== want) warnings.push(`Android versionName is ${found['Android versionName']}`)
   if (found['iOS MARKETING_VERSION'] !== want) warnings.push(`iOS MARKETING_VERSION is ${found['iOS MARKETING_VERSION']}`)
   if (found['Garmin manifest version'] !== want) warnings.push(`Garmin manifest version is ${found['Garmin manifest version']}`)

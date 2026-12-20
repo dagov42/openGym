@@ -27,6 +27,12 @@ export const NOTES = {
     stretchPresets: '436 static stretches and rest presets',
     planGroups: 'Add to workout and plan, supersets saved to the plan',
     i18nFinish: 'Weight units and What’s New in every language, finish extras',
+    historyFilters: 'History filters: filter workouts by exercise and date',
+    formattedNotes: 'Formatted notes and links: bold, italic, strikethrough and bullet lists render in notes',
+    caloriesReport: 'Calories burned report: Performance report totals active calories from saved workout energy',
+    warmupRest: 'Warm-up rest by load: warm-up sets can use their own rest by load',
+    updaterResume: 'Android updater: a DownloadManager download keeps running in the background',
+    whatsNewRestored: "What's New and release gate: the in-app notes show again for 1.4.18 and newer, and release-check now requires matching English and Russian What's New items for the current release.",
   },
   ru: {
     release: "Фиксированный вес разминки, пошаговая разминка, цели, альтернативы в рутине, фазы тренировки, группы в пикере, японский и китайский, навыки, Hevy и RENPHO",
@@ -48,6 +54,12 @@ export const NOTES = {
     stretchPresets: '436 статических растяжек и пресеты отдыха',
     planGroups: 'Добавление в тренировку и план, суперсеты сохраняются в плане',
     i18nFinish: 'Единицы веса и «Что нового» на всех языках, частые дополнения на финише',
+    historyFilters: 'Фильтры истории: тренировки можно фильтровать по упражнению и дате',
+    formattedNotes: 'Форматированные заметки и ссылки: в заметках работают полужирный, курсив, зачёркивание и маркированные списки',
+    caloriesReport: 'Отчёт о сожжённых калориях: Performance report суммирует активные калории из сохранённой энергии тренировок',
+    warmupRest: 'Отдых разминки по нагрузке: разминочные подходы могут отдыхать по весу',
+    updaterResume: 'Android-обновление: загрузка через DownloadManager продолжается в фоне',
+    whatsNewRestored: 'Что нового и проверка релиза: встроенные заметки снова показываются для 1.4.18 и новее, а release-check теперь требует совпадающие английские и русские пункты «Что нового» для текущего релиза.',
   },
   uk: {
     release: "Фіксована вага розминки, покрокова розминка, цілі, альтернативи в рутині, фази тренування, групи в пікері, японська та китайська, навички, Hevy і RENPHO",
@@ -562,16 +574,10 @@ export const NOTES = {
   },
 }
 
-// Japanese is a newer pack: start from English for the historical notes and keep the
-// 1.4.13 lines translated, so an update notice never falls back to a raw key.
-NOTES.ja = { ...NOTES.en,
-  bandsRir: 'バンドは負荷として数え、RIRは動かさず、片側のホールドは続行します',
-  stretchPresets: '436個の静的ストレッチと休憩プリセット',
-  planGroups: 'ワークアウトとプランに追加、スーパーセットはプランに保存',
-  i18nFinish: '全言語の重量単位とWhat’s New、終了時の追加',
+// A pack that has not translated a newer note yet inherits its English source. Russian is kept
+// complete for the current release by scripts/ci/release-check.mjs; other locales fill in over
+// later releases, and an update notice never falls back to a raw key.
+for (const lang of ['he', 'fi', 'ca']) if (!NOTES[lang]) NOTES[lang] = {}
+for (const [lang, notes] of Object.entries(NOTES)) {
+  NOTES[lang] = { ...NOTES.en, ...notes }
 }
-
-// Newer packs inherit the English notes until their own release notes are translated.
-NOTES.he = { ...NOTES.en }
-NOTES.fi = { ...NOTES.en }
-NOTES.ca = { ...NOTES.en }

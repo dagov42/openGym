@@ -52,7 +52,10 @@ One short paragraph about the release.
   installation instructions.
 - While the work is still in `CHANGELOG.md` under `## Unreleased`, keep the same Russian block
   there too. When the section becomes `## vX.Y.Z`, it is already bilingual.
+- Add the release to `frontend/src/lib/whats-new-releases.js` and put each English and Russian
+  highlight into `frontend/src/lib/whats-new-i18n.js`, copied verbatim from the matching language
+  block. `release-check` fails the tag when these items are missing or out of sync.
 
-The current example is the `## v1.4.18` section of [CHANGELOG.md](../CHANGELOG.md), which is also
+The current example is the `## v1.4.19` section of [CHANGELOG.md](../CHANGELOG.md), which is also
 the published release body. Older standalone examples include
 [RELEASE_NOTES_1.4.10.md](RELEASE_NOTES_1.4.10.md).

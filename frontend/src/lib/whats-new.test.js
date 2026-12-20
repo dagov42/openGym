@@ -21,6 +21,16 @@ describe('whats-new data', () => {
     expect(itemsFor('1.4.12', 'ru')).not.toEqual(itemsFor('1.4.12', 'en'))
   })
 
+  it('has bilingual notes for 1.4.18 and the restored sheet in 1.4.19', () => {
+    expect(itemsFor('1.4.18', 'ru')).toHaveLength(5)
+    expect(itemsFor('1.4.18', 'ru')).not.toEqual(itemsFor('1.4.18', 'en'))
+    expect(itemsFor('1.4.18', 'ru')[0]).toContain('Фильтры истории')
+    expect(itemsFor('1.4.19', 'ru')).toHaveLength(5)
+    expect(itemsFor('1.4.19', 'ru')[0]).toContain('Что нового')
+    expect(itemsFor('1.4.19', 'en')).toHaveLength(5)
+    expect(itemsFor('1.4.18', 'he')).toEqual(itemsFor('1.4.18', 'en'))
+  })
+
   it('shows only for a newer version with notes, and waits while busy', () => {
     expect(shouldShow('', '1.4.8', { firstRun: true })).toBe('no')
     expect(shouldShow('', '1.4.8')).toBe('no')
@@ -38,4 +48,3 @@ describe('whats-new data', () => {
     expect(readSeen()).toBe('1.4.8')
   })
 })
-

@@ -339,6 +339,7 @@ this fork's plan. This table is the recent release history, latest first.
 
 | Release | Released | Highlights |
 |---|---|---|
+| v1.4.19 | 20 Dec 2026 | Restores What's New after 1.4.18 and makes bilingual in-app notes a mandatory release check |
 | v1.4.18 | 20 Dec 2026 | History filters, formatted notes and links, calorie reports, weekly muscle targets, routine search, Russian localization and updater resume fixes |
 | v1.4.17 | 18 Dec 2026 | Saved active energy, Coach energy and nutrition context, energy-target adapt, Stats and Goals polish |
 | v1.4.16 | 13 Dec 2026 | Stable update-download progress |

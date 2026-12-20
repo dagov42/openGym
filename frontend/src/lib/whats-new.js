@@ -3,17 +3,10 @@
 import { updateRepo } from './update.js'
 import { getLang, baseLang } from './i18n-core.js'
 import { NOTES } from './whats-new-i18n.js'
+import { RELEASES } from './whats-new-releases.js'
 
 export const SEEN_KEY = 'whats_new_seen'
-
-export const RELEASES = {
-  '1.4.14': ['release'],
-  '1.4.13': ['bandsRir', 'stretchPresets', 'planGroups', 'i18nFinish'],
-  '1.4.12': ['challenges', 'rir', 'health', 'russian'],
-  '1.4.8.1': ['updates', 'fourNumber'],
-  '1.4.8': ['coachRetry', 'iphonePhotos', 'assisted', 'textWorkout'],
-  '1.4.7': ['programmes', 'circuits', 'widget', 'recent'],
-}
+export { RELEASES }
 
 /** Drop semver build metadata: 1.4.6+2026-11-16 -> 1.4.6. */
 export const normalizeVersion = v => String(v ?? '').split('+')[0].trim()
