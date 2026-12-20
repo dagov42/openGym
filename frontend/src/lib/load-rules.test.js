@@ -5,6 +5,7 @@ import { EXIDX } from './exercises.js'
 const CURL = '0294' // dumbbell curl
 const BENCH = '0289' // dumbbell bench press
 const ROW = '0292' // one-arm dumbbell row
+const CABLE = '0201' // cable pushdown
 const SQUAT = '0043'
 const KB = '0517'
 const cfg = extra => ({ id: CURL, sets: 3, reps: 10, mode: 'reps', inc: 2.5, ...extra })
@@ -99,6 +100,56 @@ describe('standard dumbbell load rules', () => {
     expect(loadRulesFor({ unit: 'kg' }, { ...cfg(), id: SQUAT })).toBeNull()
     expect(loadRulesFor({ unit: 'kg' }, { ...cfg(), id: KB })).toBeNull()
     expect(loadRulesFor({ unit: 'kg' }, { ...cfg(), bodyweight: true })).toBeNull()
+  })
+})
+
+describe('standard cable load rules', () => {
+  it('uses whole pounds without a listed stack', () => {
+    expect(EXIDX[CABLE].eq).toBe('cable')
+    const R = loadRulesFor({ unit: 'lb' }, cfg({ id: CABLE, inc: 0 }))
+    expect(R).toMatchObject({ source: 'standard-cable', capped: false, pairs: false })
+    expect(R.up(10)).toBe(15)
+    expect(R.down(10)).toBe(5)
+    expect(R.snap(10.4)).toBe(10)
+    expect(R.snap(10.5)).toBe(11)
+    expect(R.deload(10, 0.9)).toBe(9)
+    expect(R.around(10.2, 11, false)).toEqual([10, 11])
+    expect(allowedLoad(R, 10.5)).toBe(false)
+    expect(allowedLoad(R, 11)).toBe(true)
+  })
+
+  it('uses x.0 and x.5 kg only without a listed stack', () => {
+    const R = loadRulesFor({ unit: 'kg' }, cfg({ id: CABLE, inc: 0 }))
+    expect(R).toMatchObject({ source: 'standard-cable', capped: false, pairs: false })
+    expect(R.up(10)).toBe(12.5)
+    expect(R.down(10)).toBe(7.5)
+    expect(R.up(10.2)).toBe(13)
+    expect(R.down(10.2)).toBe(7.5)
+    expect(R.snap(10.1)).toBe(10)
+    expect(R.snap(10.3)).toBe(10.5)
+    expect(R.deload(10, 0.9)).toBe(9)
+    expect(R.around(10.2, 11, false)).toEqual([10, 10.5])
+    expect(R.floor(10.3)).toBe(10)
+    expect(allowedLoad(R, 10.3)).toBe(false)
+    expect(allowedLoad(R, 10.5)).toBe(true)
+    expect(allowedLoad(R, 11)).toBe(true)
+  })
+
+  it('respects an exercise step after rounding it up to the cable grid', () => {
+    const kg = loadRulesFor({ unit: 'kg' }, cfg({ id: CABLE, inc: 1.25 }))
+    expect(kg.up(10)).toBe(11.5)
+    const lb = loadRulesFor({ unit: 'lb' }, cfg({ id: CABLE, inc: 2.5 }))
+    expect(lb.up(10)).toBe(13)
+    expect(lb.down(10)).toBe(7)
+  })
+
+  it('never rounds a listed cable stack: real machine values remain authoritative', () => {
+    const stack = [5, 11.3, 18.1]
+    const S = { unit: 'kg', stackWeights: { [CABLE]: { unit: 'kg', weights: stack, _ts: 1 } } }
+    const R = loadRulesFor(S, cfg({ id: CABLE, inc: 0 }))
+    expect(R).toMatchObject({ source: 'stack', capped: true })
+    expect(R.up(5)).toBe(11.3)
+    expect(allowedLoad(R, 11.3)).toBe(true)
   })
 })
 

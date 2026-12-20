@@ -1,7 +1,8 @@
 // Load rules for one exercise's weight column. Most lifts keep the increment's arithmetic;
 // dumbbells without an explicit inventory use the standard whole-kg rack (1 to 10 by one, then
-// by two), and lb dumbbells stay on whole pounds. Explicit inventory and machine stacks keep
-// their finite lists. Callers pass the state already in the exercise's own unit (exView).
+// by two), and lb dumbbells stay on whole pounds. A cable stack without a listed stack stays on
+// whole pounds in lb and on the half-kilogram grid in kg. Explicit inventory and machine stacks
+// keep their finite lists. Callers pass the state already in the exercise's own unit (exView).
 //
 // The standard rack is computed, never stored or returned as a giant array. Every operation
 // returns a number in the same unit as its input; null means there is no next rung in that
@@ -88,7 +89,7 @@ const kgRules = factor => {
 
 // Whole displayed pounds. The desired step stays the exercise/profile increment; the result is
 // rounded to an integer in the direction asked, so a 2.5 lb step can never land on 12.5 lb.
-const lbRules = (step, factor = 1) => {
+const lbRules = (step, factor = 1, source = 'standard-dumbbells') => {
   const inc = Number(step) > 0 ? Number(step) : 1
   const from = w => (Number(w) || 0) / factor
   const out = w => (w == null ? null : tidy(w * factor))
@@ -121,7 +122,7 @@ const lbRules = (step, factor = 1) => {
     return [...new Set([lo, hi])].filter(x => x > 0 && x <= mx + EPS && (!strict || x < mx - EPS)).sort((a, b) => a - b).map(out)
   }
   return {
-    source: 'standard-dumbbells', capped: false, pairs: factor > 1,
+    source, capped: false, pairs: factor > 1,
     up, down, snap: w => out(snap(from(w))), nearest: w => out(snap(from(w))),
     deload: (w, factor0) => {
       const cur = from(w)
@@ -133,6 +134,64 @@ const lbRules = (step, factor = 1) => {
     },
     around,
     floor: w => out(Math.floor(from(w) + EPS)),
+  }
+}
+
+// A typical cable stack is labelled in whole pounds, while metric plates come in half-kilogram
+// steps. Without the machine's own finite list, keep cable weights on the unit's real grid:
+// integer pounds in lb and x.0 / x.5 kg in kg. The requested increment is rounded up to that grid.
+const halfKgRules = step => {
+  const inc = Number(step) > 0 ? Number(step) : 0.5
+  const grid = 0.5
+  const upOne = x => {
+    const cur = Number(x) || 0
+    let next = Math.ceil((cur + inc) / grid - EPS) * grid
+    if (!(next > cur + EPS)) next = (Math.floor(cur / grid + EPS) + 1) * grid
+    return Math.max(grid, tidy(next))
+  }
+  const downOne = x => {
+    const cur = Number(x) || 0
+    if (!(cur > grid + EPS)) return null
+    let next = Math.floor((cur - inc) / grid + EPS) * grid
+    if (!(next < cur - EPS)) next = (Math.ceil(cur / grid - EPS) - 1) * grid
+    next = Math.max(grid, tidy(next))
+    return next < cur - EPS ? next : null
+  }
+  const snap = x => {
+    const n = Number(x) || 0
+    return n > 0 ? Math.max(grid, tidy(Math.round(n / grid) * grid)) : 0
+  }
+  const up = (w, rungs = 1) => {
+    let x = w
+    for (let i = 0; i < Math.max(1, Math.round(rungs)); i++) x = upOne(x)
+    return x == null ? null : tidy(x)
+  }
+  const down = (w, rungs = 1) => {
+    let x = w
+    for (let i = 0; i < Math.max(1, Math.round(rungs)); i++) { x = downOne(x); if (x == null) return null }
+    return x == null ? null : tidy(x)
+  }
+  return {
+    source: 'standard-cable', capped: false, pairs: false,
+    up, down, snap, nearest: snap,
+    deload: (w, factor) => {
+      const cur = Number(w) || 0
+      if (!(cur > 0)) return w
+      const snapped = snap(cur * factor)
+      if (snapped < cur - EPS) return snapped
+      return downOne(cur) ?? cur
+    },
+    around: (ideal, max = Infinity, strict = false) => {
+      const v = Number(ideal), mx = max === Infinity ? Infinity : Number(max)
+      if (!(v > 0) || !(mx > 0)) return []
+      const lo = Math.floor(v / grid + EPS) * grid
+      const hi = Math.ceil(v / grid - EPS) * grid
+      return [...new Set([lo, hi])].filter(x => x > 0 && x <= mx + EPS && (!strict || x < mx - EPS)).sort((a, b) => a - b).map(tidy)
+    },
+    floor: w => {
+      const n = Number(w) || 0
+      return n > 0 ? Math.max(0, tidy(Math.floor(n / grid + EPS) * grid)) : 0
+    },
   }
 }
 
@@ -176,10 +235,17 @@ export function loadRulesFor(S, cfg) {
   }
   const bw = cfg?.bodyweight != null ? !!cfg.bodyweight : isBodyweightEq(cfg?.id)
   if (bw || isAssisted(cfg)) return null
-  if (exOf(cfg?.id)?.eq !== 'dumbbell') return null
-  const factor = dbLoadFor(S, cfg) === 'total' && bellsIn(cfg) === 2 ? 2 : 1
   const unit = unitOf(S)
-  return unit === 'lb' ? lbRules(cfg?.inc > 0 ? cfg.inc : defaultIncrement(cfg?.id, 'lb'), factor) : kgRules(factor)
+  const ex = exOf(cfg?.id)
+  if (ex?.eq === 'dumbbell') {
+    const factor = dbLoadFor(S, cfg) === 'total' && bellsIn(cfg) === 2 ? 2 : 1
+    return unit === 'lb' ? lbRules(cfg?.inc > 0 ? cfg.inc : defaultIncrement(cfg?.id, 'lb'), factor) : kgRules(factor)
+  }
+  if (ex?.eq === 'cable') {
+    const step = cfg?.inc > 0 ? cfg.inc : defaultIncrement(cfg?.id, unit)
+    return unit === 'lb' ? lbRules(step, 1, 'standard-cable') : halfKgRules(step)
+  }
+  return null
 }
 
 /** Whether a typed weight is already on this exercise's allowed loads (zero means "not set"). */

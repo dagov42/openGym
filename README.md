@@ -117,6 +117,7 @@ This fork keeps the upstream feature set and adds:
   and rest per set, and a scroll wheel for any rest time up to 15 minutes, or no timer at all.
 - Machine taken? A planned backup exercise swaps in with one tap and keeps the slot's sets and reps.
   Machines can carry their real weight stack, odd steps included, and progression sticks to it.
+  Without a listed stack, cable lifts step in whole pounds in lb and on a 0.5 kg grid in kg.
 - The session's volume runs live at the end of the progress bar.
 
 **Progress**
