@@ -41,6 +41,7 @@ import { routineFromWorkoutSheet } from '../components/RoutineFromWorkout.jsx'
 import { routineSources } from '../lib/session-routines.js'
 import { sessionLength, uiMinutes } from '../lib/session-length.js'
 import PlanBalance from '../components/PlanBalance.jsx'
+import { filterRoutines } from '../lib/routine-search.js'
 
 // Plan has two views (v1.3.11): Schedule (how you train, and when) and Routines (what you
 // train). The last one you looked at comes back: a per-device convenience, never synced, so it
@@ -480,11 +481,13 @@ function Schedule({ S, update, nav, mode }) {
 function Routines({ S, update, nav }) {
   const [edit, setEdit] = useState(false)
   const [flash, setFlash] = useState(null)
+  const [query, setQuery] = useState('')
   // Which folders are open on this device (lib/routine-folders.js), keyed by lower-case name.
   const [openFolders, setOpenFolders] = useState({})
   const toggleFolder = (f, open) => { setFolderOpen(f, open); setOpenFolders(o => ({ ...o, [f.toLowerCase()]: open })) }
   const swipe = workoutControls(S).swipeSets
   const routines = S.routines
+  const found = filterRoutines(routines, query)
   // The order of this list is the order of `S.routines`, and every other screen reads the same
   // array (the Start screen, the day sheets, the routine pickers), so moving a routine here moves
   // it everywhere (#142). Reordering lives behind Edit, like on an iPhone.
@@ -522,11 +525,13 @@ function Routines({ S, update, nav }) {
   return <>
     <div className="row between plan-sec-h plan-routines-bar">
       {routines.length > 0
-        ? <button className="plan-textbtn" aria-pressed={edit} onClick={() => setEdit(e => !e)}>{edit ? t('Done') : t('Edit')}</button>
+        ? <button className="plan-textbtn" aria-pressed={edit} onClick={() => { setEdit(e => !e); setQuery('') }}>{edit ? t('Done') : t('Edit')}</button>
         : <span />}
       <Button size="sm" variant="tinted" icon="plus" data-tour="plan-new" onClick={addRoutine}>{t('New routine')}</Button>
     </div>
     {routines.length ? <>
+      {!edit && <input className="input plan-search" type="search" data-search value={query}
+        placeholder={t('Search…')} aria-label={t('Search…')} onChange={e => setQuery(e.target.value)} />}
       {edit
         ? <div className="list routine-list plan-routines is-editing" ref={reorder.listRef}>{routines.map((r, i) =>
           <div key={r.id} data-reorder-row className="item plan-routine" style={reorder.rowStyle(i)}>
@@ -538,10 +543,11 @@ function Routines({ S, update, nav }) {
           </div>)}</div>
         // Starred routines first, under Favourites (#327, lib/routine-favs.js): out of their
         // folder while starred, so each routine shows once. Edit still orders S.routines itself.
-        : [...(routines.some(isFavRoutine) ? [{ folder: '', fav: true, routines: routines.filter(isFavRoutine) }] : []),
-          ...groupRoutines(routines.filter(r => !isFavRoutine(r)))].map(g => {
+        : [...(found.some(isFavRoutine) ? [{ folder: '', fav: true, routines: found.filter(isFavRoutine) }] : []),
+          ...groupRoutines(found.filter(r => !isFavRoutine(r)))].map(g => {
           if (!g.routines.length) return null
-          const open = !g.folder || (openFolders[g.folder.toLowerCase()] ?? folderOpen(g.folder))
+          // A match inside a folded folder is opened for the search; the saved fold state is kept.
+          const open = !!query.trim() || !g.folder || (openFolders[g.folder.toLowerCase()] ?? folderOpen(g.folder))
           const list = open && <div key={'l' + (g.fav ? '*' : g.folder)} className="list routine-list plan-routines" data-folder={g.folder || undefined} data-favs={g.fav || undefined}>{g.routines.map(r => {
           const row = <div key={r.id} className="item plan-routine" {...tappable(() => nav('/plan/r/' + r.id))}>
             <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
@@ -571,6 +577,7 @@ function Routines({ S, update, nav }) {
             {list}
           </div>
         })}
+      {!edit && query.trim() && !found.length && <div className="muted small plan-search-empty">{t('No match')}</div>}
       <p className="sect-f">{edit ? t('Drag to reorder. Tap the minus to delete.') : t('Tap a routine to edit it. Reorder and delete are behind Edit.')}</p>
     </> : <>
       <EmptyState icon="clipboard" title={t('No routines yet.')} text={t('Make one, or grab the starter plan to get going.')}>

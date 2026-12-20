@@ -1,6 +1,6 @@
 import { favRoutinesFirst, isFavRoutine } from '../lib/routine-favs.js'
 import Icon from './Icon.jsx'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { startFlow, menuSheet } from '../sheets.jsx'
@@ -15,6 +15,7 @@ import { speedUnitOf } from '../lib/speed.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { leftoversBefore } from '../lib/leftovers.js'
 import { recentRoutines } from '../lib/recent-routines.js'
+import { filterRoutines } from '../lib/routine-search.js'
 import { sessionLength, uiMinutes } from '../lib/session-length.js'
 import { Button, Row } from './ui.jsx'
 import MiniBodyMap from './MiniBodyMap.jsx'
@@ -64,6 +65,9 @@ function askLeftovers(left, ids) {
 // none), and a freestyle session last. One tap starts it, or opens its preview.
 function StartPicker({ close }) {
   const st = useStore(s => s.S)
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const found = favRoutinesFirst(filterRoutines(st.routines || [], query))
   const today = todayISO()
   const sessions = daySessionsStatus(st, today).filter(x => x.routines.length)
   const planned = new Set(sessions.flatMap(x => x.ids))
@@ -81,12 +85,14 @@ function StartPicker({ close }) {
     <div className="muted small" style={{ marginBottom: 12 }}>
       {sessions.length ? t('Today is {0}. Or pick anything else.', sessions.map(nameOf).join(', ')) : t('Rest day, but no one’s stopping you.')}
     </div>
-    {left && <div className="list menu-list" style={{ marginBottom: 14 }}>
+    {(st.routines || []).length > 0 && <input className="input" style={{ marginBottom: 14 }} type="search" data-search
+      value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Search…')} aria-label={t('Search…')} />}
+    {!q && left && <div className="list menu-list" style={{ marginBottom: 14 }}>
       <Row icon="history" iconTint="var(--orange)" title={tn('Start with the {0} exercise you didn’t get to', 'Start with the {0} exercises you didn’t get to', left.ex.length)}
         subtitle={leftFrom(left) + (firstOpen ? ' · ' + t('then {0}', nameOf(firstOpen)) : '')} accessory="chevron"
         onClick={() => { close(); startWithLeftovers(left, firstOpen ? firstOpen.ids : []) }} />
     </div>}
-    {sessions.length > 0 && <>
+    {!q && sessions.length > 0 && <>
       <h4 className="sec">{t('Today')} · {t(DAYN[new Date(today + 'T12:00:00').getDay()])}</h4>
       <div className="list menu-list start-today" style={{ marginBottom: 14 }}>
         {sessions.map((s, i) => <Row key={s.ids.join('+')} icon={s.done ? 'checkCircle' : glyphOf(s.routines[0].emoji)}
@@ -96,21 +102,21 @@ function StartPicker({ close }) {
           onClick={() => go(s.ids)} />)}
       </div>
     </>}
-    {recent.length > 0 && <>
+    {!q && recent.length > 0 && <>
       <h4 className="sec">{t('Recent')}</h4>
       <div className="list menu-list start-recent" style={{ marginBottom: 14 }}>
         {recent.map(r => <Row key={r.id} icon={glyphOf(r.emoji)} title={isFavRoutine(r) ? <><Icon name="starFill" className="fav-star" />{r.name}</> : r.name}
           subtitle={exCount((r.ex || []).length)} accessory="chevron" onClick={() => go([r.id])} />)}
       </div>
     </>}
-    {others.length > 0 && <>
+    {!q && others.length > 0 && <>
       <h4 className="sec">{sessions.length ? t('Other routines') : t('Your routines')}</h4>
       <div className="list menu-list" style={{ marginBottom: 14 }}>
         {others.map(r => <Row key={r.id} icon={glyphOf(r.emoji)} title={isFavRoutine(r) ? <><Icon name="starFill" className="fav-star" />{r.name}</> : r.name} subtitle={exCount((r.ex || []).length)}
           accessory="chevron" onClick={() => go([r.id])} />)}
       </div>
     </>}
-    {sessions.length === 0 && <>
+    {!q && sessions.length === 0 && <>
       <h4 className="sec">{t('Or log something else')}</h4>
       <div className="list menu-list" style={{ marginBottom: 14 }}>
         <Row icon="figureRun" iconTint="var(--blue)" title={t('Log an activity')} subtitle={t('Run, ride, match or a walk')}
@@ -118,6 +124,12 @@ function StartPicker({ close }) {
         <Row icon="sparkles" iconTint="var(--green)" title={t('Log recovery')} subtitle={t('Sauna, ice bath, massage, mobility')}
           accessory="chevron" onClick={() => { close(); recoverySheet({ day: today }) }} />
       </div>
+    </>}
+    {q && <>
+      <h4 className="sec">{t('Routines')}</h4>
+      {found.length ? <div className="list menu-list start-search" style={{ marginBottom: 14 }}>
+        {found.map(r => <Row key={r.id} icon={glyphOf(r.emoji)} title={isFavRoutine(r) ? <><Icon name="starFill" className="fav-star" />{r.name}</> : r.name} subtitle={exCount((r.ex || []).length)} accessory="chevron" onClick={() => go([r.id])} />)}
+      </div> : <div className="muted small" style={{ marginBottom: 14 }}>{t('No match')}</div>}
     </>}
     <div className="list menu-list" style={{ marginBottom: 14 }}>
       <Row icon="shuffle" title={t('Freestyle workout (pick as you go)')} accessory="chevron" onClick={() => { close(); startFlow([]) }} />
