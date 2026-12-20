@@ -33,6 +33,15 @@ const UNIT_WORDS = {
   minutes: 'm', minute: 'm', mins: 'm', min: 'm',
   kilometers: 'km', kilometer: 'km', kilometres: 'km', kilometre: 'km', kms: 'km', km: 'km',
   miles: 'mi', mile: 'mi', mi: 'mi',
+  // Russian, because its prompts and examples now use Russian unit labels (20 мин, 3 км, 100 кг).
+  'килограмм': 'kg', 'килограмма': 'kg', 'килограммов': 'kg', 'килограммы': 'kg', 'кило': 'kg', 'кг': 'kg',
+  'фунт': 'lb', 'фунта': 'lb', 'фунтов': 'lb', 'фунты': 'lb',
+  'повтор': 'r', 'повтора': 'r', 'повторов': 'r', 'повторы': 'r', 'раз': 'r',
+  'подход': 's', 'подхода': 's', 'подходов': 's', 'подходы': 's',
+  'секунда': 't', 'секунды': 't', 'секунд': 't', 'сек': 't', 'с': 't',
+  'минута': 'm', 'минуты': 'm', 'минут': 'm', 'мин': 'm',
+  'километр': 'km', 'километра': 'km', 'километров': 'km', 'километры': 'km', 'км': 'km',
+  'миля': 'mi', 'мили': 'mi', 'миль': 'mi', 'ми': 'mi',
 }
 const UNIT_RE = Object.keys(UNIT_WORDS).sort((a, b) => b.length - a.length).join('|')
 // A number, then maybe its unit. Not followed by a letter, except the "x" of "60x8". A word, and
@@ -63,7 +72,7 @@ export function splitLine(line) {
 // digits is a decimal only when one or two digits follow and then a weight unit or the "x", or
 // when the number comes straight after an "@".
 const decimalCommas = s => s
-  .replace(/(\d),(\d{1,2})(?=\s*(?:kg|kilo|lb|pound|x|\*|×))/g, '$1.$2')
+  .replace(/(\d),(\d{1,2})(?=\s*(?:kg|kilo|lb|pound|кг|кило|фунт|фунта|фунтов|фунты|км|ми|мин|сек|с|x|\*|×))/g, '$1.$2')
   .replace(/(@\s*\d+),(\d{1,2})(?!\d)/g, '$1.$2')
 
 function tokens(group) {

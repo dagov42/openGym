@@ -73,6 +73,14 @@ describe('reading a typed line', () => {
     expect(sets('bench 135lbs x 5, 135 lb x 5')).toEqual(times(2, { weight: 135, unit: 'lb', reps: 5 }))
   })
 
+  it('reads the Russian unit labels used in the Russian quick-log prompts', () => {
+    expect(sets('Присед 100 кг 5x5')).toEqual(times(5, { weight: 100, unit: 'kg', reps: 5 }))
+    expect(sets('Планка 3x60 с')).toEqual(times(3, { seconds: 60 }))
+    expect(sets('20 мин 3 км')).toEqual([{ minutes: 20, distance: 3, distanceUnit: 'km' }])
+    expect(sets('жим 22,5 кг x 10')).toEqual([{ weight: 22.5, unit: 'kg', reps: 10 }])
+    expect(sets('штанга 135 фунтов x 5')).toEqual(times(1, { weight: 135, unit: 'lb', reps: 5 }))
+  })
+
   it('holds by seconds or minutes, cardio by minutes and distance', () => {
     expect(sets('Plank 3x60s')).toEqual(times(3, { seconds: 60 }))
     expect(sets('plank 1:30, 1:15')).toEqual([{ seconds: 90 }, { seconds: 75 }])
