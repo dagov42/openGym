@@ -1613,3 +1613,15 @@ describe('notes without markers', () => {
     expect(call('get_routine', { routine_id: S.routines[0].id }).note).toBe('plan note')
   })
 })
+
+describe('get_workout supersets (#2082)', () => {
+  test('each exercise names the superset it was done in, or null', () => {
+    const w0 = S.workouts.find(w => (w.entries || []).length > 2)
+    w0.entries[0].sg = 'sg-a'
+    w0.entries[1].sg = 'sg-a'
+    delete w0.entries[2].sg
+    _seedStateForTests(S)
+    const w = call('get_workout', { workout_id: w0.id })
+    expect(w.entries.slice(0, 3).map(e => e.superset_group)).toEqual(['sg-a', 'sg-a', null])
+  })
+})

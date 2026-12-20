@@ -18,6 +18,7 @@ import { cleanRoutineNote, ROUTINE_NOTE_MAX } from './routine-note.js'
 import { deleteRoutine } from './routines.js'
 import { isCardio, EXIDX } from './exercises.js'
 import { normalizePhases, phaseKind, phasesOf, withoutEntryPhases } from './session-phases.js'
+import { supersetLabel } from './superset-meta.js'
 
 const LB_TO_KG = 0.45359237
 export const ROUTINE_LIMITS = { maxExercises: 40, maxSets: 20, maxReps: 100, maxSec: 3600, maxRestSec: 900, maxKg: 2000, maxName: 80, maxNote: 280 }
@@ -154,7 +155,7 @@ function slotOf(S, ex, base, unit, at, problems) {
     slot.phase = phase
   }
   if (ex?.superset != null) {
-    const sg = typeof ex.superset === 'string' ? ex.superset.trim().slice(0, 40) : ''
+    const sg = supersetLabel(ex.superset)
     if (!sg) { delete slot.sg; delete slot.sgName; delete slot.sgRest; delete slot.sgGap }
     else {
       slot.sg = sg

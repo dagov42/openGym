@@ -320,6 +320,33 @@ describe('configuration', () => {
   })
 })
 
+describe('log_workout supersets (#2082)', () => {
+  beforeEach(async () => { api = await stubApi(DOC()) })
+  test('a label groups the exercises in the dry run, the save and the answer', async () => {
+    const params = { exercises: [
+      { exercise: '0025', superset: 'A', sets: [{ reps: 8, weight: 60 }] },
+      { exercise: '0027', superset: 'A', sets: [{ reps: 10, weight: 50 }] },
+      { exercise: 'dumbbell curl', sets: [{ reps: 12, weight: 12 }] },
+    ] }
+    const dry = await call({ ...params, dry_run: true })
+    expect(dry.would_log.exercises.map(e => e.superset_group)).toEqual(['sg-0', 'sg-0', null])
+    const r = await call(params)
+    expect(r.exercises.map(e => e.superset_group)).toEqual(['sg-0', 'sg-0', null])
+    expect(api.puts[0].state.workouts.at(-1).entries.map(e => e.sg)).toEqual(['sg-0', 'sg-0', undefined])
+  })
+  test('same sets grouped differently are a duplicate, not a second session', async () => {
+    const sets = [{ reps: 8, weight: 60 }]
+    const plain = { exercises: [{ exercise: '0025', sets }, { exercise: '0027', sets: [{ reps: 10, weight: 50 }] }] }
+    expect((await call(plain)).logged).toBe(true)
+    const grouped = { exercises: plain.exercises.map(e => ({ ...e, superset: 'A' })) }
+    const again = await call(grouped)
+    expect(again).toMatchObject({ logged: false, duplicate: true })
+    expect(again.message).toMatch(/supersets/)
+    expect(again.message).not.toMatch(/allow_duplicate/)
+    expect(api.puts).toHaveLength(1)
+  })
+})
+
 // Last: seeding gives state.js a profile of its own for the rest of this file.
 describe('the token has to belong to the profile being read', () => {
   test('a token for another profile is refused before anything is read or written', async () => {

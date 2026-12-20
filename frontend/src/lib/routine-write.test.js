@@ -145,3 +145,11 @@ describe('warmup_rest_sec', () => {
     expect(r.problems?.[0]?.field).toMatch(/warmup_rest_sec/)
   })
 })
+
+test('MCP superset labels are case-insensitive and capped like log_workout labels', () => {
+  const r = createRoutine(base(), { name: 'Label case', exercises: [
+    { exercise: 'squat', superset: 'A' }, { exercise: 'bench press', superset: 'a' },
+  ] })
+  expect(r.problems).toBeUndefined()
+  expect(r.routine.ex.map(e => e.sg)).toEqual(['a', 'a'])
+})

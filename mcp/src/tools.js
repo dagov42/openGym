@@ -96,7 +96,9 @@ export function entryView(e, S, speedUnit = speedUnitOf(S)) {
     })),
     // How many of its sets have a form video (frontend lib/set-videos.js) — the count only. The
     // videos themselves, their files and their refs never reach a client of this server.
-    ...(formVideos(e) ? { form_videos: formVideos(e) } : {})
+    ...(formVideos(e) ? { form_videos: formVideos(e) } : {}),
+    // The superset this exercise was done in (#2082): adjacent entries carry the same id.
+    superset_group: e.sg || null
   }
 }
 const formVideos = e => (Array.isArray(e?.sets) ? e.sets.reduce((n, s) => n + setVideosOf(s).length, 0) : 0)

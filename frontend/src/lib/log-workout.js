@@ -13,7 +13,7 @@
 // problem to put to the user instead of a workout filed under the wrong lift.
 import { EXIDX, canonicalExId, betterWeight, beatsWeight, isCardio } from './exercises.js'
 import { exerciseCandidates, importId, bpFromName } from './import-csv.js'
-import { bestWeightFor, bestWeightForEntry, workoutVolume, EFFORT } from './history.js'
+import { bestWeightFor, bestWeightForEntry, workoutVolume, EFFORT, supersetUnits } from './history.js'
 import { buildCompletedWorkout } from './finish-workout.js'
 import { withMeaning, entryDbLoad } from './dumbbells.js'
 import { isWarmupRow } from './workout-model.js'
@@ -26,6 +26,7 @@ import { clampIncline, inclineFits } from './incline.js'
 import { LOG_LIMITS } from './log-limits.js'
 import { estimateWorkoutEnergy } from './active-energy.js'
 import { plannedType } from './workout-type.js'
+import { supersetLabel, misplacedLabels } from './superset-meta.js'
 
 const LB_TO_KG = 0.45359237
 // The importer's bounds (import-csv.js MAX_KG / MAX_REPS): nobody lifts 2 t or does 1,000 reps.
@@ -147,7 +148,7 @@ function cardioRows(sets, at, ex, speedUnit, problems) {
  * Build the workout a description stands for, against profile `S`, without touching it.
  *
  * `input`: { date: 'YYYY-MM-DD', start?: 'HH:MM', durationMin?, name?, note?, unit?: 'kg'|'lb',
- *   exercises: [{ exercise, createCustom?, bodyPart?, note?,
+ *   exercises: [{ exercise, createCustom?, bodyPart?, note?, superset?,
  *     sets: [{ reps? | seconds?, weight?, warmup?, failure?, rir? | rpe? }] }] }
  *
  * Returns { workout, past, customEx, resolved } or { problems }: every problem in the whole
@@ -255,7 +256,9 @@ export function buildLoggedWorkout(S, input, { now = Date.now(), unit: fallbackU
     entries.push({ id: hit.id, sets: rows, target, ...(note ? { note } : {}) })
     resolved.push({ input: ex.exercise, id: hit.id, name: hit.name, mode, ...(target.dbLoad ? { weightMeans: target.dbLoad } : {}), ...(hit.created ? { created: true } : {}) })
   })
+  checkSupersets(exercises.slice(0, LOG_LIMITS.maxExercises), problems)
   if (problems.length) return { problems }
+  numberSupersets(exercises, entries)
 
   const past = date < today
   // The minutes of cardio and holds are logged facts: a length nobody gave covers them, and a
@@ -332,6 +335,33 @@ export function buildLoggedWorkout(S, input, { now = Date.now(), unit: fallbackU
 
 const sameEntries = (a, b) =>
   JSON.stringify((a || []).map(e => [e.id, e.sets])) === JSON.stringify((b || []).map(e => [e.id, e.sets]))
+
+
+const labelOf = ex => supersetLabel(ex?.superset)
+
+// Each superset is named by where it starts ("sg-0", "sg-3"), not by its caller's label: the same
+// grouping has the same id on every retry, the dry run included, without exposing a note word.
+const numberSupersets = (exercises, entries) => {
+  const labels = exercises.map(labelOf)
+  let start = 0
+  labels.forEach((label, i) => {
+    if (!label) return
+    if (labels[i - 1] !== label) start = i
+    entries[i].sg = 'sg-' + start
+  })
+}
+
+// A label that returns further down is a mistake to ask about. A label on one exercise alone is
+// not a superset: it is ignored here as the app's cleanupSg does.
+function checkSupersets(exercises, problems) {
+  for (const i of misplacedLabels(exercises.map(labelOf))) {
+    problems.push({ field: `exercises[${i}].superset`, input: exercises[i]?.superset, problem: 'the exercises of one superset go next to each other' })
+  }
+}
+
+/** Whether two sessions group their exercises into the same supersets, whatever the ids are called. */
+export const sameSupersets = (a, b) =>
+  JSON.stringify(supersetUnits(a || [])) === JSON.stringify(supersetUnits(b || []))
 
 /**
  * The workout already in `S` this one repeats: the same request (its id) first, else the same day
