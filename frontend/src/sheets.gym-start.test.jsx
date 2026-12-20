@@ -7,7 +7,7 @@ const autoGymHere = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('./lib/gym-auto.js', () => ({ autoGymHere }))
 import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { startFlow } from './sheets.jsx'
+import { startFlow, startBuiltSession } from './sheets.jsx'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const mounted = []
@@ -66,5 +66,15 @@ describe('choosing the gym when a workout starts', () => {
     expect(useUI.getState().sheets).toHaveLength(0)
     expect(S().active).not.toBeNull()
     expect(S().active.gym).toMatchObject({ id: 'home', name: 'Home gym' })
+  })
+
+  it('asks the same question before a session built by the Session Builder', () => {
+    install()
+    act(() => startBuiltSession([{ id: '0025', sets: 3, reps: 8, weight: 60, mode: 'reps' }], 'Built'))
+    expect(S().active).toBeNull()
+    const host = mountTopSheet()
+    click([...host.querySelectorAll('.menu-item')].find(r => r.textContent.includes('Work gym')))
+    expect(S().active).not.toBeNull()
+    expect(S().active.gym).toMatchObject({ id: 'work', name: 'Work gym' })
   })
 })

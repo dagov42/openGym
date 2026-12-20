@@ -4472,7 +4472,7 @@ export function DayNoteRow({ iso, note }) {
 // #2014: several equipment profiles means a real choice before the session is built. The weights,
 // machines and progression the builder reads depend on the active gym, so ask first, preselected
 // with the one already active. One gym, or a start from the watch, keeps the old direct flow.
-function gymStartSheet(routineIds, opts) {
+function chooseGymForStart(continueStart) {
   const st = S()
   const active = activeGym(st)
   menuSheet({
@@ -4481,10 +4481,13 @@ function gymStartSheet(routineIds, opts) {
       icon: 'house', label: gymLabel(g), on: g.id === active?.id,
       onClick: () => {
         if (activeGym(S())?.id !== g.id) update(s => { switchGym(s, g.id) })
-        startFlow(routineIds, { ...opts, gymPicked: true })
+        continueStart()
       },
     })),
   })
+}
+function gymStartSheet(routineIds, opts) {
+  chooseGymForStart(() => startFlow(routineIds, { ...opts, gymPicked: true }))
 }
 
 export function startFlow(routineIds, opts = {}) {
@@ -4564,9 +4567,10 @@ export function beginWorkout(routineIds, bw, { id = null, start = null, lead = n
 // "Repeat today" (#58): a saved workout's exercises as a new freestyle session dated today, each
 // seeded from what that workout logged (lib/session-repeat.js). The weigh-in asks first, the
 // way starting any workout does.
-export function repeatWorkout(w, close) {
+export function repeatWorkout(w, close, opts = {}) {
   const st = S()
   if (st.active) { toast(t('Finish the current workout first.')); return }
+  if (!opts.gymPicked && gymsOf(st).length > 1) { chooseGymForStart(() => repeatWorkout(w, close, { ...opts, gymPicked: true })); return }
   const { entries, skipped } = repeatSessionEntries(st, w)
   if (!entries.length) { toast(t('Nothing to repeat. Its exercises no longer exist.')); return }
   const go = bw => {
@@ -4583,7 +4587,7 @@ export function repeatWorkout(w, close) {
     })
     useUI.getState().stopRest()
     if (close) closeThenNav(close, '/workout'); else navToWorkout()
-    autoGymHere()
+    if (!opts.gymPicked) autoGymHere()
     if (skipped) toast(tn('{0} exercise no longer exists and was left out.', '{0} exercises no longer exist and were left out.', skipped))
   }
   if (st.weighIn === false || !partOn(st, 'body', 'weight')) { go(null); return }
@@ -4594,9 +4598,10 @@ export function repeatWorkout(w, close) {
 // A built session (components/SessionBuilder.jsx, lib/session-builder.js) as a freestyle workout
 // dated today: each exercise built the way one added to a running session is (buildSessionEntry),
 // so it opens at last time's numbers, or the pick's own sets and reps for an exercise new to you.
-export function startBuiltSession(cfgs, name, close) {
+export function startBuiltSession(cfgs, name, close, opts = {}) {
   const st = S()
   if (st.active) { toast(t('Finish the current workout first.')); return }
+  if (!opts.gymPicked && gymsOf(st).length > 1) { chooseGymForStart(() => startBuiltSession(cfgs, name, close, { ...opts, gymPicked: true })); return }
   const go = bw => {
     if (S().active) { toast(t('Finish the current workout first.')); return }
     const now = S()
@@ -4610,7 +4615,7 @@ export function startBuiltSession(cfgs, name, close) {
     })
     useUI.getState().stopRest()
     if (close) closeThenNav(close, '/workout'); else navToWorkout()
-    autoGymHere()
+    if (!opts.gymPicked) autoGymHere()
   }
   if (st.weighIn === false || !partOn(st, 'body', 'weight')) { go(null); return }
   if (close) close()
