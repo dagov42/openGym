@@ -6,6 +6,7 @@ own order and version policy.
 
 - Fix history: [FORK_CHANGELOG.md](FORK_CHANGELOG.md)
 - Fork versioning: [FORK_VERSIONING.md](FORK_VERSIONING.md)
+- Текущий бэклог кандидатов: [FORK_BACKLOG.md](FORK_BACKLOG.md) (обновлён 20 декабря 2026)
 - Specs index: `docs/superpowers/specs/2026-11-16-feature-plan-index.md`
 
 Current release: **v1.4.17** (2026-12-18), tagged `v1.4.17` and published as a GitHub release.
