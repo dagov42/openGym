@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Eleven read-only tools, and seven that write:
+Eleven read-only tools, and eight that write:
 
 | Tool | What it answers |
 |---|---|
@@ -91,6 +91,7 @@ Eleven read-only tools, and seven that write:
 | `set_note` | *Writes.* One bounded note on a routine, an exercise slot or a workout. It never creates the target; a day note is not available in v1. |
 | `update_workout` | *Writes.* Name, date or note of an existing workout. Sets, PRs and records are immutable; delete is not offered. |
 | `update_equipment` | *Writes.* Change the active equipment profile's name or available equipment. A shrinking list requires the exact revision and warns which planned slots may need another setup. |
+| `log_measurements` | *Writes.* Body-measurement check-ins from what the user says or a smart scale's history, up to 100 days in one save. Built-in keys (`bodyFat`, `bpSys`/`bpDia`/`pulse`, lengths in `length_unit`) or custom fields by name; `new_fields` adds a field with its unit. A day keeps values it is not given. Needs Measurements: Change directly. |
 
 Every write is preview → confirmation → apply. Call it with `preview: true` (or the older `dry_run: true`), show the user the returned `before`/`after` and warnings, and repeat the same call with the returned `confirmation` id. The id is single-use, expires in five minutes, and is bound to the operation, target, payload, revision, profile and (for a live session) the entry fingerprint. A changed plan or session refuses with `conflict`/`needs_confirmation`; it never retries a write the user did not see.
 

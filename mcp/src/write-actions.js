@@ -32,6 +32,8 @@ const cleanParams = params => {
   delete p.confirmation
   delete p.dry_run
   delete p.confirm
+  delete p.expected_revision
+  delete p.expected_write_id
   return p
 }
 
@@ -39,6 +41,7 @@ const targetOf = (op, params) => {
   if (op === 'log_workout') return params?.name || 'workout'
   if (op === 'set_note') return params?.target?.id || params?.target?.date || ''
   if (op === 'update_equipment') return params?.profile_id || 'equipment'
+  if (op === 'log_measurements') return (params?.days || []).map(d => d?.date).filter(Boolean).join(',') || 'measurements'
   return params?.routine_id || params?.workout_id || ''
 }
 
@@ -68,7 +71,7 @@ export async function confirmedWrite(op, params, run, { source = 'mcp', tool = o
       op, target, before: result?.before ?? result?.would_save?.before ?? result?.would_save ?? null,
       after: result?.after ?? result?.would_save?.after ?? result?.would_save ?? result?.would_log ?? null,
       warnings: result?.warnings || [], revision, confirmation: id, active,
-    }), ...(result?.problems ? { problems: result.problems } : {}), ...(result?.message ? { message: result.message } : {}) }
+    }), ...(result?.write_id ? { write_id: result.write_id } : {}), ...(result?.problems ? { problems: result.problems } : {}), ...(result?.message ? { message: result.message } : {}) }
   }
 
   const id = typeof params?.confirmation === 'string' ? params.confirmation : ''

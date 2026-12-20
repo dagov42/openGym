@@ -51,4 +51,19 @@ describe('MCP preview → confirmation → apply', () => {
     expect(lines[0]).not.toContain('private')
     expect(JSON.parse(lines[0])).toMatchObject({ op: 'set_note', result: 'refused' })
   })
+
+  it('keeps the write id in a measurement preview and accepts the expected binding fields on apply', async () => {
+    let writes = 0
+    const run = vi.fn(async p => p.dry_run
+      ? { dry_run: true, revision: 4, write_id: 'w-seen', would_save: { days: [{ d: '2026-01-01' }] } }
+      : (writes++, { saved: true, revision: 5 }))
+    const params = { days: [{ date: '2026-01-01', values: { waist: 80 } }] }
+    const preview = await confirmedWrite('log_measurements', { ...params, preview: true }, run)
+    expect(preview.confirmation).toMatch(/^wct_/)
+    expect(preview.write_id).toBe('w-seen')
+    expect(writes).toBe(0)
+    const applied = await confirmedWrite('log_measurements', { ...params, expected_revision: 4, expected_write_id: 'w-seen', confirmation: preview.confirmation }, run)
+    expect(applied.saved).toBe(true)
+    expect(writes).toBe(1)
+  })
 })
