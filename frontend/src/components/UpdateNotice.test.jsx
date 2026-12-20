@@ -11,6 +11,7 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: true, isAndroid: async () => true }
 vi.mock('../lib/channel.js', () => ({ getChannel: async () => 'sideload' }))
 vi.mock('../lib/update.js', () => ({
   checkForUpdate: (...a) => m.check(...a),
+  compareSemver: () => 0,
   downloadUpdate: vi.fn(),
   installDownloadedUpdate: vi.fn(),
   downloadAndInstall: vi.fn(),

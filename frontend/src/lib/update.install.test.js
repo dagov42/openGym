@@ -3,13 +3,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // The Android half of the updater: download the APK natively, then hand it to the Install plugin.
 // The plugins are stand-ins; what is checked is the order of things and when the installer opens.
 const m = vi.hoisted(() => ({
-  active: true, appListeners: [], calls: [],
+  active: true, appListeners: [], progressListeners: [], calls: [],
   installApk: null, download: null, discard: null,
 }))
 vi.mock('./mobile.js', () => ({ MOBILE: true }))
 vi.mock('@capacitor/core', () => ({ registerPlugin: name => name === 'Install'
   ? { installApk: a => m.installApk(a) }
-  : { addListener: () => Promise.resolve({ remove: () => Promise.resolve() }), download: a => m.download(a), discard: () => m.discard() } }))
+  : {
+      addListener: (event, fn) => {
+        if (event === 'progress') {
+          m.progressListeners.push(fn)
+          return Promise.resolve({ remove: () => { m.progressListeners = m.progressListeners.filter(x => x !== fn) } })
+        }
+        return Promise.resolve({ remove: () => Promise.resolve() })
+      },
+      download: a => m.download(a), discard: () => m.discard(),
+    } }))
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
@@ -33,7 +42,7 @@ const tick = async (n = 10) => { for (let i = 0; i < n; i++) await Promise.resol
 const comeBack = () => { m.active = true; for (const fn of [...m.appListeners]) fn({ isActive: true }) }
 
 beforeEach(() => {
-  m.active = true; m.appListeners = []; m.calls = []
+  m.active = true; m.appListeners = []; m.progressListeners = []; m.calls = []
   // Nothing in the cache yet: the plugin refuses the first call, as InstallPlugin.java does.
   m.cached = false
   m.installApk = vi.fn(async a => {
@@ -77,6 +86,24 @@ describe('separate download and install', () => {
     await expect(installDownloadedUpdate(null)).rejects.toThrow(/checksum/)
     expect(m.download).not.toHaveBeenCalled()
     expect(m.installApk).not.toHaveBeenCalled()
+  })
+
+  it('shares one native transfer but gives every current listener its own progress feed', async () => {
+    let release
+    m.download = vi.fn(() => new Promise(resolve => { release = resolve }))
+    const first = vi.fn(), second = vi.fn()
+    const one = downloadUpdate('https://x/a.apk', HASH, first)
+    await vi.waitFor(() => expect(m.download).toHaveBeenCalledTimes(1))
+    const two = downloadUpdate('https://x/a.apk', HASH, second)
+    await tick()
+    expect(m.download).toHaveBeenCalledTimes(1)
+    expect(m.progressListeners).toHaveLength(1)
+    m.progressListeners[0]({ bytes: 50, contentLength: 100 })
+    expect(first).toHaveBeenCalledWith(50, 100)
+    expect(second).toHaveBeenCalledWith(50, 100)
+    release()
+    await Promise.all([one, two])
+    expect(m.progressListeners).toHaveLength(0)
   })
 })
 

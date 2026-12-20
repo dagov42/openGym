@@ -283,29 +283,39 @@ export async function downloadUpdate(url, expectedHash, onProgress = null, apiUr
   if (!/^[0-9a-f]{64}$/i.test(expectedHash || '')) throw new Error('no checksum to verify the download against')
   const sha256 = expectedHash.toLowerCase()
   const fileName = updateFileFor(sha256)
-  // One transfer per release hash: the direct link and the API fallback are the same APK.
+  // One transfer per release hash: the direct link and the API fallback are the same APK. A second
+  // caller (the progress sheet was hidden and opened again) joins the running transfer and gets
+  // its own progress feed; it must not return the first caller's promise without listening.
   const key = sha256
-  if (activeDownloads.has(key)) return activeDownloads.get(key)
-  const run = (async () => {
-    const { UpdateDownload } = await downloadPlugin()
-    const download = async (from, headers) => {
-      const listener = onProgress
-        ? await UpdateDownload.addListener('progress', p => onProgress(p.bytes, p.contentLength))
-        : null
-      try {
-        logRequest(from, { via: 'native' })
-        await UpdateDownload.download({ url: from, fileName, sha256, progress: !!onProgress, ...(headers && { headers }) })
-      } finally {
-        await listener?.remove()
+  let job = activeDownloads.get(key)
+  if (!job) {
+    const listeners = new Set()
+    job = { listeners, promise: null }
+    activeDownloads.set(key, job)
+    const run = (async () => {
+      const { UpdateDownload } = await downloadPlugin()
+      const download = async (from, headers) => {
+        const listener = await UpdateDownload.addListener('progress', p => {
+          for (const notify of [...listeners]) {
+            try { notify(p.bytes, p.contentLength) } catch { /* a closed sheet must not break the transfer */ }
+          }
+        })
+        try {
+          logRequest(from, { via: 'native' })
+          await UpdateDownload.download({ url: from, fileName, sha256, progress: true, ...(headers && { headers }) })
+        } finally {
+          await listener?.remove()
+        }
       }
-    }
-    try { await download(url) } catch (e) {
-      if (!apiUrl) throw e
-      await download(apiUrl, API_ASSET)
-    }
-  })()
-  activeDownloads.set(key, run)
-  try { return await run } finally { activeDownloads.delete(key) }
+      try { await download(url) } catch (e) {
+        if (!apiUrl) throw e
+        await download(apiUrl, API_ASSET)
+      }
+    })()
+    job.promise = run.finally(() => { if (activeDownloads.get(key) === job) activeDownloads.delete(key) })
+  }
+  if (onProgress) job.listeners.add(onProgress)
+  try { return await job.promise } finally { if (onProgress) job.listeners.delete(onProgress) }
 }
 
 /** Hands the downloaded APK to the installer. Waits until the app is in front, as Android asks. */

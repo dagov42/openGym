@@ -22,6 +22,7 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: true, isAndroid: async () => true }
 vi.mock('../lib/channel.js', () => ({ getChannel: async () => 'sideload' }))
 vi.mock('../lib/update.js', () => ({
   checkForUpdate: vi.fn(),
+  compareSemver: () => 0,
   fetchChecksum: (...a) => m.fetch(...a),
   downloadUpdate: (...a) => m.download(...a),
   installDownloadedUpdate: (...a) => m.install(...a),
@@ -43,12 +44,12 @@ vi.mock('../store/useUI.js', () => ({
 }))
 vi.mock('../sheets.jsx', () => ({ confirmSheet: (...a) => m.confirm(...a) }))
 
-const { installUpdate } = await import('./UpdateNotice.jsx')
+const { installUpdate, askToUpdate } = await import('./UpdateNotice.jsx')
 
 beforeEach(() => {
   m.S = {}
   m.sheets = []
-  for (const f of [m.confirm, m.toast, m.install, m.fetch]) f.mockReset()
+  for (const f of [m.confirm, m.toast, m.install, m.fetch, m.download]) f.mockReset()
   m.fetch.mockResolvedValue(HEX)
   m.install.mockResolvedValue()
   m.download.mockImplementation(() => new Promise(resolve => { m.release = resolve }))
@@ -103,5 +104,50 @@ describe('installUpdate', () => {
     m.release()
     await run
     act(() => root.unmount())
+  })
+
+  it('reopens the same hidden progress sheet and feeds it without a second download', async () => {
+    let report
+    m.download.mockImplementation((url, hash, onProgress) => {
+      report = onProgress
+      return new Promise(resolve => { m.release = resolve })
+    })
+    const run = installUpdate(info)
+    await vi.waitFor(() => expect(m.sheets).toHaveLength(1))
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const root = createRoot(host)
+    act(() => root.render(m.sheets[0].render(m.sheets[0].close)))
+    act(() => host.querySelector('button[aria-label="Hide"]').click())
+    expect(m.sheets).toHaveLength(0)
+
+    const again = installUpdate(info)
+    await vi.waitFor(() => expect(m.sheets).toHaveLength(1))
+    expect(again).toBe(run)
+    expect(m.download).toHaveBeenCalledTimes(1)
+    act(() => root.render(m.sheets[0].render(m.sheets[0].close)))
+    act(() => report(50, 100))
+    expect(host.textContent).toContain('50 %')
+    m.release()
+    await run
+    expect(m.confirm).toHaveBeenCalledTimes(1)
+    act(() => root.unmount())
+  })
+
+  it('tapping update again resumes the visible progress instead of asking to download twice', async () => {
+    let report
+    m.download.mockImplementation((url, hash, onProgress) => {
+      report = onProgress
+      return new Promise(resolve => { m.release = resolve })
+    })
+    const run = installUpdate(info)
+    await vi.waitFor(() => expect(m.sheets).toHaveLength(1))
+    act(() => m.sheets[0].close())
+    askToUpdate(info)
+    expect(m.confirm).not.toHaveBeenCalled()
+    expect(m.sheets).toHaveLength(1)
+    expect(m.download).toHaveBeenCalledTimes(1)
+    m.release()
+    await run
   })
 })

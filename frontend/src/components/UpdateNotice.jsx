@@ -4,12 +4,53 @@ import { useRef, useState, forwardRef } from 'react'
 import { t } from '../lib/i18n.js'
 import { MOBILE, isAndroid } from '../lib/mobile.js'
 import { getChannel } from '../lib/channel.js'
-import { checkForUpdate, downloadUpdate, installDownloadedUpdate, fetchChecksum } from '../lib/update.js'
+import { checkForUpdate, downloadUpdate, installDownloadedUpdate, fetchChecksum, compareSemver } from '../lib/update.js'
 import { offerNow, readSeen, writeSeen } from '../lib/update-notice.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from './Icon.jsx'
+
+// A system download outlives the WebView. Keep the release info next to the hash in persistent
+// browser storage so a re-created page can show the same download and, after it finishes, know
+// which release the file belongs to. The native plugin separately keeps DownloadManager's id.
+const PENDING_UPDATE_KEY = 'opengym_update_download_v1'
+const HASH_RE = /^[0-9a-f]{64}$/i
+
+function readPendingUpdate() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PENDING_UPDATE_KEY) || 'null')
+    return saved?.info?.latestVersion && HASH_RE.test(saved.sha256 || '') ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function writePendingUpdate(info, expectedHash) {
+  try {
+    localStorage.setItem(PENDING_UPDATE_KEY, JSON.stringify({ info, sha256: expectedHash.toLowerCase() }))
+  } catch { /* private storage can be full or unavailable; the native id still survives */ }
+}
+
+function clearPendingUpdate() {
+  try { localStorage.removeItem(PENDING_UPDATE_KEY) } catch { /* nothing to clear */ }
+}
+
+function stillWanted(saved) {
+  return typeof __APP_VERSION__ === 'undefined'
+    || compareSemver(saved.info.latestVersion, __APP_VERSION__) > 0
+}
+
+function pendingFor(info = null) {
+  const saved = readPendingUpdate()
+  if (!saved) return null
+  if (!stillWanted(saved)) {
+    clearPendingUpdate()
+    return null
+  }
+  if (info && (info.latestVersion !== saved.info.latestVersion || info.apkUrl !== saved.info.apkUrl)) return null
+  return saved
+}
 
 // Download progress sheet. It can be hidden: the download carries on, and when it is ready the
 // page asks before opening the installer. Receives a ref callback that exposes a byte setter.
@@ -70,42 +111,88 @@ function askInstallDownloaded(info, expectedHash) {
   })
 }
 
+// The running operation outlives its sheet: the X hides it, and opening the update again attaches
+// a new sheet to the same job instead of starting a second native download or dropping the new
+// progress callback. A re-created WebView gets the job back from PENDING_UPDATE_KEY.
+let activeInstall = null
+
+const sameUpdate = (a, b) => (a?.latestVersion || a?.apkUrl) === (b?.latestVersion || b?.apkUrl)
+
+function hideProgress(job) {
+  job.setProgress = null
+  job.progressOpen = false
+  const close = job.closeProgress
+  job.closeProgress = null
+  if (close) close()
+}
+
+function showProgress(job) {
+  const sheets = useUI.getState().sheets
+  const stillOpen = job.progressOpen && job.sheetId != null
+    && (!Array.isArray(sheets) || sheets.some(sheet => sheet.id === job.sheetId))
+  if (stillOpen) return
+  job.progressOpen = true
+  const opened = useUI.getState().openSheet(close => {
+    job.closeProgress = close
+    return <DownloadProgress ref={fn => { job.setProgress = fn }} onHide={() => hideProgress(job)} />
+  }, { locked: false })
+  job.sheetId = opened?.id ?? null
+  job.closeProgress = opened?.close || job.closeProgress
+}
+
 /** Downloads `info`'s APK, checks it against the release's checksum and asks before installing. */
-export async function installUpdate(info) {
+export function installUpdate(info, { expectedHash = null } = {}) {
   // Started by hand (About) or from the offer: either way this version has been offered.
   if (info?.latestVersion) writeSeen(info.latestVersion)
-  let closeProgress = null
-  let setProgress = null
-  const hide = () => {
-    setProgress = null
-    if (closeProgress) closeProgress()
-    closeProgress = null
+  if (activeInstall && sameUpdate(activeInstall.info, info)) {
+    showProgress(activeInstall)
+    return activeInstall.promise
   }
-  const opened = useUI.getState().openSheet(close => {
-    closeProgress = close
-    return <DownloadProgress ref={fn => { setProgress = fn }} onHide={hide} />
-  }, { locked: false })
-  // Real sheets return their close handle too; the render callback sets it once the sheet mounts.
-  closeProgress = opened?.close || closeProgress
-  try {
-    // The release always publishes the checksum next to the APK. Without it the file is
-    // not installed: a sideloaded binary is exactly the thing that should be verified.
-    let expectedHash = null
-    try { expectedHash = await fetchChecksum(info.hashUrl, info.hashApiUrl, info.sumsUrl, info.sumsApiUrl, info.apkName) } catch (e) { /* reported below */ }
-    if (!/^[0-9a-f]{64}$/i.test(expectedHash || '')) throw new Error(t('Checksum not available, so not installing'))
-    await downloadUpdate(info.apkUrl, expectedHash, (received, total) => {
-      if (setProgress) setProgress(received, total)
-    }, info.apkApiUrl)
-    hide()
-    askInstallDownloaded(info, expectedHash)
-  } catch (e) {
-    hide()
-    useUI.getState().toast(t('Update failed: {0}', e.message))
-  }
+  const job = { info, expectedHash: HASH_RE.test(expectedHash || '') ? expectedHash.toLowerCase() : null }
+  activeInstall = job
+  showProgress(job)
+  job.promise = (async () => {
+    try {
+      // The release always publishes the checksum next to the APK. Without it the file is
+      // not installed: a sideloaded binary is exactly the thing that should be verified.
+      // A restored download already has the hash it started with, so no network is needed here.
+      let expectedHash = job.expectedHash
+      if (!expectedHash) {
+        let got = null
+        try { got = await fetchChecksum(info.hashUrl, info.hashApiUrl, info.sumsUrl, info.sumsApiUrl, info.apkName) } catch (e) { /* reported below */ }
+        if (HASH_RE.test(got || '')) expectedHash = got.toLowerCase()
+      }
+      if (!expectedHash) throw new Error(t('Checksum not available, so not installing'))
+      job.expectedHash = expectedHash
+      writePendingUpdate(info, expectedHash)
+      await downloadUpdate(info.apkUrl, expectedHash, (received, total) => {
+        if (job.setProgress) job.setProgress(received, total)
+      }, info.apkApiUrl)
+      hideProgress(job)
+      clearPendingUpdate()
+      if (activeInstall === job) activeInstall = null
+      askInstallDownloaded(info, expectedHash)
+    } catch (e) {
+      hideProgress(job)
+      clearPendingUpdate()
+      if (activeInstall === job) activeInstall = null
+      useUI.getState().toast(t('Update failed: {0}', e.message))
+    }
+  })()
+  return job.promise
 }
 
 /** Settings → About's question before an update, also asked when the app opens. */
 export function askToUpdate(info, { notNow = false } = {}) {
+  if (activeInstall && sameUpdate(activeInstall.info, info)) {
+    showProgress(activeInstall)
+    return
+  }
+  const saved = pendingFor(info)
+  if (saved) {
+    void installUpdate(saved.info, { expectedHash: saved.sha256 })
+    return
+  }
   confirmSheet({
     title: t('Update to {0}?', info.latestVersion),
     message: t('The latest version will be downloaded. You can keep using the app while it downloads, then choose when to install it.'),
@@ -125,6 +212,12 @@ export async function initUpdateNotice() {
   if (!MOBILE || started) return
   started = true
   if (!(await isAndroid()) || (await getChannel()) !== 'sideload') return
+  // Android's DownloadManager may have kept going while the app was killed. Bring the same
+  // release's progress back instead of treating the transfer as new.
+  const saved = pendingFor()
+  if (saved) {
+    void installUpdate(saved.info, { expectedHash: saved.sha256 })
+  }
   // A workout open, or a sheet up (an update started from About is one): the offer waits.
   const busy = () => !!useStore.getState().S?.active || useUI.getState().sheets.length > 0
   // The update an offer is held back for: still offered if asking again fails meanwhile.
