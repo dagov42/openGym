@@ -12,7 +12,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 **Version:** `1.4.18`
 **Android versionCode:** `20060`
 **APK:** `openGym-1.4.18.apk` (Standard, 180 px animations built in)
-**SHA-256:** `PENDING_SHA256`
+**SHA-256:** `61e9ee81a0bb75ac2044838f7fb0d8aa9757408a9413ae04217be34cafa42f97`
 
 This release brings the next batch of planning, history, notes and report improvements to the
 fork, cleans up the Russian localization, and fixes resuming a background Android update.
