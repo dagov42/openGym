@@ -995,7 +995,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     const clockAt = clockRun ? runAt(S.active, clockRun) : null
     const clockHere = !!clockAt && clockAt.idx === entryIdx && clockAt.i === i
     return (
-    <div ref={el => onSetRowRef?.(i, el)} data-tour="set" className={'setrow' + (s.done ? ' done' : '') + (c3 ? ' eff3' : '') + (timed ? ' timed' : '') + (cardio ? ' cgo' : '')}>
+    <div ref={el => onSetRowRef?.(i, el)} data-tour="set" className={'setrow' + (s.done ? ' done' : '') + (c3 ? ' eff3' : '') + (timed ? ' timed' : '') + (cardio ? ' cgo' : '') + (!c3 && eff ? ' effort-on' : '')}>
       <button type="button" className="n" aria-label={inEx(trendSay(i, failSay(s, setSay(s, i))))} aria-describedby={optsId} title={t('More options')} onClick={() => openSetMenu(s, i)}>{setNumOf(s, i)}{failMark(s)}{tagMark(s)}{trendMark(i)}</button>
       {/* Both words sit in the pill's one grid cell (::before/::after, hidden), so Left and
           Right are as wide as the longer of the two in every language and the inputs
