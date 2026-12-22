@@ -38,6 +38,12 @@ export function toBase64(u8) {
 }
 
 const fileName = (hash, mime) => hash + '.' + (MEDIA_MIMES[mime]?.playExt || 'bin')
+const bytesOfBase64 = data => {
+  const bin = atob(String(data))
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
 
 export function fsBackend({
   load = () => import('@capacitor/filesystem'),
@@ -61,10 +67,19 @@ export function fsBackend({
     uris.set(name, u)
     return u
   }
-  const readFileBlob = async name => {
-    const r = await fetchImpl(await uriOf(name))
-    if (!r.ok) throw new Error('read ' + r.status)
-    return r.blob()
+  const readFileBlob = async (name, mime) => {
+    // On iOS the WebView's local server answers media URLs without a normal HTTP response, so
+    // fetch()/blob() cannot read a recorded MOV (stored as .mp4) even though <video> plays it.
+    // Fall back to the Filesystem plugin; its base64 read crosses the bridge but keeps the
+    // original bytes intact for sync, hashing and backups (#2204).
+    try {
+      const r = await fetchImpl(await uriOf(name))
+      if (r?.ok) return await r.blob()
+    } catch { /* the Filesystem path below is the reliable one for media */ }
+    const r = await FS.readFile(opts(DIR + '/' + name))
+    if (r?.data instanceof Blob) return r.data
+    if (typeof r?.data !== 'string') throw new Error('read ' + name)
+    return new Blob([bytesOfBase64(r.data)], mime ? { type: mime } : undefined)
   }
   const saveIndex = () => {
     writing = writing.then(() => FS.writeFile({ ...opts(INDEX), data: JSON.stringify(recs), encoding: Encoding.UTF8, recursive: true })).catch(() => {})
@@ -108,9 +123,11 @@ export function fsBackend({
         const m = FILE_RE.exec(name)
         if (!m || recs[m[1]]) continue
         // A file the index never got to list (the app died within the debounce). Its name is
-        // its hash; one whose bytes do not match is half a write and goes.
+        // its hash; one whose bytes do not match is half a write and goes. A read failure
+        // leaves the file alone for the next start instead of mistaking it for a bad write.
+        let blob
+        try { blob = await readFileBlob(name) } catch { continue }
         try {
-          const blob = await readFileBlob(name)
           const head = new Uint8Array(await blob.slice(0, 64).arrayBuffer())
           const sniffed = sniffKind(head)
           if ((await hash(blob)) !== m[1] || !sniffed || !MEDIA_MIMES[sniffed.mime]) throw new Error('mismatch')
@@ -128,7 +145,7 @@ export function fsBackend({
     async getBlob(h) {
       const r = recs[h]
       if (!r) return null
-      try { return await readFileBlob(fileName(h, r.mime)) } catch { return null }
+      try { return await readFileBlob(fileName(h, r.mime), r.mime) } catch { return null }
     },
     async put(rec, blob) {
       const name = fileName(rec.hash, rec.mime)

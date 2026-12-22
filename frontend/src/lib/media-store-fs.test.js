@@ -114,4 +114,50 @@ describe('the phone backend', () => {
     const be = fsBackend({ load: async () => { throw new Error('not a Capacitor build') } })
     expect(await be.open()).toBe(false)
   })
+
+  it('reads a recorded video through Filesystem when the WebView fetch cannot serve it (#2204)', async () => {
+    const fs = fakeFs()
+    const video = mp4().file
+    const h = await sha256Hex(video)
+    let failFetch = false
+    const deps = { ...fs.deps, fetchImpl: (...a) => failFetch ? Promise.reject(new TypeError('Fetch failed')) : fs.deps.fetchImpl(...a) }
+    const be = fsBackend(deps)
+    await be.open()
+    await be.put({ hash: h, mime: 'video/quicktime', size: video.length, putAt: 1, shownAt: 0, pending: true, rejected: false }, new Blob([video]))
+    // The URL is delivered by the native local server but fetch() cannot turn it into a Response.
+    failFetch = true
+    const blob = await be.getBlob(h)
+    expect(blob).toBeTruthy()
+    expect(await sha256Hex(blob)).toBe(h)
+    expect(blob.type).toBe('video/quicktime')
+  })
+
+  it('indexes an unlisted video through the Filesystem fallback on start', async () => {
+    const fs = fakeFs()
+    const video = mp4().file
+    const h = await sha256Hex(video)
+    fs.files.set(`opengym-media/${h}.mp4`, video)
+    const be = fsBackend({ ...fs.deps, fetchImpl: async () => ({ ok: false, status: 0 }) })
+    await be.open()
+    expect(await be.all()).toContainEqual(expect.objectContaining({ hash: h, pending: true }))
+    await tick(5)
+    expect(JSON.parse(new TextDecoder().decode(fs.files.get('opengym-media/index.json')))[h]).toMatchObject({ pending: true })
+  })
+
+  it('does not delete an unreadable unlisted file; a later start retries it', async () => {
+    const fs = fakeFs()
+    const video = mp4().file
+    const h = await sha256Hex(video)
+    fs.files.set(`opengym-media/${h}.mp4`, video)
+    const mod = await fs.deps.load()
+    const read = mod.Filesystem.readFile
+    mod.Filesystem.readFile = async () => { throw new Error('temporarily unreadable') }
+    const broken = fsBackend({ ...fs.deps, fetchImpl: async () => { throw new Error('no local server') } })
+    await broken.open()
+    expect(fs.files.has(`opengym-media/${h}.mp4`)).toBe(true)
+    mod.Filesystem.readFile = read
+    const recovered = fsBackend(fs.deps)
+    await recovered.open()
+    expect(await recovered.all()).toContainEqual(expect.objectContaining({ hash: h, pending: true }))
+  })
 })
