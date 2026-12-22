@@ -228,7 +228,7 @@ function LadderNext ({ entry, next }) {
   </div>
 }
 
-function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, onShowSets = null, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onUnpairSelf, inGroup, onSetRowRef, onProgressionSettings, onRest, onNoProg, onOutcome, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, onShowSets = null, editing, onToggle, onToggleSide, onField, stepWeightCascade, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onUnpairSelf, inGroup, onSetRowRef, onProgressionSettings, onRest, onNoProg, onOutcome, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   // The block reads the state as its exercise sees it (lib/ex-unit.js): in the exercise's own
   // weight unit when it has one (#657), so its rows, steppers, plates, owned weights, "last time"
   // and records all speak that unit. Every change goes through inEntryUnit or the parent's
@@ -242,20 +242,6 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const swipeHint = useUI(s => (s.swipeHint?.idx === entryIdx ? s.swipeHint : null))
   const setFlash = useUI(s => (s.setFlash?.idx === entryIdx ? s.setFlash : null))
   const optsId = useId()
-  // Per-side weight edits have their own gesture: a limb's weight may be edited independently of
-  // the other limb, and this block is a separate component from the plain field's ActiveWorkout.
-  const weightGesture = useRef(null)
-  const weightGestureFor = (key, e, i, side) => {
-    const mask = (e.sets || []).map(s => (s.done ? '1' : '0')).join('')
-    const g = weightGesture.current
-    if (g && g.key === key && g.mask === mask && g.rows === (e.sets || []).length) return g.opts
-    const opts = {
-      prev: side ? e.sets[i]?.sides?.[side]?.w : e.sets[i]?.w,
-      original: (e.sets || []).map(row => (side ? { L: row.sides?.L?.w, R: row.sides?.R?.w } : row.w)),
-    }
-    weightGesture.current = { key, mask, rows: (e.sets || []).length, opts }
-    return opts
-  }
   const entry = S.active.entries[entryIdx]
   // The set whose form video plays under its row (SetVideo.jsx), by index; one at a time.
   const [videoAt, setVideoAt] = useState(null)
@@ -338,16 +324,18 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   // the row's aggregate (r/w/done/effort) in step via the model helper so every other reader
   // stays right. The done tick goes through onToggleSide → toggle() instead, so ticking a side
   // still fires the rest timer / auto-advance / workout-complete flow.
-  const setSide = (i, side, field, v) => {
-    if (field !== 'w') { weightGesture.current = null; return mutSet(i, row => markWarmupEdited(setSideField(row, side, field, v), field)) }
-    update(s => inEntryUnit(s, entryIdx, e => {
-      const opts = weightGestureFor(`${e.id}:${entryIdx}:${i}:${side}`, e, i, side)
+  const setSide = (i, side, field, v, stepped = false) => {
+    if (field !== 'w') return mutSet(i, row => markWarmupEdited(setSideField(row, side, field, v), field))
+    const edit = (s, e, options) => {
+      const prev = e.sets[i]?.sides?.[side]?.w
       const row = setSideField(e.sets[i], side, field, v)
       row.sides[side].weightOrigin = WEIGHT_ORIGIN_MANUAL
       e.sets[i] = markWarmupEdited(row, field)
-      if (weightCascadeOn(s)) e.sets = cascadeWeight(e.sets, i, v, side, e.target?.backoffStep, opts)
+      if (weightCascadeOn(s)) e.sets = cascadeWeight(e.sets, i, v, side, e.target?.backoffStep, { ...options, prev })
       rerampOpen(s, e, i)
-    }), true)
+    }
+    if (stepped) return stepWeightCascade(entryIdx, i, side, edit)
+    update(s => inEntryUnit(s, entryIdx, e => edit(s, e)), true)
   }
   // Drop/burst edits accept an optional `side` ('L'|'R'): present for a per-side row (edits that
   // one limb's drop/burst), absent for a straight row (edits the row's own).
@@ -567,10 +555,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     // closure problem entirely and keeps every tap operating on the real current value.
     const fresh = liveRow(i)
     const cur = valueOf(col, fresh || s)
-    if (mode === 'reps' && col.f === 'w') return onField(i, col.f, stepLoad(cur, col.step, dir))
+    if (mode === 'reps' && col.f === 'w') return onField(i, col.f, stepLoad(cur, col.step, dir), true)
     // The step is in the unit on screen: +0.5 mph, not +0.5 km/h shown as +0.31.
     const next = Math.max(0, Math.round(((viewOf(col, cur) || 0) + dir * col.step) * 100) / 100)
-    onField(i, col.f, col.store ? col.store(next) : next)
+    onField(i, col.f, col.store ? col.store(next) : next, col.f === 'w')
   }
   // Uses the shared stepper markup so a set row picks up the same control styling
   // as every other +/- field in the app.
@@ -897,7 +885,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const sideBump = (i, side, col, dir) => {
     const fresh = liveRow(i)?.sides?.[side]
     const cur = fresh ? fresh[col.f] : 0
-    if (col.f === 'w') return setSide(i, side, col.f, stepLoad(cur, col.step, dir))
+    if (col.f === 'w') return setSide(i, side, col.f, stepLoad(cur, col.step, dir), true)
     // Reps step by one per side: repCol's step of two keeps the *combined* total evenly
     // splittable, but here each side is logged directly, so one tap is one rep.
     const step = col.f === 'r' ? 1 : col.step
@@ -1455,20 +1443,32 @@ function ActiveWorkout() {
   // A delayed tap or hold only backdates a rest it started. Retargeting an existing rest also
   // replaces the timer object, but its deadline already accounts for elapsed time.
   const restStarts = useRef(0)
-  // #2156: remember the weights from before a run of taps on one weight. Matching each later tap
-  // against the current value would pick up a row the stepper merely passed on its way across
-  // 100 → 95 → 90. Keep the gesture's original rows until another field, row or completion changes.
-  const weightGesture = useRef(null)
-  const weightGestureFor = (key, e, i, side) => {
-    const mask = (e.sets || []).map(s => (s.done ? '1' : '0')).join('')
-    const g = weightGesture.current
-    if (g && g.key === key && g.mask === mask && g.rows === (e.sets || []).length) return g.opts
-    const opts = {
-      prev: side ? e.sets[i]?.sides?.[side]?.w : e.sets[i]?.w,
-      original: (e.sets || []).map(row => (side ? { L: row.sides?.L?.w, R: row.sides?.R?.w } : row.w)),
+  // Rows have no stable ID. Keep follower indices only for the exact active snapshot we
+  // published; any intervening edit, reorder, sync or workout replacement starts a new sequence.
+  const weightTaps = useRef(null)
+  const stepWeightCascade = (idx, i, side, edit) => {
+    const before = useStore.getState().S
+    const entry = before.active?.entries[idx]
+    if (!entry?.sets[i]) { weightTaps.current = null; return }
+    const unit = exUnitOf(before, entry.id)
+    const prior = weightTaps.current
+    const continues = prior?.active === before.active && prior.idx === idx &&
+      prior.i === i && prior.side === side && prior.unit === unit && prior.profileUnit === before.unit
+    const followers = continues ? prior.followers : new Set()
+    const options = continues ? { followers } : { onFollow: j => followers.add(j) }
+    let expected
+    weightTaps.current = null
+    update(s => {
+      inEntryUnit(s, idx, e => edit(s, e, options))
+      expected = JSON.stringify(s.active.entries[idx])
+    }, true)
+    const after = useStore.getState().S
+    // A refused write or a synchronous cross-tab join must not make a stale mask current.
+    if (after.active && after.active !== before.active && after.active.id === before.active.id &&
+      after.unit === before.unit && exUnitOf(after, entry.id) === unit &&
+      JSON.stringify(after.active.entries[idx]) === expected) {
+      weightTaps.current = { active: after.active, idx, i, side, unit, profileUnit: after.unit, followers }
     }
-    weightGesture.current = { key, mask, rows: (e.sets || []).length, opts }
-    return opts
   }
   const startRest = (A.backfill || editing) ? () => {} : (sec, idx, opts = {}) => {
     if (sec > 0) restStarts.current++
@@ -1875,27 +1875,30 @@ function ActiveWorkout() {
   const mutEntry = (idx, fn) => update(s => { inEntryUnit(s, idx, fn) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
-  const setField = (idx, i, field, v) => mutEntry(idx, e => {
-    if (field !== 'w') weightGesture.current = null
-    const gesture = field === 'w' ? weightGestureFor(`${e.id}:${idx}:${i}:`, e, i, null) : null
-    if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
-    // Typing a duration IS the new plan, the same way ticking the row ends it: a plan a displaced
-    // hold put aside must not outrank what you just typed, or the field would read 45 and the ▶
-    // would still hold the 30 the row was asking for before.
-    if (field === 'sec') delete e.sets[i].planSec
-    // A cardio row with a distance (#887): its speed follows the distance and the minutes.
-    if (field === 'km' || (field === 'min' && Number(e.sets[i].km) > 0)) settleSpeed(e.sets[i])
-    // Changing a work set's weight cascades to the following inherited work sets, so a correction
-    // carries through without retyping every row while explicit manual exceptions stay put. A
-    // warm-up edit stays on its own row, and the later rungs keep their ramp loads.
-    if (field === 'w') {
-      e.sets[i].weightOrigin = WEIGHT_ORIGIN_MANUAL
-      if (weightCascadeOn(useStore.getState().S)) e.sets = cascadeWeight(e.sets, i, v, undefined, e.target?.backoffStep, gesture)
-      rerampOpen(useStore.getState().S, e, i)
+  const setField = (idx, i, field, v, stepped = false) => {
+    const edit = (e, options) => {
+      const prev = e.sets[i]?.w
+      if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
+      // Typing a duration IS the new plan, the same way ticking the row ends it: a plan a displaced
+      // hold put aside must not outrank what you just typed, or the field would read 45 and the ▶
+      // would still hold the 30 the row was asking for before.
+      if (field === 'sec') delete e.sets[i].planSec
+      // A cardio row with a distance (#887): its speed follows the distance and the minutes.
+      if (field === 'km' || (field === 'min' && Number(e.sets[i].km) > 0)) settleSpeed(e.sets[i])
+      // Changing a work set's weight cascades to the following inherited work sets, so a correction
+      // carries through without retyping every row while explicit manual exceptions stay put. A
+      // warm-up edit stays on its own row, and the later rungs keep their ramp loads.
+      if (field === 'w') {
+        e.sets[i].weightOrigin = WEIGHT_ORIGIN_MANUAL
+        if (weightCascadeOn(useStore.getState().S)) e.sets = cascadeWeight(e.sets, i, v, undefined, e.target?.backoffStep, { ...options, prev })
+        rerampOpen(useStore.getState().S, e, i)
+      }
+      // A warm-up you changed is yours from now on ("Your last session" carries it, #525).
+      e.sets[i] = markWarmupEdited(e.sets[i], field)
     }
-    // A warm-up you changed is yours from now on ("Your last session" carries it, #525).
-    e.sets[i] = markWarmupEdited(e.sets[i], field)
-  })
+    if (stepped) return stepWeightCascade(idx, i, undefined, (_s, e, options) => edit(e, options))
+    return mutEntry(idx, e => edit(e))
+  }
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
   const addSet = idx => mutEntry(idx, e => {
     const l = e.sets[e.sets.length - 1]
@@ -2171,7 +2174,8 @@ function ActiveWorkout() {
       busy: working,
       onToggle: (i, onFocusProgress) => checkedToggle(idx, i, undefined, { onFocusProgress }),
       onToggleSide: (i, side, onFocusProgress) => checkedToggle(idx, i, side, { onFocusProgress }),
-      onField: (i, f, v) => setField(idx, i, f, v),
+      onField: (i, f, v, stepped) => setField(idx, i, f, v, stepped),
+      stepWeightCascade,
       onMutateSet: (i, fn) => mutEntry(idx, entry => { entry.sets[i] = fn(entry.sets[i]) }),
       onAddSet: () => addSet(idx),
       onRemoveSet: () => removeSet(idx),

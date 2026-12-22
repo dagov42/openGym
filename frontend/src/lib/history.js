@@ -1315,6 +1315,7 @@ export function cascadeWeight(rows, from, value, side, backoffStep = 0, opts = {
     // How many work sets below the edited one this row sits, done or not: a logged set in
     // between still holds its place in the sequence.
     k++
+    if (byPrev && opts?.followers && !opts.followers.has(j)) continue
     if (row.weightOrigin === WEIGHT_ORIGIN_PLANNED) continue
     if (sides) {
       if (!isSideSet(row)) continue
@@ -1324,6 +1325,7 @@ export function cascadeWeight(rows, from, value, side, backoffStep = 0, opts = {
     } else if (!isSideSet(row) && !row.done && row.weightOrigin !== WEIGHT_ORIGIN_MANUAL && inherits(row.w, j)) {
       next[j] = setWeight(row)
     }
+    if (byPrev && next[j] !== row) opts?.onFollow?.(j)
   }
   return next
 }
