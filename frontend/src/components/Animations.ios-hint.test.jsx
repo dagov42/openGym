@@ -17,7 +17,8 @@ describe('the iOS animation hint', () => {
   })
   it('has the hint in the sheet, behind the iOS check', async () => {
     const src = (await import('node:fs')).readFileSync(new URL('./Animations.jsx', import.meta.url), 'utf8')
-    expect(src).toMatch(/platformNow\(\) === 'ios' && choice !== 'still'/)
+    expect(src).toMatch(/const ios = platformNow\(\) === 'ios'/)
+    expect(src).toMatch(/\{ios && choice !== 'still' &&/)
     expect(src).toContain('Auto-Play Animated Images')
   })
 })
