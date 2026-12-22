@@ -60,6 +60,14 @@ describe('the snapshot carries every kind of set', () => {
     expect(bench.assisted).toBeUndefined()
   })
   it('no best for an exercise never done before', () => { expect(curl.best).toBeUndefined() })
+  // The watch's PR check compares against this: a per-side best counts its ticked sides only, not
+  // the row's totals, which still hold an unticked side's draft.
+  it('a per-side best set carries what its ticked sides did', () => {
+    const s = S()
+    s.workouts[0].entries.push({ id: 'split', target: { sets: 1, reps: 16, side: true },
+      sets: [{ w: 25, r: 22, done: false, sides: { L: { w: 20, r: 10, done: true }, R: { w: 25, r: 12, done: false } } }] })
+    expect(buildSnapshot(s).active.entries[3].best).toEqual({ w: 20, r: 10 })
+  })
   it('the weight step each exercise moves in, as on the phone (its own, else the default)', () => {
     expect(bench.step).toBeGreaterThan(0)
     expect(plank.step).toBeUndefined()

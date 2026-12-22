@@ -25,14 +25,24 @@ describe('typo check', () => {
   })
 
   it('pairs a set with the same work set or warm-up last time', () => {
-    const last = [{ w: 20, r: 10, warmup: true, phase: 'warmup' }, { w: 60, r: 8 }, { w: 60, r: 7 }]
+    const last = [{ w: 20, r: 10, warmup: true, phase: 'warmup', done: true }, { w: 60, r: 8, done: true }, { w: 60, r: 7, done: true }]
     const now = [{ w: 20, r: 10, warmup: true, phase: 'warmup' }, { w: 60, r: 8 }, { w: 6, r: 7 }, { w: 60, r: 6 }]
-    expect(lastRowFor(last, now, 2, null)).toEqual({ w: 60, r: 7 })
+    expect(lastRowFor(last, now, 2, null)).toEqual({ w: 60, r: 7, done: true })
     expect(lastRowFor(last, now, 0, null)).toMatchObject({ w: 20 })
     expect(lastRowFor(last, now, 3, null)).toBeNull()
     expect(lastRowFor(last, now, 1, 'L')).toBeNull()
     const sides = [doneSideSet({ w: 20, r: 20 })]
     expect(lastRowFor(sides, sides, 0, 'R')).toMatchObject({ w: 20, r: 10 })
+  })
+
+  // A row left over from an old import may not carry `done` at all. Only an explicitly ticked row
+  // is something that was lifted, for the bests and for the same-numbered-set reference (#2101).
+  it('needs an explicit tick for a set or side to count', () => {
+    const oneSide = { w: 50, r: 20, done: false, sides: { L: { w: 30, r: 8, done: true }, R: { w: 50, r: 12, done: false } } }
+    expect(bestsFor([W('a', [oneSide])], 'a')).toEqual({ w: 30, r: 8 })
+    expect(bestsFor([W('a', [{ w: 40, r: 7, done: true }, { w: 40, r: 12 }])], 'a')).toEqual({ w: 40, r: 7 })
+    expect(lastRowFor([{ w: 60, r: 8 }, { w: 60, r: 7, done: true }], [{}, {}], 0, null)).toBeNull()
+    expect(lastRowFor([{ w: 60, r: 8 }, { w: 60, r: 7, done: true }], [{}, {}], 1, null)).toEqual({ w: 60, r: 7, done: true })
   })
 
   it('keeps the numbered slot when an earlier completed row was unchecked', () => {

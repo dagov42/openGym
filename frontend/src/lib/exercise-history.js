@@ -1,7 +1,7 @@
 import { metricEntriesForExercise, metricRowsForEntry, bestWeightForEntry, completedRepsOf, modeOf, workoutAt, countsWarmups } from './history.js'
-import { completedVolumeOf, isWarmupRow } from './workout-model.js'
+import { completedVolumeOf, isWarmupRow, isSideSet } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
-import { beatsWeight } from './exercises.js'
+import { beatsWeight, betterWeight, isAssisted } from './exercises.js'
 import { currentDbLoad, historyAs, volumeFactor, workoutAs } from './dumbbells.js'
 import { workState } from './extra-sets.js'
 
@@ -112,13 +112,27 @@ export function exerciseHistory(S, exId, { limit = HISTORY_SESSIONS } = {}) {
  * "40 total" is held against today's sets as the "20 each" it was.
  * Returns { d, set, target } or null.
  */
+/**
+ * The load a set lifted: a plain row's own, and for a per-side set the heavier (on an assistance
+ * machine, the lighter) of its ticked sides. Its row total also holds an unticked side's draft,
+ * which is not something lifted (#2096). On an assistance machine a 0 is a side with no help
+ * entered, not the least help ever, so it is left out (as bestWeightForEntry does).
+ */
+export function bestTickedLoad(exId, s) {
+  if (!isSideSet(s)) return Number(s?.w) || 0
+  const assisted = isAssisted({ id: exId })
+  const loads = [s.sides.L, s.sides.R].filter(x => x?.done === true).map(x => Number(x.w) || 0)
+    .filter(w => !assisted || w > 0)
+  return loads.length ? loads.reduce((a, b) => betterWeight(exId, a, b)) : 0
+}
+
 export function bestSetFor(S, exId, mode = modeOf({ id: exId }), as) {
+  // A per-side set counts what its ticked sides did: their reps and bestTickedLoad (#2096).
+  const repsKeys = s => (isSideSet(s) ? [bestTickedLoad(exId, s), completedRepsOf(s)] : [Number(s.w) || 0, Number(s.r) || 0])
   const keys = s => mode === 'cardio' ? [Number(s.min) || 0, Number(s.speed) || 0]
     : mode === 'time' ? [Number(s.sec) || 0, Number(s.w) || 0]
       : mode === 'distance' ? [Number(s.w) || 0, Number(s.m) || 0]
-      // A per-side row's raw `r` is the sum of both fields, including a side never marked done.
-      // Rank the work that was actually completed.
-      : [Number(s.w) || 0, completedRepsOf(s)]
+      : repsKeys(s)
   const better = (a, b) => {
     const [a1, a2] = keys(a), [b1, b2] = keys(b)
     if (a1 !== b1) return mode === 'reps' ? beatsWeight(exId, a1, b1) : a1 > b1

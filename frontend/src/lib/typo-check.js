@@ -4,15 +4,15 @@
 import { isWarmupRow, isSideSet } from './workout-model.js'
 
 // A per-side set is two rows of numbers, one per side; a timed row has no weight or reps to slip.
-const rowsOf = s => (isSideSet(s) ? [s.sides?.L, s.sides?.R].filter(Boolean) : [s])
+// Only what was ticked was lifted: a number left in an unticked set or side is a draft (#2101).
+const rowsOf = s => (isSideSet(s) ? [s.sides?.L, s.sides?.R] : [s]).filter(x => x?.done === true)
 
-/** The heaviest weight and the most reps ever logged for `exId`, over every set of every workout. */
+/** The heaviest weight and the most reps ever logged for `exId`, over every completed set of every workout. */
 export function bestsFor(workouts, exId) {
   let w = 0, r = 0
   for (const wk of workouts || []) for (const e of wk.entries || []) {
     if (e.id !== exId) continue
     for (const s of e.sets || []) for (const x of rowsOf(s)) {
-      if (x?.done === false) continue
       w = Math.max(w, Number(x?.w) || 0)
       r = Math.max(r, Number(x?.r) || 0)
     }
@@ -24,6 +24,8 @@ export function bestsFor(workouts, exId) {
  * The row last time that set `i` of `sets` stands for: the same work set (the third work set
  * against last time's third), or the same warm-up. One side of a per-side set reads that side;
  * a per-side set against a plain one (or the other way round) has nothing to compare with.
+ * `allLastSets` keeps last time's unticked rows in their places, so the numbering holds (#2102);
+ * an unticked row, or side, is no reference.
  */
 export function lastRowFor(lastSets, sets, i, side, allLastSets = null) {
   const s = sets?.[i]
@@ -35,11 +37,8 @@ export function lastRowFor(lastSets, sets, i, side, allLastSets = null) {
   // time's later set. `allLastSets` keeps that shape; absent it falls back to the compacted list.
   const prev = (allLastSets || lastSets).filter(x => isWarmupRow(x) === warm)[n]
   if (!prev || !!side !== isSideSet(prev)) return null
-  if (side) {
-    const row = prev.sides?.[side]
-    return row && row.done !== false ? row : null
-  }
-  return prev.done === false ? null : prev
+  const row = side ? prev.sides?.[side] : prev
+  return row?.done === true ? row : null
 }
 
 /**
