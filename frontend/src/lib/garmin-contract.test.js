@@ -194,6 +194,17 @@ describe('protocol 2 (docs/WATCH_SYNC.md): the clocks, one rest, set ids', () =>
   })
 })
 
+describe('a Garmin snapshot that did not get through (#2167)', () => {
+  it('the iOS bridge retries once only while it is still the latest, like Android', () => {
+    expect(has(java, /GarminUse\.sendsAgain\(status == null \? null : status\.name\(\), first\) && snap == lastSnapshot/)).toBe(true)
+    expect(swift).toContain('private var sendGeneration = 0')
+    expect(swift).toMatch(/func sendTo\(_ d: IQDevice, _ snap: \[String: Any\]\?, first: Bool = true\)/)
+    expect(swift).toMatch(/guard !ok, first, let self else \{ return \}/)
+    expect(swift).toMatch(/generation == self\.sendGeneration/)
+    expect(swift).toMatch(/self\.sendTo\(d, snap, first: false\)/)
+  })
+})
+
 describe('the ids both ends find each other by', () => {
   const appId = manifest.match(/<iq:application id="([0-9a-f]{32})"/)[1]
 

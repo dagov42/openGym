@@ -37,6 +37,9 @@ final class GarminLink: NSObject {
     private var installed: [UUID: Bool] = [:]
     private var registered: Set<UUID> = []
     private var lastSnapshot: [String: Any]?
+    /// Bumped for every new snapshot; a failed transfer retries only while its snapshot is still
+    /// the latest (#2167). The Android bridge keeps the same reference check.
+    private var sendGeneration = 0
     /// Garmin Connect Mobile said it is missing (needsToInstallConnectMobile): Settings → Garmin says so.
     private var noConnect = false
     #else
@@ -128,6 +131,7 @@ final class GarminLink: NSObject {
               let snap = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
         let clean = GarminLink.monkey(snap) as? [String: Any] ?? [:]
         lastSnapshot = clean
+        sendGeneration += 1
         var any = false
         for d in devices where connected(d) && installed[d.uuid] != false {
             sendTo(d, clean)
@@ -246,10 +250,21 @@ extension GarminLink: IQDeviceEventDelegate, IQAppMessageDelegate, IQUIOverrideD
         }
     }
 
-    private func sendTo(_ d: IQDevice, _ snap: [String: Any]?) {
+    private func sendTo(_ d: IQDevice, _ snap: [String: Any]?, first: Bool = true) {
         guard let snap, let ciq = ConnectIQ.sharedInstance() else { return }
-        ciq.sendMessage(GarminLink.stamped(snap, now: Date()), to: app(for: d), progress: { _, _ in }, completion: { _ in
-            // Not delivered: the next connect or hello sends the latest again.
+        let generation = sendGeneration
+        ciq.sendMessage(GarminLink.stamped(snap, now: Date()), to: app(for: d), progress: { _, _ in }, completion: { [weak self] result in
+            // Not delivered on the way while the watch is still there: retry once, as Android does
+            // (GarminUse.sendsAgain). A newer snapshot, a reconnect or hello sends the latest again.
+            let ok = String(describing: result).lowercased().contains("success")
+            guard !ok, first, let self else { return }
+            GarminLink.hop {
+                guard generation == self.sendGeneration else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                    guard let self, generation == self.sendGeneration else { return }
+                    self.sendTo(d, snap, first: false)
+                }
+            }
         })
     }
 
