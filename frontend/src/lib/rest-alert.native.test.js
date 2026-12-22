@@ -430,3 +430,58 @@ describe('spoken cues through the phone', () => {
     expect(swift).toMatch(/AVSpeechSynthesizer/)
   })
 })
+
+// A process started by the countdown or a notification button never got the page's settings:
+// its defaults rang the chime with Sound off (#1709). Both paths read the saved ones first.
+describe('the Android rest end in a process the page never reached', () => {
+  it('reads the saved sound, tone and buzz before ringing from the countdown or a moved end', () => {
+    const java = readFileSync(new URL('../../android/app/src/main/java/ch/duartesantos/opengym/RestAlert.java', import.meta.url), 'utf8')
+    const body = name => java.slice(java.indexOf(`static void ${name}(`), java.indexOf('\n    }\n', java.indexOf(`static void ${name}(`)))
+    for (const name of ['fireFromCountdown', 'updateAlarm']) {
+      const b = body(name)
+      expect(b.indexOf('loadLast(ctx)'), name).toBeGreaterThan(-1)
+      expect(b.indexOf('loadLast(ctx)'), name).toBeLessThan(b.indexOf('putExtra("sound", lastSound)'))
+    }
+    expect(java).toMatch(/private static void loadLast\(Context ctx\) \{\s+if \(haveLast\) return;/)
+    expect(java).toMatch(/lastSound = o\.optBoolean\("sound", lastSound\)/)
+  })
+})
+
+describe('Android rest settings follow the page (#2234)', () => {
+  it('hands the native scheduleLikeLast cache the chosen tone and buzz settings', async () => {
+    h.platform = 'android'
+    const remember = vi.fn(async () => {})
+    h.registerPlugin = vi.fn(() => new Proxy({}, {
+      get: (_, prop) => {
+        if (prop === 'then') return () => new Promise(() => {})
+        if (prop === 'rememberSettings') return remember
+        return async () => ({ remove: async () => {} })
+      },
+    }))
+    const alert = await import('./rest-alert.js')
+    await expect(alert.syncRestAlertSettings({ sound: true, restSound: 'soft', vibrate: true, vibrateOnSilent: true })).resolves.toBe(true)
+    expect(remember).toHaveBeenLastCalledWith({
+      sound: true, tone: 'soft', vibrate: true, alarmBuzz: true, channelId: alert.REST_CHANNEL_ID,
+    })
+    await expect(alert.syncRestAlertSettings({ sound: false, restSound: 'bell', vibrate: false, vibrateOnSilent: true })).resolves.toBe(true)
+    expect(remember).toHaveBeenLastCalledWith({
+      sound: false, tone: 'bell', vibrate: false, alarmBuzz: false, channelId: alert.REST_QUIET_CHANNEL_ID,
+    })
+    expect(unhandled).toEqual([])
+  })
+
+  it('does nothing off Android', async () => {
+    h.platform = 'ios'
+    const alert = await import('./rest-alert.js')
+    await expect(alert.syncRestAlertSettings({ sound: true, restSound: 'soft' })).resolves.toBe(false)
+    expect(h.calls).not.toContain('rememberSettings')
+  })
+})
+
+describe('Android circuit end uses the chosen rest tone (#2234)', () => {
+  it('passes the tone and the visible end uses it, never a fixed chime', () => {
+    const circuit = readFileSync(new URL('../store/useCircuit.js', import.meta.url), 'utf8')
+    expect(circuit).toContain("tone: toneFor(st, 'rest')")
+    expect(circuit).toContain('chime(snd, endTone)')
+  })
+})

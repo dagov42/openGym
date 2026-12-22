@@ -7,6 +7,9 @@ import { buildCompletedWorkout } from '../lib/finish-workout.js'
 import { buildLiveActivity } from '../lib/live-activity.js'
 import { watchRestTimer } from '../lib/watch-sync.js'
 import { PREP_SEC } from '../lib/circuit.js'
+import { chime } from '../lib/sound.js'
+
+vi.mock('../lib/sound.js', async importOriginal => ({ ...(await importOriginal()), chime: vi.fn() }))
 
 const original = useStore.getState()
 const entry = (id, sg, cfg, sets, target = {}) => ({ id, sg, target: { mode: 'reps', reps: 10, sg, sgCircuit: cfg, ...target }, sets })
@@ -123,5 +126,16 @@ describe('the circuit player\'s clock', () => {
     const A = useStore.getState().S.active
     expect(A.circuits[0]).toMatchObject({ rounds: 1, ended: 'stopped' })
     expect(A.entries[0].sets.length).toBe(1)
+  })
+
+  it('plays the chosen rest sound, not the fixed chime, when a circuit ends (#2234)', () => {
+    const cfg = { mode: 'emom', every: 60, count: 1 }
+    seed(cfg, [entry('a', 'g', cfg, rows(1))])
+    useStore.setState(s => ({ S: { ...s.S, sound: true, restSound: 'soft' } }))
+    useCircuit.getState().openAt(0); useCircuit.getState().start()
+    vi.setSystemTime(1_000_000 + PREP_SEC * 1000 + 61_000)
+    useCircuit.getState().tick()
+    expect(useCircuit.getState().run?.ended).toBeTruthy()
+    expect(chime).toHaveBeenCalledWith(true, 'soft')
   })
 })

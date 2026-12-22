@@ -17,6 +17,7 @@ import { argb } from './format.js'
 import { accentPair } from './accent.js'
 import { MOBILE, nativePlatform } from './mobile.js'
 import { REST_SOUNDS } from './rest-sounds.js'
+import { toneFor } from './user-sounds.js'
 
 export const REST_ALERT_ID = 42
 export const REST_CHANNEL_ID = 'rest-over'
@@ -127,6 +128,32 @@ export function armRestAlert(at, opts = {}) {
     try { kind = await deliver(alert) } catch { kind = 'failed' }
     if (mine !== token) return false
     return kind === 'native'
+  })
+}
+
+// Android's workout-card Log set / +15s books its rest through RestAlert.scheduleLikeLast, which
+// reads the "last" settings from disk. Changing Sound, Vibrate or "Vibrate on silent" without
+// having started a rest since must update those saved settings too (#2234).
+export function syncRestAlertSettings(S) {
+  if (!MOBILE) return Promise.resolve(false)
+  return enqueue(async () => {
+    try {
+      if ((await nativePlatform()) !== 'android') return false
+      const p = await restPlugin()
+      if (!p || !p.RestAlert || typeof p.RestAlert.rememberSettings !== 'function') return false
+      const sound = !!S?.sound
+      const vibrate = S?.vibrate !== false
+      await p.RestAlert.rememberSettings({
+        sound,
+        tone: toneFor(S || {}, 'rest'),
+        vibrate,
+        alarmBuzz: vibrate && !!S?.vibrateOnSilent,
+        channelId: vibrate ? REST_CHANNEL_ID : REST_QUIET_CHANNEL_ID,
+      })
+      return true
+    } catch {
+      return false
+    }
   })
 }
 

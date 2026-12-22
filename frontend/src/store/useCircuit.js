@@ -20,6 +20,7 @@ import { modeOf, supersetUnits } from '../lib/history.js'
 import { EXIDX } from '../lib/exercises.js'
 import { exerciseNameText } from '../lib/format.js'
 import { beep, chime, vibrate, unlock } from '../lib/sound.js'
+import { toneFor } from '../lib/user-sounds.js'
 import { speak, voiceOpts } from '../lib/speech.js'
 import { MOBILE } from '../lib/mobile.js'
 import { armRestAlert, disarmRestAlert } from '../lib/rest-alert.js'
@@ -83,7 +84,9 @@ function writeEvents(run, events) {
 // Sound, buzz and voice for what just happened, only when it happened now and in front of you.
 function feedback(run, events, now) {
   if (!visible()) return
-  const snd = sound()
+  const st = S() || {}
+  const snd = !!st.sound
+  const endTone = toneFor(st, 'rest')
   for (const e of events) {
     if (now - (e.at ?? e.to ?? now) > FRESH_MS) continue
     if (e.type === 'step') {
@@ -91,7 +94,7 @@ function feedback(run, events, now) {
       if (e.step.k === 'work') { beep(snd, 1320, 0.32); vibrate([60, 40, 60]); say(cueWords.work(nm, e.step), { queue: false }) }
       else if (e.step.k === 'rest') { beep(snd, 660, 0.25); vibrate(40); say(cueWords.rest(nm, e.step), { queue: false }) }
     } else if (e.type === 'end') {
-      chime(snd, 'chime'); vibrate([120, 60, 120, 60, 200]); say(cueWords.end(), { queue: false })
+      chime(snd, endTone); vibrate([120, 60, 120, 60, 200]); say(cueWords.end(), { queue: false })
     } else if (e.type === 'split') {
       vibrate(25)
     }
@@ -105,7 +108,7 @@ function bookLock(run) {
   if (!plan) { disarmRestAlert(); return }
   const st = S() || {}
   armRestAlert(plan.at, { title: plan.title, cues: plan.cues, countdown: false, totalSec: Math.max(1, Math.round((plan.at - Date.now()) / 1000)),
-    accent: accentValue(st), sound: !!st.sound, vibrate: st.vibrate !== false, alarmBuzz: st.vibrate !== false && !!st.vibrateOnSilent })
+    accent: accentValue(st), sound: !!st.sound, tone: toneFor(st, 'rest'), vibrate: st.vibrate !== false, alarmBuzz: st.vibrate !== false && !!st.vibrateOnSilent })
 }
 
 export const useCircuit = create((set, get) => ({

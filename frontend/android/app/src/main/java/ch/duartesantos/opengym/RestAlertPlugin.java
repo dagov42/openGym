@@ -262,6 +262,26 @@ public class RestAlertPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * The page's current end-of-rest settings, for a later Log set / +15s from the workout card
+     * when the page is asleep (#2234). Updates the saved "last" values without scheduling or
+     * changing the rest that may already be running.
+     */
+    @PluginMethod
+    public void rememberSettings(PluginCall call) {
+        Context ctx = getContext();
+        if (ctx == null) {
+            call.reject("no context");
+            return;
+        }
+        boolean sound = !Boolean.FALSE.equals(call.getBoolean("sound", Boolean.TRUE));
+        boolean vibrate = !Boolean.FALSE.equals(call.getBoolean("vibrate", Boolean.TRUE));
+        boolean alarmBuzz = vibrate && Boolean.TRUE.equals(call.getBoolean("alarmBuzz", Boolean.FALSE));
+        RestAlert.rememberSettings(ctx.getApplicationContext(), sound, call.getString("tone", "chime"),
+                vibrate, alarmBuzz, call.getString("channelId", RestAlert.CHANNEL_ID));
+        call.resolve();
+    }
+
     /** The `cues` array ({ dt, title }) as JSON for the alarm's intent, or "" for none. */
     private static String cuesOf(PluginCall call) {
         JSArray cues = call.getArray("cues");
