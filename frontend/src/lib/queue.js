@@ -199,17 +199,21 @@ export function queueView(S, today) {
 }
 
 /**
- * The streak card's fraction, `done / planned`, for the week `today` is in. Without a queue it
- * is the calendar week's finished workouts over the weekdays that hold a plan of routines that
- * still exist (a combined day is one day, one workout). With an active queue the coach week is the
- * unit, and your own training counts beside it: `planned` is the queue's sessions plus the
- * weekdays you plan yourself (a weekday whose routines the queue already covers adds nothing),
- * and `done` is the queue's finished sessions plus this calendar week's workouts on top of them
- * — your own days, freestyle sessions, a redo of a session already done, a queue-routine workout
- * from before the apply. A merged 'US W1 D2 + Core' session counts for both sides: the queue's
- * session through the queue, your Core day as training on top, the two units `planned` added.
- * A queue still ahead of its `startsOn` (queueView's `waiting`) is next week's plan, so until
- * then the card is the calendar-week count alone and the progress row speaks for the coming week.
+ * Home's weekly progress and the streak card's fraction, `done / planned`, for the week `today`
+ * is in. Without a queue a planned day is one weekday whose routines still exist; it is done only
+ * when those routines are actually covered by workouts on that date (all of them, or any one on
+ * a `weekApart: 'one'` day). Extra, freestyle and redo workouts do not fill a missing planned
+ * day, and two workouts on one day cannot complete two days (#2205).
+ *
+ * With an active queue the coach week is the unit: its planned sessions are queue sessions plus
+ * the weekdays you plan yourself (a weekday whose routines the queue already covers adds nothing).
+ * A queue session counts through queueDone; an own day counts only when its own routines were
+ * covered on that date. A merged 'US W1 D2 + Core' session counts for both sides, while extra
+ * training on top does not inflate the week's plan. A queue still ahead of its `startsOn` is next
+ * week's plan, so until then the card tracks this calendar week's own plan alone.
+ *
+ * When there is no plan at all, `planned` is 0 and `done` stays the number of this week's
+ * workouts, so the streak card still reports training without pretending a plan exists.
  */
 export function weekTally(S, today) {
   const ws = weekStartOf(S)
@@ -223,17 +227,33 @@ export function weekTally(S, today) {
   // `q.ids`, but a weekday pointer to it is still not a day you planned yourself.
   const unqueued = id => !(q && S.queue.ids.includes(id))
   const ownIds = ids => [].concat(ids || []).filter(id => S.routines.some(r => r.id === id) && unqueued(id))
-  const ownDays = Object.values(S.week || {}).filter(ids => ownIds(ids).length).length
-  if (!q) return { done: thisWeek.length, planned: ownDays }
-  // The workout that earns each session its credit is the earliest one the DONE RULE accepts
-  // (by date, not array position — a backfilled log is not always in order); every other
-  // workout this week is training on top, and so is a crediting workout's own half.
-  const chrono = (a, b) => ((a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : (a.start || 0) - (b.start || 0))
-  const credited = new Set(q.ids.map(id => S.workouts.filter(w => countsFor(S, q, w, id, today)).sort(chrono)[0]).filter(Boolean))
-  // (a logged workout keeps its credit even if its routine was deleted since — existence only
-  // decides what is PLANNED). Training on top stops at `today`, as the DONE RULE's name clause
-  // does: a workout dated later this week counts from its own day on, so the card cannot count
-  // one the progress row still shows as to do.
-  const other = thisWeek.filter(w => String(w.d || '') <= today && (!credited.has(w) || routineIdsOf(w).some(unqueued))).length
-  return { done: queueDone(S, today).length + other, planned: q.ids.length + ownDays }
+  const dates = []
+  const d0 = new Date(week + 'T12:00:00')
+  for (let i = 0; i < 7; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); dates.push(isoOf(d)) }
+  const covered = (iso, ids) => {
+    const logged = S.workouts.filter(w => w.d === iso)
+    const hit = id => logged.some(w => routineIdsOf(w).includes(id))
+    return S.weekApart?.[new Date(iso + 'T12:00:00').getDay()] === 'one' ? ids.some(hit) : ids.every(hit)
+  }
+  // The day's own pick in force: 'rest' removes the planned day; an own-routine override replaces
+  // the weekday's list (a queue pin instead leaves the weekday's own routines alongside it).
+  const ownIdsForDate = iso => {
+    const ov = S.dayPlan?.[iso]
+    if (ov === 'rest') return []
+    if (typeof ov === 'string' && ov) {
+      const own = ownIds([ov])
+      if (own.length) return own
+    }
+    return ownIds(S.week?.[new Date(iso + 'T12:00:00').getDay()])
+  }
+  let planned = q ? q.ids.length : 0
+  let done = q ? queueDone(S, today).length : 0
+  for (const iso of dates) {
+    const ids = ownIdsForDate(iso)
+    if (!ids.length) continue
+    planned++
+    if (covered(iso, ids)) done++
+  }
+  if (!planned) return { done: thisWeek.length, planned: 0 }
+  return { done, planned }
 }

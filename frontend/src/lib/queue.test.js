@@ -307,14 +307,14 @@ describe('weekTally — the streak card fraction', () => {
     expect(weekTally(S({ queue: null }), TODAY)).toEqual({ done: 0, planned: 0 })
   })
 
-  it('the own half of a merged session stays done after its routine is deleted; only the plan forgets it', () => {
+  it('a deleted routine is not a planned day, so its old merged workout only credits the queue session', () => {
     const noOwn = routines.filter(r => r.id !== 'own')
     const merged = w({ routineIds: ['d1', 'own'], name: 'US W1 D1 + Core' })
-    expect(weekTally(S({ routines: noOwn, workouts: [merged] }), TODAY)).toEqual({ done: 2, planned: 3 })
-    expect(weekTally(S({ routines: noOwn, week: { 3: ['own'] }, workouts: [merged] }), TODAY)).toEqual({ done: 2, planned: 3 })
-    // the same training as two workouts counts 2 — merged must not count less
+    expect(weekTally(S({ routines: noOwn, workouts: [merged] }), TODAY)).toEqual({ done: 1, planned: 3 })
+    expect(weekTally(S({ routines: noOwn, week: { 3: ['own'] }, workouts: [merged] }), TODAY)).toEqual({ done: 1, planned: 3 })
+    // the same training as two workouts only credits the surviving queue session
     const split = [w({ id: 'a', routineIds: ['d1'], name: 'US W1 D1' }), w({ id: 'b', start: SINCE + 7200000, routineIds: ['own'], name: 'Core' })]
-    expect(weekTally(S({ routines: noOwn, workouts: split }), TODAY)).toEqual({ done: 2, planned: 3 })
+    expect(weekTally(S({ routines: noOwn, workouts: split }), TODAY)).toEqual({ done: 1, planned: 3 })
   })
 
   it('a weekday pointing only at a deleted routine is not a planned day — the strip shows it as rest', () => {
@@ -349,7 +349,7 @@ describe('weekTally — the streak card fraction', () => {
     // Wednesday's today row is 'US W1 D2 + Core' (the queue session with the weekday's own
     // routine riding along) and Start logs it as ONE workout: the coach session is credited
     // through the queue, the Core day as training on top — the two units `planned` counted.
-    const merged = w({ routineIds: ['d1', 'own'], name: 'US W1 D1 + Core' })
+    const merged = w({ d: TODAY, routineIds: ['d1', 'own'], name: 'US W1 D1 + Core' })
     expect(weekTally(S({ week: { 3: ['own'] }, workouts: [merged] }), TODAY)).toEqual({ done: 2, planned: 4 })
     const week = [
       w({ id: 'mon', d: '2026-09-07', start: SINCE + 3600000, routineIds: ['d1'], name: 'US W1 D1' }),
@@ -360,23 +360,23 @@ describe('weekTally — the streak card fraction', () => {
     expect(queueDone(S({ workouts: week }))).toEqual(['d1', 'd2', 'd3'])
   })
 
-  it('every other workout is training on top: freestyle, a redo of a done session, a pre-apply coach-routine one', () => {
-    // A second D1 this week is not a second credit, but it is a workout done — never invisible.
+  it('extra training does not fill a missing planned session: freestyle, redo and pre-apply workouts', () => {
+    // A second D1 this week is not a second credit and does not complete another planned session.
     const redo = w({ id: 'w2', d: '2026-09-09', start: SINCE + 2 * 86400000, routineIds: ['d1'], name: 'US W1 D1' })
-    expect(weekTally(S({ workouts: [w({ routineIds: ['d1'] }), redo] }), TODAY)).toEqual({ done: 2, planned: 3 })
+    expect(weekTally(S({ workouts: [w({ routineIds: ['d1'] }), redo] }), TODAY)).toEqual({ done: 1, planned: 3 })
     expect(queueDone(S({ workouts: [w({ routineIds: ['d1'] }), redo] }))).toEqual(['d1'])
     // The credit goes to the EARLIEST qualifying workout whatever the array order: D1 done last
-    // week (the week ran long) and again this week is one credit plus one workout on top.
+    // week (the week ran long) and again this week is still one completed planned session.
     const long = { ...S().queue, since: SINCE - 7 * 86400000, startsOn: '2026-08-31' }
     const sat = w({ id: 'sat', d: '2026-09-05', start: SINCE - 2 * 86400000, routineIds: ['d1'], name: 'US W1 D1' })
-    expect(weekTally(S({ queue: long, workouts: [sat, redo] }), TODAY)).toEqual({ done: 2, planned: 3 })
-    expect(weekTally(S({ queue: long, workouts: [redo, sat] }), TODAY)).toEqual({ done: 2, planned: 3 })
+    expect(weekTally(S({ queue: long, workouts: [sat, redo] }), TODAY)).toEqual({ done: 1, planned: 3 })
+    expect(weekTally(S({ queue: long, workouts: [redo, sat] }), TODAY)).toEqual({ done: 1, planned: 3 })
     const freestyle = w({ routineIds: [], name: 'Freestyle', d: '2026-09-08' })
-    expect(weekTally(S({ workouts: [freestyle] }), TODAY)).toEqual({ done: 1, planned: 3 })
+    expect(weekTally(S({ workouts: [freestyle] }), TODAY)).toEqual({ done: 0, planned: 3 })
     // Monday morning's session on a coach routine, before Monday noon's apply: not this week's
-    // D1 (the row stays at 0 / 3), but training done this week all the same.
+    // D1, and extra training does not fill a planned session (the row stays at 0 / 3).
     const before = w({ routineIds: ['d1'], name: 'US W3 D1', d: '2026-09-07', start: SINCE - 3600000 })
-    expect(weekTally(S({ workouts: [before] }), TODAY)).toEqual({ done: 1, planned: 3 })
+    expect(weekTally(S({ workouts: [before] }), TODAY)).toEqual({ done: 0, planned: 3 })
     expect(queueDone(S({ workouts: [before] }))).toEqual([])
   })
 
@@ -386,8 +386,8 @@ describe('weekTally — the streak card fraction', () => {
     const w1 = ['2026-09-07', '2026-09-08', '2026-09-10'].map((d, i) => w({ id: 'w' + i, d, start: Date.parse(d + 'T18:00:00'), routineIds: ['d' + (i + 1)], name: 'US W1 D' + (i + 1) }))
     const w2 = { ids: ['d1', 'd2', 'd3', 'own'], since: Date.parse('2026-09-10T21:00:00'), startsOn: '2026-09-14', label: 'US W2' }
     expect(weekTally(S({ queue: w2, workouts: w1 }), '2026-09-11')).toEqual({ done: 3, planned: 0 })
-    // Your own weekday is still this week's, and the waiting queue does not hide it.
-    expect(weekTally(S({ queue: w2, week: { 5: ['own'] }, workouts: w1 }), '2026-09-11')).toEqual({ done: 3, planned: 1 })
+    // Your own weekday is still this week's, and its routine was not covered by W1's workouts.
+    expect(weekTally(S({ queue: w2, week: { 5: ['own'] }, workouts: w1 }), '2026-09-11')).toEqual({ done: 0, planned: 1 })
     // Monday it is active: four sessions, and 'own' is now the queue's, so the weekday adds nothing.
     expect(weekTally(S({ queue: w2, week: { 5: ['own'] }, workouts: w1 }), '2026-09-14')).toEqual({ done: 0, planned: 4 })
   })
@@ -396,6 +396,27 @@ describe('weekTally — the streak card fraction', () => {
     const s = S({ queue: null, week: { 0: ['own'] }, workouts: [own('2026-09-06')] })
     expect(weekTally({ ...s, weekStart: 0 }, TODAY)).toEqual({ done: 1, planned: 1 })
     expect(weekTally({ ...s, weekStart: 1 }, TODAY)).toEqual({ done: 0, planned: 1 })
+  })
+
+  it('does not let extra sessions on one day complete planned days still ahead (#2205)', () => {
+    const r = [{ id: 'main', name: 'Main' }, { id: 'light', name: 'Light' }]
+    const wk = (id, d, rid) => ({ id, d, start: Date.parse(d + 'T08:00:00'), routineIds: [rid], entries: [] })
+    const week = { 1: ['light', 'main'], 2: ['light', 'main'], 3: ['light', 'main'], 4: ['light', 'main'], 5: ['light', 'main'], 6: ['light'], 0: ['light'] }
+    const apart = { 1: true, 2: true, 3: true, 4: true, 5: true }
+    const workouts = [
+      ...['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'].flatMap((d, i) => [wk('l' + i, d, 'light'), wk('m' + i, d, 'main')]),
+      wk('fri-light', '2026-12-18', 'light'),
+    ]
+    const S = { weekStart: 1, routines: r, week, weekApart: apart, workouts }
+    expect(weekTally(S, '2026-12-18')).toEqual({ done: 4, planned: 7 })
+    expect(weekTally(S, '2026-12-19')).toEqual({ done: 4, planned: 7 })
+    expect(weekTally(S, '2026-12-20')).toEqual({ done: 4, planned: 7 })
+    // Friday's main routine still completes Friday, and the weekend remains two more planned days.
+    const withFriMain = { ...S, workouts: [...workouts, wk('fri-main', '2026-12-18', 'main')] }
+    expect(weekTally(withFriMain, '2026-12-18')).toEqual({ done: 5, planned: 7 })
+    // A second workout on a completed day never turns Friday into a second completed day.
+    const withRedo = { ...S, workouts: [...workouts, wk('fri-extra', '2026-12-18', 'light')] }
+    expect(weekTally(withRedo, '2026-12-18')).toEqual({ done: 4, planned: 7 })
   })
 
   it('counts a workout dated later this week from its own day on, as the progress row does', () => {

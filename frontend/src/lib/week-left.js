@@ -2,7 +2,8 @@
 // the widget snapshot, so the week's plan reads as a countdown and not only as a tally.
 //
 //  - Fixed week (and a planner's coach week): the streak card's own fraction (queue.js
-//    weekTally), planned minus done, so the two lines never disagree.
+//    weekTally), planned minus completed planned days, so extra workouts never complete a day
+//    still ahead and the two lines never disagree.
 //  - Rotation: a loop runs by order, not by weekday, so it has no week of its own. With a target
 //    set (Settings → Plan & schedule → Workouts per week, S.weekTarget, 1 to 7) it is that target
 //    minus this calendar week's workouts; with none, nothing is said (the loop's own progress row
