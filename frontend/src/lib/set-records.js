@@ -17,7 +17,7 @@
 // Warm-ups never count. A per-side row counts each side as its own set. Only rep work with a
 // load or with reps has records here; holds and cardio have their own lines elsewhere.
 import { isWarmupRow, isSideSet } from './workout-model.js'
-import { metricRowsForEntry, workoutAt, bestWeightFor } from './history.js'
+import { metricRowsForEntry, workoutAt, bestWeightFor, entryExcluded } from './history.js'
 import { isAssisted, beatsWeight } from './exercises.js'
 import { isTrainingEntry } from './session-phases.js'
 import { estimate1RM, best1RM, weightedEstimate, FORMULAS, DEFAULT_FORMULA, REP_CAP } from './onerm.js'
@@ -143,7 +143,8 @@ export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
   if (!isTrainingEntry(entry)) return []
   const rows = entry?.sets || []
   const out = rows.map(() => [])
-  if (!base?.any) return out
+  // Kept out of progression (#2138): no trophies, the same rule as the saved `prs`.
+  if (!base?.any || entry?.noProg === true) return out
   let running = base
   rows.forEach((row, i) => {
     if (!row || isWarmupRow(row)) return
@@ -165,6 +166,8 @@ export function entryRecords(entry, base, formula = DEFAULT_FORMULA) {
  * workouts before it, never a later one, so an old record keeps its trophy after it was beaten.
  */
 export function savedEntryRecords(S, w, entry, { as = 'as', formula = DEFAULT_FORMULA } = {}) {
+  // A workout kept out as a whole before entries carried their own flag (history.js entryExcluded).
+  if (entryExcluded(w, entry)) return (entry?.sets || []).map(() => [])
   const at = workoutAt(w)
   const before = (S?.workouts || []).filter(x => x && x !== w && (w?.id == null || x.id !== w.id) && workoutAt(x) < at)
   return entryRecords(entry, recordBaseline(beforeView(S, before), entry.id, { as, formula }), formula)

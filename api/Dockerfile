@@ -1,4 +1,4 @@
-﻿# Two targets from one file.
+# Two targets from one file.
 #
 #   default (built when no --target is given) вЂ” what every instance has always got. No AI
 #           runtime, no AI dependency: `npm ci --omit=optional` skips the Agent SDK and its
@@ -53,7 +53,7 @@ RUN npm ci --omit=dev --omit=optional && npm cache clean --force
 
 # Every module server.js imports from the api root has to be named here: the image carries nothing
 # else, and one that is missing only shows at boot, as ERR_MODULE_NOT_FOUND.
-COPY server.js push-messages.js nudge.js nudge-copy.js wrapped.js wrapped-copy.js checkin-reminder.js checkin-copy.js verify-error.js password.js rate-limit.js passkeys-store.js device-link.js watch-relay.js watch-routes.js push-routes.js admin-routes.js admin-user-routes.js calendar-routes.js media.js queue.js day-pick.js sync-stamps.js durable.js admin-socket.js recover.js net-guard.js permissions.js consent.js share-log.js tokens.js oauth.js budgets.js role-claims.js origin.js ./
+COPY server.js push-messages.js nudge.js nudge-copy.js wrapped.js wrapped-copy.js checkin-reminder.js checkin-copy.js verify-error.js password.js rate-limit.js passkeys-store.js device-link.js watch-relay.js watch-routes.js push-routes.js admin-routes.js admin-user-routes.js calendar-routes.js media.js queue.js day-pick.js sync-stamps.js durable.js admin-socket.js recover.js net-guard.js permissions.js consent.js share-log.js tokens.js oauth.js budgets.js role-claims.js origin.js counted-prs.js ./
 COPY coach ./coach
 COPY library ./library
 COPY oidc ./oidc
@@ -104,7 +104,5 @@ FROM base AS default
 # every vulnerability the image scan ever reported lived вЂ” none of them was in a package the
 # app uses. Gone from the published image; the coach target keeps npm for the Codex CLI.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
-
-
 
 

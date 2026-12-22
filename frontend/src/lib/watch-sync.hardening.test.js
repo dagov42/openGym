@@ -90,6 +90,13 @@ describe('a set for a row the running workout does not have', () => {
     expect(S.active.entries[0].sets).toHaveLength(2)
   })
 
+  it('a session kept out of progression as a whole takes an exercise the watch adds along (#2138)', () => {
+    const S = { unit: 'kg', workouts: [], active: { ...active(), noProg: true } }
+    const build = () => ({ target: { sets: 1, reps: 10 }, sets: [{ w: 20, r: 10, done: false }] })
+    expect(ensureWatchSet(S, { exId: '0001', setIdx: 0 }, build, { done: true, w: 20, r: 10, at: 7 })).toBe(true)
+    expect(S.active.entries.at(-1).noProg).toBe(true)
+  })
+
   it('through the queue: applied in one go, acknowledged, and the screen\'s own tick is not asked for a row it has not drawn', () => {
     let S = { unit: 'kg', workouts: [], active: active() }
     const setDone = vi.fn()

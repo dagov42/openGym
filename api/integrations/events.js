@@ -13,6 +13,7 @@
  * than the connection itself. Pure, so the tests can feed it documents. */
 import { libraryName } from '../coach/core/library.js';
 import { plainNote } from '../coach/core/note-format.js';
+import { countedPrs } from '../counted-prs.js';
 
 export const EVENTS = ['workout.finished', 'workout.pr', 'weighin.logged'];
 export const RECENT_MS = 7 * 86400_000;
@@ -39,7 +40,8 @@ export function detectEvents(prev, next, { now = Date.now() } = {}) {
     const at = workoutTime(w);
     if (!at || now - at > RECENT_MS || at - now > 86400_000) continue;
     out.push({ type: 'workout.finished', entity: String(w.id).slice(0, 80), at, data: w });
-    if (Array.isArray(w.prs) && w.prs.length) out.push({ type: 'workout.pr', entity: String(w.id).slice(0, 80), at, data: w });
+    const prs = countedPrs(w)
+    if (prs.length) out.push({ type: 'workout.pr', entity: String(w.id).slice(0, 80), at, data: { ...w, prs } });
   }
   const old = new Map(list(prev?.bodyweight).map(b => [String(b.d), num(b.w)]));
   for (const b of list(next?.bodyweight)) {
@@ -111,7 +113,7 @@ export function workoutPayload(w, doc) {
     bodyweight: num(w.bw),
     totals: { exercises: exercises.length, sets, reps, volume: Math.round(volume * 10) / 10 },
     exercises,
-    records: (Array.isArray(w.prs) ? w.prs : []).slice(0, MAX_EXERCISES).map(id => ({ id: String(id).slice(0, 40), name: exerciseName(id, doc) })),
+    records: countedPrs(w).slice(0, MAX_EXERCISES).map(id => ({ id: String(id).slice(0, 40), name: exerciseName(id, doc) })),
     ...(note ? { note } : {}),
   };
 }

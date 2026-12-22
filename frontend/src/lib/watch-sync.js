@@ -43,6 +43,7 @@ import { loadOf, MUSCLES, MUSCLE_NAME } from './muscles.js'
 import { modeOf, setLabel, lastEntryFor, effectiveRoutineIds, isBw, isPerSide, EFFORT, effortOf, completedRepsOf } from './history.js'
 import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
 import { bestSetFor, bestTickedLoad } from './exercise-history.js'
+import { joinSessionNoProg } from './session-noprog.js'
 import { weightIncrement } from './progression.js'
 import { sessionHistory } from './backfill.js'
 import { buildCombinedEntries, deriveSessionName } from './session-merge.js'
@@ -1465,7 +1466,8 @@ export function ensureWatchSet (s, where, build, fields = null, stamp = null, op
     let made = null
     try { made = build ? build(exId) : null } catch { made = null }
     if (!made || typeof made !== 'object') return false
-    e = { ...made, id: exId, sets: Array.isArray(made.sets) ? made.sets : [] }
+    // A session kept out of progression as a whole takes what joins it along (session-noprog.js).
+    e = joinSessionNoProg(A, { ...made, id: exId, sets: Array.isArray(made.sets) ? made.sets : [] })
     A.entries.push(e)
   }
   if (!Array.isArray(e.sets)) e.sets = []

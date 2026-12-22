@@ -13,7 +13,7 @@
 // problem to put to the user instead of a workout filed under the wrong lift.
 import { EXIDX, canonicalExId, betterWeight, beatsWeight, isCardio } from './exercises.js'
 import { exerciseCandidates, importId, bpFromName } from './import-csv.js'
-import { bestWeightFor, bestWeightForEntry, workoutVolume, EFFORT, supersetUnits } from './history.js'
+import { bestWeightFor, bestWeightForEntry, workoutVolume, EFFORT, supersetUnits, entryExcluded } from './history.js'
 import { buildCompletedWorkout } from './finish-workout.js'
 import { withMeaning, entryDbLoad } from './dumbbells.js'
 import { isWarmupRow } from './workout-model.js'
@@ -403,6 +403,8 @@ export function appendLoggedWorkout(S, built, { now = Date.now(), allowDuplicate
   } else {
     w.prs = []
     w.entries.forEach(e => {
+      // Kept out of progression (#2138): no record, as on the finish summary (finish-workout.js sessionPrs).
+      if (entryExcluded(w, e)) return
       const loads = e.sets.filter(s => s.done && !isWarmupRow(s)).map(s => s.w).filter(x => x > 0)
       const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
       if (beatsWeight(e.id, mx, bestWeightFor(S, e.id, entryDbLoad(e)))) w.prs.push(e.id)

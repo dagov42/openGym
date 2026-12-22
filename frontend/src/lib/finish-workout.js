@@ -104,11 +104,14 @@ export function sessionEnd(active, now = Date.now(), gap = FORGOTTEN_GAP_MS) {
 export const isWeightPr = (H, exId, w, as = 'as') => beatsWeight(exId, Number(w) || 0, bestWeightFor(H, exId, as))
 
 // `prs`: the exercises whose top load is a PR. `e1prs`: a heavier estimate without a heavier top
-// set (same weight, more reps), reported apart so it can't be read as a load PR.
+// set (same weight, more reps), reported apart so it can't be read as a load PR. An entry kept out
+// of progression (`noProg`, #2138) sets no record of either kind: a technique day or a session on
+// a sore shoulder is not a claim about your best.
 export function sessionPrs(H, entries, { formula } = {}) {
   const prs = []
   const e1prs = []
   ;(entries || []).filter(isTrainingEntry).forEach(e => {
+    if (e.noProg === true) return
     // A done side counts even when its parent row is not done, as Exercise History reads it (#2103).
     const loads = (e.sets || []).filter(s => !isWarmupRow(s)).flatMap(s =>
       isSideSet(s) ? [s.sides.L, s.sides.R].filter(x => x?.done).map(x => x.w ?? s.w) : s.done ? [s.w] : []

@@ -13,6 +13,7 @@ import Icon from './Icon.jsx'
 import NoteText from './NoteText.jsx'
 import TrainerPhotos from './TrainerPhotos.jsx'
 import { isoRun } from '../lib/bidi.js'
+import { countedPrs } from '../lib/counted-log.js'
 
 const TAB_CATS = { overview: ['metrics', 'bodyweight'], workouts: ['workouts'], plan: ['plans'], body: ['bodyweight', 'measurements'], notes: ['notes'] }
 
@@ -100,17 +101,18 @@ function bestSet(e) {
 function WorkoutCard({ w, d, comments, onComment, onEdit }) {
   const [open, setOpen] = useState(false)
   const mine = comments.filter(c => c.workoutId === String(w.id))
+  const prs = countedPrs(w)
   return <div className="tr-card tr-wo">
     <button className="tr-wo-h" onClick={() => setOpen(!open)} aria-expanded={open}>
       <span className="tr-wo-d">{fmtDate(w.d)}</span>
       <span className="tr-wo-n">{w.name || t('Workout')}</span>
       <span className="tr-wo-m">{[w.mins ? t('{0} min', w.mins) : null, w.volume ? `${fmtNum(w.volume)} ${d.unit}` : null, t('{0} sets', w.sets)].filter(Boolean).join(' · ')}</span>
-      {w.prs?.length > 0 && <span className="tr-pill good"><Icon name="trophy" />{t('PRs: {0}', w.prs.length)}</span>}
+      {prs.length > 0 && <span className="tr-pill good"><Icon name="trophy" />{t('PRs: {0}', prs.length)}</span>}
       <Icon name={open ? 'chevronUp' : 'chevronDown'} className="tr-wo-c" />
     </button>
     {open && <div className="tr-wo-b">
       {w.entries.map((e, i) => { const b = bestSet(e); return <div key={i} className="tr-line">
-        <span className="tr-line-t">{exName(e.id, d.customEx)}{w.prs?.includes(String(e.id)) && <Icon name="trophy" className="tr-pr" />}</span>
+        <span className="tr-line-t">{exName(e.id, d.customEx)}{prs.includes(String(e.id)) && <Icon name="trophy" className="tr-pr" />}</span>
         <span className="tr-line-v">{b ? isoRun(`${fmtNum(b.w)} × ${b.r}`) : '–'} <span className="muted">{t('{0} sets', e.sets.filter(s => s.done && s.phase !== 'warmup' && !s.warmup).length)}</span></span>
         {e.note && <span className="tr-note"><NoteText inline text={e.note} /></span>}
       </div> })}

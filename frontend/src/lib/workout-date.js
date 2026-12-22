@@ -8,7 +8,7 @@
 // Kept pure and separate from backfill.js (which is about logging a session that never
 // existed) so the date arithmetic and the badge surgery are testable without the UI.
 import { insertChronological, backfillStart } from './backfill.js'
-import { bestWeightForEntry } from './history.js'
+import { bestWeightForEntry, entryExcluded } from './history.js'
 import { beatsWeight } from './exercises.js'
 import { stampWorkout } from './sync-merge.js'
 import { reestimateWorkoutEnergy } from './active-energy.js'
@@ -76,7 +76,8 @@ export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
       // least help, so there a lighter load leads (issue #232).
       const leads = beatsWeight(e.id, top, best.get(e.id) || 0)
       if (leads) best.set(e.id, top)
-      if (leads && (w === moved || had.includes(e.id))) kept.push(e.id)
+      // Kept out of progression (#2138): it raises the bar like any lift, and wears no badge.
+      if (leads && (w === moved || had.includes(e.id)) && !entryExcluded(w, e)) kept.push(e.id)
     }
     if (!trains) return w
     const prs = [...new Set([...had.filter(id => !ids.has(id)), ...kept])]

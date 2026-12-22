@@ -17,6 +17,7 @@ import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, r
 import { shareOf } from './categories.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
 import { cleanEnergy, cleanEnergyTarget, bodyweightContext, energyContext } from './energy.js';
+import { countedPrs } from '../../counted-prs.js';
 
 export const CONTRACT = 1;
 // Bounds from FR-22. A review reads a training block, not a training career: more history
@@ -591,7 +592,7 @@ function compactWorkout(w, custom) {
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     ...(energy ? { energy } : {}),
-    prs: list(w.prs).length,
+    prs: countedPrs(w).length,
     compact: true,
     entries: entriesOf(w).map(en => {
       const sets = setsOf(en).filter(s => !isWarmupSet(s)).map(cleanSet);
@@ -622,7 +623,7 @@ function cleanWorkout(w, custom) {
     ...(energy ? { energy } : {}),
     ...(w.rating ? { rating: typeof w.rating === 'number' ? w.rating : text(String(w.rating), 20) } : {}),
     ...(w.note ? { note: plainNote(String(w.note)).slice(0, NOTE_MAX) } : {}),
-    prs: list(w.prs).length,
+    prs: countedPrs(w).length,
     entries: entriesOf(w).map(en => ({
       id: ident(en.id),
       name: nameOf(en.id, custom),
@@ -701,7 +702,7 @@ export function workoutMeta(S, workoutId) {
     id: w.id || null, d: w.d, name: w.name || null,
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
     vol: Number.isFinite(w.vol) ? Math.round(w.vol) : Math.round(vol),
-    sets, prs: (w.prs || []).length
+    sets, prs: countedPrs(w).length
   };
 }
 

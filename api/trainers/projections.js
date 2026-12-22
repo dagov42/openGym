@@ -11,6 +11,7 @@
 import { effectiveRoutineId } from '../queue.js';
 import { excusedOn } from '../nudge.js';
 import { streakWalk, weekStartOf } from '../coach/core/streak.js';
+import { countedPrs } from '../counted-prs.js';
 
 const DAY = 86400000;
 const records = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : []);
@@ -98,8 +99,8 @@ export function summarize(S, levels, { today, inactiveDays = 7, pending = 0 } = 
     out.perWeek = Math.round(ws.filter(w => w.d >= since4 && w.d <= today).length / 4 * 10) / 10;
     const missed = missedDays(S, today);
     if (missed.length) out.flags.push({ kind: 'missed', n: missed.length, days: missed });
-    const prDays = ws.filter(w => w.d >= addDays(today, -6) && Array.isArray(w.prs) && w.prs.length);
-    const prs = [...new Set(prDays.flatMap(w => w.prs.filter(x => typeof x === 'string' || typeof x === 'number').map(String)))];
+    const prDays = ws.filter(w => w.d >= addDays(today, -6) && countedPrs(w).length);
+    const prs = [...new Set(prDays.flatMap(w => countedPrs(w).filter(x => typeof x === 'string' || typeof x === 'number').map(String)))];
     if (prs.length) out.flags.push({ kind: 'pr', n: prs.length, ...(on(levels, 'workouts') ? { ex: prs.slice(0, 5) } : {}) });
     const idle = last ? daysBetween(last.d, today) : null;
     if (idle != null && idle >= inactiveDays) out.flags.push({ kind: 'inactive', days: idle });
@@ -139,7 +140,7 @@ export function cleanWorkout(w, { notes = false } = {}) {
   const by = byOf(w._by);
   return {
     id: w.id ?? `${w.d}|${w.start}`, d: w.d, start: num(w.start) || null, end: num(w.end) || null, name: str(w.name, 80),
-    routineId: w.routineId ?? null, entries, prs: Array.isArray(w.prs) ? w.prs.map(String).slice(0, 40) : [],
+    routineId: w.routineId ?? null, entries, prs: countedPrs(w).map(String).slice(0, 40),
     volume: workoutVolume(w), sets: workoutSets(w), mins: minutes(w),
     ...(notes && typeof w.note === 'string' && w.note ? { note: str(w.note, 1000) } : {}),
     ...(by ? { _by: by } : {}), ...(byOf(w._edit) ? { _edit: byOf(w._edit) } : {}),

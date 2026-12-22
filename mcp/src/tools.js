@@ -18,7 +18,7 @@ import { circuitOf, roundsPerStation } from '../../frontend/src/lib/circuit.js'
 import { supersetMeta } from '../../frontend/src/lib/superset-meta.js'
 import { queueView, queueNext, pinState } from '../../frontend/src/lib/queue.js'
 import { exOr, registerCustom, allExercises, searchScore, CATEGORIES } from '../../frontend/src/lib/exercises.js'
-import { isWarmupRow, isFailureSet } from '../../frontend/src/lib/workout-model.js'
+import { isWarmupRow, isFailureSet, hasCompletedWork } from '../../frontend/src/lib/workout-model.js'
 import { restSecFor, warmupRestSecFor, warmupTiersOf } from '../../frontend/src/lib/supersetFlow.js'
 import { pyramidRestFor } from '../../frontend/src/lib/pyramid.js'
 import {
@@ -35,6 +35,7 @@ import {
 } from '../../frontend/src/lib/measurements.js'
 import { setVideosOf, setVideoCount } from '../../frontend/src/lib/set-videos.js'
 import { normalizeWarmup } from '../../api/training/guided-warmup.js'
+import { countedWorkouts, countedPrs } from '../../frontend/src/lib/counted-log.js'
 
 /* ---------- helpers ---------- */
 
@@ -169,6 +170,10 @@ function prTable(S, formula) {
   }
   return [...byId.values()].sort((a, b) => b.est - a.est)
 }
+
+// The log records are read from (#2138): every entry kept out of progression left out, a deload
+// routine's too. Stats still counts a deload as training (counted-log.js countedS); a record it is not.
+const recordsView = S => ({ ...S, workouts: countedWorkouts(S.workouts) })
 
 // Keep guided preparation separate from working exercises, sets and progression.
 function routineWarmup(r, detail = false) {
@@ -424,7 +429,7 @@ export const listWorkouts = {
         volume: workoutVolume(w),
         duration_ms: w.end && w.start ? (w.end - w.start) : null,
         duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-        prs: (w.prs || []).length,
+        prs: countedPrs(w).length,
         bodyweight_at_workout: w.bw || null,
         // The gym (equipment profile) it was done at, since 1.4.4; null before, or with no gyms.
         gym: gymOf(w),
@@ -491,7 +496,7 @@ export const getWorkout = {
       sets_done: setsDone(w),
       sets_planned: setUnitsTotal(w.entries),
       duration: w.end && w.start ? friendlyDuration(w.end - w.start) : null,
-      prs: (w.prs || []).map(id => {
+      prs: countedPrs(w).map(id => {
         const ex = exerciseOf(id, S)
         return ex.missing ? id : ex.n
       }),
@@ -628,18 +633,23 @@ export const estimate1rm = {
     const f = formula || DEFAULT_FORMULA
     if (exercise_id) {
       const ex = exerciseOf(exercise_id, S)
-      const best = best1RM(S, exercise_id, f)
-      const series = e1rmSeries(S, exercise_id, f)
+      // Records read the log Stats reads (counted-log.js, #2138): a session kept out of
+      // progression sets none, here as in the app.
+      const C = recordsView(S)
+      const best = best1RM(C, exercise_id, f)
+      const series = e1rmSeries(C, exercise_id, f)
       // A null best has two very different causes: never trained, or trained only above the
       // rep cap. Without saying which, an exercise logged for years at 15 reps reads as "no
       // records for calf raise" — a confident statement about the opposite of the truth.
       const trainedAtAll = (S.workouts || []).some(w =>
-        (w.entries || []).some(e => e.id === exercise_id && (e.sets || []).some(s => s.done)))
+        (w.entries || []).some(e => e.id === exercise_id && (e.sets || []).some(hasCompletedWork)))
       // exOr's miss is a placeholder named "Unknown exercise", not null. A typo'd or made-up id
       // therefore came back as "No completed sets logged for this exercise" — a statement about
       // the athlete's training, when the truth is that no such exercise exists. A deleted custom
       // is unknown to the catalogue too, but it has logged sets, so it keeps the real answer.
       const unknown = !!ex.missing && !trainedAtAll
+      const countedAtAll = (C.workouts || []).some(w =>
+        (w.entries || []).some(e => e.id === exercise_id && (e.sets || []).some(hasCompletedWork)))
       // w/r (not weight/reps) matches pr_table and entry-view — every set in the API surface uses the same couple.
       return {
         exercise: { id: exercise_id, name: ex.n, body_part: ex.bp || null, ...(unknown ? { unknown: true } : {}) },
@@ -647,6 +657,8 @@ export const estimate1rm = {
         formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
         best: best ? { est: best.est, w: best.w, r: best.r, date: best.d } : null,
         no_estimate_reason: best ? null
+          : trainedAtAll && !countedAtAll
+            ? 'Every session of this exercise was kept out of progression ("Don\'t count for progression"), so none of them sets a record. They are still in its history.'
           : trainedAtAll
             ? `This exercise has logged sets, but none of them qualify: every set was above the ${REP_CAP}-rep cap, or carried no weight. That is not the same as never having trained it.`
             : unknown
@@ -658,7 +670,7 @@ export const estimate1rm = {
     return {
       formula: f,
       formula_note: `Estimates use the ${f} formula. Cap at ${REP_CAP} reps applies; r=1 is treated as the measurement, not an estimate.`,
-      pr_table: prTable(S, f)
+      pr_table: prTable(recordsView(S), f)
     }
   }
 }
