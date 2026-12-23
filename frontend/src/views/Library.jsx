@@ -7,9 +7,9 @@ import { EXDB, BODYPARTS, allExercises, equipmentOf, byCategory, searchExercises
 import { MUSCLE_NAME } from '../lib/muscles.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { NotHereButton } from '../components/MachinePicker.jsx'
-import { bestWeightFor } from '../lib/history.js'
+import { bestWeightsByExercise } from '../lib/history.js'
 import { fmtNum, exCount, exerciseNameText, sentenceCase } from '../lib/format.js'
-import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, tn, exerciseNameFor, exerciseNameClass, useLang } from '../lib/i18n.js'
 import { said } from '../lib/a11y-name.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
@@ -26,6 +26,7 @@ import { isOn } from '../lib/modules.js'
 
 export default function Library() {
   const nav = useNavigate()
+  const langVer = useLang()
   const S = useStore(s => s.S)
   // The server's community library (views/Community.jsx), where it has one.
   const community = useStore(s => libraryOn(s.config, s.user)) && isOn(S, 'community')
@@ -41,21 +42,26 @@ export default function Library() {
   // Your own exercises, counted the way the list below shows them (allExercises puts every
   // custom entry in front of the catalogue; deleting one removes it from customEx outright).
   const ownCount = (S.customEx || []).filter(c => c && c.id).length
-  const inPart = searchExercises(allExercises(S).filter(e => !bp || e.bp === bp), q)
+  const allEx = useMemo(() => allExercises(S), [S.customEx, S.exMerged]) // eslint-disable-line react-hooks/exhaustive-deps
+  const inPart = useMemo(
+    () => searchExercises(allEx.filter(e => !bp || e.bp === bp), q),
+    [allEx, bp, q, langVer, S.exAliases, S.exShownName],
+  ) // eslint-disable-line react-hooks/exhaustive-deps
   // Kind of exercise (strength, stretching, cardio...), the same fallback as equipment below: a
   // choice the search or body part has narrowed away is ignored for now, never a dead end.
-  const { opts: catOpts, on: catOn, list: base } = byCategory(inPart, cat)
-  const eqFiltered = (profile && !showAll) ? base.filter(e => exAvailable(S, e)) : base
+  const { opts: catOpts, on: catOn, list: base } = useMemo(() => byCategory(inPart, cat), [inPart, cat])
+  const eqFiltered = useMemo(() => (profile && !showAll) ? base.filter(e => exAvailable(S, e)) : base,
+    [base, profile, showAll, S.bench, S.equipProfiles, S.activeEquipId, S.equipFilterOn, S.dumbbells, S.customEx]) // eslint-disable-line react-hooks/exhaustive-deps
   // What a search found that the gym leaves out, counted under the results.
   const gymHidden = q.trim() ? base.length - eqFiltered.length : 0
-  const eqOpts = equipmentOf(eqFiltered)
+  const eqOpts = useMemo(() => equipmentOf(eqFiltered), [eqFiltered])
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
   // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order;
   // while searching, the exercises you have logged or planned follow right after them.
-  const narrowedList = eqOn ? eqFiltered.filter(e => e.eq === eqOn) : eqFiltered
+  const narrowedList = useMemo(() => eqOn ? eqFiltered.filter(e => e.eq === eqOn) : eqFiltered, [eqFiltered, eqOn])
   const usage = useMemo(() => (q.trim() ? usageOf(S) : null), [q, S.routines, S.workouts])
-  const f = usage ? sortYoursFirst(narrowedList, S, usage) : sortFavouritesFirst(narrowedList, S)
+  const f = useMemo(() => usage ? sortYoursFirst(narrowedList, S, usage) : sortFavouritesFirst(narrowedList, S), [usage, narrowedList, S.favEx]) // eslint-disable-line react-hooks/exhaustive-deps
   useRevealActiveChip(bpStrip, bp)
   // Type and equipment live in the Filters sheet (P7). It works out its own options from the same
   // search and body part, so a choice it offers is never a dead end either.
@@ -75,11 +81,14 @@ export default function Library() {
   // once they are all on screen, so a search almost never ends on "No match".
   // Worked out a beat behind the typing (useDeferredValue): the list itself never waits for it.
   const qLate = useDeferredValue(q)
-  const similar = q.trim() && qLate === q && f.length <= shown
-    ? similarExercises(allExercises(S).filter(e => (!bp || e.bp === bp) && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
-    : []
+  const similar = useMemo(() => (
+    q.trim() && qLate === q && f.length <= shown
+      ? similarExercises(allEx.filter(e => (!bp || e.bp === bp) && (!profile || showAll || exAvailable(S, e))), q, f, f.length ? 12 : 30)
+      : []
+  ), [q, qLate, f, shown, allEx, bp, profile, showAll, langVer, S.exAliases, S.exShownName, S.equipFilterOn, S.equipProfiles, S.activeEquipId, S.bench, S.dumbbells, S.customEx]) // eslint-disable-line react-hooks/exhaustive-deps
+  const bestByEx = useMemo(() => bestWeightsByExercise(S), [S.workouts]) // eslint-disable-line react-hooks/exhaustive-deps
   const row = e => {
-    const best = bestWeightFor(S, e.id)
+    const best = bestByEx[e.id] || 0
     // The row is not a button: its name is, stretched over the row (.tap-main), with Add to my plan
     // a sibling above it (card dismiss pass), so neither tap can land on the other.
     return <div key={e.id} className="item tap-host">

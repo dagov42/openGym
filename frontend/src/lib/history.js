@@ -677,12 +677,33 @@ export function bestWeightFor(S, exId, as) {
   const H = as ? historyAs(S, exId, as) : S
   // 0 means "nothing logged with a load yet" and must not win a min() for an assisted machine.
   let best = 0
-  H.workouts.forEach(w => w.entries.forEach(e => {
-    if (e.id !== exId) return
-    const entryBest = bestWeightForEntry(e)
-    if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
-  }))
+  for (const w of H?.workouts || []) {
+    for (const e of w?.entries || []) {
+      if (e?.id !== exId) continue
+      const entryBest = bestWeightForEntry(e)
+      if (entryBest > 0) best = best > 0 ? betterWeight(exId, best, entryBest) : entryBest
+    }
+  }
   return best
+}
+
+/**
+ * The best recorded load for every exercise in one pass. Same rule as bestWeightFor(S, id)
+ * (including assist machines and the legacy topW fallback), for callers that draw a whole list.
+ */
+export function bestWeightsByExercise(S) {
+  const out = Object.create(null)
+  for (const w of S?.workouts || []) {
+    for (const e of w?.entries || []) {
+      const id = e?.id
+      if (!id) continue
+      const entryBest = bestWeightForEntry(e)
+      if (!(entryBest > 0)) continue
+      const prev = out[id] || 0
+      out[id] = prev > 0 ? betterWeight(id, prev, entryBest) : entryBest
+    }
+  }
+  return out
 }
 /**
  * The routines planned for a date, in merge order. Plural is the primary form now that a
