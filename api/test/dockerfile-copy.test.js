@@ -71,3 +71,42 @@ test('every local module and folder server.js reaches, at any depth, is copied i
   });
   assert.deepEqual(missing, [], `copy these in api/Dockerfile: ${missing.join(', ')}`);
 });
+
+test('the web image copies root modules imported by the API core it builds against', () => {
+  const web = fs.readFileSync(path.join(API, '..', 'web', 'Dockerfile'), 'utf8');
+  const lines = web.split(/\r?\n/);
+  const dirs = [];
+  const roots = new Set();
+  for (const line of lines) {
+    const m = /^COPY\s+api\/(\S+)\s+\/app\/api\/(\S*)$/.exec(line.trim());
+    if (!m) continue;
+    const src = m[1].replace(/\/$/, '');
+    if (src.endsWith('.js')) roots.add(src);
+    else dirs.push(src);
+  }
+  assert.ok(dirs.includes('coach/core') && dirs.includes('training'), 'web/Dockerfile copies both API core folders');
+
+  const allJs = dir => fs.readdirSync(path.join(API, ...dir.split('/')), { withFileTypes: true }).flatMap(e => {
+    const rel = `${dir}/${e.name}`;
+    return e.isDirectory() ? allJs(rel) : e.name.endsWith('.js') ? [rel] : [];
+  });
+  const queue = dirs.flatMap(allJs);
+  const seen = new Set();
+  const missing = [];
+  while (queue.length) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const spec of relImports(read(file))) {
+      const rel = path.posix.normalize(path.posix.join(path.posix.dirname(file.split(path.sep).join('/')), spec));
+      if (dirs.some(d => rel === d || rel.startsWith(d + '/'))) {
+        if (rel.endsWith('.js') && fs.existsSync(path.join(API, rel))) queue.push(rel);
+      } else if (roots.has(rel)) {
+        if (rel.endsWith('.js') && fs.existsSync(path.join(API, rel))) queue.push(rel);
+      } else {
+        missing.push(`${file} -> ${spec}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `copy these root modules into the web image: ${missing.join(', ')}`);
+});
