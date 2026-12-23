@@ -536,10 +536,11 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
   const repCol = { f: 'r', step: repStep(cfg), dec: false, hd: t('Reps') }
   // A carry or a sled (Reddit, #1011): the metres first, then the load, like a timed hold's seconds.
   const distance = mode === 'distance'
+  const timeCol = { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
+  // A timed hold leads with its load as a rep set does; the seconds follow (#2210).
   const col1 = cardio ? { f: 'min', step: 1, dec: false, hd: t('Duration (min)') }
-    : timed ? { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
-      : distance ? { f: 'm', step: 5, dec: false, hd: t('Metres') }
-        : loadCol
+    : distance ? { f: 'm', step: 5, dec: false, hd: t('Metres') }
+      : loadCol
   // Speed is stored in km/h and shown in the profile's unit (lib/speed.js): `view` turns the
   // stored number into the one on screen, `store` the one typed or stepped back into km/h.
   const speedUnit = speedUnitOf(S)
@@ -552,7 +553,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
     view: v => toDist(v, distUnit), store: v => fromDist(v, distUnit) }
     : cardio ? { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
     view: v => toSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
-    : timed || distance ? loadCol : repCol
+    : timed ? timeCol
+      : distance ? loadCol : repCol
   const switchCardioBy = () => update(st => { st.cardioBy = withCardioBy(st.cardioBy, entry.id, byDist ? 'speed' : 'distance') })
   // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
   // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`

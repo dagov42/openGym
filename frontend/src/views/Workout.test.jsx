@@ -820,10 +820,12 @@ describe('active workout weight controls', () => {
       sets: [{ sec: 30, w: 60, done: false }],
     })])
 
+    // A timed row leads with its load, then the seconds (#2210).
+    expect([...container.querySelectorAll('.sethead.timed .w-sp, .sethead.timed .r-sp')].map(el => el.textContent)).toEqual(['Weight (kg)', 'Seconds'])
     await press('Increase', '.setrow .stp.w')
-    expect(mocks.S.active.entries[0].sets[0].sec).toBe(35)
-    await press('Increase', '.setrow .stp.r')
     expect(mocks.S.active.entries[0].sets[0].w).toBe(62.5)
+    await press('Increase', '.setrow .stp.r')
+    expect(mocks.S.active.entries[0].sets[0].sec).toBe(35)
   })
 })
 
@@ -887,8 +889,8 @@ describe('a hold a rest displaced', () => {
     await handBack(3)
     expect(mocks.S.active.entries[0].sets[0].planSec).toBe(30)
 
-    // The seconds stepper on a timed row is the '.stp.w' one (the first column).
-    const button = [...container.querySelectorAll('.setrow .stp.w button')].find(b => stepName(b) === 'Increase')
+    // The seconds stepper on a timed row is the '.stp.r' one (the second column after #2210).
+    const button = [...container.querySelectorAll('.setrow .stp.r button')].find(b => stepName(b) === 'Increase')
     expect(button).toBeTruthy()
     await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
     await rerender()

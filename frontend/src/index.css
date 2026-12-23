@@ -944,8 +944,8 @@ h4.sec{
   /* and no room for its numbers to grow with the text, as on an L/R effort row: 13 px at most, in
      the fields it had before the narrow timed rule below grew them */
   .setrow.timed:has(>.sidepill) .stp .num{font-size:min(var(--fs-footnote), 13px)}
-  .setrow.timed:has(>.sidepill) .stp.w{--num:30px}
-  .setrow.timed:has(>.sidepill) .stp.r{--num:41px}
+  .setrow.timed:has(>.sidepill) .stp.w{--num:41px}
+  .setrow.timed:has(>.sidepill) .stp.r{--num:30px}
 }
 /* favourite marker (issue #6): a small yellow star glued to the exercise name — distinct from
    the accent "chosen" tag at the row's end, which means "already in a routine or the log" */
@@ -1820,12 +1820,10 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    carries the same `plain` so its columns freeze where the cells do. */
 .setrow .stp.plain,.sethead.plain .w-sp,.sethead.plain .r-sp{--btn-floor:0px}
 .setrow .stp.w .val,.setrow .stp.r .val{min-width:var(--num)}
-/* A timed hold logs the seconds in the first column and the load in the second, so the two
-   columns swap roles: the load carries "227.5" and needs the wider reserve and the bigger share,
-   the seconds column "120". Without the swap the load input was 35 px for a 41.7 px "102.5" at
-   368 and 412 px — "102.5 kg" read "102.!" — while the seconds column sat on 67 px for "120". */
-.setrow.timed .stp.w,.sethead.timed .w-sp{flex:1;--num:calc(39px * var(--num-k))}
-.setrow.timed .stp.r,.sethead.timed .r-sp{flex:1.4;--num:calc(48px * var(--num-k))}
+/* A timed hold leads with its load, like a rep row (#2210): the load keeps the wider weight
+   column and the seconds follow in the narrower one. */
+.setrow.timed .stp.w,.sethead.timed .w-sp{flex:1.4;--num:calc(48px * var(--num-k))}
+.setrow.timed .stp.r,.sethead.timed .r-sp{flex:1;--num:calc(39px * var(--num-k))}
 /* The effort column is a single tap-to-pick button, not a stepper. It is a direct flex child
    of the row (like the .stp cells), carrying its own column width via flex. `align-self` and
    a fixed height stop the row from stretching it taller than the weight/reps cells; it is NOT
@@ -2062,8 +2060,8 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
      "102.5" needs 39 px at 14 px in SF Pro and was cut off at every size. The 6 px gap pays for it. */
   .setrow.timed,.sethead.timed{gap:6px}
   .setrow.timed .stp .num{font-size:min(.875rem, calc(14px * var(--num-k)))}
-  .setrow.timed .stp.w,.sethead.timed .w-sp{--num:calc(30px * max(var(--num-k), 1))}
-  .setrow.timed .stp.r,.sethead.timed .r-sp{--num:calc(45px * max(var(--num-k), 1))}
+  .setrow.timed .stp.w,.sethead.timed .w-sp{--num:calc(45px * max(var(--num-k), 1))}
+  .setrow.timed .stp.r,.sethead.timed .r-sp{--num:calc(30px * max(var(--num-k), 1))}
   .setrow.timed .stp.w:not(.plain),.setrow.timed .stp.r:not(.plain),.sethead.timed:not(.plain) .w-sp,.sethead.timed:not(.plain) .r-sp{--btn-floor:16px}
 }
 /* a side row is a .setrow, so its children already fade; fading the row too stacked to .36 */
