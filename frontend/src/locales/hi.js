@@ -1,5 +1,16 @@
 // Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Sprint rows: the stopwatch ---
+  "Start the stopwatch": "स्टॉपवॉच शुरू करें",
+  "Stop the stopwatch": "स्टॉपवॉच रोकें",
+  // --- Cardio: log by speed, distance or sprint (rowing sprints) ---
+  "Log by": "इसके हिसाब से दर्ज करें",
+  "Sprint": "स्प्रिंट",
+  "Distance (m)": "दूरी (मी)",
+  "{0} /500 m": "{0} /500 मी",
+  "Minutes and speed": "मिनट और गति",
+  "Minutes and the distance on the monitor": "मिनट और मॉनिटर की दूरी",
+  "One sprint per set: metres and your time": "हर सेट एक स्प्रिंट: मीटर और आपका समय",
   // --- Month calendar: dots or each workout's name (#1713) ---
   "Dots": "बिंदु",
   "Names": "नाम",

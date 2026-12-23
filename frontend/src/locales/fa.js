@@ -1,5 +1,16 @@
 // Persian UI strings. Keys are the English source strings.
 export default {
+  // --- Sprint rows: the stopwatch ---
+  "Start the stopwatch": "شروع کرنومتر",
+  "Stop the stopwatch": "توقف کرنومتر",
+  // --- Cardio: log by speed, distance or sprint (rowing sprints) ---
+  "Log by": "ثبت بر اساس",
+  "Sprint": "اسپرینت",
+  "Distance (m)": "مسافت (متر)",
+  "{0} /500 m": "{0} /500 متر",
+  "Minutes and speed": "دقیقه و سرعت",
+  "Minutes and the distance on the monitor": "دقیقه و مسافت روی نمایشگر",
+  "One sprint per set: metres and your time": "هر ست یک اسپرینت: متر و زمان شما",
   // --- Month calendar: dots or each workout's name (#1713) ---
   "Dots": "نقطه‌ها",
   "Names": "نام‌ها",

@@ -4,6 +4,17 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  // --- Sprint rows: the stopwatch ---
+  "Start the stopwatch": "Iniciar o cronômetro",
+  "Stop the stopwatch": "Parar o cronômetro",
+  // --- Cardio: log by speed, distance or sprint (rowing sprints) ---
+  "Log by": "Registrar por",
+  "Sprint": "Sprint",
+  "Distance (m)": "Distância (m)",
+  "{0} /500 m": "{0} /500 m",
+  "Minutes and speed": "Minutos e velocidade",
+  "Minutes and the distance on the monitor": "Minutos e a distância do monitor",
+  "One sprint per set: metres and your time": "Um sprint por série: metros e seu tempo",
   // --- Month calendar: dots or each workout's name (#1713) ---
   "Dots": "Pontos",
   "Names": "Nomes",

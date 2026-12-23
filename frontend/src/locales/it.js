@@ -2,6 +2,17 @@
 export const metadata = { description: 'Diario personale di allenamento e peso corporeo' }
 
 export default {
+  // --- Sprint rows: the stopwatch ---
+  "Start the stopwatch": "Avvia il cronometro",
+  "Stop the stopwatch": "Ferma il cronometro",
+  // --- Cardio: log by speed, distance or sprint (rowing sprints) ---
+  "Log by": "Registra per",
+  "Sprint": "Sprint",
+  "Distance (m)": "Distanza (m)",
+  "{0} /500 m": "{0} /500 m",
+  "Minutes and speed": "Minuti e velocità",
+  "Minutes and the distance on the monitor": "Minuti e la distanza sul display",
+  "One sprint per set: metres and your time": "Uno sprint per serie: metri e il tuo tempo",
   // --- Month calendar: dots or each workout's name (#1713) ---
   "Dots": "Punti",
   "Names": "Nomi",

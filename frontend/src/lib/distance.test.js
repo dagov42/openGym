@@ -1,6 +1,6 @@
 // #887: a cardio set logged by its distance, the speed worked out from it, in km or miles.
 import { describe, expect, it } from 'vitest'
-import { distUnitOf, byDistance, withCardioBy, toDist, fromDist, distanceKmOf, settleSpeed, fmtDist, fmtPace } from './distance.js'
+import { distUnitOf, byDistance, cardioByOf, withCardioBy, toDist, fromDist, distanceKmOf, settleSpeed, fmtDist, fmtPace } from './distance.js'
 import { setLabel } from './history.js'
 
 describe('cardio distance (#887)', () => {
@@ -27,6 +27,11 @@ describe('cardio distance (#887)', () => {
     const S = { cardioBy: withCardioBy({}, 'bike', 'distance') }
     expect(byDistance(S, 'bike')).toBe(true)
     expect(byDistance(S, 'run')).toBe(false)
+    expect(cardioByOf(S, 'bike')).toBe('distance')
+    expect(cardioByOf(S, 'run')).toBe('speed')
+    const sprints = { cardioBy: withCardioBy(S.cardioBy, 'bike', 'sprint') }
+    expect(cardioByOf(sprints, 'bike')).toBe('sprint')
+    expect(byDistance(sprints, 'bike')).toBe(false)
     expect(withCardioBy(S.cardioBy, 'bike', 'speed')).toEqual({})
   })
   it('a set with a distance reads as its distance and pace in the history', () => {

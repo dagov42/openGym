@@ -1,5 +1,16 @@
 // Swedish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Sprint rows: the stopwatch ---
+  "Start the stopwatch": "Starta tidtagaruret",
+  "Stop the stopwatch": "Stoppa tidtagaruret",
+  // --- Cardio: log by speed, distance or sprint (rowing sprints) ---
+  "Log by": "Logga efter",
+  "Sprint": "Sprint",
+  "Distance (m)": "Distans (m)",
+  "{0} /500 m": "{0} /500 m",
+  "Minutes and speed": "Minuter och fart",
+  "Minutes and the distance on the monitor": "Minuter och distansen på displayen",
+  "One sprint per set: metres and your time": "En sprint per set: meter och din tid",
   // --- Month calendar: dots or each workout's name (#1713) ---
   "Dots": "Prickar",
   "Names": "Namn",
