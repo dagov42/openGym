@@ -1,4 +1,7 @@
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "倒數計時",
+  "Lap {0}": "第 {0} 圈",
   "Add to calendar": "加入行事曆",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "開始碼錶",

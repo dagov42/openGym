@@ -1,5 +1,8 @@
 ﻿// Japanese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "カウントダウン",
+  "Lap {0}": "ラップ {0}",
   "Add to calendar": "カレンダーに追加",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "ストップウォッチを開始",

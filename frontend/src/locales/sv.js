@@ -1,5 +1,8 @@
 // Swedish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Nedräkning",
+  "Lap {0}": "Varv {0}",
   "Add to calendar": "Lägg till i kalender",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Starta tidtagaruret",

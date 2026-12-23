@@ -1,5 +1,8 @@
 // Arabic UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "العد التنازلي",
+  "Lap {0}": "اللفة {0}",
   "Add to calendar": "إضافة إلى التقويم",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "شغّل ساعة الإيقاف",

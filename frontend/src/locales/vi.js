@@ -1,5 +1,8 @@
 // Vietnamese UI strings. Generated for openGym.
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Đếm ngược",
+  "Lap {0}": "Vòng {0}",
   "Add to calendar": "Thêm vào lịch",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Bắt đầu bấm giờ",

@@ -30,6 +30,10 @@ function mount(patch = {}) {
 }
 
 describe('Tools page', () => {
+  it('offers the standalone Timer above the calculators', () => {
+    mount()
+    expect(container.querySelector('.timer-entry').textContent).toContain('Timer')
+  })
   it('fills the % table from the most logged lift and the scores from the big three', () => {
     mount()
     const pct = container.querySelector('[aria-labelledby="tools-pct"]')

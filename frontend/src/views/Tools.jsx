@@ -61,6 +61,11 @@ export default function Tools() {
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Tools')}</h1>
         <div className="sub">{t('Calculators, already filled in from your log.')}</div></div></div>
+    <button type="button" className="item timer-entry" onClick={() => nav('/timer')}>
+      <span className="lrow-i"><Icon name="stopwatch" /></span>
+      <span className="grow"><span className="tt">{t('Timer')}</span><span className="ss">{t('Stopwatch')} · {t('Countdown')}</span></span>
+      <Icon name="chevronRight" className="chev" />
+    </button>
     <PercentCard S={S} lifts={lifts} unit={unit} formula={formula} />
     <RpeCard S={S} lifts={lifts} unit={unit} />
     <ScoresCard S={S} unit={unit} toKg={toKg} bwNow={bwNow} formula={formula} />

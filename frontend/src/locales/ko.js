@@ -1,5 +1,8 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "카운트다운",
+  "Lap {0}": "랩 {0}",
   "Add to calendar": "캘린더에 추가",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "스톱워치 시작",

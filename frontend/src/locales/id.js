@@ -1,5 +1,8 @@
 // Indonesian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Hitung mundur",
+  "Lap {0}": "Putaran {0}",
   "Add to calendar": "Tambahkan ke kalender",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Mulai stopwatch",

@@ -1,5 +1,8 @@
 // Hebrew UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "ספירה לאחור",
+  "Lap {0}": "סיבוב {0}",
   "Add to calendar": "הוסף ליומן",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "הפעלת סטופר",

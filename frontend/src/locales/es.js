@@ -1,5 +1,8 @@
 // Spanish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Cuenta atrás",
+  "Lap {0}": "Vuelta {0}",
   "Add to calendar": "Añadir al calendario",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Iniciar el cronómetro",

@@ -1,5 +1,8 @@
 // Finnish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Lähtölaskenta",
+  "Lap {0}": "Kierros {0}",
   "Add to calendar": "Lisää kalenteriin",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Käynnistä sekuntikello",

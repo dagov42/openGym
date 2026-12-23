@@ -1,5 +1,8 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "倒计时",
+  "Lap {0}": "第 {0} 圈",
   "Add to calendar": "添加到日历",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "开始秒表",

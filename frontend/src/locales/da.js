@@ -1,6 +1,9 @@
 // Danish UI strings. Keys are the English source strings (see lib/i18n.js).
 // Started by @jonasdkgit (#1039); the strings the app learnt since were filled in by the maintainer.
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Nedtælling",
+  "Lap {0}": "Omgang {0}",
   "Add to calendar": "Tilføj til kalender",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Start stopuret",

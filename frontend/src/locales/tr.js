@@ -1,5 +1,8 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Geri sayım",
+  "Lap {0}": "Tur {0}",
   "Add to calendar": "Takvime ekle",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Kronometreyi başlat",

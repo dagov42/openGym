@@ -1,5 +1,8 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "কাউন্টডাউন",
+  "Lap {0}": "ল্যাপ {0}",
   "Add to calendar": "ক্যালেন্ডারে যোগ করুন",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "স্টপওয়াচ চালু করুন",

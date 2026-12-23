@@ -1,5 +1,8 @@
 // Persian UI strings. Keys are the English source strings.
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "شمارش معکوس",
+  "Lap {0}": "دور {0}",
   "Add to calendar": "افزودن به تقویم",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "شروع کرنومتر",

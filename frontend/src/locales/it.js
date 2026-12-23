@@ -2,6 +2,9 @@
 export const metadata = { description: 'Diario personale di allenamento e peso corporeo' }
 
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Conto alla rovescia",
+  "Lap {0}": "Giro {0}",
   "Add to calendar": "Aggiungi al calendario",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Avvia il cronometro",

@@ -1,5 +1,8 @@
 // Czech UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Odpočet",
+  "Lap {0}": "Kolo {0}",
   "Add to calendar": "Přidat do kalendáře",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Spustit stopky",

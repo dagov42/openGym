@@ -1,5 +1,8 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Standalone timer: stopwatch and countdown (#2116) ---
+  "Countdown": "Обратный отсчёт",
+  "Lap {0}": "Круг {0}",
   "Add to calendar": "Добавить в календарь",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Запустить секундомер",
