@@ -13,7 +13,7 @@
 //   · :active gives a scale/tint response so touch feels acknowledged
 //   · focus-visible draws a ring; pointer interaction never does
 
-import { useRef, useState, useEffect, useLayoutEffect, useCallback, forwardRef } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect, useCallback, forwardRef, createContext } from 'react'
 import Icon from './Icon.jsx'
 import { sheetKeyboardInsets } from '../lib/use-sheet-keyboard.js'
 import { NATIVE_KEYBOARD_EVENT } from '../lib/native-keyboard.js'
@@ -144,6 +144,10 @@ export const SearchField = forwardRef(function SearchField({ value, onChange, on
     </div>
   )
 })
+
+// True inside the page an edge swipe back draws underneath (App.jsx Page). It only shows: the
+// swipe may be cancelled, so nothing there may take over timers or use something up.
+export const PageUnder = createContext(false)
 
 /* ============================ switch ============================ */
 

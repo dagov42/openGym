@@ -26,7 +26,12 @@ import { restNextLine, restOverTitle } from '../lib/rest-next.js'
 let autoHooks = null
 export function bindAuto (h) {
   autoHooks = h
-  return () => { if (autoHooks === h) autoHooks = null }
+  if (useUI.getState().countIn?.away) useUI.getState().resumeCountIn()
+  return () => {
+    if (autoHooks !== h) return
+    autoHooks = null
+    useUI.getState().holdCountIn()
+  }
 }
 const autoPeek = from => { try { return autoHooks?.peek?.(from) || null } catch { return null } }
 const autoWords = {
@@ -320,6 +325,7 @@ function endTone(enabled, kind, at = 0) {
 }
 
 export const useUI = create((set, get) => ({
+  coachEntry: null,    // { from, draft }: how the Coach chat was opened; kept while on a Coach screen
   sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center', locked, wide }
   toastMsg: '',
   toastAction: null,   // { label, run, id } while the toast offers an action (Undo)
@@ -336,6 +342,9 @@ export const useUI = create((set, get) => ({
   autoSay: '',         // what the count-in last said, for a screen reader (RestTimer.jsx, a polite live region)
   timerFlashId: 0,     // changing the id retriggers the theme-blink visual alert
   bindAuto(h) { return bindAuto(h) },   // the workout screen's hooks for holds that run themselves
+  // Every button that opens the Coach chat says where back leads, and what the message box starts
+  // with. Nothing is sent. App.jsx drops it on leaving the Coach's screens (CoachButton.jsx).
+  noteCoachEntry(from, draft = '') { set({ coachEntry: { from, draft } }) },
 
   flashTimer() {
     if (!useStore.getState().S.timerFlash) return
@@ -692,9 +701,26 @@ export const useUI = create((set, get) => ({
     set({ countIn: { ...ci, left: Math.max(1, phaseLeft(ci)), paused: true } })
     if (MOBILE) disarmRestAlert()
   },
+  // The workout screen is gone (the Coach chat, Home): nothing could start the hold at "Go!", so
+  // the count-in stops where it is and goes on when the screen is back (bindAuto).
+  holdCountIn() {
+    const ci = get().countIn
+    if (!ci || ci.away) return
+    const left = ci.paused ? ci.left : Math.max(1, phaseLeft(ci))
+    stopCountInTicking()
+    set({ countIn: { owner: ci.owner, total: ci.total, left, endsAt: ci.endsAt, paused: true, away: true, held: ci.paused && !ci.waiting } })
+    if (MOBILE && !ci.paused) disarmRestAlert()
+  },
   resumeCountIn() {
     const ci = get().countIn
     if (!ci?.paused) return
+    if (ci.away) {
+      if (!autoHooks) return
+      // Paused by hand before leaving: back as it was, still paused.
+      if (ci.held) { set({ countIn: { owner: ci.owner, total: ci.total, left: ci.left, endsAt: ci.endsAt, paused: true } }); return }
+      // A sheet or a field in the way holds it as it would a new one (autoResumeWhenFree).
+      if (autoMustWait()) { set({ countIn: { owner: ci.owner, total: ci.total, left: ci.left, endsAt: ci.endsAt, paused: true, waiting: true } }); return }
+    }
     const endsAt = resumedEnd(ci)
     set({ countIn: { owner: ci.owner, total: ci.total, left: null, endsAt } })
     bookAutoChain('countin', endsAt, ci.owner)
@@ -703,7 +729,7 @@ export const useUI = create((set, get) => ({
   // No count-in left to sit through: the hold starts now.
   goNow() {
     const ci = get().countIn
-    if (!ci) return
+    if (!ci || ci.away) return
     stopCountInTicking()
     set({ countIn: null, autoSay: t('Go!') })
     try { autoHooks?.startHold?.(ci.owner, Date.now()) } catch { /* the play button still works */ }
@@ -748,6 +774,7 @@ export const useUI = create((set, get) => ({
   // Start this hold over: back to its count-in, nothing logged for the try that is dropped.
   restartHold() {
     const s = get()
+    if (s.countIn?.away) return
     if (s.countIn) { s.startCountIn(s.countIn.owner); return }
     const wk = s.work
     if (!wk?.owner) return

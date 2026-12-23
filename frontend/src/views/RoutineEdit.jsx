@@ -35,6 +35,7 @@ import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
 import { planLineTarget } from '../lib/session-start.js'
 import NoteText from '../components/NoteText.jsx'
 import { PHASE_KINDS, DEFAULT_PHASES, normalizePhases, phaseOf, phaseLabel, addPhase, removePhase, movePhase, withoutEntryPhases } from '../lib/session-phases.js'
+import { useCoachGate } from '../lib/use-coach-gate.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
@@ -380,6 +381,9 @@ export default function RoutineEdit() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const r = S.routines.find(x => x.id === id)
+  const coach = useCoachGate()
+  // The chat with a message about this routine already begun; sending it is up to the person.
+  const askCoachAboutRoutine = () => { useUI.getState().noteCoachEntry('/plan/r/' + id, `${t('Routine')} “${r.name}”: `); nav('/coach') }
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   // Editing here has no explicit "save" — every field change persists immediately. A single
   // auto-backup on the way out (not per keystroke) covers the whole editing session, deletion
@@ -644,7 +648,10 @@ export default function RoutineEdit() {
         had to be scrolled to the bottom before anything could be added. */}
     <div className="row between plan-sec-h routine-ex-h">
       <h4 className="sec">{t('Exercises')}</h4>
-      <Button size="sm" variant="tinted" icon="plus" data-tour="routine-add" onClick={addExercise}>{t('Add exercise')}</Button>
+      <div className="row" style={{ gap: 8 }}>
+        {coach.ok && <Button size="sm" variant="ghost" icon="sparkles" data-coach-routine onClick={askCoachAboutRoutine}>{t('Coach')}</Button>}
+        <Button size="sm" variant="tinted" icon="plus" data-tour="routine-add" onClick={addExercise}>{t('Add exercise')}</Button>
+      </div>
     </div>
     {r.ex.length ? <div ref={reorder.listRef} onClickCapture={reorder.onClickCapture}
       className={'list routine-list' + (reorder.drag ? ' is-reordering' : '')}>{r.ex.map((e, i) => {
