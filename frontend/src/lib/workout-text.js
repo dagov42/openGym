@@ -5,10 +5,13 @@
 import { plainNote } from '../../../api/coach/core/note-format.js'
 import { setLabel, sessionSections, workoutVolume } from './history.js'
 import { EXIDX } from './exercises.js'
-import { hasCompletedWork, isWarmupRow } from './workout-model.js'
+import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
 import { fmtDate, fmtNum, fmtVol, durPart, capWords } from './format.js'
 import { t, exerciseNameClass } from './i18n-core.js'
 import { viewEntry, exUnitTag } from './ex-unit.js'
+
+// A per-side hold is one row per side: it says which, as the detail sheet does.
+const holdSide = s => ((s.side === 'L' || s.side === 'R') && Number(s.sec) > 0 && !(Number(s.r) > 0) && !isSideSet(s) ? t(s.side) + ' ' : '')
 
 /**
  * `unit` is the profile's, `nameOf(entry)` the exercise's display name, `speedUnit` the one cardio
@@ -35,7 +38,7 @@ export function workoutText(w, { unit, nameOf, speedUnit, warmups = false, state
     // Title case the way the screen shows it (exerciseNameClass): an English name gets it, a
     // translated one keeps its own casing, which German's capitalised nouns depend on.
     const name = nameOf(entry)
-    return [exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name, sets.map(s => setLabel(entry.id, s, entry.target, speedUnit)).join(', ') + (state ? exUnitTag(state, entry.id) : ''), ...(entry.note ? [plainNote(entry.note)] : [])]
+    return [exerciseNameClass(EXIDX[entry.id]) ? capWords(name) : name, sets.map(s => holdSide(s) + setLabel(entry.id, s, entry.target, speedUnit)).join(', ') + (state ? exUnitTag(state, entry.id) : ''), ...(entry.note ? [plainNote(entry.note)] : [])]
   }
   // Grouped the way the detail sheet groups it (sessionSections): per routine first, so a
   // superset is only ever paired inside one routine's section, in the order the sheet lists them.
