@@ -106,6 +106,15 @@ describe('opt-in timer screen flash', () => {
     expect(useUI.getState().timerFlashId).toBe(1)
   })
 
+  it('skips intermediate rest ticks while hidden and catches up on return (#2151)', () => {
+    useUI.getState().startRest(90)
+    goHidden()
+    vi.advanceTimersByTime(5000)
+    expect(useUI.getState().timer.left).toBe(90)
+    goVisible()
+    expect(useUI.getState().timer.left).toBe(85)
+  })
+
   // Nothing clears the "the app went away" mark but a tick, so an app switch with no timer
   // running left it set for good and the next timer read it as a catch-up on its very first tick.
   // Only a timer short enough to finish on that first tick can hit it, which is why it went
@@ -301,5 +310,12 @@ describe('addRest adjustments', () => {
     expect(useUI.getState().timer.left).toBe(75)
     expect(useUI.getState().timer.total).toBe(75)
   })
-})
 
+  it('counts from the real clock when the last tick is stale (#2151)', () => {
+    const t0 = Date.now()
+    useUI.getState().startRest(60)
+    vi.setSystemTime(t0 + 30000)
+    useUI.getState().addRest(-15)
+    expect(useUI.getState().timer).toMatchObject({ left: 15, total: 60 })
+  })
+})

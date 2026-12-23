@@ -148,7 +148,7 @@ export default function RestTimer() {
   const work = useUI(s => s.work)
   const countIn = useUI(s => s.countIn)
   const autoSay = useUI(s => s.autoSay)
-  const { addRest, skipRest, pauseRest, resumeRest, finishWorkEarly, stopWork, goNow, stopAuto } = useUI()
+  const { addRest, skipRest, pauseRest, resumeRest, finishWorkEarly, stopWork, goNow, stopAuto } = useUI.getState()
   const on = countIn || work || timer
   const actsRef = useRef(null)
   const skipFits = useSkipFits(actsRef, [!!timer && !work, t('Skip'), t('Close')])
