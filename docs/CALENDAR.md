@@ -29,6 +29,18 @@ docs/API_TOKENS.md, `API_TOKENS`).
 
 Nothing else: no body weight, no notes, no photos.
 
+## One-time export from Plan
+
+Plan -> plan options -> **Add to calendar** downloads an `.ics` file you can import into any
+calendar app. A fixed week becomes weekly recurring events. A rotation repeats every N days,
+with its rest slots included, starting from the loop's current position. Start time and average
+length come from the last matching workouts; with no history the event is all-day. The
+description lists the routines, exercises, planned lines and routine notes.
+
+This file is a snapshot and one-way: later changes in openGym do not update its events, and
+editing the calendar does not change the plan. Use the Calendar feed above when you want the
+calendar to stay in step with your plan.
+
 ## The link is the key
 
 Anyone with the link sees what it shows, so keep it to yourself. It is a token of its own kind
