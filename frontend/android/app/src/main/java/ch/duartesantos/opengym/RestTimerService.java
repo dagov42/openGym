@@ -162,10 +162,15 @@ public class RestTimerService extends Service {
         if (intent != null && intent.hasExtra("accent")) accent = intent.getIntExtra("accent", accent);
         if (intent != null && intent.hasExtra("ink")) ink = intent.getIntExtra("ink", ink);
         handler.removeCallbacks(tick);
-        // A foreground service must post its card now, whether or not the screen is on: the start
-        // may be the startForegroundService() that paired with a rest already at its last tick.
+        // A foreground service must post its card now, whether or not the screen is on. Post the
+        // first tick delayed instead of running it immediately so the card is not built twice.
         show();
-        tick.run();
+        long left = endsAt - System.currentTimeMillis();
+        if (left <= 0) {
+            reachEnd();
+        } else {
+            handler.postDelayed(tick, RestCountdownPlan.nextTickMs(left, interactive(), RestAlertPlugin.appInFront()));
+        }
         return START_NOT_STICKY;
     }
 
