@@ -154,7 +154,7 @@
 - `#2155` - `4d3f06c46`: полоса отдыха обновляется раз в 5 с (Chronometer точен), без двойного
   `show()` при старте; LRU на 6 still-картинок; отдельный executor для clip uploads; Wear bridge
   не трогает GMS без установленного watch-приложения и откатывается на urgent data item.
-  `:app:testSideloadDebugUnitTest` проходит. На Xiaomi отдельно не замерялось.
+  `:app:testSideloadDebugUnitTest` проходит; debug APK установлен и запущен на Xiaomi без crash, но интервал обновлений на устройстве отдельно не замерялся.
 
 CI-фиксы: `f87b230bc` - `web/Dockerfile` теперь копирует `api/counted-prs.js` (иначе web-образ
 падал на UNRESOLVED_IMPORT), добавлен guard на root-импорты API core; `payload-bounds` больше
