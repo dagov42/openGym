@@ -28,7 +28,7 @@ export function startCadence(deps) {
       try {
         // A profile that never agreed to the Coach is skipped before its whole state is read.
         if (deps.skip?.(user.id)) continue;
-        const S = jobs.readState(user.id);
+        const S = (deps.readState || jobs.readState)(user.id);
         const coach = S?.coach;
         if (!coach?.consent?.agreedAt) continue;         // consent revoked ⇒ cadence stops
         // Settings → Modules: the AI Coach switched off pauses the reviews; its setup stays.
