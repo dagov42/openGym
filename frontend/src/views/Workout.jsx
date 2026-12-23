@@ -2383,6 +2383,18 @@ function ActiveWorkout() {
     title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true,
     onConfirm: discardNow,
   })
+  // #2070 already offers Cancel workout while this session is empty. Re-check at the tap: a timed
+  // set can finish while the question is open, and then there is something to lose (#2224).
+  const cancelEmptyWorkout = () => {
+    const id = A.id
+    confirmSheet({
+      title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true,
+      onConfirm: () => {
+        const now = useStore.getState().S.active
+        if (now && now.id === id && !now.editingWorkoutId && setsDoneActive(now) === 0) discardNow()
+      },
+    })
+  }
   // Which gym this session is at (#808): small in the header, one tap to switch, only with two gyms
   // or more. A saved workout being edited shows where it was done and does not switch. Switching
   // mid-session asks first, then moves the sets not done yet onto that gym's plates and dumbbells.
@@ -2441,7 +2453,7 @@ function ActiveWorkout() {
         { icon: 'plusCircle', label: t('Add exercise'), onClick: addExercise },
         { icon: 'note', label: A.note ? t('Edit session note') : t('Add session note'), onClick: sessionNoteSheet },
         { icon: 'layout', label: t('Layout'), sub: LAYOUT_LABEL[workoutView] || LAYOUT_LABEL.cards, onClick: openLayoutMenu },
-        !editing && setsDoneActive(A) === 0 && { icon: 'trash', danger: true, label: t('Cancel workout'), sub: t('Nothing has been logged yet'), onClick: discardWorkout },
+        !editing && setsDoneActive(A) === 0 && { icon: 'trash', danger: true, label: t('Cancel workout'), sub: t('Nothing has been logged yet'), onClick: cancelEmptyWorkout },
       ] },
       { more: [{ items: [
         !editing && { icon: 'clipboard', label: t('Add routine'), sub: t('Bring another routine into this session'), onClick: addRoutineToSessionSheet },
