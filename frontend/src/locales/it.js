@@ -2,6 +2,7 @@
 export const metadata = { description: 'Diario personale di allenamento e peso corporeo' }
 
 export default {
+  "Add to calendar": "Aggiungi al calendario",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Avvia il cronometro",
   "Stop the stopwatch": "Ferma il cronometro",

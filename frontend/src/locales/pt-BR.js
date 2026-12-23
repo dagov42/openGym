@@ -4,6 +4,7 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  "Add to calendar": "Adicionar ao calendário",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Iniciar o cronômetro",
   "Stop the stopwatch": "Parar o cronômetro",

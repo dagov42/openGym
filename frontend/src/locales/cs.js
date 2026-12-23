@@ -1,5 +1,6 @@
 // Czech UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "Přidat do kalendáře",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Spustit stopky",
   "Stop the stopwatch": "Zastavit stopky",

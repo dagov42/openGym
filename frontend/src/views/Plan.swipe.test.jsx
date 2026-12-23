@@ -19,7 +19,7 @@ vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon:
 const confirmSheet = vi.hoisted(() => vi.fn())
 vi.mock('../sheets.jsx', () => ({
   dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet,
-  planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
+  planHasRoutines: () => true, exportPlanFile: vi.fn(), exportPlanCalendar: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

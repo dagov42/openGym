@@ -112,6 +112,7 @@ import { exportChoiceSheet } from './components/ExportChoiceSheet.jsx'
 import { loadHealth } from './lib/health-sync.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { dayChips, readCalStyle, writeCalStyle } from './lib/calendar-chips.js'
+import { planCalendarIcs } from './lib/plan-calendar.js'
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn } from './lib/set-records.js'
 import { countedPrs } from './lib/counted-log.js'
@@ -3686,6 +3687,16 @@ export async function exportPlanFile() {
   const blob = new Blob([json], { type: 'application/json' })
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
   toast(t('Plan file saved. Send it to a friend!'))
+}
+// A one-shot calendar file of the plan (#2141): the file is the user's to import into any
+// calendar app; nothing is sent to the server and the calendar never writes back.
+export async function exportPlanCalendar() {
+  const ics = planCalendarIcs(S(), { today: todayISO(), now: Date.now() })
+  if (!ics.includes('BEGIN:VEVENT')) return
+  const name = 'opengym-plan-' + todayISO() + '.ics'
+  if (MOBILE) { exportChoiceSheet({ text: ics, filename: name, mime: 'text/calendar' }); return }
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
 }
 // One programme as a plan file (lib/plan-share.js buildProgrammeBundle): its routines, its
 // weekdays and its weeks, the same kind of file the import below reads.

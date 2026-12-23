@@ -1,5 +1,6 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "Добавить в календарь",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Запустить секундомер",
   "Stop the stopwatch": "Остановить секундомер",

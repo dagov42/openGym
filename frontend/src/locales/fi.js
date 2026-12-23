@@ -1,5 +1,6 @@
 // Finnish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "Lisää kalenteriin",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Käynnistä sekuntikello",
   "Stop the stopwatch": "Pysäytä sekuntikello",

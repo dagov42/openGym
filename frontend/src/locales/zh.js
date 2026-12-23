@@ -1,5 +1,6 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "添加到日历",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "开始秒表",
   "Stop the stopwatch": "停止秒表",

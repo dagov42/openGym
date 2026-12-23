@@ -1,5 +1,6 @@
 // Indonesian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "Tambahkan ke kalender",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Mulai stopwatch",
   "Stop the stopwatch": "Hentikan stopwatch",

@@ -1,5 +1,6 @@
 // Thai UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "เพิ่มในปฏิทิน",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "เริ่มนาฬิกาจับเวลา",
   "Stop the stopwatch": "หยุดนาฬิกาจับเวลา",

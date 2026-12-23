@@ -1,5 +1,6 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "ক্যালেন্ডারে যোগ করুন",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "স্টপওয়াচ চালু করুন",
   "Stop the stopwatch": "স্টপওয়াচ থামান",

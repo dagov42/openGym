@@ -1,5 +1,6 @@
 // Vietnamese UI strings. Generated for openGym.
 export default {
+  "Add to calendar": "Thêm vào lịch",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Bắt đầu bấm giờ",
   "Stop the stopwatch": "Dừng bấm giờ",

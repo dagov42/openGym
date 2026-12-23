@@ -1,4 +1,5 @@
 export default {
+  "Add to calendar": "加入行事曆",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "開始碼錶",
   "Stop the stopwatch": "停止碼錶",

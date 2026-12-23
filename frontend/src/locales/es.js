@@ -1,5 +1,6 @@
 // Spanish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "Añadir al calendario",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "Iniciar el cronómetro",
   "Stop the stopwatch": "Parar el cronómetro",

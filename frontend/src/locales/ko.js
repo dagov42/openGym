@@ -1,5 +1,6 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "캘린더에 추가",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "스톱워치 시작",
   "Stop the stopwatch": "스톱워치 정지",

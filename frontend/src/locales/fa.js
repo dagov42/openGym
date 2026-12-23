@@ -1,5 +1,6 @@
 // Persian UI strings. Keys are the English source strings.
 export default {
+  "Add to calendar": "افزودن به تقویم",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "شروع کرنومتر",
   "Stop the stopwatch": "توقف کرنومتر",

@@ -1,5 +1,6 @@
 // Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Add to calendar": "कैलेंडर में जोड़ें",
   // --- Sprint rows: the stopwatch ---
   "Start the stopwatch": "स्टॉपवॉच शुरू करें",
   "Stop the stopwatch": "स्टॉपवॉच रोकें",
