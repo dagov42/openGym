@@ -2,6 +2,9 @@
 export const metadata = { description: 'Diario personale di allenamento e peso corporeo' }
 
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Punti",
+  "Names": "Nomi",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Scrivi un allenamento",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Un esercizio per riga, come lo scriveresti nelle tue note. Controlla come è stata letta ogni riga, poi salva.",

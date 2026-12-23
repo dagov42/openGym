@@ -1,4 +1,7 @@
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "圓點",
+  "Names": "名稱",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "用文字記錄訓練",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "每行一個動作，就像你在筆記裡寫的那樣。檢查每一行被辨識成什麼，然後儲存。",

@@ -1,5 +1,8 @@
 ﻿// Japanese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "ドット",
+  "Names": "名前",
   "Same muscle and exercise type. The movement may differ.": "対象の筋肉と種目のタイプが同じです。動作は異なる場合があります。",
   "Related muscles and exercise type. The movement may differ.": "対象の筋肉と種目のタイプが近いものです。動作は異なる場合があります。",
   "Same muscle, different exercise type. Check suitability.": "対象の筋肉は同じですが、種目のタイプが異なります。適しているか確認してください。",

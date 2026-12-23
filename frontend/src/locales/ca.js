@@ -1,5 +1,8 @@
 // Catalan UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Punts",
+  "Names": "Noms",
   "Type a workout": "Escriu un entrenament",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.",
   "Bench press 60x8, 60x8, 62.5x6": "Press de banca 60x8, 60x8, 62.5x6",

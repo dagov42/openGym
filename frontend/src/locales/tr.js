@@ -1,5 +1,8 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Noktalar",
+  "Names": "Adlar",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Antrenman yaz",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Her satıra bir egzersiz, notlarına yazdığın gibi. Her satırın nasıl okunduğunu kontrol et, sonra kaydet.",

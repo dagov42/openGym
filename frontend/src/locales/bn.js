@@ -1,5 +1,8 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "বিন্দু",
+  "Names": "নাম",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "ওয়ার্কআউট টাইপ করুন",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "প্রতি লাইনে একটি ব্যায়াম, যেভাবে আপনি নোটে লিখতেন। প্রতিটি লাইন কীভাবে পড়া হয়েছে দেখে নিন, তারপর সেভ করুন।",

@@ -1,5 +1,8 @@
 // Lithuanian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Taškai",
+  "Names": "Pavadinimai",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Įrašyti treniruotę tekstu",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Vienas pratimas eilutėje, kaip užsirašytumėte užrašuose. Patikrinkite, kaip perskaityta kiekviena eilutė, ir išsaugokite.",

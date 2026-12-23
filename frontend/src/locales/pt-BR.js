@@ -4,6 +4,9 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Pontos",
+  "Names": "Nomes",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Digitar um treino",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Um exercício por linha, do jeito que você escreveria nas suas anotações. Confira como cada linha foi lida e depois salve.",

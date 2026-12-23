@@ -1,5 +1,8 @@
 // Czech UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Tečky",
+  "Names": "Názvy",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Napsat trénink",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Jeden cvik na řádek, tak jak by sis ho zapsal do poznámek. Zkontroluj, jak byl každý řádek přečten, a ulož.",

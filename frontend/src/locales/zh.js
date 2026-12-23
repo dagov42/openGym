@@ -1,5 +1,8 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "圆点",
+  "Names": "名称",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "用文字记录训练",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "每行一个动作，就像你在备忘录里写的那样。检查每一行被识别成了什么，然后保存。",

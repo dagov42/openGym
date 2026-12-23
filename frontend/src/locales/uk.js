@@ -1,5 +1,8 @@
 // Ukrainian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Крапки",
+  "Names": "Назви",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Ввести тренування текстом",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Одна вправа на рядок, як ти записав би її в нотатках. Перевір, як прочитано кожен рядок, і збережи.",

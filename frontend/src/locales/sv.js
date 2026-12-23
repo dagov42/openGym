@@ -1,5 +1,8 @@
 // Swedish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Prickar",
+  "Names": "Namn",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Skriv ett pass",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "En övning per rad, som du skulle skriva i dina anteckningar. Kolla vad varje rad lästes som och spara sedan.",

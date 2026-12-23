@@ -1,5 +1,8 @@
 // Indonesian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Titik",
+  "Names": "Nama",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Ketik latihan",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Satu latihan per baris, seperti yang kamu tulis di catatan. Periksa bagaimana setiap baris dibaca, lalu simpan.",

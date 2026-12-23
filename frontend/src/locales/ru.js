@@ -1,5 +1,8 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Точки",
+  "Names": "Названия",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Ввести тренировку текстом",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Одно упражнение на строку, как вы записали бы его в заметках. Проверьте, как прочитана каждая строка, и сохраните.",

@@ -1,5 +1,8 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "점",
+  "Names": "이름",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "텍스트로 운동 기록",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "메모에 적듯이 한 줄에 운동 하나씩 적으세요. 각 줄이 어떻게 읽혔는지 확인한 뒤 저장하세요.",

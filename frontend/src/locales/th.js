@@ -1,5 +1,8 @@
 // Thai UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "จุด",
+  "Names": "ชื่อ",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "พิมพ์การฝึก",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "หนึ่งท่าต่อหนึ่งบรรทัด แบบที่คุณจดในโน้ต ตรวจดูว่าแต่ละบรรทัดถูกอ่านเป็นอะไร แล้วบันทึก",

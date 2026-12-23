@@ -1,5 +1,8 @@
 // French UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Points",
+  "Names": "Noms",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Écrire une séance",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Un exercice par ligne, comme tu l’écrirais dans tes notes. Vérifie comment chaque ligne a été lue, puis enregistre.",

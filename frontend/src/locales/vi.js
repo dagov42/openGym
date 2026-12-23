@@ -1,5 +1,8 @@
 // Vietnamese UI strings. Generated for openGym.
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Chấm",
+  "Names": "Tên",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Gõ buổi tập",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Mỗi dòng một bài tập, như cách bạn ghi trong ghi chú. Kiểm tra mỗi dòng được đọc thành gì, rồi lưu.",

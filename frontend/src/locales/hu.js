@@ -1,5 +1,8 @@
 // Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Month calendar: dots or each workout's name (#1713) ---
+  "Dots": "Pontok",
+  "Names": "Nevek",
   // --- Type a workout (History, components/QuickLogSheet.jsx) ---
   "Type a workout": "Edzés begépelése",
   "One exercise per line, the way you would write it in your notes. Check what each line was read as, then save.": "Soronként egy gyakorlat, ahogy a jegyzeteidbe írnád. Nézd meg, minek olvasta az app az egyes sorokat, aztán mentsd.",
