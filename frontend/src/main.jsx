@@ -6,9 +6,8 @@ import { useStore } from './store/useStore.js'
 import { startMediaSync } from './lib/media-sync.js'
 import { startNativeKeyboard } from './lib/native-keyboard.js'
 import { registerDailyFormSource } from './lib/daily-form.js'
-// The Coach's styles stay in the main stylesheet, in the place they always had (before index.css),
-// because WorkoutCoachSheet is still eagerly imported by Workout.jsx. Admin.jsx imports admin.css.
-import './coach.css'
+// The Coach's styles load with the Coach routes, sheets, Assistants and Connect that use them;
+// Admin.jsx imports admin.css. Keeping coach.css out of this entry saves its bytes on every page.
 import './index.css'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 import { guardFocusZoom } from './lib/viewport-zoom.js'
