@@ -19,7 +19,7 @@ const catalogueExercise = ex => {
   return out
 }
 
-export const CATALOGUE = EXDB.map(catalogueExercise)
+export const CATALOGUE = []
 
 // The generated dataset already supplies secondary muscles for most exercises. Keep the
 // handful of conservative catalogue additions that are useful to the muscle map here so a
@@ -43,7 +43,17 @@ export const smOf = ex => {
 }
 
 export const EXIDX = {}
-CATALOGUE.forEach(e => { EXIDX[e.id] = e })
+const bodypartSet = new Set()
+const BUILTIN = new Set()
+const CATALOGUE_BY_ID = new Map()
+for (let i = 0; i < EXDB.length; i++) {
+  const e = catalogueExercise(EXDB[i])
+  CATALOGUE.push(e)
+  EXIDX[e.id] = e
+  BUILTIN.add(e)
+  CATALOGUE_BY_ID.set(e.id, e)
+  if (e.bp) bodypartSet.add(e.bp)
+}
 // The id of a drawing that is no exercise of its own (the female figure of a male exercise) looks
 // up the exercise it draws. Never stored by the app, but a plan file or an import may carry one.
 // Not enumerable, so anything that walks the index still sees every exercise once.
@@ -54,7 +64,7 @@ for (const [id, to] of Object.entries(EXALIAS)) {
 // file, an import, the Coach's output), so the app goes on storing only exercise ids. An id
 // already in state is left alone: rewriting it would move history behind the user's back.
 export const canonicalExId = id => (typeof id === 'string' && Object.hasOwn(EXALIAS, id) && EXIDX[EXALIAS[id]] ? EXALIAS[id] : id)
-export const BODYPARTS = [...new Set(CATALOGUE.map(e => e.bp))].sort()
+export const BODYPARTS = [...bodypartSet].sort()
 
 // Equipment options present in a given list of exercises, most common first (issue #6).
 // Deriving them from the *already filtered* list keeps the chip row short and means
@@ -84,11 +94,10 @@ export function byCategory(list, cat) {
 // Custom (user-created) exercises live in synced state S.customEx (issue #11) and are
 // merged into the id index here so every EXIDX[id] lookup keeps working unchanged.
 let customIds = new Set()
-const BUILTIN = new Set(CATALOGUE)
 export function registerCustom(list) {
   customIds.forEach(id => {
     delete EXIDX[id]
-    const builtIn = CATALOGUE.find(ex => ex.id === id)
+    const builtIn = CATALOGUE_BY_ID.get(id)
     if (builtIn) EXIDX[id] = builtIn
   })
   const xs = (Array.isArray(list) ? list : []).filter(e => e && e.id != null)

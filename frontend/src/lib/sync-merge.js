@@ -1139,7 +1139,8 @@ export function highestStamp(S) {
     }
   }
   for (const f of STAMPED_MAPS) if (isMap(S[f])) for (const v of Object.values(S[f])) see(stampOf(v))
-  for (const e of [...list(S.bodyweight), ...list(S.measurements)]) if (e && typeof e === 'object') see(e.t)
+  for (const e of list(S.bodyweight)) if (e && typeof e === 'object') see(e.t)
+  for (const e of list(S.measurements)) if (e && typeof e === 'object') see(e.t)
   return m
 }
 
@@ -1149,8 +1150,8 @@ export function highestStamp(S) {
  * screen re-stamped (stampWorkout), removals, settings and plan days. Mutates `next`; returns
  * the time used, for the copy's own `_ts`.
  */
-export function stampChange(prev, next, wall = Date.now()) {
-  const now = Math.max(Number(wall) || 0, highestStamp(prev) + 1)
+export function stampChange(prev, next, wall = Date.now(), prevMax) {
+  const now = Math.max(Number(wall) || 0, (prevMax ?? highestStamp(prev)) + 1)
   if (!next || typeof next !== 'object') return now
   const before = new Map(list(prev?.workouts).filter(w => w && w.id != null).map(w => [w.id, w]))
   for (const w of list(next.workouts)) {
