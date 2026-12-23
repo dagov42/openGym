@@ -6662,4 +6662,5 @@ export default {
   "Still images only": "Només imatges fixes",
   "No motion. Saves battery and space.": "Sense moviment. Estalvia bateria i espai.",
   "All sizes": "Totes les mides",
+  "Built-in": "Integrada",
 };

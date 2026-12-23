@@ -6742,4 +6742,5 @@ export default {
   "Still images only": "Csak állóképek",
   "No motion. Saves battery and space.": "Nincs mozgás. Akkut és helyet kímél.",
   "All sizes": "Összes méret",
+  "Built-in": "Beépített",
 };

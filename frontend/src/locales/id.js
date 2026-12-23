@@ -6704,4 +6704,5 @@ export default {
   "Still images only": "Gambar diam saja",
   "No motion. Saves battery and space.": "Tanpa gerak. Hemat baterai dan ruang.",
   "All sizes": "Semua ukuran",
+  "Built-in": "Bawaan",
 };

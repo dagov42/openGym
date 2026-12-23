@@ -6818,4 +6818,5 @@ export default {
   "Still images only": "শুধু স্থির ছবি",
   "No motion. Saves battery and space.": "কোনো নড়াচড়া নেই। ব্যাটারি ও জায়গা বাঁচায়।",
   "All sizes": "সব মাপ",
+  "Built-in": "বিল্ট-ইন",
 };

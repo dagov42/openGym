@@ -6733,4 +6733,5 @@ export default {
   "Still images only": "僅靜態圖片",
   "No motion. Saves battery and space.": "沒有動畫，更省電也省空間。",
   "All sizes": "所有尺寸",
+  "Built-in": "內建",
 };

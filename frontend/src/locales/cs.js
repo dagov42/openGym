@@ -6705,4 +6705,5 @@ export default {
   "Still images only": "Jen statické obrázky",
   "No motion. Saves battery and space.": "Bez pohybu. Šetří baterii i místo.",
   "All sizes": "Všechny velikosti",
+  "Built-in": "Vestavěné",
 };

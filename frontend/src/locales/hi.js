@@ -6739,4 +6739,5 @@ export default {
   "Still images only": "केवल स्थिर चित्र",
   "No motion. Saves battery and space.": "कोई गति नहीं। बैटरी और जगह बचाता है।",
   "All sizes": "सभी आकार",
+  "Built-in": "बिल्ट-इन",
 };

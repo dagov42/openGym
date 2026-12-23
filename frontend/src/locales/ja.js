@@ -6664,4 +6664,5 @@ export default {
   "Still images only": "静止画のみ",
   "No motion. Saves battery and space.": "動きなし。電池と容量を節約します。",
   "All sizes": "すべてのサイズ",
+  "Built-in": "標準",
 }

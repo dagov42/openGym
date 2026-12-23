@@ -6740,4 +6740,5 @@ export default {
   "Still images only": "정지 이미지만",
   "No motion. Saves battery and space.": "움직임 없음. 배터리와 공간을 아껴요.",
   "All sizes": "모든 크기",
+  "Built-in": "기본",
 };

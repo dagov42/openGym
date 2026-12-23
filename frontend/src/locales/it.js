@@ -6749,4 +6749,5 @@ export default {
   "Still images only": "Solo immagini fisse",
   "No motion. Saves battery and space.": "Senza movimento. Risparmia batteria e spazio.",
   "All sizes": "Tutte le dimensioni",
+  "Built-in": "Quella di serie",
 };

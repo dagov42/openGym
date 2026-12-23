@@ -6662,4 +6662,5 @@ export default {
   "Still images only": "תמונות סטטיות בלבד",
   "No motion. Saves battery and space.": "ללא תנועה. חוסך סוללה ומקום.",
   "All sizes": "כל הגדלים",
+  "Built-in": "מובנה",
 };

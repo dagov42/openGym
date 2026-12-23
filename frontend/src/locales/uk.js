@@ -6737,4 +6737,5 @@ export default {
   "Still images only": "Лише статичні зображення",
   "No motion. Saves battery and space.": "Без руху. Економить батарею та місце.",
   "All sizes": "Усі розміри",
+  "Built-in": "Вбудована",
 };

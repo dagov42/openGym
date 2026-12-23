@@ -6794,4 +6794,5 @@ export default {
   "Still images only": "صور ثابتة فقط",
   "No motion. Saves battery and space.": "بدون حركة. يوفر البطارية والمساحة.",
   "All sizes": "كل الأحجام",
+  "Built-in": "المدمج",
 };

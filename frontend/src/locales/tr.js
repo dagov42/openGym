@@ -6740,4 +6740,5 @@ export default {
   "Still images only": "Yalnızca sabit görseller",
   "No motion. Saves battery and space.": "Hareket yok. Pil ve alan tasarrufu sağlar.",
   "All sizes": "Tüm boyutlar",
+  "Built-in": "Yerleşik",
 };

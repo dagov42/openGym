@@ -6736,4 +6736,5 @@ export default {
   "Still images only": "Tik nejudantys vaizdai",
   "No motion. Saves battery and space.": "Be judesio. Taupo bateriją ir vietą.",
   "All sizes": "Visi dydžiai",
+  "Built-in": "Įtaisyti",
 };

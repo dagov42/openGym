@@ -6705,4 +6705,5 @@ export default {
   "Still images only": "فقط تصاویر ثابت",
   "No motion. Saves battery and space.": "بدون حرکت. باتری و فضا را ذخیره می‌کند.",
   "All sizes": "همه اندازه‌ها",
+  "Built-in": "پیش‌فرض",
 };

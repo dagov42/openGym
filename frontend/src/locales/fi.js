@@ -6662,4 +6662,5 @@ export default {
   "Still images only": "Vain still-kuvat",
   "No motion. Saves battery and space.": "Ei liikettä. Säästää akkua ja tilaa.",
   "All sizes": "Kaikki koot",
+  "Built-in": "Sisäänrakennettu",
 };

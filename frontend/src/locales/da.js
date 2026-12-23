@@ -6679,4 +6679,5 @@ export default {
   "Still images only": "Kun stillbilleder",
   "No motion. Saves battery and space.": "Ingen bevægelse. Sparer batteri og plads.",
   "All sizes": "Alle størrelser",
+  "Built-in": "Indbygget",
 };

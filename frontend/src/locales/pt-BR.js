@@ -4443,6 +4443,7 @@ export const PT_BR_OVERRIDES = {
   "Still images only": "Só imagens fixas",
   "No motion. Saves battery and space.": "Sem movimento. Economiza bateria e espaço.",
   "All sizes": "Todos os tamanhos",
+  "Built-in": "A padrão",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES,

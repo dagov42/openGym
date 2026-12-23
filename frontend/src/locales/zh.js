@@ -6740,4 +6740,5 @@ export default {
   "Still images only": "仅静态图片",
   "No motion. Saves battery and space.": "没有动画，更省电也省空间。",
   "All sizes": "所有尺寸",
+  "Built-in": "内置",
 };

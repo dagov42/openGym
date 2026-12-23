@@ -6751,4 +6751,5 @@ export default {
   "Still images only": "ภาพนิ่งเท่านั้น",
   "No motion. Saves battery and space.": "ไม่มีการเคลื่อนไหว ประหยัดแบตและพื้นที่",
   "All sizes": "ทุกขนาด",
+  "Built-in": "ค่าเริ่มต้น",
 };

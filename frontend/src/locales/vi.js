@@ -6706,4 +6706,5 @@ export default {
   "Still images only": "Chỉ ảnh tĩnh",
   "No motion. Saves battery and space.": "Không chuyển động. Tiết kiệm pin và dung lượng.",
   "All sizes": "Mọi kích cỡ",
+  "Built-in": "Mặc định",
 };
