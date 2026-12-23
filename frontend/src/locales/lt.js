@@ -1,5 +1,10 @@
 // Lithuanian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Atgalinis skaičiavimas prieš laikymus",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Laikas užimti padėtį, kol prasidės laikmačio laikymas. Kiekvienas pratimas gali turėti savo.",
+  "Count-in also when starting by hand": "Atgalinis skaičiavimas ir pradedant rankiniu būdu",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Paleidimo mygtukas pirmiausia skaičiuoja atgal, tada pradeda laikymą. „Pradėti dabar“ jį praleidžia.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Atgalinis laikas",
   "Lap {0}": "Ratas {0}",

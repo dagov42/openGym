@@ -1,5 +1,10 @@
 // Polish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Odliczanie przed utrzymaniem",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Czas na zajęcie pozycji, zanim ruszy utrzymanie na czas. Każde ćwiczenie może mieć własny.",
+  "Count-in also when starting by hand": "Odliczanie także przy ręcznym starcie",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Przycisk odtwarzania najpierw odlicza, potem startuje utrzymanie. „Start teraz” pomija odliczanie.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Odliczanie",
   "Lap {0}": "Okrążenie {0}",

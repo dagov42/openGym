@@ -1,5 +1,10 @@
 // German UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Vorlauf vor Halteübungen",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Zeit, um in Position zu kommen, bevor eine Halteübung startet. Jede Übung kann einen eigenen Wert haben.",
+  "Count-in also when starting by hand": "Vorlauf auch beim Start von Hand",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Play zählt erst herunter und startet dann die Übung. „Jetzt los“ überspringt den Vorlauf.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Countdown",
   "Lap {0}": "Runde {0}",

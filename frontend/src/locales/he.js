@@ -1,5 +1,10 @@
 // Hebrew UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "ספירה לאחור לפני החזקות",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "זמן להגיע לתנוחה לפני שהחזקה מתוזמנת מתחילה. לתרגיל יכולה להיות ספירה משלו.",
+  "Count-in also when starting by hand": "ספירה לאחור גם בהתחלה ידנית",
+  "The play button counts in first, then starts the hold. Go now skips it.": "כפתור ההפעלה סופר קודם לאחור ואז מתחיל את ההחזקה. להתחיל עכשיו מדלג עליה.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "ספירה לאחור",
   "Lap {0}": "סיבוב {0}",

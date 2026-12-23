@@ -1,5 +1,10 @@
 // Russian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Отсчёт перед удержанием",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Время занять позицию до начала удержания по таймеру. У каждого упражнения может быть своё.",
+  "Count-in also when starting by hand": "Отсчёт и при запуске вручную",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Кнопка «Играть» сначала отсчитывает, потом запускает удержание. «Начать сейчас» пропускает отсчёт.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Обратный отсчёт",
   "Lap {0}": "Круг {0}",

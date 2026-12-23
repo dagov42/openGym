@@ -1,5 +1,10 @@
 // Simplified Chinese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "静力前的倒计时",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "计时静力开始前，给你摆好姿势的时间。每个动作也可以单独设置。",
+  "Count-in also when starting by hand": "手动开始时也倒计时",
+  "The play button counts in first, then starts the hold. Go now skips it.": "点播放后先倒计时，再开始静力。点“现在开始”可跳过。",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "倒计时",
   "Lap {0}": "第 {0} 圈",

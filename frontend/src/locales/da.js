@@ -1,6 +1,11 @@
 // Danish UI strings. Keys are the English source strings (see lib/i18n.js).
 // Started by @jonasdkgit (#1039); the strings the app learnt since were filled in by the maintainer.
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Nedtælling før hold",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Tid til at komme i position, før et tidsbestemt hold starter. Hver øvelse kan have sin egen.",
+  "Count-in also when starting by hand": "Nedtælling også ved manuel start",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Afspilknappen tæller først ned og starter så holdet. “Kør nu” springer det over.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Nedtælling",
   "Lap {0}": "Omgang {0}",

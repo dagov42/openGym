@@ -1,5 +1,10 @@
 // French UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Compte à rebours avant les maintiens",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Le temps de se mettre en position avant le début d’un maintien chronométré. Chaque exercice peut avoir le sien.",
+  "Count-in also when starting by hand": "Compte à rebours aussi au démarrage manuel",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Le bouton lecture compte d’abord à rebours, puis lance le maintien. « Go maintenant » le saute.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Compte à rebours",
   "Lap {0}": "Tour {0}",

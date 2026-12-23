@@ -1,5 +1,10 @@
 // Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Visszaszámlálás a tartások előtt",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Idő, hogy pozícióba kerülj, mielőtt egy időzített tartás elindul. Minden gyakorlatnak lehet saját értéke.",
+  "Count-in also when starting by hand": "Visszaszámlálás kézi indításnál is",
+  "The play button counts in first, then starts the hold. Go now skips it.": "A lejátszás gomb előbb visszaszámol, aztán indítja a tartást. Az „Indulás most” kihagyja.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Visszaszámlálás",
   "Lap {0}": "Kör {0}",

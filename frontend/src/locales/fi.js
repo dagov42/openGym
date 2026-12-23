@@ -1,5 +1,10 @@
 // Finnish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Valmistautumisaika ennen pitoja",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Aikaa asettua asentoon ennen ajastetun pidon alkua. Liikkeellä voi olla oma.",
+  "Count-in also when starting by hand": "Valmistautumisaika myös käsin aloittaessa",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Toistopainike laskee ensin alas ja aloittaa sitten pidon. Aloita nyt ohittaa sen.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Lähtölaskenta",
   "Lap {0}": "Kierros {0}",

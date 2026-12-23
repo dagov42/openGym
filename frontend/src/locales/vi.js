@@ -1,5 +1,10 @@
 // Vietnamese UI strings. Generated for openGym.
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Đếm ngược trước tư thế giữ",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Thời gian vào tư thế trước khi một tư thế giữ tính giờ bắt đầu. Mỗi bài tập có thể đặt riêng.",
+  "Count-in also when starting by hand": "Đếm ngược cả khi tự bấm bắt đầu",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Nút phát đếm ngược trước rồi mới bắt đầu tư thế giữ. “Bắt đầu ngay” bỏ qua đếm ngược.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Đếm ngược",
   "Lap {0}": "Vòng {0}",

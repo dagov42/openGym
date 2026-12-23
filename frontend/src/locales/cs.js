@@ -1,5 +1,10 @@
 // Czech UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Odpočet před výdrží",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Čas na zaujmutí pozice, než začne časovaná výdrž. Každé cvičení může mít vlastní.",
+  "Count-in also when starting by hand": "Odpočet i při ručním spuštění",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Tlačítko přehrát nejdřív odpočítává a pak spustí výdrž. „Začít hned“ odpočet přeskočí.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Odpočet",
   "Lap {0}": "Kolo {0}",

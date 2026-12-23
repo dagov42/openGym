@@ -1,5 +1,10 @@
 // Persian UI strings. Keys are the English source strings.
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "شمارش معکوس پیش از نگه‌داشتن‌ها",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "زمانی برای قرار گرفتن در وضعیت پیش از شروع یک نگه‌داشتن زمان‌دار. هر حرکت می‌تواند مقدار خودش را داشته باشد.",
+  "Count-in also when starting by hand": "شمارش معکوس در شروع دستی هم",
+  "The play button counts in first, then starts the hold. Go now skips it.": "دکمه پخش اول می‌شمارد و بعد نگه‌داشتن را شروع می‌کند. «همین حالا» شمارش را رد می‌کند.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "شمارش معکوس",
   "Lap {0}": "دور {0}",

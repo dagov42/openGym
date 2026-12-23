@@ -1,5 +1,10 @@
 // Spanish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Cuenta atrás antes de los isométricos",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Tiempo para ponerte en posición antes de que empiece un isométrico. Cada ejercicio puede tener el suyo.",
+  "Count-in also when starting by hand": "Cuenta atrás también al empezar a mano",
+  "The play button counts in first, then starts the hold. Go now skips it.": "El botón de reproducir cuenta atrás primero y luego empieza el isométrico. «Ya» la salta.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Cuenta atrás",
   "Lap {0}": "Vuelta {0}",

@@ -1,5 +1,10 @@
 // Catalan UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Compte enrere abans dels manteniments",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Temps per posar-te en posició abans que comenci un manteniment cronometrat. Un exercici pot tenir el seu.",
+  "Count-in also when starting by hand": "Compte enrere també en començar a mà",
+  "The play button counts in first, then starts the hold. Go now skips it.": "El botó de reproducció compta enrere primer i després comença el manteniment. Comença ara la salta.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Compte enrere",
   "Lap {0}": "Volta {0}",

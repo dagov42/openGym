@@ -1,4 +1,9 @@
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "支撐前的倒數",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "計時支撐開始前，讓你擺好姿勢的時間。每個動作也可以單獨設定。",
+  "Count-in also when starting by hand": "手動開始時也倒數",
+  "The play button counts in first, then starts the hold. Go now skips it.": "按播放後先倒數，再開始支撐。按「現在開始」可跳過。",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "倒數計時",
   "Lap {0}": "第 {0} 圈",

@@ -1,5 +1,10 @@
 // Arabic UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "العد التنازلي قبل التثبيتات",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "وقت لتأخذ وضعيتك قبل أن يبدأ تثبيت موقوت. يمكن لكل تمرين أن يملك وقته الخاص.",
+  "Count-in also when starting by hand": "عد تنازلي أيضًا عند البدء يدويًا",
+  "The play button counts in first, then starts the hold. Go now skips it.": "يعدّ زر التشغيل تنازليًا أولًا ثم يبدأ التثبيت. «انطلق الآن» يتخطى العد.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "العد التنازلي",
   "Lap {0}": "اللفة {0}",

@@ -2,6 +2,11 @@
 export const metadata = { description: 'Diario personale di allenamento e peso corporeo' }
 
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Conto alla rovescia prima delle tenute",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Il tempo per metterti in posizione prima che parta una tenuta a tempo. Ogni esercizio può averne uno suo.",
+  "Count-in also when starting by hand": "Conto alla rovescia anche con l’avvio manuale",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Il tasto play conta prima alla rovescia, poi avvia la tenuta. «Via ora» lo salta.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Conto alla rovescia",
   "Lap {0}": "Giro {0}",

@@ -1,5 +1,10 @@
 ﻿// Japanese UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "キープ前のカウントダウン",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "時間指定のキープが始まる前に、構える時間です。種目ごとに設定もできます。",
+  "Count-in also when starting by hand": "手動で始めるときもカウントダウン",
+  "The play button counts in first, then starts the hold. Go now skips it.": "再生ボタンを押すと、先にカウントダウンしてからキープが始まります。「今すぐ開始」で飛ばせます。",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "カウントダウン",
   "Lap {0}": "ラップ {0}",

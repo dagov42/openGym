@@ -1,5 +1,10 @@
 // Korean UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "버티기 전 카운트다운",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "시간 지정 버티기가 시작되기 전에 자세를 잡는 시간이에요. 운동마다 따로 정할 수도 있어요.",
+  "Count-in also when starting by hand": "직접 시작할 때도 카운트다운",
+  "The play button counts in first, then starts the hold. Go now skips it.": "재생 버튼을 누르면 먼저 카운트다운한 뒤 버티기가 시작돼요. “지금 시작”을 누르면 건너뛰어요.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "카운트다운",
   "Lap {0}": "랩 {0}",

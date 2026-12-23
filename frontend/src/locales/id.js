@@ -1,5 +1,10 @@
 // Indonesian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Hitung mundur sebelum latihan tahan",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Waktu untuk mengambil posisi sebelum latihan tahan berdurasi dimulai. Setiap latihan bisa punya waktunya sendiri.",
+  "Count-in also when starting by hand": "Hitung mundur juga saat dimulai manual",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Tombol putar menghitung mundur dulu, lalu memulai tahanan. “Mulai sekarang” melewatinya.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Hitung mundur",
   "Lap {0}": "Putaran {0}",

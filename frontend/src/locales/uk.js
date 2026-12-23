@@ -1,5 +1,10 @@
 // Ukrainian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Відлік перед утриманням",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Час зайняти позицію до початку утримання за таймером. Кожна вправа може мати свій.",
+  "Count-in also when starting by hand": "Відлік і під час запуску вручну",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Кнопка «Відтворити» спочатку відлічує, потім запускає утримання. «Почати зараз» пропускає відлік.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Зворотний відлік",
   "Lap {0}": "Круг {0}",

@@ -1,5 +1,10 @@
 // Thai UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "นับถอยหลังก่อนท่าค้าง",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "เวลาเข้าท่าก่อนท่าค้างแบบจับเวลาจะเริ่ม แต่ละท่าตั้งค่าเองได้",
+  "Count-in also when starting by hand": "นับถอยหลังเมื่อเริ่มเองด้วย",
+  "The play button counts in first, then starts the hold. Go now skips it.": "ปุ่มเล่นจะนับถอยหลังก่อน แล้วจึงเริ่มท่าค้าง “ไปเลย” จะข้ามการนับ",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "นับถอยหลัง",
   "Lap {0}": "รอบ {0}",

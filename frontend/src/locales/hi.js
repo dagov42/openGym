@@ -1,5 +1,10 @@
 // Hindi UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "होल्ड से पहले उल्टी गिनती",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "टाइम्ड होल्ड शुरू होने से पहले पोज़िशन में आने का समय। हर एक्सरसाइज़ का अपना समय हो सकता है।",
+  "Count-in also when starting by hand": "हाथ से शुरू करने पर भी उल्टी गिनती",
+  "The play button counts in first, then starts the hold. Go now skips it.": "प्ले बटन पहले उल्टी गिनती करता है, फिर होल्ड शुरू करता है। “अभी शुरू” गिनती छोड़ देता है।",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "उलटी गिनती",
   "Lap {0}": "चक्र {0}",

@@ -1,5 +1,10 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "হোল্ডের আগে কাউন্টডাউন",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "টাইমড হোল্ড শুরুর আগে পজিশনে আসার সময়। প্রতিটি এক্সারসাইজের নিজস্ব সময় থাকতে পারে।",
+  "Count-in also when starting by hand": "হাতে শুরু করলেও কাউন্টডাউন",
+  "The play button counts in first, then starts the hold. Go now skips it.": "প্লে বোতাম আগে কাউন্টডাউন করে, তারপর হোল্ড শুরু করে। “এখনই শুরু” কাউন্টডাউন বাদ দেয়।",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "কাউন্টডাউন",
   "Lap {0}": "ল্যাপ {0}",

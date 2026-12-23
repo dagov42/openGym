@@ -1,5 +1,10 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Tutuşlardan önce geri sayım",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Süreli bir tutuş başlamadan önce pozisyon almak için zaman. Her egzersizin kendi değeri olabilir.",
+  "Count-in also when starting by hand": "Elle başlatırken de geri sayım",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Oynat düğmesi önce geri sayar, sonra tutuşu başlatır. “Şimdi başla” geri sayımı atlar.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Geri sayım",
   "Lap {0}": "Tur {0}",

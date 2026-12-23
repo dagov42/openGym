@@ -113,6 +113,7 @@ import { loadHealth } from './lib/health-sync.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { dayChips, readCalStyle, writeCalStyle } from './lib/calendar-chips.js'
 import { planCalendarIcs } from './lib/plan-calendar.js'
+import { COUNT_IN_CHOICES } from './lib/auto-holds.js'
 import { clampIncline, inclineFits, INCLINE_MAX, INCLINE_STEP, clampLevel, levelFits, LEVEL_MAX } from './lib/incline.js'
 import { savedEntryRecords, repRecordTable, liveRecordsOn } from './lib/set-records.js'
 import { countedPrs } from './lib/counted-log.js'
@@ -2975,6 +2976,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
       // Holds that start by themselves, this exercise's own say (lib/auto-holds.js autoHoldsFor):
       // written only when picked, so every other hold follows Settings.
       ...(mode === 'time' && typeof c.autoHold === 'boolean' ? { autoHold: c.autoHold } : {}),
+      // The count-in before this exercise's holds, in seconds (0 is none), the same way.
+      ...(mode === 'time' && COUNT_IN_CHOICES.includes(c.countInSec) ? { countInSec: c.countInSec } : {}),
     }
     // The treadmill's grade, only when it has one, so a flat slot keeps the shape it had.
     const incline = clampIncline(c.incline)
@@ -3296,6 +3299,14 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onCopy, close, ro
           { value: 'default', label: t('As in Settings') },
           { value: 'on', label: t('On') },
           { value: 'off', label: t('Off') },
+        ]} />
+      {/* How long the get-ready before each hold lasts (lib/auto-holds.js countInSecFor). */}
+      <SelectRow icon="timer" iconTint="var(--teal)" title={t('Count-in before holds')} sheetTitle={t('Count-in before holds')}
+        value={COUNT_IN_CHOICES.includes(c.countInSec) ? String(c.countInSec) : 'default'}
+        onChange={v => setC(x => { const { countInSec, ...rest } = x; return v === 'default' ? rest : { ...rest, countInSec: Number(v) } })}
+        options={[
+          { value: 'default', label: t('As in Settings') },
+          ...COUNT_IN_CHOICES.map(n => ({ value: String(n), label: n === 0 ? t('None') : t('{0} seconds', n) })),
         ]} />
     </div>}
     {/* Planned substitutes for this slot, in the routine editor: what the swap sheet offers first

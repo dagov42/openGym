@@ -1,5 +1,10 @@
 // Swedish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  // --- Count-in before timed holds (#1995) ---
+  "Count-in before holds": "Nedräkning före hållningar",
+  "Time to get into position before a timed hold starts. An exercise can set its own.": "Tid att komma i position innan en tidsstyrd hållning startar. Varje övning kan ha sin egen.",
+  "Count-in also when starting by hand": "Nedräkning även vid manuell start",
+  "The play button counts in first, then starts the hold. Go now skips it.": "Startknappen räknar ner först och startar sedan hållningen. “Kör nu” hoppar över det.",
   // --- Standalone timer: stopwatch and countdown (#2116) ---
   "Countdown": "Nedräkning",
   "Lap {0}": "Varv {0}",
