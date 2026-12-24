@@ -23,11 +23,16 @@ export default function PlanBalance({ S }) {
   return <Section className="plan-balance" title={t('Weekly balance')}
     footer={t('A starting point, not a verdict. Change the ranges in Settings → Plan & schedule.')}>
     <div className="sect-b">
-      {data.muscles.map(row => <div key={row.slug} className="row between plan-balance-row" style={{ gap: 8, padding: '5px 0' }}>
-        <span className="grow tt">{t(MUSCLE_NAME[row.slug] || row.slug)}</span>
-        <span className="small dim">{row.sets} / {row.lo}–{row.hi}</span>
-        <span className={'small ' + (row.status === 'in' ? 'accent' : 'dim')}>{statusWord(row.status)}</span>
-      </div>)}
+      <table className="plan-balance-table">
+        <colgroup><col className="pb-muscle" /><col className="pb-sets" /><col className="pb-status" /></colgroup>
+        <tbody>
+          {data.muscles.map(row => <tr key={row.slug}>
+            <th scope="row" className="tt">{t(MUSCLE_NAME[row.slug] || row.slug)}</th>
+            <td className="small dim pb-num">{row.sets} / {row.lo}–{row.hi}</td>
+            <td className={'small pb-stat ' + (row.status === 'in' ? 'accent' : 'dim')}>{statusWord(row.status)}</td>
+          </tr>)}
+        </tbody>
+      </table>
     </div>
     {!!(heavy.length || noRest || unplanned) && <div className="sect-b" style={{ paddingTop: 0 }}>
       {heavy.map((w, i) => <div key={'h' + i} className="row" style={{ gap: 8, padding: '5px 0' }}>

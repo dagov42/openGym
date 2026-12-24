@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PlanBalance from './PlanBalance.jsx'
 import { useStore } from '../store/useStore.js'
@@ -31,5 +32,26 @@ describe('the plan balance card', () => {
     expect(host.textContent).toContain('Weekly balance')
     expect(host.textContent).toMatch(/back to back|No rest day/)
     expect(host.textContent).toContain('/')
+  })
+
+  it('uses a fixed-column padded table so names cannot squeeze the numbers or status', () => {
+    expect(host.querySelector('h2.sect-t')?.textContent).toBe('Weekly balance')
+    const table = host.querySelector('table.plan-balance-table')
+    expect(table).toBeTruthy()
+    const rows = [...table.querySelectorAll('tbody tr')]
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.every(r => r.querySelectorAll('th[scope="row"], td').length === 3)).toBe(true)
+    const css = readFileSync('src/index.css', 'utf8')
+    expect(css).toMatch(/\.plan-balance-table\{[^}]*table-layout:fixed/)
+    expect(css).toMatch(/\.plan-balance-table th,\.plan-balance-table td\{padding:7px 14px/)
+    expect(css).toMatch(/\.plan-balance \.sect-t\{[^}]*font-size:var\(--fs-title3\)/)
+  })
+
+  it('explains the ranges in Russian without the court-verdict wording', async () => {
+    const { default: ru } = await import('../locales/ru.js')
+    const text = ru['A starting point, not a verdict. Change the ranges in Settings → Plan & schedule.']
+    expect(text).toContain('Это ориентир, а не жёсткие правила')
+    expect(text).toContain('в разделе «Настройки → План и расписание»')
+    expect(text).not.toContain('приговор')
   })
 })

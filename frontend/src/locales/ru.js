@@ -6548,7 +6548,7 @@ export default {
   "{0} copy": "{0} копия",
   "{0} copies": {"one": "{0} копия", "few": "{0} копии", "many": "{0} копий"},
   "Weekly balance": "Недельный баланс",
-  "A starting point, not a verdict. Change the ranges in Settings → Plan & schedule.": "Это ориентир, а не приговор. Диапазоны меняются в Настройки → План и расписание.",
+  "A starting point, not a verdict. Change the ranges in Settings → Plan & schedule.": "Это ориентир, а не жёсткие правила. Диапазоны меняются в разделе «Настройки → План и расписание».",
   "Two heavy sessions back to back: {0} and {1}.": "Две тяжёлые тренировки подряд: {0} и {1}.",
   "No rest day in this week.": "В эту неделю нет дня отдыха.",
   "{0} routine is not in this week: {1}.": "{0} рутина не входит в эту неделю: {1}.",
