@@ -225,7 +225,7 @@ export function sseEvents(text) {
 /* The body as text, read chunk by chunk where the runtime offers a reader (node, browsers) so the
  * caller can tell "nothing came" from "it stopped halfway". The phones' native fetch has only
  * text(); there the bytes still flow and keep the connection alive, they just arrive at once. */
-async function bodyText(res, progress) {
+async function bodyText(res, progress, onChunk) {
   const reader = res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
   if (!reader) { const t = await res.text(); progress.chars = t.length; return t; }
   const dec = new TextDecoder();
@@ -236,6 +236,7 @@ async function bodyText(res, progress) {
     text += dec.decode(value, { stream: true });
     progress.chars = text.length;
     progress.partial = text;
+    if (onChunk) onChunk(progress.chars);
   }
   return text + dec.decode();
 }
@@ -243,8 +244,8 @@ async function bodyText(res, progress) {
 /* A streamed answer, folded by the spec into the shape of its one-shot answer. A server that
  * ignored `stream` answers plain JSON, read as before. An error event after the 200 comes back
  * as { error }, which embeddedErrorStatus treats like any embedded error. */
-async function readStreamed(res, spec, progress) {
-  const text = await bodyText(res, progress);
+async function readStreamed(res, spec, progress, onChunk) {
+  const text = await bodyText(res, progress, onChunk);
   if (!looksLikeSse(text)) {
     try { return { data: JSON.parse(text), text }; } catch { return { data: null, text }; }
   }
@@ -339,6 +340,7 @@ export function httpAdapter(spec) {
      */
     async invoke(opts = {}) {
       const { cfg, prompt, system, schema, env, model, timeoutMs = DEFAULT_TIMEOUT_MS, maxTokens = MAX_OUTPUT_TOKENS, fetch: fetchImpl = globalThis.fetch, signal } = opts;
+      const report = typeof opts.onProgress === 'function' ? ev => { try { opts.onProgress(ev); } catch { /* viewer errors never abort requests */ } } : () => {};
       const base = adapter.baseUrl(cfg);
       if (!base) return { code: -1, text: '', stderr: `no endpoint configured for ${id}`, spawnError: true };
       const key = keyOf(env);
@@ -378,6 +380,7 @@ export function httpAdapter(spec) {
         if (waitedMs < RETRY_AFTER_MS || transportRetries >= 1 || (signal && signal.aborted)) return false;
         transportRetries++;
         if (retryDeadline == null) retryDeadline = sentAt + timeoutMs;
+        report({ stage: 'retrying', reason: 'dropped', attempt: 2, maxAttempts: 2 });
         await sleep(opts.retryDelayMs != null ? opts.retryDelayMs : RETRY_DELAYS_MS[0], signal);
         return true;
       };
@@ -401,6 +404,7 @@ export function httpAdapter(spec) {
       };
       for (;;) {
         sent.add(JSON.stringify(body));
+        report({ stage: 'sending', model: chosen, attempt: transientRetries + 1 });
         let res;
         const sentAt = Date.now();
         const streaming = useStream;
@@ -422,7 +426,14 @@ export function httpAdapter(spec) {
         }
         let read;
         const progress = { chars: 0, partial: '' };
-        try { read = await (streaming && res.ok ? readStreamed(res, spec, progress) : readJson(res)); }
+        let lastChunkAt = 0;
+        const onChunk = streaming ? chars => {
+          const now = Date.now();
+          if (lastChunkAt && now - lastChunkAt < 500) return;
+          lastChunkAt = now;
+          report({ stage: 'receiving', chars });
+        } : null;
+        try { read = await (streaming && res.ok ? readStreamed(res, spec, progress, onChunk) : readJson(res)); }
         catch (e) {
           if (e.name === 'AbortError') return { code: -1, text: '', stderr: 'timed out', timedOut: true };
           const got = streaming ? answerCharsOf(spec, progress.partial) : 0;
@@ -443,6 +454,7 @@ export function httpAdapter(spec) {
           // before any rung of the ladder changes the request itself.
           if (status === 400 && useStream && (/\bstream/i.test(msg) || (spec.compatLadder && !namedRungs(msg) && !isModelGone(status, msg))) && stopStreaming()) continue;
           if (RETRY_STATUSES.has(status) && transientRetries < RETRY_DELAYS_MS.length && !(signal && signal.aborted)) {
+            report({ stage: 'retrying', status, attempt: transientRetries + 2, maxAttempts: RETRY_DELAYS_MS.length + 1 });
             await sleep(opts.retryDelayMs != null ? opts.retryDelayMs : RETRY_DELAYS_MS[transientRetries], signal);
             transientRetries++;
             continue;

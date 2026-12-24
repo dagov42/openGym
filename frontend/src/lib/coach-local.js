@@ -49,6 +49,7 @@ const PENDING_DAYS = 14
 const HANDLE_LENGTH = 16
 
 let job = null
+let jobAbort = null
 let lastError = null
 let last = null   // how the most recent job ended — the same shape the server's status() reports
 // Reported to the screens through the same status shape the server answers with; a toast is
@@ -171,7 +172,12 @@ export async function localResolve(body) {
   await saveCoachDevice({ pending: d.pending?.kind === 'ask' || d.pending?.kind === 'adapt' ? waitingProposal(d.pending.prev) : null })
   return { ok: true }
 }
-export async function localForget() { job = null; lastError = null; await saveCoachDevice({ pending: null, daily: null, reviewedAt: null }); return { ok: true } }
+export async function localForget() {
+  try { jobAbort?.abort() } catch { /* already gone */ }
+  job = null; jobAbort = null; lastError = null
+  await saveCoachDevice({ pending: null, daily: null, reviewedAt: null })
+  return { ok: true }
+}
 
 export async function localDisclosure() {
   const d = await loadCoachDevice()
@@ -196,6 +202,17 @@ const hostOf = url => { try { return new URL(url).host } catch { return url || '
 
 /* ---------- running a job ---------- */
 
+/** Cancel the local BYOK job: nothing it found may land in the thread or device state. */
+export function localCancel(id) {
+  if (!job || (id && job.id !== id)) return { ok: false }
+  const cur = job
+  job = null
+  try { jobAbort?.abort() } catch { /* already gone */ }
+  jobAbort = null
+  last = { id: cur.id, kind: cur.kind, outcome: 'cancelled', errorClass: null, at: Date.now() }
+  return { ok: true }
+}
+
 async function start(S, kind, opts) {
   if (job) throw Object.assign(new Error(t('The Coach is already thinking about your training.')), { status: 409, code: 'busy' })
   if (!S?.coach?.consent?.agreedAt) throw Object.assign(new Error(t('The Coach needs your go-ahead first.')), { status: 403, code: 'consent' })
@@ -207,15 +224,23 @@ async function start(S, kind, opts) {
   if (cap.limit > 0 && cap.used >= cap.limit) throw Object.assign(new Error(t('The Coach is taking a breather. You’ve used today’s {0} runs on this phone.', cap.limit)), { status: 429, code: 'cap' })
 
   await bumpDaily()
-  job = { id: 'local-' + Date.now().toString(36), kind, state: 'running', startedAt: Date.now(), ...(opts.scheduled ? { trigger: 'scheduled' } : {}) }
+  const myJob = { id: 'local-' + Date.now().toString(36), kind, state: 'running', startedAt: Date.now(), ...(opts.scheduled ? { trigger: 'scheduled' } : {}) }
+  const ctl = new AbortController()
+  job = myJob
+  jobAbort = ctl
   lastError = null
   // Not awaited: the screens poll, exactly as they do against a server.
-  run(S, kind, opts, d, adapter).catch(e => { lastError = { errorClass: 'internal', detail: String(e && e.message || e) } }).finally(() => { job = null })
-  return { job }
+  run(S, kind, opts, d, adapter, myJob, ctl.signal)
+    .catch(e => { if (!ctl.signal.aborted) lastError = { errorClass: 'internal', detail: String(e && e.message || e) } })
+    .finally(() => { if (job?.id === myJob.id) job = null; if (jobAbort === ctl) jobAbort = null })
+  return { job: myJob }
 }
 
-async function run(S, kind, opts, d, adapter) {
+async function run(S, kind, opts, d, adapter, myJob, signal) {
+  // Forgotten (localForget) or cancelled (localCancel): nothing this job found may land anywhere.
+  const gone = () => !!signal?.aborted || job?.id !== myJob.id
   const key = await getApiKey()
+  if (gone()) return
   // Web research on a chat question, with a provider that can search and the person's switch on.
   const useWeb = kind === 'ask' && !!HTTP_PROVIDERS[d.provider]?.web && S.coach?.web === true
   const payload = payloadLib.build(S, {
@@ -223,43 +248,57 @@ async function run(S, kind, opts, d, adapter) {
     vitals: opts.vitals || null, nutrition: opts.nutrition || null, energyTarget: opts.energyTarget || null, web: useWeb, routines: opts.routines || null,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
+  if (gone()) return
   const model = d.model || HTTP_PROVIDERS[d.provider].defaultModel
   // What this endpoint and model needed last time (#804), so a gateway that only takes a
   // simpler request is asked that way first instead of paying for the same 400s every launch.
   const base = baseUrlFor(d.provider, cfgOf(d))
   if (d.compat && d.compat.provider === d.provider && d.compat.base === base && d.compat.model === model) rememberCompatProfile(d.provider, cfgOf(d), model, d.compat.steps)
+  const providerLabel = HTTP_PROVIDERS[d.provider]?.label || d.provider
+  const onProgress = ev => {
+    if (gone()) return
+    job = { ...job, stage: { ...ev, provider: providerLabel, model: ev.model || model, at: Date.now() } }
+  }
   const attempt = await runPipeline({
     adapter, cfg: cfgOf(d), kind, payload,
     model, timeoutMs: timeoutFor(d.provider),
-    invokeOpts: { env: envOf(d, key), fetch: guardedFetch, maxTokens: coachLimits(d).maxOutputTokens, ...(useWeb ? { web: true } : {}) }
+    onProgress,
+    invokeOpts: { env: envOf(d, key), fetch: guardedFetch, maxTokens: coachLimits(d).maxOutputTokens, ...(useWeb ? { web: true } : {}), signal }
   })
+  if (gone()) return
   // The saved model was refused and another one answered (#758): keep that one, so the next
   // launch does not pay for the same 404 again. The setup screen shows the new name.
   const swapped = model && modelSubstitute(d.provider, cfgOf(d), model)
+  if (gone()) return
   if (swapped && swapped !== d.model) await saveCoachDevice({ model: swapped })
   // …and the request shape that endpoint took, the same way. Only a job that got an answer
   // teaches anything: compatProfile is cleared when every fallback was refused.
   const used = swapped || model
   const steps = compatProfile(d.provider, cfgOf(d), used)
   const had = d.compat && d.compat.provider === d.provider && d.compat.base === base && d.compat.model === used ? d.compat.steps : null
+  if (gone()) return
   if (JSON.stringify(steps || null) !== JSON.stringify(had || null)) await saveCoachDevice({ compat: steps ? { provider: d.provider, base, model: used, steps } : null })
+  if (gone()) return
   if (!attempt.ok) {
     // There is no admin card on a phone, so the reason has to reach the person holding it:
     // the provider's own words for a refusal, the validator's for an answer that did not fit.
     const detail = attempt.detail || (Array.isArray(attempt.errors) && attempt.errors.length
       ? attempt.errors.slice(0, 3).map(String).join(' · ').slice(0, 300)
       : null)
+    if (gone()) return
     lastError = { errorClass: attempt.errorClass, detail }
-    last = { id: job.id, kind, outcome: 'failed', errorClass: attempt.errorClass, at: Date.now() }
+    last = { id: myJob.id, kind, outcome: 'failed', errorClass: attempt.errorClass, at: Date.now() }
     // A failure no retry fixes settles the round, as on the server (core/due.js); a passing one
     // waits a quarter of an hour before the schedule tries again, instead of every minute.
     if (kind === 'review' && FINAL_FAILURES.has(attempt.errorClass)) await markReviewed()
+    if (gone()) return
     else if (kind === 'review' && opts.scheduled) scheduledFailAt = Date.now()
     if (notify) notify({ kind: 'failed', errorClass: attempt.errorClass, detail, scheduled: !!opts.scheduled })
     return
   }
   if (attempt.nochange) {
-    last = { id: job.id, kind, outcome: 'nochange', errorClass: null, at: Date.now(), reading: attempt.reading }
+    if (gone()) return
+    last = { id: myJob.id, kind, outcome: 'nochange', errorClass: null, at: Date.now(), reading: attempt.reading }
     if (kind === 'review') await markReviewed()
     if (notify) notify({ kind: 'nochange', reading: attempt.reading, scheduled: !!opts.scheduled })
     return
@@ -267,7 +306,7 @@ async function run(S, kind, opts, d, adapter) {
   // A question whose answer is a plan or a change-set (core/ask-actions.js) waits as that kind.
   const as = attempt.kind || kind
   const pending = {
-    id: job.id, kind: as, createdAt: Date.now(), expiresAt: Date.now() + PENDING_DAYS * 86400000,
+    id: myJob.id, kind: as, createdAt: Date.now(), expiresAt: Date.now() + PENDING_DAYS * 86400000,
     planHash: planHash(S), iteration: opts.iteration || 1,
     ...(kind === 'debrief' ? { workout: workoutMetaOf(S, opts.workoutId) } : {}),
     ...(as === 'ask' || as === 'adapt' ? { prev: waitingProposal((await loadCoachDevice()).pending) } : {}),
@@ -275,8 +314,10 @@ async function run(S, kind, opts, d, adapter) {
     ...(kind === 'adapt' ? { activeId: opts.activeId || null, focus: payload.focus } : {}),
     ...attempt.result
   }
+  if (gone()) return
   await saveCoachDevice({ pending, ...(kind === 'review' ? { reviewedAt: Date.now() } : {}) })
-  last = { id: job.id, kind, outcome: 'ready', errorClass: null, at: Date.now() }
+  if (gone()) return
+  last = { id: myJob.id, kind, outcome: 'ready', errorClass: null, at: Date.now() }
   if (notify) notify({ kind: 'ready', pending, scheduled: !!opts.scheduled })
 }
 // Any review the model read counts as the latest one, asked for or scheduled, as on the server.
@@ -292,4 +333,4 @@ function workoutMetaOf(S, workoutId) {
 }
 
 // Test seam.
-export function _resetLocal() { job = null; lastError = null; last = null }
+export function _resetLocal() { job = null; jobAbort = null; lastError = null; last = null }

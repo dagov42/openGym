@@ -18,6 +18,7 @@ import { nutritionForCoach } from './coach-nutrition.js'
 export { nutritionForCoach } from './coach-nutrition.js'
 
 const POLL_MS = 3000        // a job is running: often enough to feel live
+const LOCAL_POLL_MS = 1000  // local in-memory poll: zero network cost, shows live stage updates
 const IDLE_MS = 60000       // a Coach screen is open but nothing is running
 
 // The demo build has no backend, so it answers these locally with a canned proposal built
@@ -47,6 +48,7 @@ const local = async () => {
       // (api/coach/cadence.js): a skip, a failure or "nothing to change" nobody asked for is noise.
       if (ev.scheduled) { if (ev.kind === 'ready') announceProposal(ev.pending); return }
       if (ev.kind === 'failed') toast(jobErrorText(ev.errorClass, ev.detail))
+      else if (ev.kind === 'swapped') toast(t('{0} was unavailable, so openGym switched to {1}.', ev.from, ev.to))
       else if (ev.kind === 'nochange') toast(t('Nothing to change right now: {0}', String(ev.reading || '').slice(0, 140)))
     })
   }
@@ -215,6 +217,11 @@ export const resolvePending = async body => DEMO ? (await demo()).demoResolve() 
 export const forgetCoach = async () => DEMO ? (await demo()).demoResolve() : LOCAL() ? (await local()).localForget() : api('/api/coach/forget', { method: 'POST', body: '{}' })
 export const disclosure = async () => DEMO ? (await demo()).demoDisclosure() : LOCAL() ? (await local()).localDisclosure() : api('/api/coach/disclosure')
 
+export async function cancelCoachJob(id) {
+  if (DEMO || !LOCAL()) return { ok: false }
+  return (await local()).localCancel(id)
+}
+
 /**
  * Live job/proposal state.
  *
@@ -245,7 +252,7 @@ export function useCoachStatus(active = true) {
       // A refresh that finds a job in flight — the one the caller just started — must not leave
       // the loop asleep on its idle cadence: without this the card shows up to a minute after
       // the job ended, sitting on "thinking…" the whole time.
-      if (s?.job && loop.current) { clearTimeout(timer.current); timer.current = setTimeout(loop.current, POLL_MS) }
+      if (s?.job && loop.current) { clearTimeout(timer.current); timer.current = setTimeout(loop.current, LOCAL() ? LOCAL_POLL_MS : POLL_MS) }
       return s
     } catch (e) {
       if (mine === seq.current) setState(s => ({ ...s, loading: false }))
@@ -267,7 +274,7 @@ export function useCoachStatus(active = true) {
       const s = await refresh()
       if (stopped) return
       clearTimeout(timer.current)
-      timer.current = setTimeout(tick, s?.job ? POLL_MS : IDLE_MS)
+      timer.current = setTimeout(tick, s?.job ? (LOCAL() ? LOCAL_POLL_MS : POLL_MS) : IDLE_MS)
     }
     loop.current = tick
     tick()
