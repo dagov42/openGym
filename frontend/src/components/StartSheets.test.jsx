@@ -97,6 +97,26 @@ describe('the start picker (#930)', () => {
     expect(host.querySelector('.start-recent')).toBeNull()
     expect(rowTitles('.menu-list')).toContain('Pull')
   })
+
+  it('keeps routine folders in the picker: loose first, folders in order, the archive last', () => {
+    const S = useStore.getState().S
+    S.week = {}
+    S.workouts = []
+    S.routines = [
+      { id: 'old', name: 'Old legs', folder: 'Archive', emoji: null, ex: [] },
+      { id: 'push', name: 'Push', folder: 'Push Pull', emoji: null, ex: [] },
+      { id: 'loose', name: 'Mobility', emoji: null, ex: [] },
+      { id: 'pull', name: 'Pull', folder: 'Push Pull', emoji: null, ex: [] },
+    ]
+    act(() => useStore.setState({ S }))
+    startPickerSheet(); renderTop()
+    const groups = [...host.querySelectorAll('.start-folder')]
+    expect(groups.map(g => g.dataset.folder || '')).toEqual(['', 'Push Pull', 'Archive'])
+    expect(groups.map(g => [...g.querySelectorAll('.lrow-t')].map(e => e.textContent))).toEqual([['Mobility'], ['Push', 'Pull'], ['Old legs']])
+    expect([...host.querySelectorAll('.start-folder-group .sec')].map(e => e.textContent)).toEqual(['Your routines', 'Push Pull', 'Archive'])
+    click('Pull')
+    expect(started).toEqual([['pull']])
+  })
 })
 
 describe('the preview (#976)', () => {
