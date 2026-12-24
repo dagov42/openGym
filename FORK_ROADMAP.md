@@ -54,7 +54,7 @@ historical and does not list every later release.
 - [ ] **[#1115 — кардио-интервал по времени, дистанции или калориям](https://github.com/DuarteSantos8/openGym/pull/1115)** — 46 файлов, +1022/−51.
 - [ ] **[#1995 — настраиваемый count-in перед удержаниями и для play](https://github.com/DuarteSantos8/openGym/pull/1995)** — 44 файла, +694/−56.
 - [ ] **[#1993 — иконка статуса синхронизации в заголовке вместо баннера](https://github.com/DuarteSantos8/openGym/pull/1993)** — 90 файлов, +1115/−891.
-- [ ] **[#1905 — Coach: живые стадии, время и отмена ожидания](https://github.com/DuarteSantos8/openGym/pull/1905)** — 45 файлов, +1553/−92.
+- [x] **[#1905 — Coach: живые стадии, время и отмена ожидания](https://github.com/DuarteSantos8/openGym/pull/1905)** — 45 файлов, +1553/−92. Сделано 24 декабря, коммит `9821bf517`.
 - [ ] **[#1903 — CoachSetup: мастер настройки и переключение моделей](https://github.com/DuarteSantos8/openGym/pull/1903)** — 33 файла, +5062/−626.
 - [ ] **[#1896 — Rest timer: presets, compound rest и warning options](https://github.com/DuarteSantos8/openGym/pull/1896)** — 165 файлов, +28923/−879. Большой стек; брать отдельным проходом.
 - [ ] **[#1390](https://github.com/DuarteSantos8/openGym/issues/1390) / [#1393](https://github.com/DuarteSantos8/openGym/issues/1393) — голосовые подсказки** — большая серия PR (#1601, #1602, #1612, #1890, #1891, #1892, #1893, #1894); iOS/Android/Coach. Отдельно решить, нужна ли она форку целиком.
@@ -77,7 +77,7 @@ historical and does not list every later release.
 - [ ] **[#2114 — необязательное напоминание при старте тренировки](https://github.com/DuarteSantos8/openGym/issues/2114)**.
 - [ ] **[#1558 — opt-in передача видео подходов тренеру](https://github.com/DuarteSantos8/openGym/issues/1558)**.
 - [ ] **[#1583 — карта зала с расположением тренажёров](https://github.com/DuarteSantos8/openGym/issues/1583)**; есть draft **[#2115](https://github.com/DuarteSantos8/openGym/pull/2115)**.
-- [ ] **[#2091 — категории/папки рутин в экране Start](https://github.com/DuarteSantos8/openGym/issues/2091)** — связанный большой блок рутинных папок: #1218, #1219, #1231.
+- [x] **[#2091 — категории/папки рутин в экране Start](https://github.com/DuarteSantos8/openGym/issues/2091)** — связанный большой блок рутинных папок: #1218, #1219, #1231. Сделано 24 декабря, коммит `fd001d8ab` (после Today/Recent — секции папок, архив последним).
 - [ ] **[#1661 — RIR-политика следующей нагрузки](https://github.com/DuarteSantos8/openGym/issues/1661)**, **[#1660 — продвигать недели программы по завершённым тренировкам](https://github.com/DuarteSantos8/openGym/issues/1660)**, **[#1662 — чек-лист кардио и check-in](https://github.com/DuarteSantos8/openGym/issues/1662)**.
 - [ ] **[#1981 — раскрывать группы мышц в месячном челлендже](https://github.com/DuarteSantos8/openGym/issues/1981)**, **[#2063 — скрывать overtime-счётчик отдыха](https://github.com/DuarteSantos8/openGym/issues/2063)**, **[#2067 — настраиваемые стеки тренажёров с ассистом](https://github.com/DuarteSantos8/openGym/issues/2067)**.
 

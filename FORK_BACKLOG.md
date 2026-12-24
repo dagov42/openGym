@@ -233,12 +233,27 @@ CI-фиксы: `f87b230bc` - `web/Dockerfile` теперь копирует `api
   helpers, историю, CSV/FIT, webhook, Coach, MCP и 18+ локалей. Нужно переносить одним
   согласованным проходом; чистые `calories.js`/`cardio-length.js` без остального ломают
   существующие distance-тесты. Пробный частичный перенос откатан.
-- `#1312` (50 файлов): live bar строится поверх device-link статуса (`linkSnapshot`), нужен
-  отдельный проход по навигации и нижней панели.
 - `#1523` (72 файла, +3481/-92): QR/NFC-привязка кодов к упражнениям, включает Android/iOS native
   плагины и NFC-разрешения; без проверки на Android/iOS переносить только frontend-часть.
 - `#2132` (86 файлов, +2560/-110): панель форматирования заметок поверх #2130/#2131; большой
   UI-проход вместе с API/Coach/MCP-контрактами.
+
+## Сделано 24 декабря
+
+- `#2091` - `fd001d8ab`: Start picker after Today/Recent lists the remaining routines under their
+  Plan folders (loose first, archive last via pickerGroups); favourites stay first inside each
+  group, search stays flat. Tests passed: 12.
+- `#1905` - `9821bf517`: live Coach stages (sending, receiving, checking, repairing, retrying) in
+  server and local BYOK jobs, elapsed timer, provider/model line, editable composer and a Stop
+  button for local jobs. Cancelling aborts the request and cannot leave a late proposal or ready
+  outcome; a quiet "Cancelled. Nothing changed." line is appended once. 29 locale strings added
+  to all packs, plus pt-BR override. Verified: API 1224 tests, Coach tests 43 + local 20, full
+  frontend 1090 files / 11976 passed.
+- Weekly balance table (`8a069bf66`): fixed-layout padded table (40% muscle, 26% sets, 34%
+  status), so a long muscle name cannot squeeze the middle column and text keeps off the card
+  edges; title uses the title3/label heading instead of the comment-sized caption; Russian
+  footer now reads "Это ориентир, а не жёсткие правила. Диапазоны меняются в разделе «Настройки →
+  План и расписание»." PlanBalance tests cover the table, heading, CSS guards and wording.
 
 ## Заметки при выборе следующей задачи
 
