@@ -92,6 +92,37 @@ function carriedWarmups(st, cfg, routine, noProg) {
 }
 
 /**
+ * "Your last session" with progression on: applyPrescription flattens every work row to the
+ * prescribed top weight. Keep the previous session's per-set pattern instead, shifted by the
+ * top's rise (or fall) and snapped to the gym's loads. The row count already follows the last
+ * session (carriedSetCount). Manual pyramids, back-off, intensifiers, per-side work and a policy
+ * that supplied its own per-row weights are left to their own builders.
+ */
+function keepLastWeightShape(st, cfg, rows, last, plan) {
+  if (!last || isBw(cfg) || isAssisted(cfg) || isPerSide(cfg)) return rows
+  if (cfg.backoff || cfg.intensifier || (Array.isArray(cfg.pyramid) && cfg.pyramid.length)) return rows
+  if (Array.isArray(plan?.rowWeights) && plan.rowWeights.length) return rows
+  const work = rows.filter(r => !isWarmupRow(r))
+  const prev = (last.sets || []).filter(s => s && !isWarmupRow(s)).map(s => Number(s.w) || 0)
+  if (!work.length || work.length !== prev.length || prev.some(w => !(w > 0))) return rows
+  const current = work.map(r => Number(r.w) || 0)
+  // A policy that already decided every row's weight, or a manual shape, stays as it is.
+  if (current.some(w => !(w > 0)) || new Set(current).size !== 1) return rows
+  const delta = current[0] - Math.max(...prev)
+  if (!Number.isFinite(delta) || prev.some(w => w + delta <= 0)) return rows
+  const load = loadRulesFor(st, cfg)
+  let k = -1
+  return rows.map(row => {
+    if (isWarmupRow(row)) return row
+    k++
+    let w = prev[k] + delta
+    if (load && typeof load.snap === 'function') w = load.snap(w)
+    w = Math.round(w * 1000) / 1000
+    return w === Number(row.w) ? row : { ...row, w }
+  })
+}
+
+/**
  * One planned exercise, built the way a session builds it: the prescription, the rows it opens
  * with and the target it is judged against. The session start, a mid-session edit of the
  * exercise, and an exercise added to or swapped into a planned session all build through here,
@@ -151,8 +182,17 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // "Your last session" also carries how many work sets were actually logged, not the routine's
   // count. Its own warm-ups stay separate; only completed work rows shape the next opening.
   const carryingLast = startsFromLast(st) && !noProg && !slot && !cycle && modeOf(cfg) === 'reps'
-  const carriedLastEntry = carryingLast ? lastEntryFor(st, cfg.id, routine?.id) : null
-  const carriedSetCount = carriedLastEntry ? previousWorkSetCount(carriedLastEntry) : 0
+  // A real ramp from the last counting session (two or more different loaded weights) also shapes
+  // a plain planned opening, even when auto-steps is off or ineligible. Flat last sessions keep
+  // the plan's own sets and auto-steps as before.
+  const rampEligible = !carryingLast && !noProg && !slot && !cycle && plan.kind !== 'off' && modeOf(cfg) === 'reps'
+    && !isBw(cfg) && !isAssisted(cfg) && !isPerSide(cfg) && !cfg.backoff && !cfg.intensifier
+    && !(Array.isArray(cfg.pyramid) && cfg.pyramid.length)
+  const carriedLastEntry = (carryingLast || rampEligible) ? lastEntryFor(st, cfg.id, routine?.id) : null
+  const priorWeights = (carriedLastEntry?.sets || []).filter(s => s && !isWarmupRow(s)).map(s => Number(s.w) || 0)
+  const carryingRamp = rampEligible && priorWeights.length > 1 && priorWeights.every(w => w > 0) && new Set(priorWeights).size > 1
+  const carryingShape = carryingLast || carryingRamp
+  const carriedSetCount = carriedLastEntry && carryingShape ? previousWorkSetCount(carriedLastEntry) : 0
   // What the rows are built from: the routine's own, with a deload week's fewer sets.
   const rowCfg = cycle ? { ...cfg, sets: plan.sets } : carriedSetCount > 0 ? { ...cfg, sets: carriedSetCount } : cfg
   const policyKind = plan.kind
@@ -175,7 +215,15 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // is this session's progress, not one rep more on top of it.
   const climbReps = plan.reps != null ? bandClimbReps(st, rowCfg, buildOpts) : 0
   if (climbReps) plan = { ...plan, reps: climbReps, rowReps: undefined, why: undefined }
-  const built = applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg))
+  let built = applyPrescription(buildSets(st, warmCarry || block ? { ...rowCfg, warmupSets: 0 } : rowCfg, buildOpts), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg))
+  if (carryingShape) built = keepLastWeightShape(st, cfg, built, carriedLastEntry, plan)
+  // A plain planned session that keeps a previous ramp still carries the working-step fields the
+  // workout screen and readSession expect. With working steps switched off there is no pyramid.
+  let shapeSteps = null
+  if (carryingRamp && autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
+    const rows = built.filter(r => !isWarmupRow(r))
+    shapeSteps = { pyramid: rows.map(r => Number(r.r) || 0), pyramidWeight: rows.map(r => Number(r.w) || 0), count: rows.length }
+  }
   const backoffPct = backoffPctOf(cfg)
   const backoffReps = backoffRepsOf(cfg)
   const rows0 = backoffStep ? applyBackoff(built, backoffStep, backoffPct, dropGrid(st, cfg), dropGrid(st, cfg)) : built
@@ -202,7 +250,7 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // untouched (they ramp toward the top weight, not the first work step).
   let autoSteps = null
   let steppedCount = null
-  if (!carryingLast && autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
+  if (!carryingShape && autoStepsEligible(cfg, { assisted: isAssisted(cfg) })) {
     const last = lastEntryFor(st, cfg.id, routine?.id)
     const previous = previousWorkWeights(last)
     const previousCount = previousWorkSetCount(last)
@@ -261,11 +309,12 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   if (meaning !== 'as') target.dbLoad = meaning
   // Generated working steps travel in the same pyramid fields a manually planned pyramid uses;
   // the routine itself is not rewritten and keeps progressing from its flat target.
-  if (autoSteps) {
+  if (autoSteps || shapeSteps) {
+    const steps = autoSteps || shapeSteps
     target.mode = 'reps'
-    target.pyramid = autoSteps.pyramid
-    target.pyramidWeight = autoSteps.pyramidWeight
-    target.sets = autoSteps.count
+    target.pyramid = steps.pyramid
+    target.pyramidWeight = steps.pyramidWeight
+    target.sets = steps.count
   }
   if (plan.weight != null) target.weight = plan.weight
   if (plan.reps != null) target.reps = plan.reps
