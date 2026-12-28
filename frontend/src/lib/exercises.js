@@ -264,7 +264,7 @@ export const isBodyweightEq = idOrEx =>
 // bodyweight — an ab wheel, a stability ball, a bosu, a rope, a roller, the "assisted" straps —
 // often has no load to enter at all, so 0 there is the honest number and progression moves the
 // reps instead (lib/progression.js).
-const LOADED_EQ = new Set(['barbell', 'ez barbell', 'olympic barbell', 'trap bar', 'dumbbell', 'kettlebell', 'clubbell', 'macebell', 'cable', 'leverage machine', 'smith machine', 'sled machine', 'weighted'])
+const LOADED_EQ = new Set(['barbell', 'ez barbell', 'olympic barbell', 'trap bar', 'dumbbell', 'kettlebell', 'clubbell', 'macebell', 'cable', 'leverage machine', 'smith machine', 'sled machine', 'weighted', 'weight plate', 'landmine', 'sandbag'])
 export const isLoadedEq = idOrEx =>
   LOADED_EQ.has(exerciseOf(idOrEx)?.eq)
 
@@ -536,6 +536,11 @@ export function searchExercises(list, query) {
   const tokens = queryTokens(query)
   if (!tokens.length) return list
   resetNearCache()
+  // A plan file or share link names an exercise only by its catalogue id ("0579"), so a bare
+  // number that is one leads the results. The whole id only: "45" stays the 45° leg press.
+  const id = tokens.length === 1 && /^\d+$/.test(tokens[0]) ? canonicalExId(tokens[0]) : null
+  const byId = id && list.find(e => e.id === id)
+  if (byId) return [byId, ...rankByRelevance(list.filter(e => e !== byId && matchTokens(e, tokens, new Set())), tokens)]
   const fuzzy = new Set(tokens.filter(tok => !list.some(e => hits(corpusOf(e), tok))))
   return rankByRelevance(list.filter(e => matchTokens(e, tokens, fuzzy)), tokens)
 }

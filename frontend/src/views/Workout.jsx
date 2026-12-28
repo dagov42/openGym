@@ -714,7 +714,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       {wheelFor(col)
         ? numberCell(inSet(s, i, col.hd), valueOf(col, s), col.step, () => numberSheet({ title: col.hd, value: valueOf(col, liveRow(i) || s),
           next: stepOf(col), decimal: col.dec, onChange: sheetWrite(i, v => writeField(i, col, v)) }))
-        : <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, valueOf(col, s)) ?? ''} aria-label={inSet(s, i, col.hd)}
+        : <span className="val"><NumberField decimal={col.dec} nullable={col.opt} clock={col.f === 'min'} value={viewOf(col, valueOf(col, s)) ?? ''} aria-label={inSet(s, i, col.hd)}
           onChange={v => writeField(i, col, v)} /></span>}
       {wc.steppers && <button aria-label={inSet(s, i, nameIn(col.hd, t('Increase')))} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>}
     </div>
@@ -1039,7 +1039,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, collapsed = false, on
       {wheelFor(col)
         ? numberCell(inSet(s, i, col.hd, side), sd[col.f], col.step, () => numberSheet({ title: col.hd, value: liveRow(i)?.sides?.[side]?.[col.f] ?? sd[col.f],
           next: stepOf(col, true), decimal: col.dec, onChange: sheetWrite(i, v => setSide(i, side, col.f, v)) }))
-        : <span className="val"><NumberField decimal={col.dec} value={sd[col.f] ?? ''} aria-label={inSet(s, i, col.hd, side)}
+        : <span className="val"><NumberField decimal={col.dec} clock={col.f === 'min'} value={sd[col.f] ?? ''} aria-label={inSet(s, i, col.hd, side)}
           onChange={v => setSide(i, side, col.f, v)} /></span>}
       {wc.steppers && <button aria-label={inSet(s, i, nameIn(col.hd, t('Increase')), side)} onClick={() => sideBump(i, side, col, 1)}><Icon name="plus" /></button>}
     </div>

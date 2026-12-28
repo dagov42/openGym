@@ -63,8 +63,9 @@ const latinDigits = s => s.replace(/[٠-٩۰-۹०-९০-৯๐-๙０-９]/g, 
  * Anything else with one separator is a decimal ("72,5" pasted into the English app is 72.5).
  * Spaces, apostrophes and the Arabic thousands sign only ever group and are dropped.
  */
-export function canonicalNumber(raw, { bulk = false, locale } = {}) {
+export function canonicalNumber(raw, { bulk = false, clock = false, locale } = {}) {
   let s = latinDigits(String(raw ?? ''))
+    .replace(/[:：]/g, clock ? '.' : '')
     .replace(/٫/g, '.')                    // Arabic decimal separator
     .replace(/[^0-9.,]/g, '')
   if (bulk) {

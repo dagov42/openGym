@@ -16,7 +16,7 @@
 //   · fewer sets than prescribed                       → miss
 // So a session that fell apart can never advance the load as though it had succeeded.
 
-import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines } from './history.js'
+import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRoutineId, lastAcrossRoutines, isZeroReps } from './history.js'
 import { EXIDX, isAssisted, isLoadedEq, defaultIncrement } from './exercises.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet, nextSideSet, setPlannedSideWeight } from './workout-model.js'
 import { normalizeRepRange } from './rep-range.js'
@@ -331,6 +331,14 @@ function loadOf(entry, sets) {
   return loaded.length ? Math.min(...loaded) : 0
 }
 
+// Ticked with 0 reps: a failed try or a set that was skipped. It keeps the session short of its
+// target, but the weight on it was not lifted, so the sets that got reps say what the load was.
+// With no rep in any of them there is only the weight that was tried.
+const liftedSets = sets => {
+  const lifted = sets.filter(s => !(s.done && isZeroReps(s)))
+  return lifted.some(s => s.done) ? lifted : sets
+}
+
 export function readSession(entry, fallback) {
   const target = (entry && entry.target) || fallback || {}
   const mode = modeOf({ ...target, id: entry && entry.id })
@@ -408,7 +416,8 @@ export function readSession(entry, fallback) {
   }
   return {
     mode, target, goal, reps,
-    weight: loadOf(entry, sets),
+    // Back-off and training-max rows each have a planned weight: a failed top set is still the top.
+    weight: loadOf(entry, mode === 'reps' && !(top > 0) && !rowW ? liftedSets(sets) : sets),
     count: reps.length,                                   // the dimension bodyweight work grows (#33)
     low: reps.length ? Math.min(...reps) : 0,
     amrap: reps.length ? reps[reps.length - 1] : 0,       // Greyskull's final set

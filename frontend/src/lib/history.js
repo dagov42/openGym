@@ -1669,6 +1669,12 @@ export function completedRepsOf(set = {}) {
   return set?.done === true ? Math.max(0, Number(set.r) || 0) : 0
 }
 
+/**
+ * A row (or a side of one) logged with 0 reps: ticked, but nothing was lifted, so its weight is no
+ * best and no record. Reps left out altogether (old records) say nothing either way.
+ */
+export const isZeroReps = row => row?.r != null && row.r !== '' && Number(row.r) === 0
+
 /** Best load from completed work rows, with a guarded reps-only legacy topW fallback. */
 
 export function bestWeightForEntry(entry = {}) {
@@ -1687,11 +1693,13 @@ export function bestWeightForEntry(entry = {}) {
   const assisted = isAssisted(entry.id ? { id: entry.id } : entry)
   let best = 0
   let hasUsableWeight = false
+  let nothingLifted = false
   completedRows.forEach(set => {
     const completedSets = isSideSet(set)
       ? [set.sides.L, set.sides.R].filter(side => side?.done === true)
       : [set]
     completedSets.forEach(completedSet => {
+      if (modeForSet(set, target) === 'reps' && isZeroReps(completedSet)) { nothingLifted = true; return }
       const weight = Number(completedSet?.w)
       if (!Number.isFinite(weight)) return
       // A 0 on an assistance machine is a row with no load entered, not a set done with no help
@@ -1707,6 +1715,8 @@ export function bestWeightForEntry(entry = {}) {
   // A real completed row, including an explicit zero for an unloaded bodyweight set, always
   // wins. A manual topW is only useful for old records whose rows did not carry a usable load.
   if (hasUsableWeight) return best
+  // Every rep row says 0 reps: a topW saved from them is no best either.
+  if (nothingLifted) return 0
 
   const parentMode = modeForSet({}, target)
   const hasNonRepsWorkRow = workRows.some(set => modeForSet(set, target) !== 'reps')

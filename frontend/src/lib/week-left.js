@@ -2,22 +2,24 @@
 // the widget snapshot, so the week's plan reads as a countdown and not only as a tally.
 //
 //  - Fixed week (and a planner's coach week): the streak card's own fraction (queue.js
-//    weekTally), planned minus completed planned days, so extra workouts never complete a day
-//    still ahead and the two lines never disagree.
+//    weekTally), planned minus completed planned days, with a floor for scheduled training
+//    still to do.
 //  - Rotation: a loop runs by order, not by weekday, so it has no week of its own. With a target
 //    set (Settings → Plan & schedule → Workouts per week, S.weekTarget, 1 to 7) it is that target
 //    minus this calendar week's workouts; with none, nothing is said (the loop's own progress row
 //    already shows where it stands).
 //
-//  - Today's planned routine still open keeps at least one left: extra workouts earlier in the
-//    week can reach the planned count, but "All done this week" over a Friday whose Legs is
-//    still waiting reads wrong (QA2 1.4.5). Open = not named by a workout logged today, the rule
-//    Home's Today row uses.
+//  - Extra workouts can reach the planned count before the last scheduled day. Keep at least
+//    the number of still-open days in a fixed week from today onwards (#2205), up to the planned
+//    weekday count, or one for today's open session in an active coach week (QA2 1.4.5): its
+//    floating next session has no fixed weekday. Open = not named by a workout logged that day.
+//    Overrides can move a day's training but don't redefine the streak card's planned count.
 //
 // Nothing is stored here; null means "nothing to say" (no plan, or no target).
-import { weekTally, queueOf } from './queue.js'
+import { weekTally, queueOf, pinState } from './queue.js'
+import { dayPick, setDayPick } from './day-pick.js'
 import { scheduleModeOf } from './rotation.js'
-import { weekKey, weekStartOf, todayISO } from './format.js'
+import { isoOf, weekKey, weekStartOf, todayISO } from './format.js'
 import { effectiveRoutineIds } from './history.js'
 import { pausedWeekKeys } from './plan-pause.js'
 
@@ -47,20 +49,53 @@ export function workoutsLeft(S, today = todayISO()) {
     return { left: Math.max(0, of - done), of, done }
   }
   let tally
-  try { tally = weekTally(st, today) } catch { return null }
+  // A coach queue that has not started yet is not part of this fixed week (#2241): resolve any
+  // fulfilled future pins out of a copy first, so neither the tally nor the open-day count
+  // mistakes them for an ordinary day override. The saved plan is never edited.
+  const waiting = !!q && today < q.startsOn
+  const fixed = waiting ? withoutFulfilledPins(st, today) : st
+  try { tally = weekTally(fixed, today) } catch { return null }
   if (!(tally?.planned > 0)) return null
-  const left = Math.max(0, tally.planned - tally.done, todayOpen(st, today) ? 1 : 0)
+  const open = q && !waiting
+    ? Number(dayOpen(st, today, today))
+    : openWeekDays(fixed, today)
+  const left = Math.max(0, tally.planned - tally.done, Math.min(tally.planned, open))
   return { left, of: tally.planned, done: tally.done }
 }
 
-// Whether today has a planned routine that no workout logged today covers. A coach week's session
-// is never covered by another workout (the queue only names one it does not count as done yet).
-function todayOpen(S, today) {
+// A copy of the state with the queue's already-fulfilled pins taken out of the dated overrides.
+// `pinState` still resolves them against the real queue and the original plan.
+function withoutFulfilledPins(S, today) {
+  const fixed = { ...S, queue: null, scheduleMode: 'week', dayPlan: { ...S.dayPlan }, dayPlanIds: { ...S.dayPlanIds } }
+  for (const iso of Object.keys(S.dayPlan || {})) {
+    const picked = dayPick(S, iso)
+    const remaining = picked.filter(id => pinState(S, id, today, iso) !== 'done')
+    if (remaining.length !== picked.length) setDayPick(fixed, iso, remaining)
+  }
+  return fixed
+}
+
+// Count scheduled days only through this week's end, not the next week's plan.
+function openWeekDays(S, today) {
+  const ws = weekStartOf(S)
+  const week = weekKey(today, ws)
+  const date = new Date(today + 'T12:00:00')
+  let count = 0
+  for (let i = 0; i < 7 && weekKey(isoOf(date), ws) === week; i++, date.setDate(date.getDate() + 1)) {
+    const iso = isoOf(date)
+    if (dayOpen(S, iso, today)) count++
+  }
+  return count
+}
+
+// Whether a day's planned routines are not all covered by workouts logged that day. A coach week's
+// session is never covered by another workout (the queue only names one it does not count as done yet).
+function dayOpen(S, date, today) {
   let ids
-  try { ids = effectiveRoutineIds({ dayPlan: {}, ...S }, today, today) } catch { return false }
+  try { ids = effectiveRoutineIds({ dayPlan: {}, ...S }, date, today) } catch { return false }
   if (!ids.length) return false
   const queueIds = queueOf(S)?.ids || []
-  const logged = S.workouts.filter(w => w && w.d === today)
+  const logged = S.workouts.filter(w => w && w.d === date)
   const covered = id => !queueIds.includes(id) && logged.some(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
   return !ids.every(covered)
 }

@@ -123,7 +123,7 @@ export default function CoachChat() {
       // A proposal already applied or discarded was settled on another device (#779): its reply is
       // in that device's thread, which syncs here. "Nothing I would change" would be wrong.
       const settled = last?.outcome === 'applied' || last?.outcome === 'dismissed' || last?.outcome === 'ready'
-      if (!pending && !settled) {
+      if (last?.outcome === 'nochange' || (!pending && !settled)) {
         const cls = lastError?.errorClass || (last?.outcome === 'failed' ? (last.errorClass || 'internal') : null)
         appendChat(s, cls
           // The server's own line for the class rides along on `last` (api/coach/jobs.js): a

@@ -1,8 +1,8 @@
 // The persisted boundary for a finished session. Keep this pure so compatibility tests can
 // exercise the exact shape the UI writes without mounting React or mutating store state.
 import { stopAt, pauseSpans, pausedBetween } from './workout-pause.js'
-import { bestWeightForEntry, bestWeightFor, cleanupSg } from './history.js'
-import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
+import { bestWeightForEntry, bestWeightFor, cleanupSg, isZeroReps } from './history.js'
+import { hasCompletedWork, isSideSet, isWarmupRow, modeForSet } from './workout-model.js'
 import { isTrainingEntry } from './session-phases.js'
 import { beatsWeight, betterWeight } from './exercises.js'
 import { is1RMRecord } from './onerm.js'
@@ -114,7 +114,9 @@ export function sessionPrs(H, entries, { formula } = {}) {
     if (e.noProg === true) return
     // A done side counts even when its parent row is not done, as Exercise History reads it (#2103).
     const loads = (e.sets || []).filter(s => !isWarmupRow(s)).flatMap(s =>
-      isSideSet(s) ? [s.sides.L, s.sides.R].filter(x => x?.done).map(x => x.w ?? s.w) : s.done ? [s.w] : []
+      (isSideSet(s) ? [s.sides.L, s.sides.R] : [s])
+        .filter(x => x?.done === true && !(modeForSet(s, e.target || e) === 'reps' && isZeroReps(x)))
+        .map(x => Number(x.w ?? s.w))
     ).filter(w => w > 0)
     const mx = loads.length ? loads.reduce((a, b) => betterWeight(e.id, a, b)) : 0
     if (isWeightPr(H, e.id, mx, entryDbLoad(e))) prs.push(e.id)

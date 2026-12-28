@@ -145,8 +145,10 @@ export function convertStateUnit(S, to) {
     ? { ...cfg, subCfg: Object.fromEntries(Object.entries(cfg.subCfg).map(([id, c]) => [id, mapTargetWeights(c, convOf(id), null, incOf(id))])) }
     : cfg)
   const convEntry = e => {
-    const out = mapEntryWeights(e, convOf(e?.id), null, incOf(e?.id))
-    return out?.target?.subCfg ? { ...out, target: convBackups(out.target) } : out
+    let out = mapEntryWeights(e, convOf(e?.id), null, incOf(e?.id))
+    if (out?.target?.subCfg) out = { ...out, target: convBackups(out.target) }
+    if (out?.planned?.subCfg) out = { ...out, planned: convBackups(out.planned) }
+    return out
   }
   const convTarget = cfg => convBackups(mapTargetWeights(cfg, convOf(cfg?.id), null, incOf(cfg?.id)))
   const bw = v => convertBodyWeight(v, from, to)
