@@ -12,7 +12,7 @@ Fork sections also carry a Russian `### По-русски` duplicate of the feat
 **Version:** `1.4.20`
 **Android versionCode:** `20062`
 **APK:** `openGym-1.4.20.apk` (Standard, 180 px animations built in)
-**SHA-256:** `<pending>`
+**SHA-256:** `af22c8849f1ac970c899092cf8d7b259bd36652fd81c6f45ee6ec45d6b69ea9f`
 
 This release brings the work since 1.4.19: faster startup and screens, touch-friendly set entry, a live workout bar, timers and calendar export, Coach progress and localization, and ten upstream fixes verified on a phone.
 
