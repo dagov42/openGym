@@ -9,7 +9,7 @@ own order and version policy.
 - Текущий бэклог кандидатов: [FORK_BACKLOG.md](FORK_BACKLOG.md) (обновлён 22 декабря 2026)
 - Specs index: `docs/superpowers/specs/2026-11-16-feature-plan-index.md`
 
-Current release: **v1.4.19** (2026-12-20), tagged `v1.4.19` and published as a GitHub release.
+Current release: **v1.4.20** (2026-12-30), tagged `v1.4.20` and published as a GitHub release.
 The Standard APK, checksums and GPG signature are attached; Release check and Release files are
 green. See [CHANGELOG.md](CHANGELOG.md) for the per-release notes. The detailed work log below is
 historical and does not list every later release.

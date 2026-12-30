@@ -31,6 +31,13 @@ describe('whats-new data', () => {
     expect(itemsFor('1.4.18', 'he')).toEqual(itemsFor('1.4.18', 'en'))
   })
 
+  it('has bilingual notes for 1.4.20', () => {
+    expect(itemsFor('1.4.20', 'ru')).toHaveLength(5)
+    expect(itemsFor('1.4.20', 'en')).toHaveLength(5)
+    expect(itemsFor('1.4.20', 'ru')[0]).toContain('Колесо чисел')
+    expect(itemsFor('1.4.20', 'ru')).not.toEqual(itemsFor('1.4.20', 'en'))
+  })
+
   it('shows only for a newer version with notes, and waits while busy', () => {
     expect(shouldShow('', '1.4.8', { firstRun: true })).toBe('no')
     expect(shouldShow('', '1.4.8')).toBe('no')

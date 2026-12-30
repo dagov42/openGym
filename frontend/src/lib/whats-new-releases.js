@@ -3,6 +3,7 @@
 // Each key must exist in both NOTES.en and NOTES.ru, and its texts must also occur in the
 // matching language block of the release notes in CHANGELOG.md.
 export const RELEASES = {
+  '1.4.20': ['numberWheel', 'setShape', 'newTools', 'upstreamTen', 'localizedNames'],
   '1.4.19': ['whatsNewRestored', 'historyFilters', 'formattedNotes', 'caloriesReport', 'updaterResume'],
   '1.4.18': ['historyFilters', 'formattedNotes', 'caloriesReport', 'warmupRest', 'updaterResume'],
   '1.4.14': ['release'],

@@ -6,6 +6,94 @@ tag. Write it for the people using the app: what changed for them, short, no em 
 Fork sections also carry a Russian `### По-русски` duplicate of the feature bullets; see
 `docs/RELEASE_NOTES_TEMPLATE.md`.
 
+## v1.4.20 (2026-12-30)
+
+**Release date:** 30 December 2026
+**Version:** `1.4.20`
+**Android versionCode:** `20062`
+**APK:** `openGym-1.4.20.apk` (Standard, 180 px animations built in)
+**SHA-256:** `<pending>`
+
+This release brings the work since 1.4.19: faster startup and screens, touch-friendly set entry, a live workout bar, timers and calendar export, Coach progress and localization, and ten upstream fixes verified on a phone.
+
+### Highlights
+
+- **Touch number wheel:** bigger steppers and a number wheel for weight and reps
+- **Start keeps the last session's set shape:** per-set weights and the work-set count carry over with progression
+- **New tools:** standalone stopwatch and countdown, a one-time plan calendar export and a settable hold count-in
+- **Ten upstream fixes:** Coach keeps a pending proposal on no change, weekly set ranges and minute fields behave, landmine and backup weights work, and 0-rep sets stop setting records
+- **Localized unit switch and Coach names:** the unit dialog and exercise names in Coach now follow the app language
+
+### Added
+
+- **Live workout bar:** the current exercise and set, a running rest and the session clock stay above the tabs on other screens
+- **Routine folders in the add pickers:** Plan, Start and rotation list routines in folder sections with the archive last
+- **Rowing machine sprints:** log sprints with metres, a time to a tenth of a second and a split per 500 m
+- **Calendar tools:** export the schedule as an .ics file, and the month calendar can show each workout's name
+- **Progress photo context:** the day's body weight and body fat sit beside the photos
+- **Share address and activity days:** shared pictures print this instance's address; activity-only days appear on Today and in the heatmap
+- **First-run units and Coach shortcuts:** new profiles choose kg/lb, cm/in and speed units before the tour; the Coach is one tap from Home, Plan, Start, Stats, Exercises and a workout
+
+### Improved
+
+- **Coach progress:** live sending, receiving, checking and repair stages, elapsed time, provider and model, and a safe cancel for phone-run jobs
+- **Weight rules:** cable exercises use whole pounds and half-kilogram steps without a listed stack; standard dumbbells stay whole-number
+- **Touch and narrow screens:** steppers up to 56 px, a weight-first order on timed sets, and timed and cardio row numbers lined up with effort rows
+- **Performance:** faster startup, Library and Stats, cached API reads with 304 responses, lazy Coach sheet loading, and lighter Android rest countdown and Wear bridge work
+- **Weekly balance table:** fixed columns keep long muscle names from squeezing the sets column, and the heading and Russian footer read as guidance
+- **Device fixes:** Android rest alert tones follow the current settings and Soft in circuits; iOS animation packs ask before download and prune unused ones; recorded iOS media reads through the Filesystem plugin; Garmin retries a failed iOS snapshot once
+
+### Fixed
+
+- **History and records:** excluded progression entries and deload work no longer set PRs; only ticked per-side sets count; copied per-side holds name the side; weekly progress counts completed planned days
+- **Workout edits and totals:** weight stepper followers stay within the active edit; an empty session is checked again before cancelling; activity-only days and weekly cardio totals count correctly
+- **Deleting and zero reps:** deleting a workout removes the kept working weight grown from it; a ticked 0-rep set is not a record and does not seed the next weight
+- **Weekly ranges and minutes:** typing the high end of a weekly set range no longer drags the low end, and 31:20 in a minutes field reads as 31
+- **Loads, backup plans and units:** landmine, weight plate and sandbag count as loaded equipment, backup plans keep their own unit conversion, and the unit dialog names the language's unit
+- **Exercise search and imports:** the library finds an exercise by its exact catalogue id; two-digit day-first CSV dates import correctly; a trainer's typed search text stays in the field
+- **Coach content and localization:** Coach cards, the workout Coach sheet and evidence rows use localized, correctly cased exercise names; Mistral text parts stream correctly; the Built-in animation comparison label is translated
+
+### По-русски
+
+Этот релиз собирает работу после 1.4.19: быстрый запуск и экраны, удобный ввод подходов на касании, живую полосу тренировки, таймеры и экспорт календаря, развитие и локализацию Coach, а также десять исправлений из upstream, проверенных на телефоне.
+
+### Главное
+
+- **Колесо чисел:** крупные кнопки шага и колесо чисел для веса и повторов
+- **Старт хранит форму прошлой тренировки:** веса по подходам и число рабочих подходов переносятся вместе с прогрессией
+- **Новые инструменты:** отдельные секундомер и таймер обратного отсчёта, экспорт расписания в календарь и настраиваемый отсчёт перед удержаниями
+- **Десять исправлений из upstream:** Coach сохраняет ожидающее предложение при ответе «без изменений», диапазоны недельных подходов и поля минут работают, вес landmine и бэкапов учитывается, а подходы с 0 повторов не ставят рекорды
+- **Перевод смены единиц и имён Coach:** окно смены единиц и названия упражнений в Coach теперь следуют языку приложения
+
+### Добавлено
+
+- **Живая полоса тренировки:** текущее упражнение и подход, идущий отдых и часы тренировки остаются над вкладками на других экранах
+- **Папки тренировок в пикерах добавления:** План, Старт и ротация показывают тренировки секциями папок, архив в конце
+- **Спринты на гребном тренажёре:** записывайте спринты в метрах, с временем до десятых секунды и темпом на 500 м
+- **Календарь:** экспортируйте расписание в файл .ics, а месячный календарь может показывать названия тренировок
+- **Контекст фото прогресса:** вес тела и процент жира за этот день показываются рядом с фото
+- **Адрес на картинках и активные дни:** на общих картинках печатается адрес этого сервера; дни только с активностью видны в «Сегодня» и в тепловой карте
+- **Единицы при старте и быстрый Coach:** новые профили выбирают кг/фунты, см/дюймы и единицы скорости до тура; Coach в одно касание с Главной, Плана, Старта, Статистики, Упражнений и тренировки
+
+### Улучшено
+
+- **Ход работы Coach:** живые этапы отправки, получения, проверки и исправления, время, провайдер и модель, безопасная отмена для запусков на телефоне
+- **Правила веса:** блочные упражнения без списка стека шагают целыми фунтами и половиной килограмма; стандартные гантели остаются целыми
+- **Касание и узкие экраны:** кнопки шага до 56 px, вес перед секундами в удержаниях, номера строк удержаний и кардио выровнены с усилием
+- **Производительность:** быстрее старт, Упражнения и Статистика, кеширующие чтения API с ответами 304, ленивая загрузка окна Coach и легче таймер отдыха и мост Wear на Android
+- **Таблица недельного баланса:** фиксированные колонки не дают длинному названию мышцы сжать подходы, заголовок и русская подпись читаются как ориентир
+- **Исправления на устройствах:** тона отдыха Android следуют текущим настройкам и Soft в кругах; пакеты анимаций iOS спрашивают перед загрузкой и удаляют лишние; записанные медиа iOS читаются через плагин Filesystem; Garmin один раз повторяет неудачную отправку снимка с iOS
+
+### Исправлено
+
+- **История и рекорды:** исключённые из прогрессии упражнения и разгрузочные тренировки больше не ставят рекорды; учитываются только отмеченные стороны; копия одностороннего удержания называет сторону; недельный прогресс считает закрытые плановые дни
+- **Правки тренировки и итоги:** ведомые поля веса следуют только за активной правкой; пустая сессия перепроверяется перед отменой; дни только с активностью и недельные итоги кардио считаются верно
+- **Удаление и нулевые повторы:** удаление тренировки убирает сохранённый рабочий вес, выращенный из неё; отмеченный подход с 0 повторов не ставит рекорд и не задаёт следующий вес
+- **Недельные диапазоны и минуты:** ввод верхней границы недельного диапазона больше не тянет вниз нижнюю, а 31:20 в поле минут читается как 31
+- **Нагрузка, бэкапы и единицы:** landmine, весовая пластина и сэндбэг считаются нагружаемым оборудованием, бэкапы сохраняют пересчёт своих весов, а окно смены единиц называет единицу на языке приложения
+- **Поиск упражнений и импорт:** библиотека находит упражнение по точному id каталога; даты CSV в формате день/месяц/год двумя цифрами импортируются верно; набранный текст поиска у тренера остаётся в поле
+- **Контент и локализация Coach:** карточки Coach, окно тренера в тренировке и строки статистики используют переведённые имена упражнений с правильным регистром; текстовые части Mistral приходят потоком; подпись сравнения встроенных анимаций переведена
+
 ## v1.4.19 (2026-12-20)
 
 **Release date:** 20 December 2026

@@ -33,6 +33,11 @@ export const NOTES = {
     warmupRest: 'Warm-up rest by load: warm-up sets can use their own rest by load',
     updaterResume: 'Android updater: a DownloadManager download keeps running in the background',
     whatsNewRestored: "What's New and release gate: the in-app notes show again for 1.4.18 and newer, and release-check now requires matching English and Russian What's New items for the current release.",
+    numberWheel: "Touch number wheel: bigger steppers and a number wheel for weight and reps",
+    setShape: "Start keeps the last session's set shape: per-set weights and the work-set count carry over with progression",
+    newTools: "New tools: standalone stopwatch and countdown, a one-time plan calendar export and a settable hold count-in",
+    upstreamTen: "Ten upstream fixes: Coach keeps a pending proposal on no change, weekly set ranges and minute fields behave, landmine and backup weights work, and 0-rep sets stop setting records",
+    localizedNames: "Localized unit switch and Coach names: the unit dialog and exercise names in Coach now follow the app language",
   },
   ru: {
     release: "Фиксированный вес разминки, пошаговая разминка, цели, альтернативы в рутине, фазы тренировки, группы в пикере, японский и китайский, навыки, Hevy и RENPHO",
@@ -60,6 +65,11 @@ export const NOTES = {
     warmupRest: 'Отдых разминки по нагрузке: разминочные подходы могут отдыхать по весу',
     updaterResume: 'Android-обновление: загрузка через DownloadManager продолжается в фоне',
     whatsNewRestored: 'Что нового и проверка релиза: встроенные заметки снова показываются для 1.4.18 и новее, а release-check теперь требует совпадающие английские и русские пункты «Что нового» для текущего релиза.',
+    numberWheel: "Колесо чисел: крупные кнопки шага и колесо чисел для веса и повторов",
+    setShape: "Старт хранит форму прошлой тренировки: веса по подходам и число рабочих подходов переносятся вместе с прогрессией",
+    newTools: "Новые инструменты: отдельные секундомер и таймер обратного отсчёта, экспорт расписания в календарь и настраиваемый отсчёт перед удержаниями",
+    upstreamTen: "Десять исправлений из upstream: Coach сохраняет ожидающее предложение при ответе «без изменений», диапазоны недельных подходов и поля минут работают, вес landmine и бэкапов учитывается, а подходы с 0 повторов не ставят рекорды",
+    localizedNames: "Перевод смены единиц и имён Coach: окно смены единиц и названия упражнений в Coach теперь следуют языку приложения",
   },
   uk: {
     release: "Фіксована вага розминки, покрокова розминка, цілі, альтернативи в рутині, фази тренування, групи в пікері, японська та китайська, навички, Hevy і RENPHO",
