@@ -97,3 +97,19 @@ describe('the shape of last session\'s rows when a progression rule is on', () =
     expect(work(own).map(s => s.w)).toEqual([60, 62.5, 65])
   })
 })
+
+describe('the shape of last session\'s rows with progression off', () => {
+  it('keeps the previous per-set weights and count instead of building an auto-steps ladder', () => {
+    const CURL = '0285'   // dumbbell alternate biceps curl
+    const st = {
+      unit: 'kg', exWeights: {}, routines: [{ id: 'A', name: 'A', ex: [{ id: CURL, sets: 5, reps: 10, weight: 20, prog: 'off', autoSteps: true }] }],
+      workouts: [{ id: 'w', d: '2026-12-27', routineIds: ['A'], entries: [{ id: CURL, target: { sets: 5, reps: 10, weight: 20, mode: 'reps' }, sets: [[18, 14], [18, 16], [20, 14], [20, 14], [20, 14]].map(([w, r]) => ({ w, r, done: true })) }] }],
+      week: {}, dayPlan: {},
+    }
+    const e = buildCombinedEntries(st, ['A']).entries[0]
+    expect(e.plan.kind).toBe('off')
+    expect(e.target.sets).toBe(5)
+    expect(e.target.pyramidWeight).toEqual([18, 18, 20, 20, 20])
+    expect(work(e).map(s => [s.w, s.r])).toEqual([[18, 10], [18, 10], [20, 10], [20, 10], [20, 10]])
+  })
+})

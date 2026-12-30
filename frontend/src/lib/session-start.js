@@ -183,9 +183,9 @@ function planEntry(stored, cfg, routine, { noProg = false } = {}) {
   // count. Its own warm-ups stay separate; only completed work rows shape the next opening.
   const carryingLast = startsFromLast(st) && !noProg && !slot && !cycle && modeOf(cfg) === 'reps'
   // A real ramp from the last counting session (two or more different loaded weights) also shapes
-  // a plain planned opening, even when auto-steps is off or ineligible. Flat last sessions keep
-  // the plan's own sets and auto-steps as before.
-  const rampEligible = !carryingLast && !noProg && !slot && !cycle && plan.kind !== 'off' && modeOf(cfg) === 'reps'
+  // a plain planned opening, even when auto-steps or the exercise's progression is off. Flat last
+  // sessions keep the plan's own sets and auto-steps as before.
+  const rampEligible = !carryingLast && !noProg && !slot && !cycle && modeOf(cfg) === 'reps'
     && !isBw(cfg) && !isAssisted(cfg) && !isPerSide(cfg) && !cfg.backoff && !cfg.intensifier
     && !(Array.isArray(cfg.pyramid) && cfg.pyramid.length)
   const carriedLastEntry = (carryingLast || rampEligible) ? lastEntryFor(st, cfg.id, routine?.id) : null
