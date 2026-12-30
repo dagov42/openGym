@@ -23,24 +23,24 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 const routines = [{ id: 'A', name: 'Push', ex: [] }, { id: 'B', name: 'Pull', ex: [] }]
-const mountWith = patch => {
+const mountWith = async patch => {
   useStore.setState(s => ({ S: { ...s.S, routines, workouts: [], bodyweight: [], dayPlan: {}, week: {}, active: null, queue: null, rotation: null, scheduleMode: null, weekStart: 1, ...patch }, user: null }))
-  act(() => root.render(<Home />))
+  await act(async () => { root.render(<Home />); await new Promise(resolve => setTimeout(resolve, 20)) })
 }
 const line = () => host.querySelector('.wkleft')?.textContent
 
 describe('workouts left this week on Home (#753)', () => {
-  it('counts the planned days down', () => {
-    mountWith({ week: { 1: ['A'], 2: ['B'], 4: ['A'], 6: ['B'] } })
+  it('counts the planned days down', async () => {
+    await mountWith({ week: { 1: ['A'], 2: ['B'], 4: ['A'], 6: ['B'] } })
     expect(line()).toBe('4 of 4 left this week')
   })
-  it('says so when the week is done', () => {
+  it('says so when the week is done', async () => {
     const wd = new Date(todayISO() + 'T12:00:00').getDay()
-    mountWith({ week: { [wd]: ['A'] }, workouts: [{ id: 'w', d: todayISO(), start: Date.now(), name: 'Push', routineIds: ['A'], entries: [] }] })
+    await mountWith({ week: { [wd]: ['A'] }, workouts: [{ id: 'w', d: todayISO(), start: Date.now(), name: 'Push', routineIds: ['A'], entries: [] }] })
     expect(line()).toBe('All done this week. Nice.')
   })
 
-  it('does not celebrate before upcoming planned days are done (#2205)', () => {
+  it('does not celebrate before upcoming planned days are done (#2205)', async () => {
     vi.setSystemTime(new Date('2026-12-18T12:00:00'))
     try {
       const week = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [i, ['A']]))
@@ -48,12 +48,12 @@ describe('workouts left this week on Home (#753)', () => {
         id: 'w' + i, d: '2026-12-' + d, start: new Date('2026-12-' + d + 'T10:00:00').getTime(),
         name: 'Push', routineIds: ['A'], entries: [],
       }))
-      mountWith({ week, workouts })
+      await mountWith({ week, workouts })
       expect(host.querySelectorAll('.week .dot.plan')).toHaveLength(2)
       expect(line()).toBe('2 of 7 left this week')
     } finally { vi.useRealTimers() }
   })
-  it('shows remaining fixed days while the next coach week is waiting', () => {
+  it('shows remaining fixed days while the next coach week is waiting', async () => {
     vi.setSystemTime(new Date('2026-10-26T12:00:00'))
     try {
       const workouts = [0, 1, 2].map(i => ({
@@ -61,11 +61,11 @@ describe('workouts left this week on Home (#753)', () => {
         name: 'Push', routineIds: ['A'], entries: [],
       }))
       const queue = { ids: ['B'], since: new Date('2026-10-26T18:00:00').getTime(), startsOn: '2026-10-27', label: '' }
-      mountWith({ week: { 1: ['A'], 3: ['B'], 5: ['A'] }, workouts, queue })
+      await mountWith({ week: { 1: ['A'], 3: ['B'], 5: ['A'] }, workouts, queue })
       expect(line()).toBe('2 of 3 left this week')
     } finally { vi.useRealTimers() }
   })
-  it('does not reopen a completed week for an early-fulfilled future coach pin', () => {
+  it('does not reopen a completed week for an early-fulfilled future coach pin', async () => {
     vi.setSystemTime(new Date('2026-10-28T12:00:00'))
     try {
       const workouts = [
@@ -73,12 +73,12 @@ describe('workouts left this week on Home (#753)', () => {
         { id: 'w2', d: '2026-10-27', start: Date.parse('2026-10-27T10:00:00'), name: 'Pull', routineIds: ['B'], entries: [] },
       ]
       const queue = { ids: ['B'], since: Date.parse('2026-10-27T09:00:00'), startsOn: '2026-10-29', label: '' }
-      mountWith({ week: { 1: ['A'] }, workouts, queue, dayPlan: { '2026-10-30': 'B' } })
+      await mountWith({ week: { 1: ['A'] }, workouts, queue, dayPlan: { '2026-10-30': 'B' } })
       expect(line()).toBe('All done this week. Nice.')
     } finally { vi.useRealTimers() }
   })
-  it('says nothing without a plan', () => {
-    mountWith({})
+  it('says nothing without a plan', async () => {
+    await mountWith({})
     expect(line()).toBeUndefined()
   })
 })
