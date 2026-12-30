@@ -222,7 +222,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const switchUnit = v => {
     if (v === S.unit) return
     menuSheet({
-      title: t('Convert to {0}?', v),
+      title: t('Convert to {0}?', unitText(v)),
       subtitle: t('Every stored weight (logged sets, working weights, routine targets, body weight, bar weights) is in {0}. Convert the numbers, or keep them and only change the label?', unitText(S.unit)),
       items: [
         { icon: 'calculator', label: t('Convert the numbers'), onClick: () => setUnit(v) },

@@ -16,7 +16,7 @@ import { offlineBuild } from './build-caps.js'
 import { EXIDX, canonicalExId } from './exercises.js'
 import { modeOf, isBw, isPerSide, cleanupSg, supersetUnits, pairAdjacent, canPairSuperset, MAX_SUPERSET } from './history.js'
 import { circuitOf } from './circuit.js'
-import { uid, todayISO, DAYN } from './format.js'
+import { uid, todayISO, DAYN, exerciseNameText } from './format.js'
 import { mergePlan } from './plan-share.js'
 import { deleteRoutine } from './routines.js'
 import { POLICIES, POLICY_NAME, POLICY_DESC } from './progression.js'
@@ -778,11 +778,11 @@ export function decisionBody(entry) {
 
 /* ============================ display helpers ============================ */
 
-export const exName = id => EXIDX[id]?.n || t('Unknown exercise')
-// Catalogue names are lower-case; a title reads better with each word capitalised, and doing it
-// here rather than with CSS keeps a German sentence around the name from being Title Cased too.
-const cap = s => String(s || '').replace(/(^|\s)(\p{L})/gu, (m, sp, ch) => sp + ch.toUpperCase())
-export const exTitle = id => cap(exName(id))
+// The active language's catalogue name, cased the way the app shows it everywhere else. A custom
+// exercise keeps the casing the person typed; the English catalogue title keeps its capitalised
+// words. Coach cards used the raw English `n` here, so a Russian chat showed English names.
+export const exName = id => (EXIDX[id] ? exerciseNameText(EXIDX[id]) : t('Unknown exercise'))
+export const exTitle = id => exName(id)
 
 /** Human label for a change, used on the review screen and in the log. */
 export function changeTitle(c, S) {

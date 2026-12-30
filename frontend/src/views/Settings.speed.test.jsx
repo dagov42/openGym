@@ -5,6 +5,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Settings from './Settings.jsx'
+import { menuSheet } from '../sheets.jsx'
+import { _setLangState } from '../lib/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -45,6 +47,7 @@ vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
   loadStarterPlan: vi.fn(), starterPlanSheet: vi.fn(), confirmSheet: vi.fn(), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(),
+  menuSheet: vi.fn(),
 }))
 
 // The Settings view reads the build-time version constant at render time.
@@ -69,6 +72,18 @@ const mount = () => act(() => root.render(<Settings page="units" />))
 const segButton = label => [...host.querySelectorAll('.seg button')].find(b => b.textContent === label)
 
 describe('Settings — speed unit', () => {
+  it('names the weight unit in the chosen language in the conversion dialog, not the raw code', async () => {
+    const { default: ru } = await import('../locales/ru.js')
+    _setLangState('ru', ru, null, null)
+    try {
+      mount()
+      act(() => segButton('фунт').click())
+      const opts = menuSheet.mock.calls.at(-1)[0]
+      expect(opts.title).toBe('Перевести в фунт?')
+      expect(opts.subtitle).toContain('записаны в кг')
+    } finally { _setLangState('en', null, null, null) }
+  })
+
   it('shows km/h for a kg profile and mph for a pound profile until one is chosen', () => {
     mount()
     expect(segButton('km/h').getAttribute('aria-pressed')).toBe('true')

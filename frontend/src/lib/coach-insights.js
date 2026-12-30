@@ -10,13 +10,20 @@ import { sessionVolume, workoutAt } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { bestSetOf } from './onerm.js'
 import { weighInAt } from './bodyweight.js'
+import { exerciseNameText } from './format.js'
 
 const median = arr => {
   const a = arr.filter(n => Number.isFinite(n)).sort((x, y) => x - y)
   return a.length ? a[Math.floor(a.length / 2)] : null
 }
 const bpOf = (S, id) => EXIDX[id]?.bp || (S.customEx || []).find(c => c.id === id)?.bp || null
-const nameOf = (S, id) => EXIDX[id]?.n || (S.customEx || []).find(c => c.id === id)?.n || id
+// The active language, like every other exercise name on screen. The raw catalogue `n` here left
+// the Coach's evidence rows in English while its card and the rest of the app were translated.
+const nameOf = (S, id) => {
+  if (EXIDX[id]) return exerciseNameText(EXIDX[id])
+  // A custom exercise keeps the exact casing its owner typed; no catalogue pack applies to it.
+  return (S.customEx || []).find(c => c.id === id)?.n || id
+}
 
 /** Workouts inside an inclusive ISO-date window; either bound may be missing. */
 export function windowWorkouts(S, { from, to } = {}) {

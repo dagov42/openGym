@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { closeThenNav } from '../lib/nav.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t, tn } from '../lib/i18n.js'
+import { t, tn, exerciseAsTypedClass } from '../lib/i18n.js'
 import { fmtDate, fmtNum, fmtChatTimestamp, DAYS, weekOrder, weekStartOf, isoOf } from '../lib/format.js'
 import { exLine } from '../lib/history.js'
 import { speedUnitOf } from '../lib/speed.js'
@@ -39,8 +39,13 @@ import { CoachSeesSection } from '../components/CoachSees.jsx'
 import { useCoachGate } from '../lib/use-coach-gate.js'
 import { confirmSheet } from '../sheets.jsx'
 import { EXIDX, isCustomEx } from '../lib/exercises.js'
-// The Coach names exercises in English, title-cased by its CSS: your own keep the casing you typed.
-const typed = id => (isCustomEx(EXIDX[id]) ? ' nocap' : '')
+// Built-in names follow the app's language and casing rules: English catalogue names are
+// title-cased by the CSS, a cased pack (Russian, German...) brings its own casing, and your own
+// exercise keeps exactly what you typed.
+const typed = id => {
+  const ex = EXIDX[id]
+  return ex ? (isCustomEx(ex) ? ' nocap' : exerciseAsTypedClass(ex)) : ''
+}
 import { activeProfile } from '../lib/equipment.js'
 import { NotHereButton } from '../components/MachinePicker.jsx'
 import Icon from '../components/Icon.jsx'

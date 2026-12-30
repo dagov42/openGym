@@ -4,8 +4,9 @@ import {
   pushSnapshot, revertLast, canRevert, appendLog, applyChangeSet, applyCreatedPlan,
   recordDismissal, validateProposal, coachAvailable, hasConsent,
   recordDebrief, decisionBody, logEntry, lightBundle, changeValues, changeTitle, defaultTrainingDays,
-  CHANGE_TYPES, SNAPSHOT_MAX, LOG_MAX, CONSENT_VERSION
+  CHANGE_TYPES, SNAPSHOT_MAX, LOG_MAX, CONSENT_VERSION, exName, exTitle
 } from './coach.js'
+import { _setLangState } from './i18n-core.js'
 import { registerCustom } from './exercises.js'
 
 // The two runtimes share no build step, so the client's copy of the fingerprint logic is
@@ -898,5 +899,17 @@ describe('defaultTrainingDays (the intake pre-selection, #620)', () => {
   it('hands out a copy, so editing one selection never changes the next default', () => {
     defaultTrainingDays(3).push(0)
     expect(defaultTrainingDays(3)).toEqual([1, 3, 5])
+  })
+})
+
+describe('Coach exercise names in the active language', () => {
+  it('shows the Russian catalogue name in cards and change titles, not the English one', async () => {
+    const { default: ru } = await import('../locales/ru.js')
+    const { default: names } = await import('../exercise-names/ru.js')
+    _setLangState('ru', ru, null, names, false)
+    try {
+      expect(exName('0025')).toBe('Жим лёжа')
+      expect(exTitle('0025')).toBe('Жим лёжа')
+    } finally { _setLangState('en', null, null, null) }
   })
 })

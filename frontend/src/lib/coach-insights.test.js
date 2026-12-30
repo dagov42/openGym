@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { insightsFor, sessionInsights, windowWorkouts } from './coach-insights.js'
 import { EXIDX } from './exercises.js'
+import { _setLangState } from './i18n-core.js'
+import { exerciseNameText } from './format.js'
 
 // Pick two real catalogue ids from different body parts so the body-part grouping is real.
 const ids = Object.keys(EXIDX)
@@ -94,4 +96,21 @@ describe('sessionInsights', () => {
     expect(r.lifts.every(l => l.prev === null)).toBe(true)
   })
   it('returns null for nothing', () => { expect(sessionInsights(S(), null)).toBeNull() })
+})
+
+describe('Coach evidence names in the active language', () => {
+  it('translates the strength and per-session rows, and keeps a custom name as typed', async () => {
+    const { default: ru } = await import('../locales/ru.js')
+    const { default: names } = await import('../exercise-names/ru.js')
+    _setLangState('ru', ru, null, names, false)
+    try {
+      const s = S()
+      const i = insightsFor(s, { from: '2026-08-01', to: '2026-08-15' })
+      expect(i.strength.find(x => x.id === chest).name).toBe(exerciseNameText(EXIDX[chest]))
+      expect(i.strength.find(x => x.id === chest).name).not.toBe(EXIDX[chest].n)
+      const session = sessionInsights(s, s.workouts[2])
+      expect(session.lifts.find(x => x.id === chest).name).toBe(exerciseNameText(EXIDX[chest]))
+      expect(session.lifts.find(x => x.id === 'cx1').name).toBe('My row')
+    } finally { _setLangState('en', null, null, null) }
+  })
 })
